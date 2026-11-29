@@ -5296,6 +5296,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- fix: Keep headless bots and /login signups straight in the visitor funnel ([#1671](https://github.com/A-Guy-educ/A-Guy-Web/pull/1671)) — @aguyshayb
 - feat: Full-screen lesson material on a sideways phone ([#1670](https://github.com/A-Guy-educ/A-Guy-Web/pull/1670)) — @aguyshayb
 - chore(docs): fix broken internal links ([#1500](https://github.com/A-Guy-educ/A-Guy-Web/pull/1500)) — @github-actions[bot]
 - chore(ai-docs): Refresh indexes ([#1499](https://github.com/A-Guy-educ/A-Guy-Web/pull/1499)) — @github-actions[bot]
