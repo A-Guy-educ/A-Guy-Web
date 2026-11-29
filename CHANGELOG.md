@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.71.0 — 2026-11-29
+
+### Features
+- Team page photos and English version (#1672)
+- Full-screen lesson material on a sideways phone (#1670)
+- Show lesson formulas and solutions in chat tools, add them to mobile (#1667)
+
+### Bug Fixes
+- Keep headless bots and /login signups straight in the visitor funnel (#1671)
+
+### Maintenance
+- Bump the dev-dependencies group with 9 updates (#1644)
+- Fix broken internal doc links (#1500)
+- Refresh AI docs indexes (#1499)
+
 ## v0.70.0 — 2026-11-25
 
 ### Features
