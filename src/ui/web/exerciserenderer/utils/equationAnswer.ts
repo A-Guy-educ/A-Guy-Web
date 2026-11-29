@@ -2,17 +2,22 @@
  * Equation answers: reading saved dynamic-mode operations, deciding when the
  * equation is solved, and a one-line summary for the AI chat.
  */
-import {
-  applyOperations,
-  getSolution,
-  operationLatex,
-  type EquationOperation,
-} from '@/infra/types/linearEquation'
+import { applyOperations } from '@/infra/math/equation/equation_apply'
+import { operationLatex } from '@/infra/math/equation/equation_latex'
+import { getSolution } from '@/infra/math/equation/equation_solver'
+import { dynamicEquationOf } from '@/infra/math/equation/equation_source'
+import type { EquationOperation } from '@/infra/math/equation/equation_types'
 import type { QuestionEquationBlock, UserAnswer } from '../types'
 
 type EquationAnswer = Extract<UserAnswer, { type: 'equation' }>
 
-const OPERATION_KINDS: ReadonlySet<string> = new Set(['add_number', 'add_x', 'divide'])
+const OPERATION_KINDS: ReadonlySet<string> = new Set([
+  'add_number',
+  'add_x',
+  'multiply',
+  'divide',
+  'collect',
+])
 
 function isOperation(value: unknown): value is EquationOperation {
   if (typeof value !== 'object' || value === null) return false
@@ -21,11 +26,13 @@ function isOperation(value: unknown): value is EquationOperation {
     value?: { n?: unknown; d?: unknown }
   }
   if (typeof kind !== 'string' || !OPERATION_KINDS.has(kind)) return false
+  // Rewrites carry no value.
+  if (kind === 'collect') return true
   const n = fraction?.n
   const d = fraction?.d
   if (!Number.isInteger(n) || !Number.isInteger(d) || (d as number) <= 0) return false
-  // The engine throws on a zero divisor.
-  return !(kind === 'divide' && n === 0)
+  // The engine throws on a zero divisor; ×0 would wipe the equation.
+  return !((kind === 'divide' || kind === 'multiply') && n === 0)
 }
 
 /**
@@ -44,8 +51,9 @@ export function readEquationOperations(answer: UserAnswer): EquationOperation[] 
  */
 export function isEquationSolved(question: QuestionEquationBlock, answer: EquationAnswer): boolean {
   if (question.mode !== 'dynamic') return answer.completedSteps >= question.steps.length
-  if (!question.linear) return false
-  return getSolution(applyOperations(question.linear, readEquationOperations(answer))) !== null
+  const start = dynamicEquationOf(question)
+  const final = start && applyOperations(start, readEquationOperations(answer))
+  return !!final && getSolution(final) !== null
 }
 
 export function formatEquationAnswer(
@@ -56,7 +64,7 @@ export function formatEquationAnswer(
     return `${answer.completedSteps}/${question.steps.length} steps`
   }
   const operations = readEquationOperations(answer)
-  const moves = operations.map(operationLatex).join(', ')
+  const moves = operations.map((op) => operationLatex(op) ?? 'combine like terms').join(', ')
   const solved = isEquationSolved(question, answer) ? ', solved' : ''
   return `${operations.length} moves${moves && `: ${moves}`}${solved}`
 }

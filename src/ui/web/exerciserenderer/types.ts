@@ -19,7 +19,7 @@ import type {
   SvgHotspot,
   MediaBlock,
 } from '@/infra/types/exercise'
-import type { EquationOperation } from '@/infra/types/linearEquation'
+import type { EquationOperation } from '@/infra/math/equation/equation_types'
 
 export type {
   EquationStep,
