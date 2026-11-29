@@ -37,6 +37,12 @@ interface CountRow {
 const exists = (field: string): Document => ({ $ne: [{ $type: `$${field}` }, 'missing'] })
 const countIf = (cond: Document): Document => ({ $sum: { $cond: [cond, 1, 0] } })
 
+/**
+ * Session judged human by the client beacons (guest-session-events.ts). On
+ * sessions from before 2026-11-29 this is exactly "ran JS" (checked on prod).
+ */
+export const IS_HUMAN: Document = { $eq: ['$suspectedBot', false] }
+
 function isConverted(adminRefs: unknown[]): Document {
   return { $and: [exists('claimedByUser'), { $not: [{ $in: ['$claimedByUser', adminRefs] }] }] }
 }
@@ -82,7 +88,7 @@ export function buildLast30dPipeline(since: Date, cohortMatch: Document = {}): D
             $group: {
               _id: null,
               total: { $sum: 1 },
-              jsConfirmed: countIf(exists('jsConfirmedAt')),
+              jsConfirmed: countIf(IS_HUMAN),
               unconfirmed: countIf({ $eq: ['$suspectedBot', true] }),
             },
           },

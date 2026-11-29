@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildOnboardingStepUpdate } from '@/server/services/guest-sessions/guest-session-events'
+import {
+  buildInteractionUpdate,
+  buildJsConfirmUpdate,
+  buildOnboardingStepUpdate,
+} from '@/server/services/guest-sessions/guest-session-events'
 
 describe('buildOnboardingStepUpdate', () => {
   it('stamps the step and startedAt with first-write-wins $min', () => {
@@ -21,10 +25,79 @@ describe('buildOnboardingStepUpdate', () => {
     })
   })
 
+  it('stores the /login trigger without an id', () => {
+    const [stage] = buildOnboardingStepUpdate('signupPromptShown', { type: 'login' })
+    expect((stage?.$set as Record<string, unknown>)['onboarding.trigger']).toEqual({
+      $ifNull: ['$onboarding.trigger', { $literal: { type: 'login' } }],
+    })
+  })
+
   it('only touches onboarding.* fields (never claimedByUser or landing data)', () => {
     const [stage] = buildOnboardingStepUpdate('googleClicked', { type: 'course', id: 'c1' })
     for (const key of Object.keys(stage?.$set as object)) {
       expect(key.startsWith('onboarding.')).toBe(true)
     }
+  })
+})
+
+// Semantics of these pipelines (every order of beacons, phones vs computers,
+// already-human sessions) were run against Atlas via $documents on 2026-11-29;
+// these pin the shape so a refactor can't silently change the rule.
+describe('buildJsConfirmUpdate', () => {
+  const setOf = (automated: boolean | undefined) =>
+    buildJsConfirmUpdate(automated)[0]?.$set as Record<string, unknown>
+
+  it('keeps the old rule (JS ran = human) for clients that send no signals', () => {
+    expect(setOf(undefined)).toEqual({
+      jsConfirmedAt: { $min: ['$jsConfirmedAt', '$$NOW'] },
+      suspectedBot: false,
+    })
+  })
+
+  it('marks an automated browser and never clears its bot flag', () => {
+    const set = setOf(true)
+    expect(set.automated).toBe(true)
+    expect(set.suspectedBot).toEqual({ $cond: [{ $eq: ['$suspectedBot', false] }, false, true] })
+  })
+
+  it('off a phone, keeps the bot flag until a real input has been recorded', () => {
+    const set = setOf(false)
+    expect(set).not.toHaveProperty('automated')
+    expect(set.suspectedBot).toEqual({
+      $cond: [
+        { $eq: ['$suspectedBot', false] },
+        false,
+        {
+          $and: [
+            { $not: [{ $in: ['$device.platform', ['ios', 'android']] }] },
+            { $eq: [{ $type: '$interactedAt' }, 'missing'] },
+          ],
+        },
+      ],
+    })
+  })
+})
+
+describe('buildInteractionUpdate', () => {
+  it('stamps the first input and clears the flag only once JS ran on a non-automated browser', () => {
+    expect(buildInteractionUpdate()).toEqual([
+      {
+        $set: {
+          interactedAt: { $min: ['$interactedAt', '$$NOW'] },
+          suspectedBot: {
+            $cond: [
+              {
+                $and: [
+                  { $ne: [{ $type: '$jsConfirmedAt' }, 'missing'] },
+                  { $ne: ['$automated', true] },
+                ],
+              },
+              false,
+              '$suspectedBot',
+            ],
+          },
+        },
+      },
+    ])
   })
 })

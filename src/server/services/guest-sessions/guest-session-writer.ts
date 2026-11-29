@@ -35,9 +35,10 @@ const DUPLICATE_KEY_ERROR = 11000
 const GUEST_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000
 
 /**
- * `suspectedBot` starts true and flips to false when the client-side beacon
- * lands (`confirmGuestSessionJs`). Sessions that never run JS keep the flag —
- * reported as "unconfirmed", not as certain bots.
+ * `suspectedBot` starts true and flips to false once the client shows a human
+ * (guest-session-events.ts: JS ran, not automated, and off a phone a real
+ * input). Sessions that never get there keep the flag — reported as
+ * "unconfirmed", not as certain bots.
  */
 export interface GuestSessionOptions {
   /** UA-derived platform and in-app browser of the first page load. */

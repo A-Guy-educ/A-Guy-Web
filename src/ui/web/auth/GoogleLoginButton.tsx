@@ -14,9 +14,10 @@ interface GoogleLoginButtonProps {
    */
   label?: string
   /**
-   * Record the click as the guest funnel's `googleClicked` step. Set only on
-   * onboarding/sign-up prompts so plain /login clicks don't count as funnel
-   * entries. No-op server-side for visitors without a guest session.
+   * Record the click as the guest funnel's `googleClicked` step. Set on every
+   * sign-in surface a visitor can sign up from, /login included — otherwise
+   * those signups appear in the funnel with no click before them. No-op
+   * server-side for visitors without a guest session.
    */
   trackAsOnboarding?: boolean
 }

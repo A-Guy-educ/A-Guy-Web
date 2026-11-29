@@ -77,6 +77,25 @@ describe('POST /api/guest-session/event', () => {
     })
   })
 
+  it('passes the /login trigger, the automation flag and the interaction event through', async () => {
+    await post(
+      { event: 'onboarding', step: 'signupPromptShown', trigger: { type: 'login' } },
+      COOKIE_ID,
+    )
+    expect(mockRecordGuestSessionEvent).toHaveBeenLastCalledWith(COOKIE_ID, {
+      event: 'onboarding',
+      step: 'signupPromptShown',
+      trigger: { type: 'login' },
+    })
+    await post({ event: 'js_confirmed', automated: true }, COOKIE_ID)
+    expect(mockRecordGuestSessionEvent).toHaveBeenLastCalledWith(COOKIE_ID, {
+      event: 'js_confirmed',
+      automated: true,
+    })
+    await post({ event: 'interacted' }, COOKIE_ID)
+    expect(mockRecordGuestSessionEvent).toHaveBeenLastCalledWith(COOKIE_ID, { event: 'interacted' })
+  })
+
   it('reports recorded=false for an unknown session so the client can retry', async () => {
     mockRecordGuestSessionEvent.mockResolvedValue(false)
     const res = await post({ event: 'js_confirmed' }, COOKIE_ID)
@@ -87,6 +106,8 @@ describe('POST /api/guest-session/event', () => {
     [{ event: 'onboarding', step: 'completed' }],
     [{ event: 'onboarding', step: 'started', trigger: { type: 'post', id: 'x' } }],
     [{ event: 'something-else' }],
+    [{ event: 'onboarding', step: 'started', trigger: { type: 'lesson' } }],
+    [{ event: 'js_confirmed', automated: 'yes' }],
     ['not json'],
   ])('rejects invalid bodies with 400: %j', async (body) => {
     const res = await post(body, COOKIE_ID)

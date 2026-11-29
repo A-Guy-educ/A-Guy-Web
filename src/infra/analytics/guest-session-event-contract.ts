@@ -20,15 +20,25 @@ export const ONBOARDING_STEPS = [
 
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number]
 
-const OnboardingTriggerSchema = z.object({
-  type: z.enum(['lesson', 'course']),
-  id: z.string().min(1).max(64),
-})
+/** What put the sign-in in front of the visitor: a piece of content, or the /login page. */
+const OnboardingTriggerSchema = z.union([
+  z.object({
+    type: z.enum(['lesson', 'course']),
+    id: z.string().min(1).max(64),
+  }),
+  z.object({ type: z.literal('login') }),
+])
 
 export type OnboardingTrigger = z.infer<typeof OnboardingTriggerSchema>
 
 export const GuestSessionEventSchema = z.discriminatedUnion('event', [
-  z.object({ event: z.literal('js_confirmed') }),
+  z.object({
+    event: z.literal('js_confirmed'),
+    /** `navigator.webdriver` — sent by current clients; absent from older bundles. */
+    automated: z.boolean().optional(),
+  }),
+  /** First real pointer, touch, wheel or key input on the page. */
+  z.object({ event: z.literal('interacted') }),
   z.object({
     event: z.literal('onboarding'),
     step: z.enum(ONBOARDING_STEPS),

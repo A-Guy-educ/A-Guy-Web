@@ -2,7 +2,10 @@
 
 import { HelpCircle } from 'lucide-react'
 import { motion } from 'framer-motion'
+import { useEffect } from 'react'
 
+import { useCurrentUser } from '@/client/hooks/useCurrentUser'
+import { trackOnboardingStep } from '@/client/utils/guest-session-beacon'
 import { SystemLink } from '@/infra/loading/components/SystemLink'
 import { useTranslations } from '@/ui/web/providers/I18n'
 import type { SafeDestination } from '@/infra/auth/oauth_sanitize'
@@ -16,6 +19,14 @@ export function LoginPageContent({
   whatsAppEnabled?: boolean
 }) {
   const t = useTranslations('auth.login')
+  const { user, isLoading } = useCurrentUser()
+  const isAnonymous = !user && !isLoading
+
+  // The page is a sign-in prompt of its own: without this step, signups that
+  // start here show up in the visitor funnel with no prompt or click before them.
+  useEffect(() => {
+    if (isAnonymous) trackOnboardingStep('signupPromptShown', { type: 'login' })
+  }, [isAnonymous])
 
   return (
     <div className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-background via-primary/5 to-accent/5 py-section-lg">
