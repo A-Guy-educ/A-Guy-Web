@@ -9,15 +9,21 @@
 
 import { useState } from 'react'
 
-import type { TeamMember } from '../team-content'
+import type { Direction, Locale } from '@/i18n/config'
+
+import type { TeamMember, TeamPageCopy } from '../team_types'
 import { TeamMemberCard } from './TeamMemberCard'
 import { TeamMemberDialog } from './TeamMemberDialog'
 
 interface TeamGridProps {
   members: readonly TeamMember[]
+  copy: TeamPageCopy
+  /** Passed to the dialog, which portals out of the page's <main>. */
+  dir: Direction
+  lang: Locale
 }
 
-export function TeamGrid({ members }: TeamGridProps) {
+export function TeamGrid({ members, copy, dir, lang }: TeamGridProps) {
   const [activeMember, setActiveMember] = useState<TeamMember | null>(null)
   const [isOpen, setIsOpen] = useState(false)
 
@@ -29,14 +35,21 @@ export function TeamGrid({ members }: TeamGridProps) {
   return (
     <>
       <section
-        aria-label="חברי הצוות"
+        aria-label={copy.gridLabel}
         className="grid grid-cols-1 gap-content-gap-lg sm:grid-cols-2 lg:grid-cols-4"
       >
         {members.map((member) => (
-          <TeamMemberCard key={member.id} member={member} onOpen={openMember} />
+          <TeamMemberCard key={member.id} member={member} copy={copy} onOpen={openMember} />
         ))}
       </section>
-      <TeamMemberDialog member={activeMember} open={isOpen} onOpenChange={setIsOpen} />
+      <TeamMemberDialog
+        member={activeMember}
+        copy={copy}
+        dir={dir}
+        lang={lang}
+        open={isOpen}
+        onOpenChange={setIsOpen}
+      />
     </>
   )
 }

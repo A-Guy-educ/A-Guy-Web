@@ -2,11 +2,12 @@
  * @fileType component
  * @domain marketing
  * @ai-summary Full-profile dialog for a team member: avatar, tags, full bio,
- * quote, focus areas and links. Forces RTL because the dialog portals out of
- * the page's RTL <main>.
+ * quote, focus areas and links. Takes the page's dir/lang explicitly because
+ * the dialog portals out of the page's <main>.
  */
 'use client'
 
+import type { Direction, Locale } from '@/i18n/config'
 import {
   Dialog,
   DialogContent,
@@ -15,25 +16,34 @@ import {
   DialogTitle,
 } from '@/ui/web/components/dialog'
 
-import type { TeamMember } from '../team-content'
-import { TEAM_PAGE_COPY } from '../team-content'
+import type { TeamMember, TeamPageCopy } from '../team_types'
 import { TeamAvatar } from './TeamAvatar'
 import { TeamCodeTag, TeamRoleTag } from './TeamMemberTags'
 import { hasTeamMemberLinks, TeamSocialLinks } from './TeamSocialLinks'
 
 interface TeamMemberDialogProps {
   member: TeamMember | null
+  copy: TeamPageCopy
+  dir: Direction
+  lang: Locale
   open: boolean
   onOpenChange: (open: boolean) => void
 }
 
-export function TeamMemberDialog({ member, open, onOpenChange }: TeamMemberDialogProps) {
+export function TeamMemberDialog({
+  member,
+  copy,
+  dir,
+  lang,
+  open,
+  onOpenChange,
+}: TeamMemberDialogProps) {
   return (
     <Dialog open={open && member !== null} onOpenChange={onOpenChange}>
       {member ? (
         <DialogContent
-          dir="rtl"
-          lang="he"
+          dir={dir}
+          lang={lang}
           data-testid="team-member-dialog"
           className="max-h-[90vh] max-w-2xl overflow-y-auto rounded-3xl sm:rounded-3xl sm:p-9"
         >
@@ -58,7 +68,7 @@ export function TeamMemberDialog({ member, open, onOpenChange }: TeamMemberDialo
 
           <div>
             <h3 className="mb-3 text-body-xs font-medium text-muted-foreground">
-              {TEAM_PAGE_COPY.focusAreasLabel}
+              {copy.focusAreasLabel}
             </h3>
             <ul className="flex flex-wrap gap-content-gap-xs">
               {member.focusAreas.map((area) => (
@@ -74,10 +84,8 @@ export function TeamMemberDialog({ member, open, onOpenChange }: TeamMemberDialo
 
           {hasTeamMemberLinks(member) ? (
             <div className="flex items-center justify-between border-t border-border pt-5">
-              <span className="text-body-xs text-muted-foreground">
-                {TEAM_PAGE_COPY.linksLabel}
-              </span>
-              <TeamSocialLinks member={member} />
+              <span className="text-body-xs text-muted-foreground">{copy.linksLabel}</span>
+              <TeamSocialLinks member={member} emailLabel={copy.emailLabel} />
             </div>
           ) : null}
         </DialogContent>

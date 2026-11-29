@@ -83,6 +83,15 @@ const REPLACEMENTS: Array<[pattern: RegExp, replacement: string]> = [
   [/\bmax-w-\[1280px\]\b/g, 'max-w-content'],
 ]
 
+// `\b` treats `.` as a word boundary, so a rule for a whole step would also
+// match the same class with a fractional step (a `.5` suffix) and leave a
+// broken class like `<token>.5` behind. Refuse matches followed by `.<digit>`.
+const NOT_FRACTIONAL = '(?!\\.\\d)'
+const GUARDED_REPLACEMENTS = REPLACEMENTS.map(
+  ([pattern, replacement]) =>
+    [new RegExp(pattern.source + NOT_FRACTIONAL, pattern.flags), replacement] as const,
+)
+
 interface Options {
   dryRun: boolean
   verbose: boolean
@@ -95,7 +104,7 @@ async function processFile(filePath: string, options: Options): Promise<number> 
   let newContent = content
   let changeCount = 0
 
-  for (const [pattern, replacement] of REPLACEMENTS) {
+  for (const [pattern, replacement] of GUARDED_REPLACEMENTS) {
     const matches = content.match(pattern)
     if (matches) {
       changeCount += matches.length
