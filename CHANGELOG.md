@@ -5311,6 +5311,8 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+## [v0.71.0] - 2026-11-29
+
 - promote: dev -> main (v0.71.0) ([#1674](https://github.com/A-Guy-educ/A-Guy-Web/pull/1674)) — @aguyshayb
 - chore: Release v0.71.0 ([#1673](https://github.com/A-Guy-educ/A-Guy-Web/pull/1673)) — @aguyshayb
 - feat: Team page photos and English version ([#1672](https://github.com/A-Guy-educ/A-Guy-Web/pull/1672)) — @aguyshayb
