@@ -3,7 +3,7 @@ import React from 'react'
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import type { QuestionEquationBlock } from '@/infra/types/exercise'
-import type { EquationOperation } from '@/infra/types/linearEquation'
+import type { EquationOperation } from '@/infra/math/equation/equation_types'
 import type { UserAnswer } from '@/ui/web/exerciserenderer/types'
 import { EquationQuestion } from '@/ui/web/exerciserenderer/questions/EquationQuestion'
 
@@ -21,10 +21,10 @@ const minusX: EquationOperation = { kind: 'add_x', value: { n: -1, d: 1 } }
 const minus3: EquationOperation = { kind: 'add_number', value: { n: -3, d: 1 } }
 const plus4: EquationOperation = { kind: 'add_number', value: { n: 4, d: 1 } }
 
-function renderWith(answer: UserAnswer, disabled = false) {
+function renderWith(answer: UserAnswer, disabled = false, question = block) {
   return render(
     <EquationQuestion
-      question={block}
+      question={question}
       answer={answer}
       onChange={vi.fn()}
       disabled={disabled}
@@ -80,5 +80,62 @@ describe('DynamicEquationQuestion', () => {
 
     expect(screen.queryByText('equationSolved')).toBeNull()
     expect(optionButtons()).toHaveLength(3)
+  })
+})
+
+describe('DynamicEquationQuestion with a typed equation', () => {
+  const typed = (source: string): QuestionEquationBlock => {
+    const { linear: _legacy, ...rest } = block
+    return { ...rest, id: 'eq-1', source }
+  }
+  const collectLike = typed('2x + 3 - x = 5 + 4')
+  const collect: EquationOperation = { kind: 'collect' }
+  const annotations = (container: HTMLElement) =>
+    [...container.querySelectorAll('annotation')].map((a) => a.textContent)
+
+  it('plays a block with only a typed equation instead of showing it solved', () => {
+    renderWith(played([]), false, collectLike)
+
+    expect(screen.queryByText('equationSolved')).toBeNull()
+    expect(optionButtons()).toHaveLength(3)
+  })
+
+  it('offers combining like terms as a text button', () => {
+    renderWith(played([]), false, collectLike)
+
+    expect(screen.getByRole('button', { name: 'equationOpCollect' })).toBeTruthy()
+  })
+
+  it('captions a collect step and checks the typed equation once solved', () => {
+    const { container } = renderWith(played([collect, minus3]), false, collectLike)
+
+    expect(screen.getByText('equationOpCollect').tagName).toBe('P')
+    // Helpful lines and the check's result are bold, so their LaTeX is wrapped.
+    expect(annotations(container)).toEqual(
+      expect.arrayContaining(['\\boldsymbol{x + 3}', '\\boldsymbol{9}', '\\boldsymbol{6}']),
+    )
+    expect(annotations(container).slice(-3)).toEqual([
+      '\\boldsymbol{9}',
+      '\\boldsymbol{=}',
+      '\\boldsymbol{9}',
+    ])
+    expect(screen.getByText('equationSolved')).toBeTruthy()
+    expect(screen.getByText('equationCheckHolds')).toBeTruthy()
+  })
+
+  it('shows a typed fraction as a fraction', () => {
+    const { container } = renderWith(played([]), false, typed('\\frac{x}{2}+1=4'))
+
+    expect(annotations(container)).toContain('\\frac{x}{2} + 1')
+    expect(container.querySelector('.katex .mfrac')).not.toBeNull()
+  })
+
+  it('shows only the prompt when the typed equation does not parse', () => {
+    const broken = { ...typed('2x + 3'), prompt: { ...block.prompt, value: 'Solve it' } }
+    renderWith(played([collect]), false, broken)
+
+    expect(screen.getByText('Solve it')).toBeTruthy()
+    expect(screen.queryByText('equationSolved')).toBeNull()
+    expect(screen.queryAllByRole('button')).toHaveLength(0)
   })
 })

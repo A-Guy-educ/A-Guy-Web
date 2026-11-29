@@ -10,7 +10,7 @@ import {
   formatEquationAnswer,
   readEquationOperations,
 } from '@/ui/web/exerciserenderer/utils/equationAnswer'
-import type { EquationOperation } from '@/infra/types/linearEquation'
+import type { EquationOperation } from '@/infra/math/equation/equation_types'
 
 const MESSAGES = {
   invalidAnswerType: 'Invalid answer type',
@@ -84,6 +84,12 @@ describe('dynamic mode', () => {
     ...block,
     mode: 'dynamic',
     steps: [],
+    source: '2x + 3 - x = 5 + 3',
+  }
+  const legacy: QuestionEquationBlock = {
+    ...block,
+    mode: 'dynamic',
+    steps: [],
     linear: { a: 2, b: 3, c: 1, d: 8 },
   }
   const answerWith = (operations: EquationOperation[]) => ({
@@ -91,42 +97,94 @@ describe('dynamic mode', () => {
     completedSteps: operations.length,
     operations,
   })
+  const collect: EquationOperation = { kind: 'collect' }
   const minusX: EquationOperation = { kind: 'add_x', value: { n: -1, d: 1 } }
   const minus3: EquationOperation = { kind: 'add_number', value: { n: -3, d: 1 } }
   const plus4: EquationOperation = { kind: 'add_number', value: { n: 4, d: 1 } }
+  const minus4: EquationOperation = { kind: 'add_number', value: { n: -4, d: 1 } }
 
   it('is correct once the chosen operations isolate x, detours included', async () => {
     const solved = await checkQuestionAnswer(
       dynamic,
-      answerWith([plus4, minusX, minus3, { kind: 'add_number', value: { n: -4, d: 1 } }]),
+      answerWith([plus4, collect, minus4, minus3]),
       MESSAGES,
     )
-    const partial = await checkQuestionAnswer(dynamic, answerWith([minusX]), MESSAGES)
+    const partial = await checkQuestionAnswer(dynamic, answerWith([collect]), MESSAGES)
     expect(solved.isCorrect).toBe(true)
     expect(partial.isCorrect).toBe(false)
-    expect(isAutoGradedAnswer(dynamic, answerWith([minusX, minus3]))).toBe(true)
-    expect(isAutoGradedAnswer(dynamic, answerWith([minusX]))).toBe(false)
+    expect(isAutoGradedAnswer(dynamic, answerWith([collect, minus3]))).toBe(true)
+    expect(isAutoGradedAnswer(dynamic, answerWith([collect]))).toBe(false)
   })
 
-  it('treats a saved answer without operations as no moves', async () => {
-    const legacy = await checkQuestionAnswer(dynamic, answerAt(2), MESSAGES)
-    expect(legacy.isCorrect).toBe(false)
+  it('still grades blocks saved with integer coefficients', async () => {
+    const solved = await checkQuestionAnswer(legacy, answerWith([minusX, minus3]), MESSAGES)
+    const partial = await checkQuestionAnswer(legacy, answerWith([minusX]), MESSAGES)
+    expect(solved.isCorrect).toBe(true)
+    expect(partial.isCorrect).toBe(false)
   })
 
-  it('ignores a malformed operations list instead of throwing', () => {
-    const divideByZero = { kind: 'divide', value: { n: 0, d: 1 } } as EquationOperation
-    const unknownKind = { kind: 'multiply', value: { n: 2, d: 1 } } as unknown as EquationOperation
-    const badFraction = { kind: 'add_x', value: { n: 1.5, d: 0 } } as EquationOperation
-    for (const bad of [divideByZero, unknownKind, badFraction]) {
-      expect(readEquationOperations(answerWith([minusX, bad]))).toEqual([])
-      expect(() => isAutoGradedAnswer(dynamic, answerWith([minusX, bad]))).not.toThrow()
+  it('multiplies out a fraction', () => {
+    const fractional = { ...dynamic, source: '\\frac{x}{2}+1=4' }
+    const times2: EquationOperation = { kind: 'multiply', value: { n: 2, d: 1 } }
+    const minus2: EquationOperation = { kind: 'add_number', value: { n: -2, d: 1 } }
+    expect(isAutoGradedAnswer(fractional, answerWith([times2, minus2]))).toBe(true)
+    expect(isAutoGradedAnswer(fractional, answerWith([times2]))).toBe(false)
+  })
+
+  it('is never solved when the equation is missing or does not parse', async () => {
+    for (const broken of [
+      { ...dynamic, source: '2x + 3' },
+      { ...dynamic, source: undefined },
+    ]) {
+      expect(isAutoGradedAnswer(broken, answerWith([collect, minus3]))).toBe(false)
+      const result = await checkQuestionAnswer(broken, answerWith([collect, minus3]), MESSAGES)
+      expect(result.isCorrect).toBe(false)
     }
   })
 
+  it('does not count moves after one that no longer applies', () => {
+    const timesOne: EquationOperation = { kind: 'multiply', value: { n: 1, d: 1 } }
+    expect(isAutoGradedAnswer(legacy, answerWith([minusX, timesOne, minus3]))).toBe(false)
+  })
+
+  it('treats a saved answer without operations as no moves', async () => {
+    const result = await checkQuestionAnswer(dynamic, answerAt(2), MESSAGES)
+    expect(result.isCorrect).toBe(false)
+  })
+
+  it('ignores a malformed operations list instead of throwing', () => {
+    const malformed = [
+      { kind: 'divide', value: { n: 0, d: 1 } },
+      { kind: 'multiply', value: { n: 0, d: 1 } },
+      { kind: 'subtract', value: { n: 2, d: 1 } },
+      { kind: 'add_x', value: { n: 1.5, d: 0 } },
+      { kind: 'multiply' },
+      { kind: 'add_number', value: null },
+      null,
+      'collect',
+    ] as unknown as EquationOperation[]
+    for (const bad of malformed) {
+      expect(readEquationOperations(answerWith([collect, bad]))).toEqual([])
+      expect(() => isAutoGradedAnswer(dynamic, answerWith([collect, bad, minus3]))).not.toThrow()
+      expect(isAutoGradedAnswer(dynamic, answerWith([collect, bad, minus3]))).toBe(false)
+    }
+  })
+
+  it('accepts every move kind, collect without a value', () => {
+    const moves: EquationOperation[] = [
+      collect,
+      plus4,
+      minusX,
+      { kind: 'multiply', value: { n: 2, d: 1 } },
+      { kind: 'divide', value: { n: -3, d: 2 } },
+    ]
+    expect(readEquationOperations(answerWith(moves))).toEqual(moves)
+  })
+
   it('summarises moves for the chat', () => {
-    expect(formatEquationAnswer(dynamic, answerWith([minusX]))).toBe('1 moves: -x')
-    expect(formatEquationAnswer(dynamic, answerWith([minusX, minus3]))).toBe(
-      '2 moves: -x, -3, solved',
+    expect(formatEquationAnswer(legacy, answerWith([minusX]))).toBe('1 moves: -x')
+    expect(formatEquationAnswer(dynamic, answerWith([collect, minus3]))).toBe(
+      '2 moves: combine like terms, -3, solved',
     )
     expect(formatEquationAnswer(block, answerAt(1))).toBe('1/2 steps')
   })

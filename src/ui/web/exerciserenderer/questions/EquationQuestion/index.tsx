@@ -66,11 +66,10 @@ export function EquationQuestion({
     </div>
   )
 
-  if (question.mode === 'dynamic' && question.linear) {
+  if (question.mode === 'dynamic') {
     return (
       <DynamicEquationQuestion
         question={question}
-        linear={question.linear}
         answer={answer}
         onChange={onChange}
         onWrongChoice={onWrongChoice}
