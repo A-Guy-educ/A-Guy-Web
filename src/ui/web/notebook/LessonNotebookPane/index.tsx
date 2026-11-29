@@ -142,16 +142,26 @@ export function LessonNotebookPane({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <NotebookPaneHeader
-        view={view}
-        onView={setView}
-        pageCount={notebook.pages.length}
-        cuttable={dragCut}
-        touchDevice={touchDevice}
-        touchCut={touchCut}
-        onTouchCut={setTouchCut}
-        leading={headerLeading}
-      />
+      {/* Steps aside over the material on a sideways phone (landscape full
+          screen). Kept in the notebook and in cut mode, so the student can
+          always switch back. */}
+      <div
+        className={cn(
+          'contents',
+          view === 'material' && !touchCut && 'landscape-fullscreen:hidden',
+        )}
+      >
+        <NotebookPaneHeader
+          view={view}
+          onView={setView}
+          pageCount={notebook.pages.length}
+          cuttable={dragCut}
+          touchDevice={touchDevice}
+          touchCut={touchCut}
+          onTouchCut={setTouchCut}
+          leading={headerLeading}
+        />
+      </div>
 
       <div
         ref={materialRef}

@@ -346,14 +346,18 @@ export function SplitPaneLayout({
           </div>
 
           {activeMobileMode === 'exercise' && (
-            <MobileChatFAB
-              isOpen={false}
-              onOpen={openChat}
-              onClose={returnToExercise}
-              panelMode="button-only"
-            >
-              {null}
-            </MobileChatFAB>
+            // Steps aside on a sideways phone in a lesson's landscape full
+            // screen; the edge swipe still opens the chat.
+            <div className="contents landscape-fullscreen:hidden">
+              <MobileChatFAB
+                isOpen={false}
+                onOpen={openChat}
+                onClose={returnToExercise}
+                panelMode="button-only"
+              >
+                {null}
+              </MobileChatFAB>
+            </div>
           )}
         </div>
       )}
