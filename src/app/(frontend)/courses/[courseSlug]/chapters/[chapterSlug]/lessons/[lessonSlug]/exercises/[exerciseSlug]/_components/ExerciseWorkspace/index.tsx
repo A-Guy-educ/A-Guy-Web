@@ -42,6 +42,12 @@ interface ExerciseWorkspaceProps {
    * Mobile offers the same tools from the chat's "+" menu.
    */
   chatTools?: ChatToolsOptions
+  /**
+   * Phone held sideways: the floating menu and chat button step aside so the
+   * material fills the screen. The material drops its own frame with the
+   * `landscape-fullscreen:` variant. Rotating back restores everything.
+   */
+  landscapeFullscreen?: boolean
   // Accepted for API compatibility with existing callers. The mobile "Help"
   // panel that consumed these was removed — hint/guiding/formula/notes are
   // now surfaced through the exercise renderer's own controls.
@@ -59,6 +65,7 @@ export function ExerciseWorkspace({
   menuVariant,
   menuPlacement = 'floating',
   chatTools,
+  landscapeFullscreen = false,
 }: ExerciseWorkspaceProps) {
   const [mobileMode, setMobileMode] = useState<MobileExerciseViewMode>('exercise')
   const isDesktop = useMediaQuery('(min-width: 1024px)')
@@ -79,19 +86,24 @@ export function ExerciseWorkspace({
   const menuConfig = useLessonMenuConfig()
 
   return (
-    <div className="fixed inset-0 bg-background z-[200] flex flex-col overflow-hidden">
+    <div
+      className="fixed inset-0 bg-background z-[200] flex flex-col overflow-hidden"
+      data-landscape-fullscreen={landscapeFullscreen ? '' : undefined}
+    >
       {!(menuPlacement === 'inline' && isDesktop) && (
-        <LessonMenu
-          lessonTitle={lessonTitle ?? exerciseTitle}
-          tabs={menuConfig?.tabs}
-          activeMode={menuConfig?.activeMode}
-          onSelectMode={menuConfig?.onSelectMode}
-          backUrl={backUrl}
-          mute={menuConfig?.mute}
-          restart={menuConfig?.restart}
-          hideBack={menuConfig?.hideBack}
-          variant={menuVariant}
-        />
+        <div className="contents landscape-fullscreen:hidden">
+          <LessonMenu
+            lessonTitle={lessonTitle ?? exerciseTitle}
+            tabs={menuConfig?.tabs}
+            activeMode={menuConfig?.activeMode}
+            onSelectMode={menuConfig?.onSelectMode}
+            backUrl={backUrl}
+            mute={menuConfig?.mute}
+            restart={menuConfig?.restart}
+            hideBack={menuConfig?.hideBack}
+            variant={menuVariant}
+          />
+        </div>
       )}
 
       <SplitPaneLayout

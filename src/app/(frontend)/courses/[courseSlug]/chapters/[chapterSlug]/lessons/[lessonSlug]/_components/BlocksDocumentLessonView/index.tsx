@@ -258,12 +258,15 @@ export function BlocksDocumentLessonView({
   const lessonContentGroups: WorksheetGroups =
     lessonContentBlocks.length > 0 ? [{ blocks: lessonContentBlocks, sectionIndex: null }] : []
 
+  // The grey gutter keeps the card off the screen edge on phones (at 4px the
+  // exercises looked cut off at the sides). A sideways phone drops the gutter
+  // and the card frame (landscape full screen).
   const worksheet = (
-    <div className="flex-1 overflow-auto max-w-full bg-muted py-section-sm px-1 sm:px-2 lg:px-6 print:bg-background print:overflow-visible print:p-0">
+    <div className="flex-1 overflow-auto max-w-full bg-muted py-section-sm px-3 lg:px-6 landscape-fullscreen:bg-card landscape-fullscreen:p-0 print:bg-background print:overflow-visible print:p-0">
       {/* data-cut-surface: the worksheet card students copy exercises from. */}
       <div
         data-cut-surface=""
-        className="mx-auto max-w-5xl rounded-xl border border-border bg-card shadow-elevation-1 overflow-hidden print:shadow-none print:border-0 print:rounded-none print:max-w-full"
+        className="mx-auto max-w-5xl rounded-xl border border-border bg-card shadow-elevation-1 overflow-hidden landscape-fullscreen:rounded-none landscape-fullscreen:border-0 landscape-fullscreen:shadow-none print:shadow-none print:border-0 print:rounded-none print:max-w-full"
       >
         <div
           className="px-3 py-5 font-serif sm:px-6 sm:py-section-md lg:px-9 max-w-full overflow-hidden"
@@ -329,6 +332,7 @@ export function BlocksDocumentLessonView({
       exerciseTitle={lessonTitle}
       backUrl={backUrl}
       menuPlacement="inline"
+      landscapeFullscreen
       chatTools={{
         formulaSheet,
         formulas,
