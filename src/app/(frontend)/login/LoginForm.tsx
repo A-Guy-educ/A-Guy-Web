@@ -98,6 +98,7 @@ export function LoginForm({
         <GoogleLoginButton
           returnTo={returnTo}
           className="w-full h-14 rounded-xl text-body-md font-semibold"
+          trackAsOnboarding
         />
 
         {whatsAppEnabled && (

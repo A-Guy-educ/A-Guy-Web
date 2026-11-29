@@ -6,8 +6,7 @@
  */
 import { Github, Linkedin, Mail } from 'lucide-react'
 
-import type { TeamMember } from '../team-content'
-import { TEAM_PAGE_COPY } from '../team-content'
+import type { TeamMember } from '../team_types'
 
 const LINK_CLASS =
   'flex h-9 w-9 items-center justify-center rounded-full border border-border bg-muted/40 text-muted-foreground transition-colors duration-normal hover:border-primary/40 hover:bg-primary/10 hover:text-primary-text'
@@ -17,7 +16,12 @@ export function hasTeamMemberLinks(member: TeamMember): boolean {
   return Boolean(linkedin || github || email)
 }
 
-export function TeamSocialLinks({ member }: { member: TeamMember }) {
+interface TeamSocialLinksProps {
+  member: TeamMember
+  emailLabel: string
+}
+
+export function TeamSocialLinks({ member, emailLabel }: TeamSocialLinksProps) {
   const { linkedin, github, email } = member.links
   if (!hasTeamMemberLinks(member)) return null
 
@@ -48,7 +52,7 @@ export function TeamSocialLinks({ member }: { member: TeamMember }) {
       {email ? (
         <a
           href={`mailto:${email}`}
-          aria-label={`${TEAM_PAGE_COPY.emailLabel} – ${member.name}`}
+          aria-label={`${emailLabel} – ${member.name}`}
           className={LINK_CLASS}
         >
           <Mail aria-hidden className="h-4 w-4" />

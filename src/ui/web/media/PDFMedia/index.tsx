@@ -5,13 +5,13 @@ import { cn } from '@/infra/utils/ui'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import type { Props as MediaProps } from '../types'
 import { trackPdfScroll } from './pdfScrollTracker'
-import { trackPdfPage } from './pdfViewerBridge'
+import { enableLandscapeFullscreen, trackPdfPage } from './pdfViewerBridge'
 
 /** Timeout (ms) to detect PDF iframe that never loads */
 const PDF_LOAD_TIMEOUT_MS = 30_000
 
 export const PDFMedia: React.FC<MediaProps> = (props) => {
-  const { resource, className, lessonId, courseId } = props
+  const { resource, className, lessonId, courseId, landscapeFullscreen = false } = props
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const loadedRef = useRef(false)
   const [hasError, setHasError] = useState(false)
@@ -84,8 +84,9 @@ export const PDFMedia: React.FC<MediaProps> = (props) => {
       // Feeds the lesson visit's "scrolled" flag; ActiveTimeProvider ignores
       // the event when no lesson visit is open (e.g. /ask).
       detachScrollTrackerRef.current = trackPdfScroll(iframe)
+      if (landscapeFullscreen) enableLandscapeFullscreen(iframe)
     }
-  }, [pdfFilename])
+  }, [pdfFilename, landscapeFullscreen])
 
   // Clean up the page tracker (and clear the chat's last-known page) when
   // the PDF unmounts, swaps to another file, or re-renders via retry.

@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.71.0 — 2026-11-29
+
+### Features
+- Team page photos and English version (#1672)
+- Full-screen lesson material on a sideways phone (#1670)
+- Show lesson formulas and solutions in chat tools, add them to mobile (#1667)
+
+### Bug Fixes
+- Keep headless bots and /login signups straight in the visitor funnel (#1671)
+
+### Maintenance
+- Bump the dev-dependencies group with 9 updates (#1644)
+- Fix broken internal doc links (#1500)
+- Refresh AI docs indexes (#1499)
+
 ## v0.70.0 — 2026-11-25
 
 ### Features
@@ -5296,6 +5311,17 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- chore: Release v0.71.0 ([#1673](https://github.com/A-Guy-educ/A-Guy-Web/pull/1673)) — @aguyshayb
+- feat: Team page photos and English version ([#1672](https://github.com/A-Guy-educ/A-Guy-Web/pull/1672)) — @aguyshayb
+- fix: Keep headless bots and /login signups straight in the visitor funnel ([#1671](https://github.com/A-Guy-educ/A-Guy-Web/pull/1671)) — @aguyshayb
+- feat: Full-screen lesson material on a sideways phone ([#1670](https://github.com/A-Guy-educ/A-Guy-Web/pull/1670)) — @aguyshayb
+- chore(docs): fix broken internal links ([#1500](https://github.com/A-Guy-educ/A-Guy-Web/pull/1500)) — @github-actions[bot]
+- chore(ai-docs): Refresh indexes ([#1499](https://github.com/A-Guy-educ/A-Guy-Web/pull/1499)) — @github-actions[bot]
+- chore(deps-dev): Bump the dev-dependencies group across 1 directory with 9 updates ([#1644](https://github.com/A-Guy-educ/A-Guy-Web/pull/1644)) — @dependabot[bot]
+- feat: Show lesson formulas and solutions in chat tools, add them to mobile ([#1667](https://github.com/A-Guy-educ/A-Guy-Web/pull/1667)) — @aguyshayb
+## [v0.70.0] - 2026-11-25
+
+- promote: dev -> main (v0.70.0) ([#1666](https://github.com/A-Guy-educ/A-Guy-Web/pull/1666)) — @aguyshayb
 - chore: Release v0.70.0 ([#1665](https://github.com/A-Guy-educ/A-Guy-Web/pull/1665)) — @aguyshayb
 - feat: Add WhatsApp login with one-time codes ([#1663](https://github.com/A-Guy-educ/A-Guy-Web/pull/1663)) — @aguyshayb
 - feat: New flow follows the system color, and widens on desktop ([#1662](https://github.com/A-Guy-educ/A-Guy-Web/pull/1662)) — @aguyshayb

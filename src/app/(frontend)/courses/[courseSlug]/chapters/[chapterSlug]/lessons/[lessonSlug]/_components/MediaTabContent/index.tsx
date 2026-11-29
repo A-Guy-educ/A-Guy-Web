@@ -48,6 +48,8 @@ interface MediaTabContentProps {
   headerSlot?: React.ReactNode
   chatLessonId?: string
   formulaSheet?: FormulaSheet | null
+  /** The lesson's own formulas text; the chat's formulas tool shows it when there is no sheet. */
+  formulas?: string | null
 }
 
 export function MediaTabContent({
@@ -59,6 +61,7 @@ export function MediaTabContent({
   headerSlot,
   chatLessonId,
   formulaSheet,
+  formulas,
 }: MediaTabContentProps) {
   const isDesktop = useMediaQuery('(min-width: 1024px)')
   // Notebook is for tablet/desktop only — too cramped on phones
@@ -180,17 +183,18 @@ export function MediaTabContent({
   const material = (
     <>
       <div className="flex-1 overflow-y-auto min-h-0">
+        {/* Sideways phone: no frame around the file — the page fills the screen. */}
         <div
-          className="w-full h-full p-card-padding-sm md:p-card-padding flex flex-col gap-content-gap"
+          className="w-full h-full p-card-padding-sm md:p-card-padding landscape-fullscreen:p-0 flex flex-col gap-content-gap"
           onTouchStart={onTouchStart}
           onTouchMove={onTouchMove}
           onTouchEnd={onTouchEnd}
         >
           {currentFile && (
             <div className="w-full flex-1 min-h-0">
-              <div className="border rounded-lg overflow-hidden bg-card shadow-card h-full flex flex-col">
+              <div className="border rounded-lg overflow-hidden bg-card shadow-card landscape-fullscreen:rounded-none landscape-fullscreen:border-0 landscape-fullscreen:shadow-none h-full flex flex-col">
                 {hasMultipleFiles && (
-                  <div className="flex items-center justify-center gap-content-gap-xs py-2 px-4 bg-muted/50 border-b border-border/50 text-body-sm text-muted-foreground shrink-0">
+                  <div className="flex items-center justify-center gap-content-gap-xs py-2 px-4 bg-muted/50 border-b border-border/50 text-body-sm text-muted-foreground shrink-0 landscape-fullscreen:hidden">
                     <span>
                       {currentFileIndex + 1} / {validFiles.length}
                     </span>
@@ -203,6 +207,7 @@ export function MediaTabContent({
                     htmlElement={null}
                     lessonId={lessonId}
                     courseId={courseSlug}
+                    landscapeFullscreen
                   />
                 </div>
               </div>
@@ -211,8 +216,10 @@ export function MediaTabContent({
         </div>
       </div>
 
+      {/* Kept on a sideways phone, only slimmer: swipes inside the PDF iframe
+          never reach this page, so it is the only way to the next file. */}
       {hasMultipleFiles && (
-        <div className="shrink-0 border-t border-border bg-card/80 backdrop-blur-xl px-6 py-3">
+        <div className="shrink-0 border-t border-border bg-card/80 backdrop-blur-xl px-6 py-3 landscape-fullscreen:py-1">
           <div className="max-w-3xl mx-auto flex items-center justify-between">
             <button
               onClick={handleFilePrev}
@@ -265,8 +272,10 @@ export function MediaTabContent({
       exerciseTitle={lessonTitle}
       backUrl={backUrl}
       menuPlacement="inline"
+      landscapeFullscreen
       chatTools={{
         formulaSheet,
+        formulas,
         sheetPreview:
           currentFile && sheetKind ? (
             <MediaSheetPreview
@@ -303,7 +312,9 @@ export function MediaTabContent({
             </>
           )}
           {!user && !isUserLoading && isTabletUp && (
-            <FloatingNotebook containerRef={primaryAreaRef} onCheck={handleNotebookCheck} />
+            <div className="contents landscape-fullscreen:hidden">
+              <FloatingNotebook containerRef={primaryAreaRef} onCheck={handleNotebookCheck} />
+            </div>
           )}
         </div>
       }
@@ -312,8 +323,6 @@ export function MediaTabContent({
           lessonId={chatLessonId ?? lessonId}
           translationNamespace="courses"
           showMathTools={true}
-          // Desktop opens the formula sheet from the chat tool rail.
-          formulaSheet={isDesktop ? undefined : formulaSheet}
         />
       }
     />

@@ -108,6 +108,34 @@ export function readPdfCurrentPage(iframe: HTMLIFrameElement): number | null {
   }
 }
 
+/** A phone held sideways — the `landscape-fullscreen` variant in globals.css uses the same query. */
+export const PHONE_LANDSCAPE_MEDIA =
+  '(orientation: landscape) and (max-height: 500px) and (pointer: coarse)'
+
+const LANDSCAPE_STYLE_ID = 'aguy-landscape-fullscreen'
+
+/**
+ * Drop the PDF.js toolbar while the phone is sideways, so the pages fill the
+ * screen the way a browser shows a PDF. The query runs against the iframe's
+ * own viewport, which is the whole screen once the lesson view drops its
+ * chrome. Safe to call again after the iframe reloads.
+ */
+export function enableLandscapeFullscreen(iframe: HTMLIFrameElement): void {
+  try {
+    const doc = iframe.contentDocument
+    if (!doc?.head || doc.getElementById(LANDSCAPE_STYLE_ID)) return
+    const style = doc.createElement('style')
+    style.id = LANDSCAPE_STYLE_ID
+    style.textContent = `@media ${PHONE_LANDSCAPE_MEDIA} {
+  .toolbar, #findbar, #secondaryToolbar, #sidebarContainer { display: none !important; }
+  #viewerContainer { inset: 0 !important; }
+}`
+    doc.head.appendChild(style)
+  } catch {
+    // Cross-origin viewer — keep its toolbar.
+  }
+}
+
 /** Read the PDF's page count from a PDF.js iframe. `null` until the document loads. */
 export function readPdfPageCount(iframe: HTMLIFrameElement): number | null {
   try {

@@ -5,6 +5,18 @@
 @import './newclass-tokens.css';
 @import './privatelesson-tokens.css';
 
+/* A phone held sideways, inside a lesson view that opts in
+   (`data-landscape-fullscreen` on ExerciseWorkspace): the chrome steps aside
+   so the material fills the screen. Same query as PHONE_LANDSCAPE_MEDIA in
+   src/ui/web/media/PDFMedia/pdfViewerBridge.ts. */
+@custom-variant landscape-fullscreen {
+  @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+    [data-landscape-fullscreen] & {
+      @slot;
+    }
+  }
+}
+
 @layer base {
   h1,
   h2,

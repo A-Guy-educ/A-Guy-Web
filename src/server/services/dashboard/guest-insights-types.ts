@@ -52,9 +52,9 @@ export interface GuestBotMetrics {
   /** Daily bot-hits counters (UA-detected; these never became guest sessions). */
   uaBotHitsLast30d: UaBotHits
   guestSessionsLast30d: number
-  /** Sessions whose client-side beacon fired — very likely human. */
+  /** Sessions the client beacons showed human (IS_HUMAN) — very likely human. */
   jsConfirmedLast30d: number
-  /** Sessions that never ran the beacon — possible bots, not certain. */
+  /** Sessions the beacons never showed human — possible bots, not certain. */
   unconfirmedLast30d: number
 }
 
