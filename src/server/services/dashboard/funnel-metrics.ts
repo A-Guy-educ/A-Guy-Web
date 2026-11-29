@@ -44,7 +44,7 @@ import {
   estimateExistingStudentSessions,
   excludeExistingStudents,
 } from './existing-student-visits'
-import { TRACKED_SESSION } from './guest-insights-pipelines'
+import { IS_HUMAN, TRACKED_SESSION } from './guest-insights-pipelines'
 import { DEVICE_GROUP, FUNNEL_DEVICE_KEYS } from './visitor-devices'
 import { SIGNUP_SOURCE_KEYS, type SignupSourceBreakdown } from './metrics-types'
 import {
@@ -111,7 +111,7 @@ export function buildVisitorFunnelPipeline(
       $group: {
         _id: groupBy,
         visitors: { $sum: 1 },
-        humans: countIf(exists('jsConfirmedAt')),
+        humans: countIf(IS_HUMAN),
         signupPromptShown: countIf(exists('onboarding.signupPromptShownAt')),
         googleClicked: countIf(exists('onboarding.googleClickedAt')),
         googleCancelled: countIf(unclaimedOutcome('cancelled')),

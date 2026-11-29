@@ -35,8 +35,13 @@ export const ENGAGED_DWELL_SECONDS = 60
 export interface VisitorFunnel {
   /** Guest sessions started in the period. */
   visitors: number
-  /** Of those, sessions whose browser beacon fired — very likely human. */
+  /**
+   * Of those, sessions the browser beacons showed human: JS ran, the browser
+   * isn't automated and, off a phone, someone used the page (from 2026-11-29;
+   * before that, JS alone).
+   */
   humans: number
+  /** Reached sign-in: the lesson / course / wizard prompt, or the /login page. */
   signupPromptShown: number
   googleClicked: number
   /** Backed out on Google's own screen (recorded from `googleOutcomesSince`). */

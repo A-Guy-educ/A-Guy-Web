@@ -39,5 +39,9 @@ export function trackOnboardingStep(step: OnboardingStep, trigger?: OnboardingTr
 }
 
 export function confirmGuestJs(): Promise<boolean> {
-  return postGuestSessionEvent({ event: 'js_confirmed' })
+  return postGuestSessionEvent({ event: 'js_confirmed', automated: navigator.webdriver === true })
+}
+
+export function reportGuestInteraction(): Promise<boolean> {
+  return postGuestSessionEvent({ event: 'interacted' })
 }
