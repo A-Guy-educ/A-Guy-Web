@@ -15,6 +15,7 @@ import { ObjectId, type Collection, type Document } from 'mongodb'
 
 import type { GuestDevice } from '@/infra/analytics/guest-device'
 import type { GuestLanding } from '@/infra/analytics/guest-landing'
+import type { GuestExperiments } from '@/infra/analytics/try-first-exercise'
 import { getContentDb } from '@/infra/db/content-db'
 import { logger } from '@/infra/utils/logger/logger'
 
@@ -45,6 +46,8 @@ export interface GuestSessionOptions {
   device?: GuestDevice | null
   /** Browser had an account before (known-student cookie): a returning student. */
   returningBrowser?: boolean
+  /** Split-test groups picked for this browser (see try-first-exercise.ts). */
+  experiments?: GuestExperiments | null
 }
 
 export function buildGuestSessionDoc(
@@ -73,6 +76,7 @@ export function buildGuestSessionDoc(
     ...(landing ?? {}),
     ...(options.device ? { device: options.device } : {}),
     ...(options.returningBrowser ? { returningBrowser: true } : {}),
+    ...(options.experiments ? { experiments: options.experiments } : {}),
   }
 }
 

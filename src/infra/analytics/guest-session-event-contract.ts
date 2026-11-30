@@ -16,6 +16,8 @@ export const ONBOARDING_STEPS = [
   'gradeSelected',
   'signupPromptShown',
   'googleClicked',
+  /** Try-first-exercise test: the guest checked an answer before signing in. */
+  'guestExerciseAnswered',
 ] as const
 
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number]

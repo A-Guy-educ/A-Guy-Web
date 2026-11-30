@@ -14,6 +14,8 @@ interface LessonAnalyticsProps {
   courseId: string
   lessonTitle: string
   contentType: LessonContentType
+  /** Try-first-exercise guest: no account, so the server-side writes (which would 401) are skipped. */
+  guestTrial?: boolean
 }
 
 export function LessonAnalytics({
@@ -21,6 +23,7 @@ export function LessonAnalytics({
   courseId,
   lessonTitle,
   contentType,
+  guestTrial = false,
 }: LessonAnalyticsProps) {
   const startTimeRef = useRef<number>(Date.now())
   const hasEmittedEndedRef = useRef<boolean>(false)
@@ -47,7 +50,7 @@ export function LessonAnalytics({
     // effect re-runs don't inflate the count. sessionStorage is per-tab,
     // so a genuine new tab still counts (which matches the intent).
     const openedKey = `lesson-open-tracked:${lessonId}`
-    if (typeof window !== 'undefined' && !window.sessionStorage.getItem(openedKey)) {
+    if (!guestTrial && typeof window !== 'undefined' && !window.sessionStorage.getItem(openedKey)) {
       try {
         window.sessionStorage.setItem(openedKey, '1')
       } catch {
@@ -99,7 +102,7 @@ export function LessonAnalytics({
       // Only fire if the session was long enough to be meaningful —
       // Strict Mode double mount/unmount usually completes in ms.
       // Fire-and-forget, keepalive so it survives fast navigation.
-      if (durationSeconds >= 1) {
+      if (durationSeconds >= 1 && !guestTrial) {
         void fetch('/api/stats/track-activity', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

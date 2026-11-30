@@ -11,12 +11,16 @@
  *
  *             Reset button calls clearProgress() before remounting ActiveChat
  *             so the fresh mount reads a cleared slate.
+ *
+ *             During a guest trial the position is kept in memory only
+ *             (see guestTrialMode).
  */
 
 'use client'
 
 import { useCallback, useRef, useState } from 'react'
 
+import { learningStorage } from '@/client/state/learningState/guestTrialMode'
 import { LESSON_CHAT_KEY_PREFIXES } from '@/client/state/learningState/learningStateKeys'
 import { queueLearningStateSync } from '@/client/state/learningState/learningStateSync'
 
@@ -123,7 +127,7 @@ function readOrInitStartedAt(lessonId: string): number {
   if (typeof window === 'undefined') return Date.now()
   const key = startedAtKey(lessonId)
   try {
-    const raw = window.localStorage.getItem(key)
+    const raw = learningStorage().getItem(key)
     if (raw) {
       const parsed = JSON.parse(raw) as SavedStartedAt
       if (
@@ -136,7 +140,7 @@ function readOrInitStartedAt(lessonId: string): number {
     }
     const now = Date.now()
     const payload: SavedStartedAt = { version: STARTED_AT_VERSION, startedAt: now }
-    window.localStorage.setItem(key, JSON.stringify(payload))
+    learningStorage().setItem(key, JSON.stringify(payload))
     queueSync(lessonId)
     return now
   } catch {
@@ -150,7 +154,7 @@ function readOrInitStartedAt(lessonId: string): number {
 function readStorage(lessonId: string): number | null {
   if (typeof window === 'undefined') return null
   try {
-    const raw = window.localStorage.getItem(storageKey(lessonId))
+    const raw = learningStorage().getItem(storageKey(lessonId))
     if (!raw) return null
     const parsed = JSON.parse(raw) as SavedProgress
     if (parsed.version !== STORAGE_VERSION) return null
@@ -169,7 +173,7 @@ function emptyCorrectState(): CorrectResponseState {
 function readCorrectState(lessonId: string): CorrectResponseState {
   if (typeof window === 'undefined') return emptyCorrectState()
   try {
-    const raw = window.localStorage.getItem(correctStateKey(lessonId))
+    const raw = learningStorage().getItem(correctStateKey(lessonId))
     if (!raw) return emptyCorrectState()
     const parsed = JSON.parse(raw) as SavedCorrectState
     if (parsed.version !== CORRECT_STATE_VERSION) return emptyCorrectState()
@@ -213,7 +217,7 @@ export function useLessonChatProgress(lessonId: string): LessonChatProgress {
       if (typeof window === 'undefined') return
       try {
         const payload: SavedProgress = { version: STORAGE_VERSION, stepCursor }
-        window.localStorage.setItem(storageKey(lessonId), JSON.stringify(payload))
+        learningStorage().setItem(storageKey(lessonId), JSON.stringify(payload))
         queueSync(lessonId)
       } catch {
         // Private browsing / quota-exceeded — persistence is best-effort.
@@ -232,7 +236,7 @@ export function useLessonChatProgress(lessonId: string): LessonChatProgress {
           completed,
           updatedAt: Date.now(),
         }
-        window.localStorage.setItem(lessonPercentKey(lessonId), JSON.stringify(payload))
+        learningStorage().setItem(lessonPercentKey(lessonId), JSON.stringify(payload))
         queueSync(lessonId)
       } catch {
         // Private browsing / quota-exceeded — persistence is best-effort.
@@ -254,7 +258,7 @@ export function useLessonChatProgress(lessonId: string): LessonChatProgress {
       if (typeof window === 'undefined') return
       try {
         const payload: SavedCorrectState = { version: CORRECT_STATE_VERSION, state: next }
-        window.localStorage.setItem(correctStateKey(lessonId), JSON.stringify(payload))
+        learningStorage().setItem(correctStateKey(lessonId), JSON.stringify(payload))
         queueSync(lessonId)
       } catch {
         // See saveStepCursor.
@@ -271,10 +275,10 @@ export function useLessonChatProgress(lessonId: string): LessonChatProgress {
     startedAtRef.current = 0
     if (typeof window === 'undefined') return
     try {
-      window.localStorage.removeItem(storageKey(lessonId))
-      window.localStorage.removeItem(correctStateKey(lessonId))
-      window.localStorage.removeItem(startedAtKey(lessonId))
-      window.localStorage.removeItem(lessonPercentKey(lessonId))
+      learningStorage().removeItem(storageKey(lessonId))
+      learningStorage().removeItem(correctStateKey(lessonId))
+      learningStorage().removeItem(startedAtKey(lessonId))
+      learningStorage().removeItem(lessonPercentKey(lessonId))
       queueSync(lessonId)
     } catch {
       // See saveStepCursor.

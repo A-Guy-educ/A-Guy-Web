@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.72.0 — 2026-11-30
+
+### Features
+- Free-type the dynamic equation (#1675)
+- Add algebra technique block (#1676)
+- Let guests try the first exercise before signing in (#1677)
+
+### Bug Fixes
+- Guest trial chat view — no review offer before sign-in, open at exercise 2 after (#1688)
+- Move mobile chat-tool back button below the lesson menu (#1689)
+
 ## v0.71.0 — 2026-11-29
 
 ### Features
@@ -5311,6 +5322,15 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- chore: Release v0.72.0 ([#1690](https://github.com/A-Guy-educ/A-Guy-Web/pull/1690)) — @aguyshayb
+- fix: Move mobile chat-tool back button below the lesson menu ([#1689](https://github.com/A-Guy-educ/A-Guy-Web/pull/1689)) — @aguyshayb
+- fix(onboarding): Guest trial chat view — no review offer before sign-in, open at exercise 2 after ([#1688](https://github.com/A-Guy-educ/A-Guy-Web/pull/1688)) — @aguyshayb
+- feat(onboarding): Let guests try the first exercise before signing in ([#1677](https://github.com/A-Guy-educ/A-Guy-Web/pull/1677)) — @aguyshayb
+- feat(exercises): Add algebra technique block ([#1676](https://github.com/A-Guy-educ/A-Guy-Web/pull/1676)) — @aguyshayb
+- feat(exercises): Free-type the dynamic equation ([#1675](https://github.com/A-Guy-educ/A-Guy-Web/pull/1675)) — @aguyshayb
+## [v0.71.0] - 2026-11-29
+
+- promote: dev -> main (v0.71.0) ([#1674](https://github.com/A-Guy-educ/A-Guy-Web/pull/1674)) — @aguyshayb
 - chore: Release v0.71.0 ([#1673](https://github.com/A-Guy-educ/A-Guy-Web/pull/1673)) — @aguyshayb
 - feat: Team page photos and English version ([#1672](https://github.com/A-Guy-educ/A-Guy-Web/pull/1672)) — @aguyshayb
 - fix: Keep headless bots and /login signups straight in the visitor funnel ([#1671](https://github.com/A-Guy-educ/A-Guy-Web/pull/1671)) — @aguyshayb

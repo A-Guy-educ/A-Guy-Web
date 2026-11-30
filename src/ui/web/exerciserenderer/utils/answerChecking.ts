@@ -11,7 +11,14 @@ import type {
   UserAnswer,
   CheckResult,
 } from '../types'
+import {
+  isGuestTrialMode,
+  recordGuestAnswerChecked,
+} from '@/client/state/learningState/guestTrialMode'
+import { localMatch } from '@/lib/answer-validation/local-match'
+
 import type { QuestionAttemptContext } from './questionAttemptReporter'
+import { isAlgebraSolved, readAlgebraSteps } from './algebraAnswer'
 import { isEquationSolved } from './equationAnswer'
 import { validateTableAnswers } from './tableValidation'
 
@@ -77,6 +84,7 @@ export async function checkQuestionAnswer(
         return { isCorrect: false, message: messages.enterAnAnswer }
       }
 
+      if (isGuestTrialMode()) return gradeGuestFreeResponse(question, userValue)
       return validateFreeResponseOnServer(question, userValue, messages, attemptContext)
     }
 
@@ -112,6 +120,16 @@ export async function checkQuestionAnswer(
       }
       return { isCorrect: isEquationSolved(question, answer) }
     }
+
+    case 'question_algebra': {
+      if (answer.type !== 'algebra') {
+        return { isCorrect: false, message: messages.invalidAnswerType }
+      }
+      if (readAlgebraSteps(answer).length === 0) {
+        return { isCorrect: false, message: messages.selectAnAnswer }
+      }
+      return { isCorrect: isAlgebraSolved(question, answer) }
+    }
   }
 }
 
@@ -122,6 +140,7 @@ export function isAutoGradedAnswer(question: QuestionBlock, answer: UserAnswer):
   if (question.type === 'question_equation') {
     return answer.type === 'equation' && isEquationSolved(question, answer)
   }
+  if (question.type === 'question_algebra') return isAlgebraSolved(question, answer)
   return (
     question.type === 'question_select' && answer.type === 'true_false' && answer.value !== null
   )
@@ -212,6 +231,21 @@ export async function validateFreeResponseOnServer(
 }
 
 /**
+ * Free-response check for a guest trial: validate-answer needs sign-in, so the
+ * answer is matched in the browser against the accepted answers only — no AI
+ * fallback, so a correct answer written differently may be marked wrong.
+ * Records the guest funnel's first checked answer (validate-answer isn't
+ * there to record it).
+ */
+export function gradeGuestFreeResponse(
+  question: QuestionFreeResponseBlock,
+  studentAnswer: string,
+): CheckResult {
+  recordGuestAnswerChecked()
+  return { isCorrect: localMatch(studentAnswer, question.answer.acceptedAnswers).matched }
+}
+
+/**
  * Check SVG hotspot answer (standalone — not part of QuestionBlock flow)
  */
 export function checkSvgAnswer(
@@ -264,5 +298,7 @@ export function getInitialAnswer(question: QuestionBlock): UserAnswer {
       return { type: 'matching', connections: [] }
     case 'question_equation':
       return { type: 'equation', completedSteps: 0 }
+    case 'question_algebra':
+      return { type: 'algebra', steps: [] }
   }
 }

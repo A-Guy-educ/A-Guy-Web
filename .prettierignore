@@ -38,3 +38,7 @@ src/app/(payload)/admin/importMap.js
 docs/ai/indexes/*.json
 public/sitemap*.xml
 mixpanelstuff/**
+
+# Copied verbatim from A-Guy-Admin (src/infra/math/equation) and kept identical
+# until it moves to A-Guy-Shared. Admin's Prettier formats a union differently.
+src/infra/math/equation/**

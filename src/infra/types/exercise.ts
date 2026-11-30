@@ -11,6 +11,7 @@
 
 import type { AxisSpecV1 } from '@/infra/contracts/graphics/axis.v1'
 import type { GeometrySpecV1 } from '@/infra/contracts/graphics/geometry.v1'
+import type { AlgebraTechnique } from '@/infra/math/algebra/algebra_types'
 
 // ---------------------------------
 // Inline Rich Text (used inside question blocks - NO id)
@@ -249,7 +250,7 @@ export interface EquationStep {
   result: EquationSides // The equation after the correct option
 }
 
-/** Integer coefficients of `a·x + b = c·x + d`. */
+/** Legacy dynamic input: integer coefficients of `a·x + b = c·x + d`. */
 export interface LinearEquation {
   a: number
   b: number
@@ -259,8 +260,10 @@ export interface LinearEquation {
 
 /**
  * `steps` (default): the author writes every step's options and result.
- * `dynamic`: options are generated from `linear` after every choice until x is
- * isolated; `equation` mirrors `linear` and `steps` is unused.
+ * `dynamic`: the author types the equation (`source`, LaTeX or plain text);
+ * options are generated after every choice until x is isolated. `equation`
+ * mirrors `source` and `steps` is unused. Older dynamic blocks have `linear`
+ * instead of `source`.
  */
 export type EquationMode = 'steps' | 'dynamic'
 
@@ -271,7 +274,29 @@ export interface QuestionEquationBlock {
   mode?: EquationMode
   equation: EquationSides
   steps: EquationStep[]
+  source?: string
   linear?: LinearEquation
+  hint?: InlineRichText
+  solution?: InlineRichText
+  fullSolution?: InlineRichText
+  /** See `QuestionSelectTrueFalseBlock.showNotebook`. */
+  showNotebook?: boolean
+}
+
+// ---------------------------------
+// Question Algebra Block
+// ---------------------------------
+/**
+ * Practice one algebraic technique on a typed expression (`source`, LaTeX or
+ * plain text): open brackets, take out a common factor, or reduce a fraction.
+ * The student picks each next line among a correct one and typical mistakes.
+ */
+export interface QuestionAlgebraBlock {
+  id: string
+  type: 'question_algebra'
+  prompt: InlineRichText
+  technique: AlgebraTechnique
+  source: string
   hint?: InlineRichText
   solution?: InlineRichText
   fullSolution?: InlineRichText

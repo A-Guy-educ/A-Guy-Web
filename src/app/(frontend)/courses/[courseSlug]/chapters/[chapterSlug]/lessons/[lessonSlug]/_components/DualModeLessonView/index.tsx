@@ -59,6 +59,12 @@ interface DualModeLessonViewProps {
   /** Renderer modes enabled by the admin for this lesson. Defaults to all four. */
   visibleRenderers?: LessonMode[]
   initialExerciseIndex?: number
+  /**
+   * Exercise index from a `?block=N` link, as opposed to the Start/Continue
+   * button. The chat view opens straight on it (the pager already opens at
+   * `initialExerciseIndex`).
+   */
+  linkedExerciseIndex?: number | null
   initialMode?: LessonMode
   nextLesson?: { title?: string | null; slug?: string | null } | null
   /**
@@ -133,6 +139,7 @@ export function DualModeLessonView(props: DualModeLessonViewProps) {
     lessonFormulas,
     visibleRenderers,
     initialExerciseIndex,
+    linkedExerciseIndex = null,
     initialMode,
     nextLesson,
     nextSameTypeLesson,
@@ -233,6 +240,7 @@ export function DualModeLessonView(props: DualModeLessonViewProps) {
           lessonLearningIndex={lessonLearningIndex}
           nextSameTypeLesson={nextSameTypeLesson}
           lessonContentBlocks={lessonContentBlocks}
+          linkedExerciseIndex={linkedExerciseIndex}
         />
       )
     }

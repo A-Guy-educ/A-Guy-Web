@@ -4,7 +4,7 @@ import { useCurrentUser } from '@/client/hooks/useCurrentUser'
 import { useMediaQuery } from '@/client/hooks/useMediaQuery'
 import { useRouterWithLoading } from '@/infra/loading/hooks/useRouterWithLoading'
 import { useParams } from 'next/navigation'
-import { clampToLearningExerciseGate, getUserTierSlug } from '@/lib/tiers'
+import { GUEST_VIEWER, clampToLearningExerciseGate, getUserTierSlug } from '@/lib/tiers'
 import type { Exercise, Media } from '@/infra/types/content'
 import type { ContentBlock } from '@/infra/types/exercise'
 import { getExerciseBlockGroups } from '@/lib/exercises/getExerciseBlocks'
@@ -18,10 +18,11 @@ import {
 } from '@/ui/web/exerciserenderer/utils/exerciseStateStorage'
 import { reportQuestionAttempt } from '@/ui/web/exerciserenderer/utils/questionAttemptReporter'
 import { logger } from '@/infra/utils/logger'
+import { useGuestTrial } from '@/ui/web/guest-trial/GuestTrialContext'
+import { GuestTrialLockCard } from '@/ui/web/guest-trial/GuestTrialLockCard'
 import { useLocale, useTranslations } from '@/ui/web/providers/I18n'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ChatInputPanel } from './ChatInputPanel'
-import { useChatViewQuota } from './ChatInputQuota'
+import { ChatInputDock } from './ChatInputPanel'
 import { ChatLessonProgress } from './ChatLessonProgress'
 import { GivenDataFloating } from './GivenDataFloating'
 import { ContinueButton } from './bubbles/ContinueButton'
@@ -104,7 +105,8 @@ function isHelpQuestionBlock(block: { type: string }): boolean {
     block.type === 'question_table' ||
     block.type === 'question_proof' ||
     block.type === 'question_matching' ||
-    block.type === 'question_equation'
+    block.type === 'question_equation' ||
+    block.type === 'question_algebra'
   )
 }
 
@@ -162,15 +164,29 @@ interface ChatLessonRunnerViewProps {
   } | null
   /** The lesson's own content blocks (`lesson.content`), rendered above the welcome bubble. */
   lessonContentBlocks?: ContentBlock[]
+  /**
+   * Exercise index from the page's `?block=N` link (e.g. back from sign-in
+   * after a guest trial). The chat opens straight on that exercise, past the
+   * welcome. Null opens as usual.
+   */
+  linkedExerciseIndex?: number | null
 }
 
 export function ChatLessonRunnerView(props: ChatLessonRunnerViewProps) {
   // Reset action (now in the LessonMenu dropdown) remounts ActiveChat so
   // all internal state (entries, walker, chat channel) starts fresh —
   // the same guarantee the previous hasStarted-toggling flow gave us,
-  // minus the extra start card.
+  // minus the extra start card. A reset also drops the `?block=` link, so
+  // starting over really starts at the welcome.
   const [resetKey, setResetKey] = useState(0)
-  return <ActiveChat key={resetKey} {...props} onExit={() => setResetKey((k) => k + 1)} />
+  return (
+    <ActiveChat
+      key={resetKey}
+      {...props}
+      linkedExerciseIndex={resetKey === 0 ? props.linkedExerciseIndex : null}
+      onExit={() => setResetKey((k) => k + 1)}
+    />
+  )
 }
 
 interface ActiveChatProps extends ChatLessonRunnerViewProps {
@@ -187,6 +203,7 @@ function ActiveChat({
   lessonLearningIndex = null,
   nextSameTypeLesson = null,
   lessonContentBlocks = [],
+  linkedExerciseIndex = null,
 }: ActiveChatProps) {
   const t = useTranslations('courses')
   const locale = useLocale()
@@ -198,14 +215,21 @@ function ActiveChat({
   // Clamp the walker's exercise list to the student's tier gate (longest
   // prefix passing `canAccessLearningExercise`). When the clamp cuts something
   // off the walker's terminator becomes a `tier-lock` entry (see useExerciseWalker).
+  // A guest trial clamps to exercise 1 and ends on a sign-in card; it also
+  // gets no AI tutor (corrections, AI hints, notebook checks, typed questions),
+  // which needs an account.
   const { user } = useCurrentUser()
-  const tierUser = useMemo(
-    () => ({ currentTier: getUserTierSlug(user as { currentTier?: string | null } | null) }),
-    [user],
+  const guestTrial = useGuestTrial()
+  const gateUser = useMemo(
+    () =>
+      guestTrial
+        ? GUEST_VIEWER
+        : { currentTier: getUserTierSlug(user as { currentTier?: string | null } | null) },
+    [guestTrial, user],
   )
   const cappedExercises = useMemo(
-    () => clampToLearningExerciseGate(tierUser, lessonLearningIndex, exercises),
-    [exercises, lessonLearningIndex, tierUser],
+    () => clampToLearningExerciseGate(gateUser, lessonLearningIndex, exercises),
+    [exercises, lessonLearningIndex, gateUser],
   )
 
   const [entries, setEntries] = useState<StreamEntry[]>([])
@@ -264,7 +288,9 @@ function ActiveChat({
     append,
     isHebrew,
     initialStepCursor,
+    linkedExerciseIndex,
     totalExercisesBeforeTierCap: exercises.length,
+    offerReview: !guestTrial,
   })
   const currentStep = walker.currentStep
   const currentExercise = currentStep?.exercise ?? null
@@ -315,7 +341,6 @@ function ActiveChat({
     authRequiredMessage: t('chatViewAuthRequired'),
     quotaExceededMessage: t('chatViewQuotaExceeded'),
   })
-  const quota = useChatViewQuota(chat.isSending, chat.isQuotaExhausted)
 
   // Cancel any pending auto-advance timer whenever the student navigates or
   // resets — otherwise a leftover timer would fire after unmount.
@@ -409,7 +434,7 @@ function ActiveChat({
         // step; firing it for a past section would mis-attribute the
         // explanation. Only kick off the AI explain pass for the active
         // section.
-        if (isCurrent) {
+        if (isCurrent && !guestTrial) {
           // The i18n provider does literal key lookup only — placeholder
           // substitution is done at the call site with `.replace()`, same
           // pattern as `couponApplied` elsewhere in the app. Fall back to
@@ -432,6 +457,7 @@ function ActiveChat({
       chat,
       correctionPrompt,
       getCorrectResponseState,
+      guestTrial,
       insertAfter,
       recordCorrectReaction,
       t,
@@ -490,7 +516,7 @@ function ActiveChat({
       const stepKey = walker.currentStepKey
       const step = walker.currentStep
       if (!stepKey || !step) {
-        chat.requestCorrection(action === 'hint' ? hintPrompt : explainPrompt)
+        if (!guestTrial) chat.requestCorrection(action === 'hint' ? hintPrompt : explainPrompt)
         return
       }
 
@@ -535,9 +561,11 @@ function ActiveChat({
           kind: 'chat-assistant',
           text: formatAuthoredChatContent(fieldContent),
         })
-        updateStage('field-shown')
+        // A guest trial has no AI follow-up, so the chip is used up.
+        updateStage(guestTrial ? 'ai-asked' : 'field-shown')
         return
       }
+      if (guestTrial) return
 
       if (stage === 'field-shown' && fieldContent) {
         const template = action === 'hint' ? hintFollowUpTemplate : explainFollowUpTemplate
@@ -557,6 +585,7 @@ function ActiveChat({
       chat,
       explainFollowUpTemplate,
       explainPrompt,
+      guestTrial,
       hintFollowUpTemplate,
       hintPrompt,
       lessonId,
@@ -566,8 +595,13 @@ function ActiveChat({
   )
 
   const activeStepHelp = walker.currentStepKey ? sectionHelp[walker.currentStepKey] : undefined
-  const activeHintDisabled = activeStepHelp?.hintStage === 'ai-asked'
-  const activeExplainDisabled = activeStepHelp?.explainStage === 'ai-asked'
+  // A guest trial only has the authored hint / explanation; without one the chip stays off.
+  const activeStepBlocks = walker.currentStep?.group.blocks ?? []
+  const lacksGuestHelp = (action: 'hint' | 'explain') =>
+    guestTrial !== null && !collectSectionHelpContent(activeStepBlocks, action)
+  const activeHintDisabled = activeStepHelp?.hintStage === 'ai-asked' || lacksGuestHelp('hint')
+  const activeExplainDisabled =
+    activeStepHelp?.explainStage === 'ai-asked' || lacksGuestHelp('explain')
 
   // Task-5 review-offer buttons. Both go through the walker so the mode
   // transition + emission stays in one place.
@@ -731,7 +765,11 @@ function ActiveChat({
   // on a single teacher message + Continue, matching the "message, press
   // continue, first exercise" flow Shay specced. Reset flows re-mount the
   // runner via `onExit`, so this state naturally returns to `false`.
-  const [hasAcknowledgedWelcome, setHasAcknowledgedWelcome] = useState(false)
+  // A `?block=` link (e.g. back from sign-in after a guest trial) skips the
+  // welcome so the student lands on the linked exercise and carries on.
+  const [hasAcknowledgedWelcome, setHasAcknowledgedWelcome] = useState(
+    () => linkedExerciseIndex !== null && linkedExerciseIndex < cappedExercises.length,
+  )
   const acknowledgeWelcome = useCallback(() => setHasAcknowledgedWelcome(true), [])
 
   useEffect(() => {
@@ -768,6 +806,7 @@ function ActiveChat({
   const { requestWithMedia } = chat
   const chatErrorText = t('chatViewChatError')
   useEffect(() => {
+    if (guestTrial) return
     const handler = async (e: Event) => {
       // `ask-action` is a bare CustomEvent on `window`; anything on the page
       // could dispatch a plain Event with no `.detail`. Guard before use.
@@ -792,7 +831,7 @@ function ActiveChat({
     }
     window.addEventListener('ask-action', handler)
     return () => window.removeEventListener('ask-action', handler)
-  }, [requestWithMedia, append, chatErrorText])
+  }, [guestTrial, requestWithMedia, append, chatErrorText])
 
   const handleReset = useCallback(() => {
     cancelPendingAdvance()
@@ -882,7 +921,7 @@ function ActiveChat({
                 tts={tts}
                 onOutcome={handleOutcome}
                 onQuickAction={handleQuickAction}
-                onHintRequest={chat.isQuotaExhausted ? undefined : handleHintRequest}
+                onHintRequest={chat.isQuotaExhausted || guestTrial ? undefined : handleHintRequest}
                 retryHintLabel={retryHintLabel}
                 quickActionLabels={quickActionLabels}
                 quickActionsDisabled={chat.isSending}
@@ -926,14 +965,15 @@ function ActiveChat({
         </div>
       </main>
 
-      <ChatInputPanel
-        disabled={quota?.exhausted}
-        quota={quota}
-        isSending={chat.isSending}
-        placeholder={t('chatViewInputPlaceholder')}
-        sendLabel={t('chatViewSendLabel')}
-        onSubmit={chat.send}
-      />
+      {!guestTrial && (
+        <ChatInputDock
+          isSending={chat.isSending}
+          isQuotaExhausted={chat.isQuotaExhausted}
+          placeholder={t('chatViewInputPlaceholder')}
+          sendLabel={t('chatViewSendLabel')}
+          onSubmit={chat.send}
+        />
+      )}
 
       <ChatLessonProgress
         stepIndex={walker.stepCursor}
@@ -1060,6 +1100,7 @@ function StreamEntryView({
 }: StreamEntryViewProps) {
   // Given-data sketches (geometry / axis) stack below their text on mobile.
   const isMobile = useMediaQuery(MOBILE_QUERY)
+  const guestTrial = useGuestTrial()
   switch (entry.kind) {
     case 'exercise-intro': {
       const label = entry.title
@@ -1166,7 +1207,7 @@ function StreamEntryView({
         />
       )
     case 'tier-lock':
-      return <TierLockBubble />
+      return guestTrial ? <GuestTrialLockCard /> : <TierLockBubble />
     case 'skipped-marker':
       return <SkippedMarker />
     case 'quota-exhausted': {

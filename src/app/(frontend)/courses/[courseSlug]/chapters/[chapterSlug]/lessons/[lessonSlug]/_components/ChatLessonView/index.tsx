@@ -26,6 +26,7 @@ import {
   useLessonMenuConfig,
   type LessonMenuConfig,
 } from '@/ui/web/lesson-menu'
+import { useGuestTrial } from '@/ui/web/guest-trial/GuestTrialContext'
 import { useTranslations } from '@/ui/web/providers/I18n'
 import { CHAT_LESSON_RESET_EVENT, ChatLessonRunnerView } from './ChatLessonRunnerView'
 import { useBrowserTTS } from './useBrowserTTS'
@@ -58,6 +59,8 @@ interface ChatLessonViewProps {
   } | null
   /** The lesson's own content blocks (`lesson.content`), shown above the welcome message. */
   lessonContentBlocks?: ContentBlock[]
+  /** Exercise index from a `?block=N` link; the chat opens straight on it. */
+  linkedExerciseIndex?: number | null
 }
 
 export function ChatLessonView({
@@ -71,12 +74,15 @@ export function ChatLessonView({
   lessonLearningIndex = null,
   nextSameTypeLesson = null,
   lessonContentBlocks,
+  linkedExerciseIndex = null,
 }: ChatLessonViewProps) {
   const t = useTranslations('courses')
   // TTS lives here so its mute state can be piped to the workspace's
   // LessonMenu via a nested LessonMenuProvider, while the runner below
-  // uses the same instance for narration + cleanup on reset.
-  const tts = useBrowserTTS()
+  // uses the same instance for narration + cleanup on reset. Off for a
+  // guest trial: the voice endpoint needs sign-in.
+  const guestTrial = useGuestTrial()
+  const tts = useBrowserTTS(!guestTrial)
   const outerMenuConfig = useLessonMenuConfig()
 
   const menuConfig: LessonMenuConfig | null = useMemo(() => {
@@ -125,6 +131,7 @@ export function ChatLessonView({
             lessonLearningIndex={lessonLearningIndex}
             nextSameTypeLesson={nextSameTypeLesson}
             lessonContentBlocks={lessonContentBlocks}
+            linkedExerciseIndex={linkedExerciseIndex}
           />
         </div>
       }

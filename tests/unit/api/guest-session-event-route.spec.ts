@@ -96,6 +96,15 @@ describe('POST /api/guest-session/event', () => {
     expect(mockRecordGuestSessionEvent).toHaveBeenLastCalledWith(COOKIE_ID, { event: 'interacted' })
   })
 
+  it('accepts the try-first-exercise answered step', async () => {
+    const res = await post({ event: 'onboarding', step: 'guestExerciseAnswered' }, COOKIE_ID)
+    expect(res).toEqual({ status: 200, body: { recorded: true } })
+    expect(mockRecordGuestSessionEvent).toHaveBeenCalledWith(COOKIE_ID, {
+      event: 'onboarding',
+      step: 'guestExerciseAnswered',
+    })
+  })
+
   it('reports recorded=false for an unknown session so the client can retry', async () => {
     mockRecordGuestSessionEvent.mockResolvedValue(false)
     const res = await post({ event: 'js_confirmed' }, COOKIE_ID)

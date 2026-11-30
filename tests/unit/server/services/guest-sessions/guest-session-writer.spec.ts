@@ -16,6 +16,14 @@ describe('buildGuestSessionDoc', () => {
     expect(buildGuestSessionDoc('s1', null, { returningBrowser: true }).returningBrowser).toBe(true)
     expect(buildGuestSessionDoc('s1', null)).not.toHaveProperty('returningBrowser')
   })
+
+  it('stores the split-test group picked for the browser', () => {
+    const experiments = { tryFirstExercise: 'try' } as const
+    expect(buildGuestSessionDoc('s1', null, { experiments }).experiments).toEqual(experiments)
+    expect(buildGuestSessionDoc('s1', null, { experiments: null })).not.toHaveProperty(
+      'experiments',
+    )
+  })
 })
 
 describe('buildGoogleOutcomeUpdate', () => {

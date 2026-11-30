@@ -24,6 +24,7 @@ import type {
   QuestionProofBlock,
   QuestionMatchingBlock,
   QuestionEquationBlock,
+  QuestionAlgebraBlock,
   SvgBlock,
   MediaBlock,
   UserAnswer,
@@ -52,6 +53,7 @@ import { TableQuestion } from '../questions/TableQuestion'
 import { ProofQuestion } from '../questions/ProofQuestion'
 import { MatchingQuestion } from '../questions/MatchingQuestion'
 import { EquationQuestion } from '../questions/EquationQuestion'
+import { AlgebraQuestion } from '../questions/AlgebraQuestion'
 import { QuestionCard } from '../components/QuestionCard'
 import { HelpSystem } from '../components/HelpSystem'
 import { useHelpSystem } from '../hooks/useHelpSystem'
@@ -66,6 +68,7 @@ import {
 import { readExerciseState, writeExerciseState } from '../utils/exerciseStateStorage'
 import { isClientGradedSubmission, reportQuestionAttempt } from '../utils/questionAttemptReporter'
 import { formatEquationAnswer } from '../utils/equationAnswer'
+import { formatAlgebraAnswer } from '../utils/algebraAnswer'
 import { MediaMapProvider } from '../context/MediaMapContext'
 import { VideoPlayer } from '../components/VideoPlayer'
 import { getMediaUrl } from '@/infra/utils/getMediaUrl'
@@ -95,6 +98,9 @@ function formatStudentAnswer(question: QuestionBlock, answer: UserAnswer): strin
   }
   if (answer.type === 'equation' && question.type === 'question_equation') {
     return formatEquationAnswer(question, answer)
+  }
+  if (answer.type === 'algebra' && question.type === 'question_algebra') {
+    return formatAlgebraAnswer(question, answer)
   }
   return ''
 }
@@ -176,7 +182,8 @@ export function ExerciseRenderer({
           block.type === 'question_table' ||
           block.type === 'question_proof' ||
           block.type === 'question_matching' ||
-          block.type === 'question_equation',
+          block.type === 'question_equation' ||
+          block.type === 'question_algebra',
       ) as QuestionBlock[],
     [flatBlocks],
   )
@@ -314,7 +321,7 @@ export function ExerciseRenderer({
       return
     }
 
-    // True/false questions and solved equations are checked immediately
+    // True/false questions and solved equation / algebra blocks are checked immediately
     const question = questionBlocks.find((q) => q.id === questionId)
     if (question && isAutoGradedAnswer(question, answer)) {
       const result = await checkQuestionAnswer(question, answer, errorMessages, attemptContext)
@@ -729,7 +736,8 @@ export function ExerciseRenderer({
       block.type === 'question_table' ||
       block.type === 'question_proof' ||
       block.type === 'question_matching' ||
-      block.type === 'question_equation'
+      block.type === 'question_equation' ||
+      block.type === 'question_algebra'
         ? questionIndex + 1
         : questionIndex
 
@@ -748,10 +756,10 @@ export function ExerciseRenderer({
     const checked = hasChecked[question.id] || false
     const disabled = checked && checkResult?.isCorrect
 
-    // True/False, single-select MCQ, Table and Equation questions don't use the
-    // generic check button — TF + single-select MCQ auto-check on click and a
-    // solved equation auto-checks on its last step (see handleAnswerChange +
-    // handleAutoCheckMcq). In batch check mode the
+    // True/False, single-select MCQ, Table, Equation and Algebra questions don't
+    // use the generic check button — TF + single-select MCQ auto-check on click
+    // and a solved equation or algebra block auto-checks on its last step (see
+    // handleAnswerChange + handleAutoCheckMcq). In batch check mode the
     // per-question check button is always hidden — grading happens through
     // the single "Check all" button instead.
     const isSingleSelectMcq =
@@ -765,7 +773,8 @@ export function ExerciseRenderer({
       !isSingleSelectMcq &&
       question.type !== 'question_table' &&
       question.type !== 'question_proof' &&
-      question.type !== 'question_equation'
+      question.type !== 'question_equation' &&
+      question.type !== 'question_algebra'
 
     // Help system for this question (always shown — AI fallback when no backend content).
     // In batch check mode the help system is hidden: the student should
@@ -922,6 +931,20 @@ export function ExerciseRenderer({
                 : () => reportQuestionAttempt(attemptContext, question.id, 'wrong')
             }
             // Outside batch mode "start over" clears the verdict, so it stays available.
+            disabled={batchCheckMode && !!disabled}
+            t={t}
+          />
+        )}
+        {question.type === 'question_algebra' && (
+          <AlgebraQuestion
+            question={question as QuestionAlgebraBlock}
+            answer={answer}
+            onChange={(ans) => handleAnswerChange(question.id, ans)}
+            onWrongChoice={
+              batchCheckMode
+                ? undefined
+                : () => reportQuestionAttempt(attemptContext, question.id, 'wrong')
+            }
             disabled={batchCheckMode && !!disabled}
             t={t}
           />

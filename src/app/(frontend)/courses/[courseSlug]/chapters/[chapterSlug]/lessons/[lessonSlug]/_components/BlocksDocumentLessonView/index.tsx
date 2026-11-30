@@ -31,7 +31,9 @@ import { ExerciseWorkspace } from '@/app/(frontend)/courses/[courseSlug]/chapter
 import { getExerciseBlockGroups } from '@/lib/exercises/getExerciseBlocks'
 import { computeQuestionLabels } from '@/lib/exercises/computeSectionLabels'
 import { useCurrentUser } from '@/client/hooks/useCurrentUser'
-import { clampToLearningExerciseGate, getUserTierSlug } from '@/lib/tiers'
+import { GUEST_VIEWER, clampToLearningExerciseGate, getUserTierSlug } from '@/lib/tiers'
+import { useGuestTrial } from '@/ui/web/guest-trial/GuestTrialContext'
+import { GuestTrialLockCard } from '@/ui/web/guest-trial/GuestTrialLockCard'
 import { LessonNotebookPane } from '@/ui/web/notebook/LessonNotebookPane'
 import { CUT_BLOCK_ATTR, CopyBlockButton } from '@/ui/web/notebook/RegionCut/CopyBlockButton'
 import { useMediaQuery } from '@/client/hooks/useMediaQuery'
@@ -66,8 +68,8 @@ interface BlocksDocumentLessonViewProps {
   /**
    * 1-based position in the user's opened learning lessons — same free-tier
    * exercise gate as the chat view. Exercises past the gate (and their
-   * solutions) are not rendered; a tier-lock card takes their place.
-   * `null` disables the cap.
+   * solutions) are not rendered; a tier-lock card (sign-in card in a guest
+   * trial) takes their place. `null` disables the tier cap.
    */
   lessonLearningIndex?: number | null
   /** The lesson's own content blocks (`lesson.content`), rendered under the title before the exercises. */
@@ -107,6 +109,7 @@ const QUESTION_BLOCK_TYPES = new Set([
   'question_proof',
   'question_matching',
   'question_equation',
+  'question_algebra',
   'question_geometry',
   'question_axis',
 ])
@@ -225,13 +228,19 @@ export function BlocksDocumentLessonView({
   const { user } = useCurrentUser()
   const isDesktop = useMediaQuery('(min-width: 1024px)')
   const tierSlug = getUserTierSlug(user as { currentTier?: string | null } | null)
+  const guestTrial = useGuestTrial()
   // Memoized so the chat broadcast below only re-publishes when the
   // exercises actually change, not on every render.
   const visibleExercises = useMemo(
-    () => clampToLearningExerciseGate({ currentTier: tierSlug }, lessonLearningIndex, exercises),
-    [tierSlug, lessonLearningIndex, exercises],
+    () =>
+      clampToLearningExerciseGate(
+        guestTrial ? GUEST_VIEWER : { currentTier: tierSlug },
+        lessonLearningIndex,
+        exercises,
+      ),
+    [guestTrial, tierSlug, lessonLearningIndex, exercises],
   )
-  const isTierLocked = visibleExercises.length < exercises.length
+  const isLocked = visibleExercises.length < exercises.length
 
   const renderable = useMemo(
     () =>
@@ -312,9 +321,9 @@ export function BlocksDocumentLessonView({
             ))}
           </div>
 
-          {isTierLocked && (
+          {isLocked && (
             <div className="mt-section-md flex justify-center font-sans">
-              <TierLockBubble />
+              {guestTrial ? <GuestTrialLockCard /> : <TierLockBubble />}
             </div>
           )}
         </div>
