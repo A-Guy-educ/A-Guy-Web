@@ -5322,6 +5322,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- chore: Release v0.72.0 ([#1690](https://github.com/A-Guy-educ/A-Guy-Web/pull/1690)) — @aguyshayb
 - fix: Move mobile chat-tool back button below the lesson menu ([#1689](https://github.com/A-Guy-educ/A-Guy-Web/pull/1689)) — @aguyshayb
 - fix(onboarding): Guest trial chat view — no review offer before sign-in, open at exercise 2 after ([#1688](https://github.com/A-Guy-educ/A-Guy-Web/pull/1688)) — @aguyshayb
 - feat(onboarding): Let guests try the first exercise before signing in ([#1677](https://github.com/A-Guy-educ/A-Guy-Web/pull/1677)) — @aguyshayb
