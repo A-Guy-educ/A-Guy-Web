@@ -1,8 +1,13 @@
 import '@/infra/config/server-init'
 
+import { headers } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
 
 import { getSystemLocale } from '@/i18n/server-locale'
+import {
+  TRY_FIRST_EXERCISE_HEADER,
+  resolveTryFirstExerciseGroup,
+} from '@/infra/analytics/try-first-exercise'
 import { resolveAccessType } from '@/infra/auth/access-types'
 import { SystemParams } from '@/infra/config/system-params'
 import { queryCourseBySlugWithFallback } from '@/server/repos/queries/courses'
@@ -20,6 +25,7 @@ import { getHiddenLessonIdsForStudent } from '@/server/services/classroom/class-
 import { buildLessonLanding } from '@/lib/lessons/buildLessonLanding'
 import { orderExercisesByPlaylist } from '@/lib/lessons/orderExercisesByPlaylist'
 import { subscriptionsHref } from '@/lib/tiers/subscribe-return'
+import { GUEST_FREE_EXERCISE_COUNT } from '@/lib/tiers'
 import type {
   Chapter,
   ContentPage,
@@ -86,6 +92,21 @@ function hasBlocks(exercise: unknown): boolean {
   }
 
   return false
+}
+
+/**
+ * Whether a guest in the try-first-exercise test's `try` group starts this
+ * lesson on exercise 1 instead of the sign-in popup. Needs an exercise past
+ * the free one for the sign-in card to stand in for; exams (graded all at
+ * once in the test view) and paid lessons keep the popup in both groups.
+ */
+function isGuestTrialLesson(lesson: Lesson, accessType: string, exercises: Exercise[]): boolean {
+  return (
+    accessType !== 'paid' &&
+    getEffectiveLessonType(lesson.type) !== 'exam' &&
+    exercises.length > GUEST_FREE_EXERCISE_COUNT &&
+    exercises.some(hasBlocks)
+  )
 }
 
 function getLessonChapter(lesson: Awaited<ReturnType<typeof queryLessonBySlug>>): Chapter | null {
@@ -352,6 +373,12 @@ export default async function LessonPage({ params }: LessonPageProps) {
     ? // A failed read only loses the resume point; the lesson still opens.
       await findLearningStates(String(viewer.id), learningStateRefs).catch(() => ({}))
     : {}
+  // Middleware forwards the browser's group as a header: on a first visit
+  // the group cookie is only on the response, out of this render's reach.
+  const guestTrial =
+    !viewer &&
+    isGuestTrialLesson(lesson, accessType, exercises) &&
+    resolveTryFirstExerciseGroup((await headers()).get(TRY_FIRST_EXERCISE_HEADER)) === 'try'
 
   return (
     <AccessGateProvider
@@ -369,6 +396,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
         courseId={course.id}
         lessonTitle={lesson.title}
         contentType={contentType}
+        guestTrial={guestTrial}
       />
       <LessonIntroPage
         lesson={lesson}
@@ -396,6 +424,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
         isLocaleFallback={isLocaleFallback}
         lessonLearningIndex={lessonLearningIndex}
         landing={buildLessonLanding(exercises)}
+        guestTrial={guestTrial}
       />
     </AccessGateProvider>
   )

@@ -11,6 +11,12 @@ import type {
   UserAnswer,
   CheckResult,
 } from '../types'
+import {
+  isGuestTrialMode,
+  recordGuestAnswerChecked,
+} from '@/client/state/learningState/guestTrialMode'
+import { localMatch } from '@/lib/answer-validation/local-match'
+
 import type { QuestionAttemptContext } from './questionAttemptReporter'
 import { isAlgebraSolved, readAlgebraSteps } from './algebraAnswer'
 import { isEquationSolved } from './equationAnswer'
@@ -78,6 +84,7 @@ export async function checkQuestionAnswer(
         return { isCorrect: false, message: messages.enterAnAnswer }
       }
 
+      if (isGuestTrialMode()) return gradeGuestFreeResponse(question, userValue)
       return validateFreeResponseOnServer(question, userValue, messages, attemptContext)
     }
 
@@ -221,6 +228,21 @@ export async function validateFreeResponseOnServer(
   } catch {
     return { isCorrect: false, message: messages.connectionError }
   }
+}
+
+/**
+ * Free-response check for a guest trial: validate-answer needs sign-in, so the
+ * answer is matched in the browser against the accepted answers only — no AI
+ * fallback, so a correct answer written differently may be marked wrong.
+ * Records the guest funnel's first checked answer (validate-answer isn't
+ * there to record it).
+ */
+export function gradeGuestFreeResponse(
+  question: QuestionFreeResponseBlock,
+  studentAnswer: string,
+): CheckResult {
+  recordGuestAnswerChecked()
+  return { isCorrect: localMatch(studentAnswer, question.answer.acceptedAnswers).matched }
 }
 
 /**

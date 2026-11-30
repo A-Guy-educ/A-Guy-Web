@@ -35,10 +35,8 @@ const STORAGE_LAYER = 'src/client/state/'
 export const GRANDFATHERED = new Set([
   // Per-student keys, listed in userScopedStorage (and synced where noted).
   'src/app/(frontend)/courses/[courseSlug]/_components/CoursePageContent/index.tsx',
-  'src/app/(frontend)/courses/[courseSlug]/chapters/[chapterSlug]/lessons/[lessonSlug]/_components/ChatLessonView/useLessonChatProgress.ts', // synced
   'src/app/(frontend)/courses/[courseSlug]/chapters/[chapterSlug]/lessons/[lessonSlug]/_components/DualModeLessonView/useLessonViewMode.ts',
   'src/client/hooks/useChatProgressMap.ts',
-  'src/ui/web/exerciserenderer/utils/exerciseStateStorage.ts', // synced
   'src/ui/web/upsell/TokenUsageAlert.tsx',
   'src/ui/web/components/onboarding-tip.tsx',
   'src/infra/analytics/adapters/mixpanel/adapter.ts',

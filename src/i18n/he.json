@@ -264,6 +264,8 @@
     "linkCopied": "הקישור הועתק",
     "startLoginPromptTitle": "התחברו כדי להתחיל את השיעור",
     "startLoginPromptDescription": "צרו חשבון חינם כדי לעקוב אחר ההתקדמות ולהמשיך מהמקום שבו עצרתם.",
+    "guestTrialLockTitle": "התחברו כדי להמשיך",
+    "guestTrialLockDescription": "צרו חשבון חינם כדי לפתוח את שאר התרגילים בשיעור.",
     "openCourse": "פתח קורס",
     "viewChapter": "צפה בפרק",
     "viewLesson": "צפה בשיעור",

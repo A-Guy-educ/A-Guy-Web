@@ -18,6 +18,10 @@
  *   practice lesson:    free unlocks the first 3 opened; basic+ unlocks everything.
  *   exam:               free + basic unlock the first 3 opened; advanced+ unlocks everything.
  *
+ * The exercise gate also caps guests in the try-first-exercise test (pass
+ * `GUEST_VIEWER`): exercise 1 only. That cap is the test, not a tier rule, so
+ * it holds with the learning-locks switch off and in any lesson.
+ *
  * @fileType helper
  * @domain billing
  */
@@ -28,7 +32,20 @@ import { getUserTierRank, type UserWithTier } from './user-tier'
 
 const FREE_UNLOCK_COUNT = 3
 
+/** Exercises a guest in the try-first-exercise test may open before signing in. */
+export const GUEST_FREE_EXERCISE_COUNT = 1
+
+/** A visitor who isn't signed in, trying a lesson before the sign-in card. */
+export const GUEST_VIEWER = { guest: true } as const
+type GuestViewer = typeof GUEST_VIEWER
+
 type User = UserWithTier | null | undefined
+/** The learning-exercise gate also takes the guest viewer. */
+type ExerciseGateUser = User | GuestViewer
+
+function isGuestViewer(user: ExerciseGateUser): user is GuestViewer {
+  return Boolean(user && 'guest' in user && user.guest)
+}
 
 /** Lesson ids the user has opened, per lesson type, in first-opened order. */
 export type OpenedLessonIds = {
@@ -64,10 +81,11 @@ export function getLearningLessonOpenOrdinal(
 }
 
 export function canAccessLearningExercise(
-  user: User,
+  user: ExerciseGateUser,
   lessonOpenOrdinal: number,
   exerciseSortOrder: number,
 ): boolean {
+  if (isGuestViewer(user)) return exerciseSortOrder <= GUEST_FREE_EXERCISE_COUNT
   if (!isTierLearningLocksEnabled()) return true
   if (getUserTierRank(user) >= TIER_RANK.basic) return true
   if (lessonOpenOrdinal <= FREE_UNLOCK_COUNT) return true
@@ -75,19 +93,32 @@ export function canAccessLearningExercise(
 }
 
 /**
+ * Whether the exercise at `exerciseSortOrder` (1-based) sits behind the gate.
+ * A `null` ordinal (practice/exam, gated upstream) disables the tier cap; the
+ * guest cap still applies.
+ */
+export function isLearningExerciseLocked(
+  user: ExerciseGateUser,
+  lessonOpenOrdinal: number | null,
+  exerciseSortOrder: number,
+): boolean {
+  if (lessonOpenOrdinal === null && !isGuestViewer(user)) return false
+  return !canAccessLearningExercise(user, lessonOpenOrdinal ?? 1, exerciseSortOrder)
+}
+
+/**
  * Longest prefix of a learning lesson's exercises the user may open — the
- * list form of `canAccessLearningExercise`, shared by the chat and scroll
- * views so both stop at the same exercise. A `null` ordinal disables the cap.
- * Returns the input array itself when nothing is cut.
+ * list form of `isLearningExerciseLocked`, shared by the chat and scroll
+ * views so both stop at the same exercise. Returns the input array itself
+ * when nothing is cut.
  */
 export function clampToLearningExerciseGate<T>(
-  user: User,
+  user: ExerciseGateUser,
   lessonOpenOrdinal: number | null,
   exercises: T[],
 ): T[] {
-  if (lessonOpenOrdinal === null) return exercises
-  const firstLocked = exercises.findIndex(
-    (_, i) => !canAccessLearningExercise(user, lessonOpenOrdinal, i + 1),
+  const firstLocked = exercises.findIndex((_, i) =>
+    isLearningExerciseLocked(user, lessonOpenOrdinal, i + 1),
   )
   return firstLocked === -1 ? exercises : exercises.slice(0, firstLocked)
 }

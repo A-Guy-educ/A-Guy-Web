@@ -19,7 +19,12 @@ import {
 } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
 
-import { ChatInputQuotaBadge, ChatInputQuotaStatus, type ChatViewQuota } from './ChatInputQuota'
+import {
+  ChatInputQuotaBadge,
+  ChatInputQuotaStatus,
+  type ChatViewQuota,
+  useChatViewQuota,
+} from './ChatInputQuota'
 
 interface ChatInputPanelProps {
   disabled?: boolean
@@ -47,6 +52,18 @@ interface UploadItem {
 
 const MAX_ATTACHMENTS = 5
 const ACCEPT = 'image/jpeg,image/png,image/webp,application/pdf'
+
+/**
+ * The chat view's input panel with the student's AI quota. Its own component
+ * so the quota is only fetched where the panel is shown (not for guests).
+ */
+export function ChatInputDock({
+  isQuotaExhausted,
+  ...panel
+}: Omit<ChatInputPanelProps, 'disabled' | 'quota'> & { isQuotaExhausted: boolean }) {
+  const quota = useChatViewQuota(panel.isSending, isQuotaExhausted)
+  return <ChatInputPanel {...panel} disabled={quota?.exhausted} quota={quota} />
+}
 
 export function ChatInputPanel({
   disabled,

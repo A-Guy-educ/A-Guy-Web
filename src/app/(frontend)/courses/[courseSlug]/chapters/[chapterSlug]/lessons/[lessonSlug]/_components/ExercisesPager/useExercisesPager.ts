@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react'
 
+import { isGuestTrialMode } from '@/client/state/learningState/guestTrialMode'
 import type { Exercise } from '@/infra/types/content'
 import type { ResolvedLessonBlock } from '@/server/repos/queries/lesson-blocks'
 
@@ -25,7 +26,10 @@ interface UseExercisesPagerProps {
   initialExerciseIndex?: number
 }
 
-/** Fire and forget progress save (silently ignores errors / unauthenticated users) */
+/**
+ * Fire and forget progress save (silently ignores errors / unauthenticated
+ * users). Skipped for a guest trial, which has no account to save to.
+ */
 function saveProgress(
   gradeLevel: string,
   params: {
@@ -36,7 +40,7 @@ function saveProgress(
     score?: number
   },
 ) {
-  if (!gradeLevel) return
+  if (!gradeLevel || isGuestTrialMode()) return
   fetch('/api/progress', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

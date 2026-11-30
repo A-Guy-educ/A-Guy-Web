@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { rateLimit, rateLimitExceededResponse } from '@/infra/security/rate-limit'
 import { logger } from '@/infra/utils/logger/logger'
 import { enforceUserChatQuota, requireUser } from '@/server/auth/api-auth'
-import { localMatch } from '@/server/services/answer-validation/local-match'
+import { localMatch } from '@/lib/answer-validation/local-match'
 import { recordQuestionAttempt } from '@/server/services/question-attempts/question-attempt-recorder'
 
 const VALIDATE_ANSWER_RATE_LIMIT_MAX = 30

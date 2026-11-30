@@ -2,6 +2,7 @@
 
 import { AskDrawingCanvas } from '@/app/(frontend)/ask/_components/AskDrawingCanvas'
 import { cn } from '@/infra/utils/ui'
+import { useGuestTrial } from '@/ui/web/guest-trial/GuestTrialContext'
 import { useTranslations } from '@/ui/web/providers/I18n'
 import { AnimatePresence, motion } from 'framer-motion'
 import { NotebookPen } from 'lucide-react'
@@ -38,7 +39,12 @@ interface QuestionNotebookProps {
  * pattern so the two flows share the same drawing UX and the same
  * `ask-action` dispatch. No more floating FAB — each block has its own.
  */
-export function QuestionNotebook({ contextTitle, disabled }: QuestionNotebookProps) {
+export function QuestionNotebook(props: QuestionNotebookProps) {
+  // Its Check goes to the AI tutor, which needs an account.
+  return useGuestTrial() ? null : <QuestionNotebookToggle {...props} />
+}
+
+function QuestionNotebookToggle({ contextTitle, disabled }: QuestionNotebookProps) {
   const t = useTranslations('notebook')
   const [open, setOpen] = useState(false)
 

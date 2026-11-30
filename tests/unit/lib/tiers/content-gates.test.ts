@@ -7,11 +7,13 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  GUEST_VIEWER,
   canAccessExam,
   canAccessLearningExercise,
   canAccessPracticeLesson,
   clampToLearningExerciseGate,
   getLearningLessonOpenOrdinal,
+  isLearningExerciseLocked,
 } from '@/lib/tiers'
 
 const free = { currentTier: 'free' }
@@ -117,5 +119,41 @@ describe('content gates — practice/exam locks on, learning locks off', () => {
     expect(canAccessLearningExercise(free, 4, 4)).toBe(true)
     expect(canAccessPracticeLesson(free, 'x4', opened)).toBe(false)
     expect(canAccessExam(free, 'x4', opened)).toBe(false)
+  })
+})
+
+describe('content gates — try-first-exercise guest cap', () => {
+  afterEach(() => vi.unstubAllEnvs())
+
+  const exercises = ['e1', 'e2', 'e3']
+  /** Every env var the learning-locks switch reads (see enforcement.ts). */
+  const setLearningLocks = (value: string) => {
+    vi.stubEnv('NEXT_PUBLIC_TIER_LEARNING_LOCKS_ENABLED', value)
+    vi.stubEnv('NEXT_PUBLIC_TIER_CONTENT_LOCKS_ENABLED', value)
+    vi.stubEnv('NEXT_PUBLIC_TIER_ENFORCEMENT_ENABLED', value)
+  }
+
+  it.each([
+    ['learning locks off', ''],
+    ['learning locks on', 'true'],
+  ])('opens only exercise 1 for a guest, %s', (_label, learningLocks) => {
+    setLearningLocks(learningLocks)
+    expect(canAccessLearningExercise(GUEST_VIEWER, 1, 1)).toBe(true)
+    expect(canAccessLearningExercise(GUEST_VIEWER, 1, 2)).toBe(false)
+    expect(clampToLearningExerciseGate(GUEST_VIEWER, 1, exercises)).toEqual(['e1'])
+  })
+
+  it('holds without a lesson ordinal (any lesson type the page lets a guest start)', () => {
+    setLearningLocks('')
+    expect(isLearningExerciseLocked(GUEST_VIEWER, null, 1)).toBe(false)
+    expect(isLearningExerciseLocked(GUEST_VIEWER, null, 2)).toBe(true)
+    expect(clampToLearningExerciseGate(GUEST_VIEWER, null, exercises)).toEqual(['e1'])
+  })
+
+  it('leaves signed-in students on the tier rules', () => {
+    setLearningLocks('')
+    expect(isLearningExerciseLocked(free, null, 2)).toBe(false)
+    expect(isLearningExerciseLocked(free, 9, 9)).toBe(false)
+    expect(clampToLearningExerciseGate(free, null, exercises)).toBe(exercises)
   })
 })

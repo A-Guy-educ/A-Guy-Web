@@ -1,6 +1,9 @@
 /**
  * Deterministic free-response matching — the cheap tier that runs before the
- * LLM fallback in `/api/exercises/validate-answer`.
+ * LLM fallback in `/api/exercises/validate-answer`, and the whole check for
+ * guests, who grade in the browser (that route needs sign-in).
+ *
+ * No imports: shared by server and client bundles.
  */
 
 export type LocalMatchType = 'exact' | 'latex-plain' | 'numeric' | 'variable-label'

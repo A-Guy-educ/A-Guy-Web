@@ -18,6 +18,19 @@ describe('buildOnboardingStepUpdate', () => {
     ])
   })
 
+  it('stamps the try-first-exercise answered step like any other, first write wins', () => {
+    expect(buildOnboardingStepUpdate('guestExerciseAnswered', null)).toEqual([
+      {
+        $set: {
+          'onboarding.startedAt': { $min: ['$onboarding.startedAt', '$$NOW'] },
+          'onboarding.guestExerciseAnsweredAt': {
+            $min: ['$onboarding.guestExerciseAnsweredAt', '$$NOW'],
+          },
+        },
+      },
+    ])
+  })
+
   it('keeps the first trigger and stores the new one as a literal', () => {
     const [stage] = buildOnboardingStepUpdate('signupPromptShown', { type: 'lesson', id: 'l1' })
     expect((stage?.$set as Record<string, unknown>)['onboarding.trigger']).toEqual({

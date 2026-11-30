@@ -4,10 +4,24 @@
  * can't see: client-graded answers (select / matching / table / equation /
  * algebra), hint / explanation clicks and self-compare fallbacks.
  * Free-response verdicts are recorded by validate-answer.
+ *
+ * A guest trial has no account to record against (the route would 401):
+ * nothing is posted, and the first verdict records the guest funnel step.
  */
+
+import {
+  isGuestTrialMode,
+  recordGuestAnswerChecked,
+} from '@/client/state/learningState/guestTrialMode'
 
 import type { QuestionBlock, UserAnswer } from '../types'
 import { readAlgebraSteps } from './algebraAnswer'
+
+const VERDICT_EVENTS: ReadonlySet<QuestionAttemptEvent> = new Set([
+  'wrong',
+  'correct',
+  'self_checked',
+])
 
 export type QuestionAttemptEvent = 'wrong' | 'correct' | 'hint' | 'explanation' | 'self_checked'
 
@@ -21,6 +35,10 @@ export function reportQuestionAttempt(
   blockId: string,
   event: QuestionAttemptEvent,
 ): void {
+  if (isGuestTrialMode()) {
+    if (VERDICT_EVENTS.has(event)) recordGuestAnswerChecked()
+    return
+  }
   if (!context.lessonId || !context.exerciseId || !blockId) return
   fetch('/api/attempts', {
     method: 'POST',

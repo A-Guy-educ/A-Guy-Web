@@ -40,6 +40,8 @@ import { ChatFreeResponseBubble } from '@/app/(frontend)/courses/[courseSlug]/ch
 import { I18nProvider } from '@/ui/web/providers/I18n'
 import type { QuestionFreeResponseBlock } from '@/ui/web/exerciserenderer/types'
 import { readExerciseState } from '@/ui/web/exerciserenderer/utils/exerciseStateStorage'
+import { setGuestTrialMode } from '@/client/state/learningState/guestTrialMode'
+import { GuestTrialProvider } from '@/ui/web/guest-trial/GuestTrialContext'
 
 function richText(value: string) {
   return { type: 'rich_text' as const, format: 'md-math-v1' as const, value, mediaIds: [] }
@@ -251,5 +253,39 @@ describe('ChatFreeResponseBubble — Task 4 open-answer check', () => {
     const saved = readExerciseState(exerciseId)
     expect(saved?.blockMeta?.['q-free']?.notChecked).toBe(true)
     expect(saved?.blockMeta?.['q-free']?.submissions?.[0]?.notChecked).toBe(true)
+  })
+
+  describe('in a guest trial (try-first-exercise test)', () => {
+    afterEach(() => setGuestTrialMode(false))
+
+    it('checks a local miss in the browser and keeps nothing in localStorage', async () => {
+      const onSubmit = vi.fn()
+      render(
+        wrap(
+          <GuestTrialProvider trial={{ lessonId: 'l1', signInReturnTo: '/lesson?block=1' }}>
+            <ChatFreeResponseBubble
+              block={makeBlock()}
+              exerciseId="ex-guest"
+              placeholder="Type here"
+              sendLabel="Send"
+              onSubmit={onSubmit}
+              validationErrorMessages={validationErrorMessages}
+              pendingLabel="Checking…"
+              notCheckedLabel="Not checked"
+            />
+          </GuestTrialProvider>,
+        ),
+      )
+
+      const input = screen.getByPlaceholderText('Type here') as HTMLInputElement
+      fireEvent.change(input, { target: { value: '5' } })
+      fireEvent.submit(input.closest('form')!)
+
+      await waitFor(() => expect(onSubmit).toHaveBeenCalledWith('q-free', '5', false))
+      const urls = vi.mocked(globalThis.fetch).mock.calls.map(([url]) => String(url))
+      expect(urls).not.toContain('/api/exercises/validate-answer')
+      expect(urls).not.toContain('/api/attempts')
+      expect(window.localStorage.getItem('a-guy:exercise-state:v1:ex-guest')).toBeNull()
+    })
   })
 })
