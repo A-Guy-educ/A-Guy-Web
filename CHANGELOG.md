@@ -5322,6 +5322,8 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+## [v0.72.0] - 2026-11-30
+
 - promote: dev -> main (v0.72.0) ([#1691](https://github.com/A-Guy-educ/A-Guy-Web/pull/1691)) — @aguyshayb
 - chore: Release v0.72.0 ([#1690](https://github.com/A-Guy-educ/A-Guy-Web/pull/1690)) — @aguyshayb
 - fix: Move mobile chat-tool back button below the lesson menu ([#1689](https://github.com/A-Guy-educ/A-Guy-Web/pull/1689)) — @aguyshayb
