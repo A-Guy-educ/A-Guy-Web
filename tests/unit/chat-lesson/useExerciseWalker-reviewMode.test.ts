@@ -236,6 +236,37 @@ describe('useExerciseWalker — Task 5 review mode', () => {
     expect(result.current.isComplete).toBe(false)
   })
 
+  it.each([
+    ['finishing the last section', 'advance'],
+    ['skipping the last exercise', 'advanceToNextExercise'],
+  ] as const)(
+    'offerReview: false (guest trial) goes straight to the sign-in lock after %s',
+    (_label, move) => {
+      // Guest trial: exercise 1 of 3 is open, a section was answered wrong.
+      const exercises = [makeExercise('ex1', 'תרגיל 1', 1)]
+      markBlockWrong('ex1', 'ex1-s0-q')
+
+      const track = trackEmissions()
+      const { result } = renderHook(() =>
+        useExerciseWalker({
+          exercises,
+          append: track.append,
+          isHebrew: true,
+          totalExercisesBeforeTierCap: 3,
+          offerReview: false,
+        }),
+      )
+
+      act(() => {
+        result.current[move]()
+      })
+
+      expect(track.kinds()).not.toContain('review-offer')
+      expect(track.kinds()[track.kinds().length - 1]).toBe('tier-lock')
+      expect(result.current.isComplete).toBe(true)
+    },
+  )
+
   it('completeLesson from the review offer fires the terminator and skips review', () => {
     const exercises = [makeExercise('ex1', 'תרגיל 1', 1)]
     markBlockWrong('ex1', 'ex1-s0-q')

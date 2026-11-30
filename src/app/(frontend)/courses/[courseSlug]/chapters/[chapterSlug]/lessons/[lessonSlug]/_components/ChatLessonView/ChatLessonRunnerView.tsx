@@ -274,6 +274,7 @@ function ActiveChat({
     isHebrew,
     initialStepCursor,
     totalExercisesBeforeTierCap: exercises.length,
+    offerReview: !guestTrial,
   })
   const currentStep = walker.currentStep
   const currentExercise = currentStep?.exercise ?? null

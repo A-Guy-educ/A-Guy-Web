@@ -180,6 +180,12 @@ interface UseExerciseWalkerArgs {
    * terminator instead of `tier-lock`.
    */
   totalExercisesBeforeTierCap?: number | null
+  /**
+   * False skips the end-of-walk review offer and fires the terminator
+   * straight away. A guest trial ends on its sign-in card, not on "we're
+   * done — want to retry?" after exercise 1.
+   */
+  offerReview?: boolean
 }
 
 export function useExerciseWalker({
@@ -188,6 +194,7 @@ export function useExerciseWalker({
   isHebrew,
   initialStepCursor,
   totalExercisesBeforeTierCap,
+  offerReview = true,
 }: UseExerciseWalkerArgs) {
   const steps = useMemo(() => flattenSteps(exercises, isHebrew), [exercises, isHebrew])
   const resumeCursor =
@@ -331,7 +338,7 @@ export function useExerciseWalker({
       // End of normal walk — if any section needs review, defer the terminator
       // and let the student choose; otherwise fire the terminator as before.
       const eligible = steps.filter((s) => isSectionEligibleForReview(s.exercise, s.group))
-      if (eligible.length > 0) {
+      if (offerReview && eligible.length > 0) {
         append({ key: 'review-offer', kind: 'review-offer' })
         return
       }
@@ -348,6 +355,7 @@ export function useExerciseWalker({
     isComplete,
     makeTerminalEntry,
     mode,
+    offerReview,
     reviewCursor,
     reviewSteps,
     stepCursor,
@@ -425,7 +433,7 @@ export function useExerciseWalker({
       // bypassed the check, so a student who skipped the last exercise
       // never got the review prompt even after missing stuff earlier.
       const eligible = steps.filter((s) => isSectionEligibleForReview(s.exercise, s.group))
-      if (eligible.length > 0) {
+      if (offerReview && eligible.length > 0) {
         append({ key: 'review-offer', kind: 'review-offer' })
         return
       }
@@ -435,7 +443,7 @@ export function useExerciseWalker({
     }
     setStepCursor(target)
     emitStep(target)
-  }, [append, emitStep, isComplete, steps, stepCursor, makeTerminalEntry])
+  }, [append, emitStep, isComplete, offerReview, steps, stepCursor, makeTerminalEntry])
 
   // The visible "current step" depends on mode: normal mode reads the main
   // cursor, review mode reads the filtered slice.
