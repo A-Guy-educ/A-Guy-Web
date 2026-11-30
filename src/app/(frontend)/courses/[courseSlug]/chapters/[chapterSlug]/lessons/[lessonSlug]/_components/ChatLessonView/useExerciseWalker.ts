@@ -173,6 +173,14 @@ interface UseExerciseWalkerArgs {
    */
   initialStepCursor?: number | null
   /**
+   * Exercise to open at from the page's `?block=N` link (e.g. back from
+   * sign-in after a guest trial). Seeds like a resume up to that exercise's
+   * first section. A saved cursor further on wins, so reloading the linked
+   * URL never moves the student backwards; an index past the last exercise
+   * is ignored.
+   */
+  linkedExerciseIndex?: number | null
+  /**
    * When `exercises` has already been clamped by a tier gate, pass the
    * original un-clamped count so the terminal bubble can announce how many
    * exercises are gated behind an upgrade. Null / undefined / equal-to-length
@@ -193,16 +201,22 @@ export function useExerciseWalker({
   append,
   isHebrew,
   initialStepCursor,
+  linkedExerciseIndex,
   totalExercisesBeforeTierCap,
   offerReview = true,
 }: UseExerciseWalkerArgs) {
   const steps = useMemo(() => flattenSteps(exercises, isHebrew), [exercises, isHebrew])
-  const resumeCursor =
+  const savedCursor =
     typeof initialStepCursor === 'number' &&
     initialStepCursor >= 0 &&
     initialStepCursor < steps.length
       ? initialStepCursor
       : 0
+  const linkedCursor =
+    typeof linkedExerciseIndex === 'number'
+      ? steps.findIndex((s) => s.exerciseIndex >= linkedExerciseIndex)
+      : -1
+  const resumeCursor = Math.max(savedCursor, linkedCursor)
   const [stepCursor, setStepCursor] = useState(resumeCursor)
   const [isComplete, setIsComplete] = useState(false)
   const seededRef = useRef(false)

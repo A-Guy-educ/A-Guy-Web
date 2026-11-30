@@ -59,6 +59,8 @@ interface ChatLessonViewProps {
   } | null
   /** The lesson's own content blocks (`lesson.content`), shown above the welcome message. */
   lessonContentBlocks?: ContentBlock[]
+  /** Exercise index from a `?block=N` link; the chat opens straight on it. */
+  linkedExerciseIndex?: number | null
 }
 
 export function ChatLessonView({
@@ -72,6 +74,7 @@ export function ChatLessonView({
   lessonLearningIndex = null,
   nextSameTypeLesson = null,
   lessonContentBlocks,
+  linkedExerciseIndex = null,
 }: ChatLessonViewProps) {
   const t = useTranslations('courses')
   // TTS lives here so its mute state can be piped to the workspace's
@@ -128,6 +131,7 @@ export function ChatLessonView({
             lessonLearningIndex={lessonLearningIndex}
             nextSameTypeLesson={nextSameTypeLesson}
             lessonContentBlocks={lessonContentBlocks}
+            linkedExerciseIndex={linkedExerciseIndex}
           />
         </div>
       }
