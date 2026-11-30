@@ -35,6 +35,7 @@ export const INTERACTIVE_QUESTION_TYPES: ReadonlySet<string> = new Set<string>([
   'question_proof',
   'question_matching',
   'question_equation',
+  'question_algebra',
 ])
 
 function englishLetter(idx: number): string {

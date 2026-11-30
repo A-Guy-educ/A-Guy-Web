@@ -107,6 +107,7 @@ const QUESTION_BLOCK_TYPES = new Set([
   'question_proof',
   'question_matching',
   'question_equation',
+  'question_algebra',
   'question_geometry',
   'question_axis',
 ])

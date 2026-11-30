@@ -11,6 +11,7 @@
 
 import type { AxisSpecV1 } from '@/infra/contracts/graphics/axis.v1'
 import type { GeometrySpecV1 } from '@/infra/contracts/graphics/geometry.v1'
+import type { AlgebraTechnique } from '@/infra/math/algebra/algebra_types'
 
 // ---------------------------------
 // Inline Rich Text (used inside question blocks - NO id)
@@ -275,6 +276,27 @@ export interface QuestionEquationBlock {
   steps: EquationStep[]
   source?: string
   linear?: LinearEquation
+  hint?: InlineRichText
+  solution?: InlineRichText
+  fullSolution?: InlineRichText
+  /** See `QuestionSelectTrueFalseBlock.showNotebook`. */
+  showNotebook?: boolean
+}
+
+// ---------------------------------
+// Question Algebra Block
+// ---------------------------------
+/**
+ * Practice one algebraic technique on a typed expression (`source`, LaTeX or
+ * plain text): open brackets, take out a common factor, or reduce a fraction.
+ * The student picks each next line among a correct one and typical mistakes.
+ */
+export interface QuestionAlgebraBlock {
+  id: string
+  type: 'question_algebra'
+  prompt: InlineRichText
+  technique: AlgebraTechnique
+  source: string
   hint?: InlineRichText
   solution?: InlineRichText
   fullSolution?: InlineRichText

@@ -26,6 +26,7 @@ const ALWAYS_ANSWER_REQUIRED_BLOCK_TYPES = new Set([
   'question_proof',
   'question_matching',
   'question_equation',
+  'question_algebra',
 ])
 
 /**
