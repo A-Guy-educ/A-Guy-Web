@@ -264,6 +264,8 @@
     "linkCopied": "Link copied to clipboard",
     "startLoginPromptTitle": "Sign in to start the lesson",
     "startLoginPromptDescription": "Create a free account to track your progress and continue where you left off.",
+    "guestTrialLockTitle": "Sign in to keep going",
+    "guestTrialLockDescription": "Create a free account to open the rest of this lesson's exercises.",
     "openCourse": "Open Course",
     "viewChapter": "View Chapter",
     "viewLesson": "View Lesson",

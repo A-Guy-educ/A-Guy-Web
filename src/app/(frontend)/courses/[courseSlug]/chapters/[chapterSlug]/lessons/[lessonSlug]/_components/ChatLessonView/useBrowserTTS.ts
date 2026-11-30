@@ -35,7 +35,8 @@ function stripForSpeech(text: string): string {
   )
 }
 
-export function useBrowserTTS() {
+/** `enabled: false` reports TTS as unsupported, so no speak or mute controls show. */
+export function useBrowserTTS(enabled = true) {
   const [muted, setMuted] = useState(false)
   const [speaking, setSpeaking] = useState(false)
   const [supported, setSupported] = useState(false)
@@ -62,14 +63,14 @@ export function useBrowserTTS() {
     if (typeof window === 'undefined') return
     // Fetch + Audio are universal — safe to assume any browser we care
     // about supports this path.
-    setSupported(true)
+    setSupported(enabled)
 
     return () => {
       abortRef.current?.abort()
       abortRef.current = null
       stopAudio()
     }
-  }, [stopAudio])
+  }, [stopAudio, enabled])
 
   const cancel = useCallback(() => {
     if (abortRef.current) {

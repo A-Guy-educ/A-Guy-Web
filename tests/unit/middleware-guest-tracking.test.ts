@@ -74,6 +74,7 @@ describe('middleware guest tracking', () => {
         utmCampaign: null,
       },
       device: { platform: 'computer', inApp: null },
+      experiments: { tryFirstExercise: response.cookies.get('try_first_exercise')?.value },
     })
     expect(call?.signature).toBe(await signGuestPayload(call!.body, SECRET))
     expect(call!.body).not.toContain('secret=1')
@@ -123,6 +124,67 @@ describe('middleware guest tracking', () => {
     const [call] = await flushLoopbacks(fetchMock)
     expect(call?.path).toBe('/api/internal/guest-session/create')
     expect(JSON.parse(call!.body).returningBrowser).toBe(true)
+  })
+
+  describe('try-first-exercise group', () => {
+    const GUEST_ID = '3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e'
+    const forwarded = (response: Response) =>
+      response.headers.get('x-middleware-request-x-try-first-exercise')
+
+    afterEach(() => vi.restoreAllMocks())
+
+    it.each([
+      [0.2, 'try'],
+      [0.7, 'popup'],
+    ])(
+      'gives a new browser a group (random %s → %s), stored and forwarded to the render',
+      async (roll, group) => {
+        vi.spyOn(Math, 'random').mockReturnValue(roll)
+        const response = middleware(
+          request('/courses/m/chapters/c/lessons/l', { 'user-agent': CHROME }),
+        )
+
+        const cookie = response.cookies.get('try_first_exercise')
+        expect(cookie?.value).toBe(group)
+        expect(cookie?.httpOnly).toBe(true)
+        expect(response.cookies.get('guest_session_id')?.httpOnly).toBe(true)
+        // The render of this same request can't see the response cookie.
+        expect(forwarded(response)).toBe(group)
+
+        const [call] = await flushLoopbacks(fetchMock)
+        expect(JSON.parse(call!.body).experiments).toEqual({ tryFirstExercise: group })
+      },
+    )
+
+    it('forwards a returning browser’s group from its cookie, never a client-sent header', () => {
+      const response = middleware(
+        request('/courses/m/chapters/c/lessons/l', {
+          'user-agent': CHROME,
+          cookie: `guest_session_id=${GUEST_ID}; try_first_exercise=popup`,
+          'x-try-first-exercise': 'try',
+        }),
+      )
+      expect(forwarded(response)).toBe('popup')
+      expect(response.cookies.get('try_first_exercise')).toBeUndefined()
+    })
+
+    it('leaves a browser whose session predates the test out of it', () => {
+      const response = middleware(
+        request('/courses/m/chapters/c/lessons/l', {
+          'user-agent': CHROME,
+          cookie: `guest_session_id=${GUEST_ID}`,
+          'x-try-first-exercise': 'try',
+        }),
+      )
+      expect(forwarded(response)).toBeNull()
+    })
+
+    it('keeps the group cookie on the sign-in redirect of a first hit', () => {
+      vi.spyOn(Math, 'random').mockReturnValue(0.2)
+      const response = middleware(request('/study', { 'user-agent': CHROME }))
+      expect(response.status).toBe(307)
+      expect(response.cookies.get('try_first_exercise')?.value).toBe('try')
+    })
   })
 
   it('tracks nothing for signed-in visitors or returning guests', async () => {

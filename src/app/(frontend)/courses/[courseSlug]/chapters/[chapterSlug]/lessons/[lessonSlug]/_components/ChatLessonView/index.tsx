@@ -26,6 +26,7 @@ import {
   useLessonMenuConfig,
   type LessonMenuConfig,
 } from '@/ui/web/lesson-menu'
+import { useGuestTrial } from '@/ui/web/guest-trial/GuestTrialContext'
 import { useTranslations } from '@/ui/web/providers/I18n'
 import { CHAT_LESSON_RESET_EVENT, ChatLessonRunnerView } from './ChatLessonRunnerView'
 import { useBrowserTTS } from './useBrowserTTS'
@@ -75,8 +76,10 @@ export function ChatLessonView({
   const t = useTranslations('courses')
   // TTS lives here so its mute state can be piped to the workspace's
   // LessonMenu via a nested LessonMenuProvider, while the runner below
-  // uses the same instance for narration + cleanup on reset.
-  const tts = useBrowserTTS()
+  // uses the same instance for narration + cleanup on reset. Off for a
+  // guest trial: the voice endpoint needs sign-in.
+  const guestTrial = useGuestTrial()
+  const tts = useBrowserTTS(!guestTrial)
   const outerMenuConfig = useLessonMenuConfig()
 
   const menuConfig: LessonMenuConfig | null = useMemo(() => {

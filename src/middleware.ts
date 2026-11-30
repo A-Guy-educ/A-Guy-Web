@@ -21,6 +21,13 @@ import {
   NEW_GUEST_SESSION_HEADER,
 } from './infra/analytics/guest-session-cookie'
 import { signGuestPayload } from './infra/analytics/guest-session-signing'
+import {
+  TRY_FIRST_EXERCISE_COOKIE,
+  TRY_FIRST_EXERCISE_HEADER,
+  type TryFirstExerciseGroup,
+  assignTryFirstExerciseGroup,
+  parseTryFirstExerciseGroup,
+} from './infra/analytics/try-first-exercise'
 import { AUTH_COOKIE_NAME } from './infra/auth/shared-login/auth-cookie'
 import { toCookieDomain } from './infra/auth/shared-login/policy'
 import { getSharedLoginPolicy } from './infra/auth/shared-login/policy.env'
@@ -140,15 +147,17 @@ function resolveLocaleCookieDomain(host: string): string | undefined {
 // Media CDN redirects are handled by next.config.js redirects (baked in at build time).
 // This avoids Edge middleware env var availability issues.
 
-type AnonymousTouch =
-  | {
-      kind: 'guest'
-      sessionId: string
-      landing: GuestLanding
-      device: GuestDevice
-      returningBrowser: boolean
-    }
-  | { kind: 'bot'; category: BotCategory }
+interface GuestTouch {
+  kind: 'guest'
+  sessionId: string
+  landing: GuestLanding
+  device: GuestDevice
+  returningBrowser: boolean
+  /** Split-test group picked for this browser; null while a group is forced. */
+  tryFirstExercise: TryFirstExerciseGroup | null
+}
+
+type AnonymousTouch = GuestTouch | { kind: 'bot'; category: BotCategory }
 
 /**
  * Classify an anonymous page load for the guest funnel:
@@ -177,7 +186,25 @@ function classifyAnonymousTouch(request: NextRequest, pathname: string): Anonymo
     landing: buildGuestLanding(request.nextUrl, request.headers.get('referer'), host),
     device: classifyGuestDevice(userAgent),
     returningBrowser: request.cookies.get(KNOWN_STUDENT_COOKIE) !== undefined,
+    tryFirstExercise: assignTryFirstExerciseGroup(),
   }
+}
+
+/**
+ * The visitor's try-first-exercise group, as a request header for the render.
+ * A new session's group is only on the response cookie, which this request's
+ * render can't see — so it is read from the touch, otherwise from the cookie.
+ */
+function forwardTryFirstExerciseGroup(
+  request: NextRequest,
+  requestHeaders: Headers,
+  newGuest: GuestTouch | null,
+): void {
+  requestHeaders.delete(TRY_FIRST_EXERCISE_HEADER)
+  const group = newGuest
+    ? newGuest.tryFirstExercise
+    : parseTryFirstExerciseGroup(request.cookies.get(TRY_FIRST_EXERCISE_COOKIE)?.value)
+  if (group) requestHeaders.set(TRY_FIRST_EXERCISE_HEADER, group)
 }
 
 /** Signed in on a page load and not yet marked: remember this browser has had an account. */
@@ -256,18 +283,22 @@ function scheduleLoopback(
 }
 
 /**
- * Apply the newly-minted guest cookie to any response the middleware ends up
- * returning — including `NextResponse.redirect(...)` used for the anonymous
- * auth guards. Without this, an anon visitor whose first hit is a protected
- * route gets a redirect that discards the cookie set on the fallthrough
- * response, and we lose the entry-point signal entirely.
+ * Apply the newly-minted guest cookie (and the browser's split-test group) to
+ * any response the middleware ends up returning — including
+ * `NextResponse.redirect(...)` used for the anonymous auth guards. Without
+ * this, an anon visitor whose first hit is a protected route gets a redirect
+ * that discards the cookie set on the fallthrough response, and we lose the
+ * entry-point signal entirely.
  */
 function decorateWithGuestCookie(
   target: NextResponse,
-  sessionId: string,
+  guest: GuestTouch,
   attrs: GuestCookieAttrs,
 ): NextResponse {
-  target.cookies.set(GUEST_SESSION_COOKIE, sessionId, attrs)
+  target.cookies.set(GUEST_SESSION_COOKIE, guest.sessionId, attrs)
+  if (guest.tryFirstExercise) {
+    target.cookies.set(TRY_FIRST_EXERCISE_COOKIE, guest.tryFirstExercise, attrs)
+  }
   return target
 }
 
@@ -292,7 +323,8 @@ export function middleware(request: NextRequest) {
   // UA-detected bots get no cookie; they bump a daily per-category counter.
   const trackingHost = !isPublicApiHost(host)
   const anonymousTouch = trackingHost ? classifyAnonymousTouch(request, pathname) : null
-  const newGuestSessionId = anonymousTouch?.kind === 'guest' ? anonymousTouch.sessionId : null
+  const newGuest = anonymousTouch?.kind === 'guest' ? anonymousTouch : null
+  forwardTryFirstExerciseGroup(request, requestHeaders, newGuest)
 
   const response = NextResponse.next({
     request: {
@@ -300,15 +332,16 @@ export function middleware(request: NextRequest) {
     },
   })
 
-  const guestCookie = newGuestSessionId ? buildGuestSessionCookieAttrs(request) : null
-  if (anonymousTouch?.kind === 'guest' && guestCookie) {
-    response.cookies.set(GUEST_SESSION_COOKIE, anonymousTouch.sessionId, guestCookie)
-    const { sessionId, landing, device, returningBrowser } = anonymousTouch
+  const guestCookie = newGuest ? buildGuestSessionCookieAttrs(request) : null
+  if (newGuest && guestCookie) {
+    decorateWithGuestCookie(response, newGuest, guestCookie)
+    const { sessionId, landing, device, returningBrowser, tryFirstExercise } = newGuest
     scheduleLoopback(request, '/api/internal/guest-session/create', {
       sessionId,
       landing,
       device,
       ...(returningBrowser ? { returningBrowser: true } : {}),
+      ...(tryFirstExercise ? { experiments: { tryFirstExercise } } : {}),
     })
   } else if (anonymousTouch?.kind === 'bot') {
     scheduleLoopback(request, '/api/internal/bot-hits/record', {
@@ -351,9 +384,7 @@ export function middleware(request: NextRequest) {
   }
 
   const applyGuestCookie = (redirect: NextResponse): NextResponse =>
-    newGuestSessionId && guestCookie
-      ? decorateWithGuestCookie(redirect, newGuestSessionId, guestCookie)
-      : redirect
+    newGuest && guestCookie ? decorateWithGuestCookie(redirect, newGuest, guestCookie) : redirect
 
   // Auth guard: redirect unauthenticated users to login for protected learning routes
   if (

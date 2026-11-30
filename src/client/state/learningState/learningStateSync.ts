@@ -19,6 +19,7 @@
  */
 
 import { readSignedInOwner } from '@/client/state/localStorage/userScopedStorage'
+import { isGuestTrialMode } from '@/client/state/learningState/guestTrialMode'
 import {
   learningStateId,
   type LearningStateRef,
@@ -87,7 +88,8 @@ function bindPageHide(): void {
 
 /** Mark `ref` as changed locally; it reaches the server on the next flush. */
 export function queueLearningStateSync(ref: LearningStateRef): void {
-  if (typeof window === 'undefined') return
+  // A guest trial keeps nothing, not even the pending list.
+  if (typeof window === 'undefined' || isGuestTrialMode()) return
   const id = learningStateId(ref)
   if (inFlight.has(id)) editedInFlight.add(id)
   writePending({ ...readPending(), [id]: ref })

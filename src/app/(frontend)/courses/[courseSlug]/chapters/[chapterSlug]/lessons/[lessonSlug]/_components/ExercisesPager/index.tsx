@@ -9,7 +9,9 @@ import { ExerciseRenderer } from '@/ui/web/exerciserenderer'
 import { useCurrentUser } from '@/client/hooks/useCurrentUser'
 import { usePaywallBeacon } from '@/client/hooks/usePaywallBeacon'
 import { useSubscriptionsHref } from '@/client/hooks/useSubscriptionsHref'
-import { canAccessLearningExercise, getUserTierSlug } from '@/lib/tiers'
+import { GUEST_VIEWER, getUserTierSlug, isLearningExerciseLocked } from '@/lib/tiers'
+import { useGuestTrial } from '@/ui/web/guest-trial/GuestTrialContext'
+import { GuestTrialLockCard } from '@/ui/web/guest-trial/GuestTrialLockCard'
 import {
   CheckCircle2,
   ChevronLeft,
@@ -104,15 +106,19 @@ export function ExercisesPager({
   const t = useTranslations('courses')
   const { user } = useCurrentUser()
   const subscribeHref = useSubscriptionsHref()
-  const tierUser = useMemo(
-    () => ({ currentTier: getUserTierSlug(user as { currentTier?: string | null } | null) }),
-    [user],
+  const guestTrial = useGuestTrial()
+  const gateUser = useMemo(
+    () =>
+      guestTrial
+        ? GUEST_VIEWER
+        : { currentTier: getUserTierSlug(user as { currentTier?: string | null } | null) },
+    [guestTrial, user],
   )
   const {
     pageState,
     progressPercent,
     isNavigating,
-    canGoNext,
+    canGoNext: hasNextPage,
     canGoPrev,
     handleNext,
     handlePrev,
@@ -133,6 +139,20 @@ export function ExercisesPager({
     gradeLevel,
     initialExerciseIndex,
   })
+
+  const exerciseOrdinal = getExerciseOrdinal()
+  // Exercise lock: when the user doesn't meet the gate for this (lesson,
+  // exercise) pair the player renders a lock card in place of the exercise —
+  // an upgrade card for the free tier, a sign-in card for a guest trial. The
+  // tier gate is open when its kill switch is off or `lessonLearningIndex` is
+  // null, so it never affects practice/exam flows or the pre-rollout
+  // environment; the guest cap holds regardless.
+  const isExerciseLocked =
+    pageState.type === 'exercise' &&
+    exerciseOrdinal !== null &&
+    isLearningExerciseLocked(gateUser, lessonLearningIndex, exerciseOrdinal)
+  // A guest trial ends at its sign-in card — no paging on to the lesson summary.
+  const canGoNext = hasNextPage && !(guestTrial && isExerciseLocked)
 
   const [showConfetti, setShowConfetti] = useState(false)
   const [touchStart, setTouchStart] = useState<number | null>(null)
@@ -183,9 +203,11 @@ export function ExercisesPager({
   const prevExerciseIndex = useRef<number | undefined>(undefined)
   const trackedLessonCompletion = useRef(false)
 
-  // Track exercise when navigating away — only if student checked at least one answer
+  // Track exercise when navigating away — only if student checked at least one answer.
+  // Guests have no account to track against.
   useEffect(() => {
     if (
+      !guestTrial &&
       prevExerciseIndex.current !== undefined &&
       prevExerciseIndex.current !== pageState.blockIndex
     ) {
@@ -226,7 +248,7 @@ export function ExercisesPager({
       }
     }
     prevExerciseIndex.current = pageState.blockIndex
-  }, [pageState.blockIndex, resolvedBlocks, lessonId])
+  }, [pageState.blockIndex, resolvedBlocks, lessonId, guestTrial])
 
   // Track lesson completion when reaching outro — only if student attempted exercises
   useEffect(() => {
@@ -251,7 +273,6 @@ export function ExercisesPager({
     }
   }, [pageState.type, lessonId, lessonTitle])
 
-  const exerciseOrdinal = getExerciseOrdinal()
   const contentPageOrdinal = getContentPageOrdinal()
   const currentBlock =
     pageState.blockIndex !== undefined ? resolvedBlocks[pageState.blockIndex] : undefined
@@ -289,17 +310,6 @@ export function ExercisesPager({
     },
     [currentExercise],
   )
-
-  // Free-tier exercise lock: when the user doesn't meet the tier gate for
-  // this (lesson, exercise) pair the player renders a lock card in place of
-  // the exercise. `canAccessLearningExercise` short-circuits to `true` when
-  // the kill switch is off or `lessonLearningIndex` is null, so this never
-  // affects practice/exam flows or the pre-rollout environment.
-  const isExerciseLockedByTier =
-    pageState.type === 'exercise' &&
-    exerciseOrdinal !== null &&
-    lessonLearningIndex !== null &&
-    !canAccessLearningExercise(tierUser, lessonLearningIndex, exerciseOrdinal)
 
   if (pageState.type === 'exercise' && currentExercise) {
     return (
@@ -341,7 +351,9 @@ export function ExercisesPager({
 
                 <AnimatePresence mode="wait">
                   <motion.div key={currentExercise.id} {...pageTransition} className="space-y-4">
-                    {isExerciseLockedByTier ? (
+                    {isExerciseLocked && guestTrial ? (
+                      <GuestTrialLockCard className="mt-section-xs" />
+                    ) : isExerciseLocked ? (
                       <div className="md:bg-card md:rounded-2xl md:p-card-padding-lg md:border md:border-border/60 md:shadow-elevation-1 p-card-padding flex flex-col items-center text-center gap-content-gap">
                         <ExerciseLockBeacon />
                         <div className="w-14 h-14 rounded-2xl bg-warning/15 flex items-center justify-center">
@@ -520,7 +532,7 @@ export function ExercisesPager({
           </div>
         }
         chatContent={
-          showChat && !isExerciseLockedByTier ? (
+          showChat && !isExerciseLocked ? (
             <ChatInterface
               lessonId={lessonId}
               exerciseId={currentExercise.id}

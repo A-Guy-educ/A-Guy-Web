@@ -18,8 +18,11 @@
  *
  *             Every write and clear is queued for the server copy
  *             (learningStateSync), which follows the student across computers.
+ *             During a guest trial the bundle is kept in memory only and never
+ *             synced (see guestTrialMode).
  */
 
+import { learningStorage } from '@/client/state/learningState/guestTrialMode'
 import { EXERCISE_STATE_PREFIX } from '@/client/state/learningState/learningStateKeys'
 import { queueLearningStateSync } from '@/client/state/learningState/learningStateSync'
 
@@ -114,7 +117,7 @@ export function readExerciseState(
 ): Omit<PersistedExerciseState, 'version'> | null {
   if (!exerciseId || typeof window === 'undefined') return null
   try {
-    const raw = window.localStorage.getItem(storageKey(exerciseId))
+    const raw = learningStorage().getItem(storageKey(exerciseId))
     if (raw) {
       const parsed = JSON.parse(raw) as PersistedExerciseState
       if (parsed.version === STATE_VERSION) {
@@ -132,7 +135,7 @@ export function readExerciseState(
     // a-guy:answers:<id>. Pull the answers forward; outcome state restarts
     // empty so the student just sees their text / selection with the check
     // button available again — acceptable one-time regression per student.
-    const legacy = window.localStorage.getItem(legacyAnswersKey(exerciseId))
+    const legacy = learningStorage().getItem(legacyAnswersKey(exerciseId))
     if (legacy) {
       const parsed = JSON.parse(legacy) as Record<string, UserAnswer>
       return { ...emptyState(), answers: parsed }
@@ -153,7 +156,7 @@ export function writeExerciseState(
   if (!exerciseId || typeof window === 'undefined') return
   try {
     const payload: PersistedExerciseState = { version: STATE_VERSION, ...state }
-    window.localStorage.setItem(storageKey(exerciseId), JSON.stringify(payload))
+    learningStorage().setItem(storageKey(exerciseId), JSON.stringify(payload))
     queueLearningStateSync({ kind: 'exercise', key: exerciseId })
   } catch {
     // Quota / private browsing — persistence is best-effort.
@@ -215,8 +218,8 @@ export function patchExerciseStateBlockMeta(
 export function clearExerciseState(exerciseId: string): void {
   if (!exerciseId || typeof window === 'undefined') return
   try {
-    window.localStorage.removeItem(storageKey(exerciseId))
-    window.localStorage.removeItem(legacyAnswersKey(exerciseId))
+    learningStorage().removeItem(storageKey(exerciseId))
+    learningStorage().removeItem(legacyAnswersKey(exerciseId))
     queueLearningStateSync({ kind: 'exercise', key: exerciseId })
   } catch {
     // See writeExerciseState.

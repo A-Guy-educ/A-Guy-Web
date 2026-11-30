@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { localMatch } from '@/server/services/answer-validation/local-match'
+import { localMatch } from '@/lib/answer-validation/local-match'
 
 describe('localMatch', () => {
   it('matches exact, LaTeX and numeric forms', () => {

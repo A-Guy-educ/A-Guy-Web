@@ -4,13 +4,17 @@ import { cn } from '@/infra/utils/ui'
 import { RichTextRenderer } from '@/ui/web/exerciserenderer/blocks/RichTextRenderer'
 import { QuestionNotebook } from '@/ui/web/exerciserenderer/components/QuestionNotebook'
 import type { QuestionFreeResponseBlock } from '@/ui/web/exerciserenderer/types'
-import { validateFreeResponseOnServer } from '@/ui/web/exerciserenderer/utils/answerChecking'
+import {
+  gradeGuestFreeResponse,
+  validateFreeResponseOnServer,
+} from '@/ui/web/exerciserenderer/utils/answerChecking'
 import { reportQuestionAttempt } from '@/ui/web/exerciserenderer/utils/questionAttemptReporter'
 import {
   patchExerciseStateBlock,
   patchExerciseStateBlockMeta,
   readExerciseState,
 } from '@/ui/web/exerciserenderer/utils/exerciseStateStorage'
+import { useGuestTrial } from '@/ui/web/guest-trial/GuestTrialContext'
 import { MathPicker } from '@/ui/web/shared/MathInput/MathPicker'
 import { MixedMathInput, type MixedMathInputRef } from '@/ui/web/shared/MathInput/MixedMathInput'
 import { useTranslations } from '@/ui/web/providers/I18n'
@@ -110,6 +114,7 @@ export function ChatFreeResponseBubble({
   attachmentAfterPrompt,
 }: ChatFreeResponseBubbleProps) {
   const t = useTranslations('courses')
+  const guestTrial = useGuestTrial()
   // Hydrate typed text + locked state from the shared answer bundle on mount.
   // `submitted` means the pipeline (local match OR server AI OR not-checked
   // fallback) produced a terminal result; the input locks and the saved text
@@ -215,14 +220,18 @@ export function ChatFreeResponseBubble({
     // if those miss. A 429 here is unlikely in practice (the Task-7 quota
     // flag catches it upstream) but if it slips through we treat it the
     // same as the no-quota branch: no verdict, self-compare mode.
+    // A guest trial can't reach that endpoint (sign-in only), so its whole
+    // check is the browser-side match.
     setStatus('pending')
     try {
-      const result = validationErrorMessages
-        ? await validateFreeResponseOnServer(block, trimmed, validationErrorMessages, {
-            lessonId,
-            exerciseId,
-          })
-        : { isCorrect: false }
+      const result = guestTrial
+        ? gradeGuestFreeResponse(block, trimmed)
+        : validationErrorMessages
+          ? await validateFreeResponseOnServer(block, trimmed, validationErrorMessages, {
+              lessonId,
+              exerciseId,
+            })
+          : { isCorrect: false }
       setStatus('submitted')
       if (exerciseId) {
         patchExerciseStateBlock(exerciseId, block.id, {
@@ -328,7 +337,11 @@ export function ChatFreeResponseBubble({
               <MathPicker
                 onInsert={handleInsertMath}
                 onClose={() => setToolbarOpen(false)}
-                onNotebook={block.showNotebook === true ? () => setNotebookOpen(true) : undefined}
+                onNotebook={
+                  block.showNotebook === true && !guestTrial
+                    ? () => setNotebookOpen(true)
+                    : undefined
+                }
               />
             </motion.div>
           )}

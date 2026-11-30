@@ -23,8 +23,10 @@ import {
 } from '@/ui/web/components/dialog'
 import { trackOnboardingStep } from '@/client/utils/guest-session-beacon'
 import { GoogleLoginButton } from '@/ui/web/auth/GoogleLoginButton'
+import { type GuestTrial, GuestTrialProvider } from '@/ui/web/guest-trial/GuestTrialContext'
 import { useTranslations } from '@/ui/web/providers/I18n'
 import type { LessonLandingContent } from '@/lib/lessons/buildLessonLanding'
+import { GUEST_FREE_EXERCISE_COUNT } from '@/lib/tiers'
 
 import { ContentPagesPreamble } from '../ContentPagesPreamble'
 import { DualModeLessonView } from '../DualModeLessonView'
@@ -95,6 +97,11 @@ interface LessonIntroPageProps {
   lessonLearningIndex?: number | null
   /** Worked example, practice questions and hero sketch pulled from the exercises. */
   landing?: LessonLandingContent
+  /**
+   * Guest in the try-first-exercise test's `try` group on an eligible lesson
+   * (decided server-side): Start opens exercise 1 instead of the sign-in popup.
+   */
+  guestTrial?: boolean
 }
 
 const EMPTY_LANDING: LessonLandingContent = { visual: null, workedExample: null, practice: [] }
@@ -153,6 +160,7 @@ export function LessonIntroPage({
   isLocaleFallback = false,
   lessonLearningIndex = null,
   landing = EMPTY_LANDING,
+  guestTrial = false,
 }: LessonIntroPageProps) {
   const t = useTranslations('courses')
   const tCommon = useTranslations('common.languageSwitcher')
@@ -188,18 +196,6 @@ export function LessonIntroPage({
   const isAnonymous = !user && !isAuthLoading
   const pathname = usePathname()
   const [showLoginPrompt, setShowLoginPrompt] = useState(false)
-
-  const requestStart = (index: number) => {
-    if (isAnonymous) {
-      setShowLoginPrompt(true)
-      trackOnboardingStep(
-        'signupPromptShown',
-        lessonId ? { type: 'lesson', id: lessonId } : undefined,
-      )
-      return
-    }
-    handleStart(index)
-  }
   const pdfCount = mediaFiles.length
   const description = splitSentencesAsMarkdownParagraphs(plainText(lesson.description))
 
@@ -270,6 +266,39 @@ export function LessonIntroPage({
   const visibleRenderers: LessonMode[] =
     adminRenderers.length > 0 ? adminRenderers : computedRenderers
 
+  // Try-first-exercise guests: the attached-files and exam views can't hold
+  // exercise 2 back, so they're dropped; with no view left, the lesson keeps
+  // the sign-in popup.
+  const trialRenderers = visibleRenderers.filter((mode) => mode !== 'media' && mode !== 'test')
+  const isGuestTrial = guestTrial && trialRenderers.length > 0
+  const trial = useMemo<GuestTrial | null>(
+    () =>
+      isGuestTrial
+        ? {
+            lessonId: lesson.id,
+            signInReturnTo: `/courses/${courseSlug}/chapters/${chapterSlug}/lessons/${lessonSlug}?block=${GUEST_FREE_EXERCISE_COUNT}`,
+          }
+        : null,
+    [isGuestTrial, lesson.id, courseSlug, chapterSlug, lessonSlug],
+  )
+
+  const requestStart = (index: number) => {
+    if (trial) {
+      trackOnboardingStep('started', { type: 'lesson', id: trial.lessonId })
+      handleStart(index)
+      return
+    }
+    if (isAnonymous) {
+      setShowLoginPrompt(true)
+      trackOnboardingStep(
+        'signupPromptShown',
+        lessonId ? { type: 'lesson', id: lessonId } : undefined,
+      )
+      return
+    }
+    handleStart(index)
+  }
+
   const completed = progress?.completed ?? 0
   const total = progress?.total ?? exerciseCount
   const percent = progress?.percent ?? 0
@@ -283,14 +312,15 @@ export function LessonIntroPage({
       ? t('lessonLobbyContinue')
       : t('lessonIntroStart')
 
-  const workspaceChatContent = showChat ? (
-    <ChatInterface
-      lessonId={lesson.id}
-      translationNamespace="courses"
-      showMathTools={true}
-      formulaSheet={formulaSheet}
-    />
-  ) : null
+  const workspaceChatContent =
+    showChat && !trial ? (
+      <ChatInterface
+        lessonId={lesson.id}
+        translationNamespace="courses"
+        showMathTools={true}
+        formulaSheet={formulaSheet}
+      />
+    ) : null
 
   if (pageState.type === 'workspace') {
     return (
@@ -329,36 +359,38 @@ export function LessonIntroPage({
     }
 
     return (
-      <DualModeLessonView
-        lessonId={lessonId}
-        lessonTitle={lesson.title}
-        backUrl={backUrl}
-        courseSlug={courseSlug}
-        chapterSlug={chapterSlug}
-        lessonSlug={lessonSlug}
-        gradeLevel={gradeLevel}
-        exercises={exercises}
-        interactive={{ kind: 'exercises', exercises }}
-        validFiles={mediaFiles}
-        mediaMap={mediaMap}
-        chatLessonId={lesson.id}
-        showChat={showChat}
-        formulaSheet={formulaSheet}
-        lessonFormulas={lesson.formulas}
-        visibleRenderers={visibleRenderers}
-        initialExerciseIndex={pageState.initialExerciseIndex}
-        initialMode={
-          isExamLesson && hasExerciseContent
-            ? 'test'
-            : hasExerciseContent || hasContentPagesInBlocks
-              ? 'interactive'
-              : undefined
-        }
-        nextLesson={nextLesson}
-        nextSameTypeLesson={nextSameTypeLesson}
-        lessonLearningIndex={lessonLearningIndex}
-        lessonContentBlocks={lessonContentBlocks}
-      />
+      <GuestTrialProvider trial={trial}>
+        <DualModeLessonView
+          lessonId={lessonId}
+          lessonTitle={lesson.title}
+          backUrl={backUrl}
+          courseSlug={courseSlug}
+          chapterSlug={chapterSlug}
+          lessonSlug={lessonSlug}
+          gradeLevel={gradeLevel}
+          exercises={exercises}
+          interactive={{ kind: 'exercises', exercises }}
+          validFiles={mediaFiles}
+          mediaMap={mediaMap}
+          chatLessonId={lesson.id}
+          showChat={showChat && !trial}
+          formulaSheet={formulaSheet}
+          lessonFormulas={lesson.formulas}
+          visibleRenderers={trial ? trialRenderers : visibleRenderers}
+          initialExerciseIndex={pageState.initialExerciseIndex}
+          initialMode={
+            isExamLesson && hasExerciseContent
+              ? 'test'
+              : hasExerciseContent || hasContentPagesInBlocks
+                ? 'interactive'
+                : undefined
+          }
+          nextLesson={nextLesson}
+          nextSameTypeLesson={nextSameTypeLesson}
+          lessonLearningIndex={lessonLearningIndex}
+          lessonContentBlocks={lessonContentBlocks}
+        />
+      </GuestTrialProvider>
     )
   }
 
