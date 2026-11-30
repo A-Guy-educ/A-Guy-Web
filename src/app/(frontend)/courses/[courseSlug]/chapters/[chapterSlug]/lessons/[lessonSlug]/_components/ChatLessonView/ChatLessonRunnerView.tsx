@@ -164,15 +164,29 @@ interface ChatLessonRunnerViewProps {
   } | null
   /** The lesson's own content blocks (`lesson.content`), rendered above the welcome bubble. */
   lessonContentBlocks?: ContentBlock[]
+  /**
+   * Exercise index from the page's `?block=N` link (e.g. back from sign-in
+   * after a guest trial). The chat opens straight on that exercise, past the
+   * welcome. Null opens as usual.
+   */
+  linkedExerciseIndex?: number | null
 }
 
 export function ChatLessonRunnerView(props: ChatLessonRunnerViewProps) {
   // Reset action (now in the LessonMenu dropdown) remounts ActiveChat so
   // all internal state (entries, walker, chat channel) starts fresh —
   // the same guarantee the previous hasStarted-toggling flow gave us,
-  // minus the extra start card.
+  // minus the extra start card. A reset also drops the `?block=` link, so
+  // starting over really starts at the welcome.
   const [resetKey, setResetKey] = useState(0)
-  return <ActiveChat key={resetKey} {...props} onExit={() => setResetKey((k) => k + 1)} />
+  return (
+    <ActiveChat
+      key={resetKey}
+      {...props}
+      linkedExerciseIndex={resetKey === 0 ? props.linkedExerciseIndex : null}
+      onExit={() => setResetKey((k) => k + 1)}
+    />
+  )
 }
 
 interface ActiveChatProps extends ChatLessonRunnerViewProps {
@@ -189,6 +203,7 @@ function ActiveChat({
   lessonLearningIndex = null,
   nextSameTypeLesson = null,
   lessonContentBlocks = [],
+  linkedExerciseIndex = null,
 }: ActiveChatProps) {
   const t = useTranslations('courses')
   const locale = useLocale()
@@ -273,7 +288,9 @@ function ActiveChat({
     append,
     isHebrew,
     initialStepCursor,
+    linkedExerciseIndex,
     totalExercisesBeforeTierCap: exercises.length,
+    offerReview: !guestTrial,
   })
   const currentStep = walker.currentStep
   const currentExercise = currentStep?.exercise ?? null
@@ -748,7 +765,11 @@ function ActiveChat({
   // on a single teacher message + Continue, matching the "message, press
   // continue, first exercise" flow Shay specced. Reset flows re-mount the
   // runner via `onExit`, so this state naturally returns to `false`.
-  const [hasAcknowledgedWelcome, setHasAcknowledgedWelcome] = useState(false)
+  // A `?block=` link (e.g. back from sign-in after a guest trial) skips the
+  // welcome so the student lands on the linked exercise and carries on.
+  const [hasAcknowledgedWelcome, setHasAcknowledgedWelcome] = useState(
+    () => linkedExerciseIndex !== null && linkedExerciseIndex < cappedExercises.length,
+  )
   const acknowledgeWelcome = useCallback(() => setHasAcknowledgedWelcome(true), [])
 
   useEffect(() => {

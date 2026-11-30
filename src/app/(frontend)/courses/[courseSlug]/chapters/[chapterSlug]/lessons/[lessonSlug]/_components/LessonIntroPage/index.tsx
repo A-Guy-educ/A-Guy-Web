@@ -175,6 +175,11 @@ export function LessonIntroPage({
     blockParam !== null && blockParam !== '' && !Number.isNaN(Number(blockParam))
       ? Number(blockParam)
       : null
+  // Same validation useLessonIntroPage applies before opening at the block.
+  const linkedExerciseIndex =
+    parsedBlockIndex !== null && Number.isFinite(parsedBlockIndex) && parsedBlockIndex >= 0
+      ? Math.floor(parsedBlockIndex)
+      : null
   const exerciseCount = exercises.length
   const contentPageCount = useMemo(
     () =>
@@ -378,6 +383,7 @@ export function LessonIntroPage({
           lessonFormulas={lesson.formulas}
           visibleRenderers={trial ? trialRenderers : visibleRenderers}
           initialExerciseIndex={pageState.initialExerciseIndex}
+          linkedExerciseIndex={linkedExerciseIndex}
           initialMode={
             isExamLesson && hasExerciseContent
               ? 'test'
