@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.72.0 — 2026-11-30
+
+### Features
+- Free-type the dynamic equation (#1675)
+- Add algebra technique block (#1676)
+- Let guests try the first exercise before signing in (#1677)
+
+### Bug Fixes
+- Guest trial chat view — no review offer before sign-in, open at exercise 2 after (#1688)
+- Move mobile chat-tool back button below the lesson menu (#1689)
+
 ## v0.71.0 — 2026-11-29
 
 ### Features
