@@ -1,12 +1,13 @@
 /**
  * Question Attempt Reporter
  * Fire-and-forget POST to /api/attempts for per-question events the server
- * can't see: client-graded answers (select / matching / table / equation), hint /
- * explanation clicks and self-compare fallbacks. Free-response verdicts are
- * recorded by validate-answer.
+ * can't see: client-graded answers (select / matching / table / equation /
+ * algebra), hint / explanation clicks and self-compare fallbacks.
+ * Free-response verdicts are recorded by validate-answer.
  */
 
 import type { QuestionBlock, UserAnswer } from '../types'
+import { readAlgebraSteps } from './algebraAnswer'
 
 export type QuestionAttemptEvent = 'wrong' | 'correct' | 'hint' | 'explanation' | 'self_checked'
 
@@ -53,6 +54,8 @@ export function isClientGradedSubmission(question: QuestionBlock, answer: UserAn
       return answer.connections.length > 0
     case 'equation':
       return answer.completedSteps > 0
+    case 'algebra':
+      return readAlgebraSteps(answer).length > 0
     case 'table':
       return true
     default:

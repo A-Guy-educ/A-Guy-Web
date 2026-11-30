@@ -104,7 +104,8 @@ function isHelpQuestionBlock(block: { type: string }): boolean {
     block.type === 'question_table' ||
     block.type === 'question_proof' ||
     block.type === 'question_matching' ||
-    block.type === 'question_equation'
+    block.type === 'question_equation' ||
+    block.type === 'question_algebra'
   )
 }
 

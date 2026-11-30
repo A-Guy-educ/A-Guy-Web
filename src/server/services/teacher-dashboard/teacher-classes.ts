@@ -44,6 +44,7 @@ const QUESTION_BLOCK_TYPES: ReadonlySet<string> = new Set([
   'question_proof',
   'question_matching',
   'question_equation',
+  'question_algebra',
 ])
 
 const HEX24 = /^[a-f0-9]{24}$/i
