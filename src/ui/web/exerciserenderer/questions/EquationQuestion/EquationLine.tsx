@@ -2,16 +2,16 @@ import React from 'react'
 import { cn } from '@/infra/utils/ui'
 import { MathMarkdown } from '@/ui/web/shared/MathMarkdown'
 
-type EquationLineTone = 'action' | 'helpful' | 'final'
+export type EquationLineTone = 'action' | 'helpful' | 'final'
 
 // `.katex` sets its own color, so a tone has to target it rather than inherit.
-const TONE_CLASS: Record<EquationLineTone, string> = {
+export const TONE_CLASS: Record<EquationLineTone, string> = {
   action: '[&_.katex]:text-destructive',
   helpful: '[&_.katex]:text-success',
   final: '[&_.katex]:text-success',
 }
 
-const ROW_CLASS: Record<EquationLineTone, string> = {
+export const ROW_CLASS: Record<EquationLineTone, string> = {
   action: 'mt-1',
   helpful: 'rounded-lg bg-success/10',
   final: '',
