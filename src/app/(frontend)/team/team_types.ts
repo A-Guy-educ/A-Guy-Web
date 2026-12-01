@@ -8,6 +8,9 @@
 
 export type TeamMemberId = 'guy' | 'itay' | 'shai' | 'yair'
 
+/** The page is split into one section per team, in this order. */
+export type TeamId = 'pedagogy' | 'development'
+
 export interface TeamMemberLinks {
   linkedin?: string
   github?: string
@@ -17,6 +20,7 @@ export interface TeamMemberLinks {
 /** Same in every language. */
 export interface TeamMemberProfile {
   id: TeamMemberId
+  team: TeamId
   /** Short mono tag shown above the avatar, e.g. "01 // CEO & PEDAGOGY". */
   code: string
   /** Path under `public/`, e.g. '/team/guy.webp'. Initials render when unset. */
@@ -24,16 +28,24 @@ export interface TeamMemberProfile {
   links: TeamMemberLinks
 }
 
+/** Everything after `role` is optional: the card and dialog skip what's missing. */
 export interface TeamMemberText {
   name: string
   role: string
-  shortBio: string
-  fullBio: string
-  quote: string
-  focusAreas: readonly string[]
+  shortBio?: string
+  /** Shown in the profile dialog; falls back to `shortBio`. */
+  fullBio?: string
+  quote?: string
+  focusAreas?: readonly string[]
 }
 
 export type TeamMember = TeamMemberProfile & TeamMemberText
+
+export interface TeamSection {
+  id: TeamId
+  title: string
+  members: TeamMember[]
+}
 
 export interface TeamPageCopy {
   metaTitle: string
@@ -43,7 +55,8 @@ export interface TeamPageCopy {
   titleHighlight: string
   intro: string
   hint: string
-  gridLabel: string
+  /** Section titles. */
+  teams: Record<TeamId, string>
   profileCta: string
   focusAreasLabel: string
   linksLabel: string

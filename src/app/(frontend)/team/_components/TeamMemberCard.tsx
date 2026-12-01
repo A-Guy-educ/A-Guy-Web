@@ -22,7 +22,7 @@ export function TeamMemberCard({ member, copy, onOpen }: TeamMemberCardProps) {
   return (
     <article
       data-testid={`team-card-${member.id}`}
-      className="group relative flex flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-card transition-all duration-slow hover:-translate-y-1.5 hover:border-primary/40 hover:shadow-card-hover"
+      className="group relative flex w-full flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-card transition-all duration-slow hover:-translate-y-1.5 hover:border-primary/40 hover:shadow-card-hover"
     >
       <div className="flex flex-col items-center px-6 pb-4 pt-7 text-center">
         <div className="mb-5">
@@ -31,13 +31,15 @@ export function TeamMemberCard({ member, copy, onOpen }: TeamMemberCardProps) {
         <div className="mb-5">
           <TeamAvatar name={member.name} image={member.image} size="card" />
         </div>
-        <h2 className="mb-1.5 text-heading-lg text-foreground transition-colors duration-normal group-hover:text-primary-text">
+        <h3 className="mb-1.5 text-heading-lg text-foreground transition-colors duration-normal group-hover:text-primary-text">
           {member.name}
-        </h2>
+        </h3>
         <div className="mb-4">
           <TeamRoleTag role={member.role} />
         </div>
-        <p className="text-body-sm leading-relaxed text-muted-foreground">{member.shortBio}</p>
+        {member.shortBio ? (
+          <p className="text-body-sm leading-relaxed text-muted-foreground">{member.shortBio}</p>
+        ) : null}
       </div>
 
       <div className="mt-auto flex items-center justify-between gap-3 border-t border-border bg-muted/30 px-6 py-section-xs">
