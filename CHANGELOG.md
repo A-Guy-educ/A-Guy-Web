@@ -5322,6 +5322,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- fix(uploads): Shrink large photos before posting to /api/media ([#1692](https://github.com/A-Guy-educ/A-Guy-Web/pull/1692)) — @aguyshayb
 - fix(deps): Override cross-spawn to 7.1.x for critical audit advisory ([#1693](https://github.com/A-Guy-educ/A-Guy-Web/pull/1693)) — @aguyshayb
 ## [v0.72.0] - 2026-11-30
 
