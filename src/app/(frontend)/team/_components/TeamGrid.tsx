@@ -1,9 +1,10 @@
 /**
  * @fileType component
  * @domain marketing
- * @ai-summary Responsive grid of team cards (1 / 2 / 4 columns) plus the
- * profile dialog. Keeps the last opened member mounted while the dialog
- * animates closed so its content doesn't blank out mid-transition.
+ * @ai-summary One titled section of centred team cards per team (pedagogy,
+ * development), plus the shared profile dialog. Keeps the last opened member
+ * mounted while the dialog animates closed so its content doesn't blank out
+ * mid-transition.
  */
 'use client'
 
@@ -11,19 +12,19 @@ import { useState } from 'react'
 
 import type { Direction, Locale } from '@/i18n/config'
 
-import type { TeamMember, TeamPageCopy } from '../team_types'
+import type { TeamMember, TeamPageCopy, TeamSection } from '../team_types'
 import { TeamMemberCard } from './TeamMemberCard'
 import { TeamMemberDialog } from './TeamMemberDialog'
 
 interface TeamGridProps {
-  members: readonly TeamMember[]
+  sections: readonly TeamSection[]
   copy: TeamPageCopy
   /** Passed to the dialog, which portals out of the page's <main>. */
   dir: Direction
   lang: Locale
 }
 
-export function TeamGrid({ members, copy, dir, lang }: TeamGridProps) {
+export function TeamGrid({ sections, copy, dir, lang }: TeamGridProps) {
   const [activeMember, setActiveMember] = useState<TeamMember | null>(null)
   const [isOpen, setIsOpen] = useState(false)
 
@@ -33,15 +34,28 @@ export function TeamGrid({ members, copy, dir, lang }: TeamGridProps) {
   }
 
   return (
-    <>
-      <section
-        aria-label={copy.gridLabel}
-        className="grid grid-cols-1 gap-content-gap-lg sm:grid-cols-2 lg:grid-cols-4"
-      >
-        {members.map((member) => (
-          <TeamMemberCard key={member.id} member={member} copy={copy} onOpen={openMember} />
-        ))}
-      </section>
+    <div className="flex flex-col gap-section-md">
+      {sections.map((section) => (
+        <section
+          key={section.id}
+          aria-labelledby={`team-${section.id}`}
+          data-testid={`team-section-${section.id}`}
+        >
+          <h2
+            id={`team-${section.id}`}
+            className="mb-6 text-center text-heading-xl text-foreground"
+          >
+            {section.title}
+          </h2>
+          <ul className="flex flex-wrap justify-center gap-content-gap-lg">
+            {section.members.map((member) => (
+              <li key={member.id} className="flex w-full sm:w-80">
+                <TeamMemberCard member={member} copy={copy} onOpen={openMember} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
       <TeamMemberDialog
         member={activeMember}
         copy={copy}
@@ -50,6 +64,6 @@ export function TeamGrid({ members, copy, dir, lang }: TeamGridProps) {
         open={isOpen}
         onOpenChange={setIsOpen}
       />
-    </>
+    </div>
   )
 }

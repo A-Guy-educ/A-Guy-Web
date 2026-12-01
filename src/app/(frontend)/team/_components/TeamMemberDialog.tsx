@@ -38,12 +38,17 @@ export function TeamMemberDialog({
   open,
   onOpenChange,
 }: TeamMemberDialogProps) {
+  const bio = member?.fullBio ?? member?.shortBio
+  const focusAreas = member?.focusAreas ?? []
+
   return (
     <Dialog open={open && member !== null} onOpenChange={onOpenChange}>
       {member ? (
         <DialogContent
           dir={dir}
           lang={lang}
+          // No bio means no DialogDescription; tell Radix not to expect one.
+          {...(bio ? {} : { 'aria-describedby': undefined })}
           data-testid="team-member-dialog"
           className="max-h-[90vh] max-w-2xl overflow-y-auto rounded-3xl sm:rounded-3xl sm:p-9"
         >
@@ -60,27 +65,31 @@ export function TeamMemberDialog({
             </div>
           </DialogHeader>
 
-          <DialogDescription className="leading-relaxed">{member.fullBio}</DialogDescription>
+          {bio ? <DialogDescription className="leading-relaxed">{bio}</DialogDescription> : null}
 
-          <blockquote className="rounded-2xl border-s-2 border-primary bg-muted/40 px-5 py-3 text-body-sm italic leading-relaxed text-foreground">
-            {member.quote}
-          </blockquote>
+          {member.quote ? (
+            <blockquote className="rounded-2xl border-s-2 border-primary bg-muted/40 px-5 py-3 text-body-sm italic leading-relaxed text-foreground">
+              {member.quote}
+            </blockquote>
+          ) : null}
 
-          <div>
-            <h3 className="mb-3 text-body-xs font-medium text-muted-foreground">
-              {copy.focusAreasLabel}
-            </h3>
-            <ul className="flex flex-wrap gap-content-gap-xs">
-              {member.focusAreas.map((area) => (
-                <li
-                  key={area}
-                  className="rounded-full border border-primary/20 bg-primary/10 px-3.5 py-1 text-body-xs font-medium text-primary-text"
-                >
-                  {area}
-                </li>
-              ))}
-            </ul>
-          </div>
+          {focusAreas.length > 0 ? (
+            <div>
+              <h3 className="mb-3 text-body-xs font-medium text-muted-foreground">
+                {copy.focusAreasLabel}
+              </h3>
+              <ul className="flex flex-wrap gap-content-gap-xs">
+                {focusAreas.map((area) => (
+                  <li
+                    key={area}
+                    className="rounded-full border border-primary/20 bg-primary/10 px-3.5 py-1 text-body-xs font-medium text-primary-text"
+                  >
+                    {area}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
 
           {hasTeamMemberLinks(member) ? (
             <div className="flex items-center justify-between border-t border-border pt-5">

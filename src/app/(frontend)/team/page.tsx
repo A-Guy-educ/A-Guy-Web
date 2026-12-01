@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function TeamPage() {
   const locale = await getSystemLocale()
   const dir = getDirection(locale)
-  const { copy, members } = getTeamPageContent(locale)
+  const { copy, sections } = getTeamPageContent(locale)
 
   return (
     <main className="relative overflow-hidden" dir={dir} lang={locale}>
@@ -63,7 +63,7 @@ export default async function TeamPage() {
           </p>
         </header>
 
-        <TeamGrid members={members} copy={copy} dir={dir} lang={locale} />
+        <TeamGrid sections={sections} copy={copy} dir={dir} lang={locale} />
 
         <p className="mt-16 border-t border-border pt-8 text-center text-body-sm text-muted-foreground">
           {copy.hint}
