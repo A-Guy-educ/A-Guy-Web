@@ -17,6 +17,7 @@
 import { useRouter } from 'next/navigation'
 import { useCallback, useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { shrinkImageForUpload } from '@/infra/media/shrinkImageForUpload'
 import { logger } from '@/infra/utils/logger'
 import { writeAskPendingQuestion } from '@/client/state/sessionStorage/askPendingQuestion'
 import {
@@ -81,8 +82,9 @@ export function useCourseComposerDropToAsk({
       setState({ isUploading: true, isDragOver: false })
 
       try {
+        const upload = await shrinkImageForUpload(file)
         const formData = new FormData()
-        formData.append('file', file)
+        formData.append('file', upload)
         const uploadRes = await fetch('/api/media', {
           method: 'POST',
           credentials: 'include',
@@ -91,10 +93,10 @@ export function useCourseComposerDropToAsk({
         if (!uploadRes.ok) throw new Error(`upload failed: ${uploadRes.status}`)
         const doc = await uploadRes.json()
         const mediaId: string | undefined = doc.doc?.id || doc.id
-        const filename: string = doc.doc?.filename || doc.filename || file.name
+        const filename: string = doc.doc?.filename || doc.filename || upload.name
         const url: string = doc.doc?.url || doc.url || ''
         const mimeType: string =
-          file.type ||
+          upload.type ||
           (filename.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'application/octet-stream')
         if (!mediaId) throw new Error('upload response missing mediaId')
 
