@@ -5322,6 +5322,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- fix(deps): Override cross-spawn to 7.1.x for critical audit advisory ([#1693](https://github.com/A-Guy-educ/A-Guy-Web/pull/1693)) — @aguyshayb
 ## [v0.72.0] - 2026-11-30
 
 - promote: dev -> main (v0.72.0) ([#1691](https://github.com/A-Guy-educ/A-Guy-Web/pull/1691)) — @aguyshayb
