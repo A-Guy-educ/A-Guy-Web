@@ -5337,6 +5337,8 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+## [v0.73.0] - 2026-12-02
+
 - fix: Yair back to technology advisor on the development team ([#1698](https://github.com/A-Guy-educ/A-Guy-Web/pull/1698)) — @aguyshayb
 - feat: Split-test a Google sign-in Start button on lessons ([#1700](https://github.com/A-Guy-educ/A-Guy-Web/pull/1700)) — @aguyshayb
 - feat(courses): Make homework upload-only and list previous Ask chats ([#1696](https://github.com/A-Guy-educ/A-Guy-Web/pull/1696)) — @aguyshayb
