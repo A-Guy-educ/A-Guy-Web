@@ -4,7 +4,8 @@
  * or a few words get them matching lessons (the composer below does the
  * matching; the chapters below are there to pick from directly). Exams open
  * the demo's exam hub with "my prep plan" (our study plan). Homework asks for
- * the exercise itself, which the composer hands to Ask.
+ * a photo or file of the exercise, which opens Ask, and offers the student's
+ * earlier Ask chats (see HomeworkPicker).
  *
  * @fileType component
  * @domain frontend
@@ -17,6 +18,8 @@ import { useTranslations } from '@/ui/web/providers/I18n'
 
 import type { CourseHubAction } from './CourseWelcome'
 import { ExamPrepPlan } from './ExamPrepPlan'
+import { HomeworkPicker } from './HomeworkPicker'
+import { UploadActions } from './UploadActions'
 
 interface CourseFinderProps {
   kind: CourseHubAction
@@ -58,12 +61,7 @@ export function CourseFinder({
           <ExamPrepPlan course={planCourse} isSignedIn={isSignedIn} loginHref={loginHref} />
         </div>
       ) : kind === 'homework' ? (
-        <div className="homework-picker">
-          <h2 id="finder-title">{t('homeworkTitle')}</h2>
-          <p>{t('homeworkSub')}</p>
-          <UploadActions t={t} onCamera={onCamera} onUpload={onUpload} />
-          <p className="homework-hint">{t('homeworkHint')}</p>
-        </div>
+        <HomeworkPicker courseId={planCourse.id} isSignedIn={isSignedIn} loginHref={loginHref} />
       ) : (
         <>
           <div className="finder-teacher-question">
@@ -78,33 +76,5 @@ export function CourseFinder({
         </>
       )}
     </section>
-  )
-}
-
-function UploadActions({
-  t,
-  onCamera,
-  onUpload,
-}: {
-  t: (key: string) => string
-  onCamera: () => void
-  onUpload: () => void
-}) {
-  return (
-    <div className="upload-actions">
-      <button type="button" className="upload-button" onClick={onCamera}>
-        <svg viewBox="0 0 24 24" className="pl-icon" aria-hidden="true">
-          <path d="m8 5 2-3h4l2 3h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" />
-          <circle cx="12" cy="12" r="4" />
-        </svg>
-        <span>{t('camera')}</span>
-      </button>
-      <button type="button" className="upload-button" onClick={onUpload}>
-        <svg viewBox="0 0 24 24" className="pl-icon" aria-hidden="true">
-          <path d="M14 2H5a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9zM14 2v7h7M12 18v-6M9 15l3-3 3 3" />
-        </svg>
-        <span>{t('upload')}</span>
-      </button>
-    </div>
   )
 }

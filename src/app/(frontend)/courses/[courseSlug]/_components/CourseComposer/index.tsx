@@ -1,11 +1,10 @@
 /**
- * The demo's composer under the welcome cards. In `lessons` mode it
- * live-filters lessons on every keystroke; a sentence-like request or a photo
- * goes to Gemini, which answers with linked lessons and a next step. In
- * `homework` mode nothing is suggested: what the student writes or uploads
- * opens Ask with it. PDFs always go straight to Ask; signed-out visitors are
- * sent to log in before anything is uploaded. The mic dictates into the box,
- * as in the demo.
+ * The demo's composer under the welcome cards. It live-filters lessons on
+ * every keystroke; a sentence-like request or a photo goes to Gemini, which
+ * answers with linked lessons and a next step. PDFs go straight to Ask;
+ * signed-out visitors are sent to log in before anything is uploaded. The mic
+ * dictates into the box, as in the demo. (Homework has its own screen, see
+ * CourseHub/HomeworkPicker.)
  *
  * @fileType component
  * @domain frontend
@@ -36,8 +35,6 @@ interface CourseComposerProps {
   /** The suggestion's "all exams" step opens the exams list below. */
   onOpenExams: () => void
   isSignedIn: boolean
-  /** `homework` sends everything to Ask; `lessons` (default) suggests lessons. */
-  mode?: 'lessons' | 'homework'
   placeholder?: string
   ref?: Ref<CourseComposerHandle>
 }
@@ -59,7 +56,6 @@ export function CourseComposer({
   courseTitle,
   onOpenExams,
   isSignedIn,
-  mode = 'lessons',
   placeholder,
   ref,
 }: CourseComposerProps) {
@@ -70,27 +66,21 @@ export function CourseComposer({
   const itemRefs = useRef<Array<HTMLAnchorElement | null>>([])
   const fileInputRef = useRef<HTMLInputElement>(null)
   const cameraInputRef = useRef<HTMLInputElement>(null)
-  const isHomework = mode === 'homework'
 
   const router = useRouter()
   const pathname = usePathname()
-  const composer = useCourseComposerState({
-    nodes,
-    courseTitle,
-    locale,
-    suggest: !isHomework,
-  })
+  const composer = useCourseComposerState({ nodes, courseTitle, locale })
   const { query, setQuery, filtered, attachment, selectedIdx, setSelectedIdx } = composer
 
   // Uploads and Ask rooms belong to an account, so a signed-out student signs
   // in first and comes back here.
   const goToLogin = () => router.push(`/login?returnTo=${encodeURIComponent(pathname)}`)
 
-  // Photos get lesson suggestions first; PDFs, and anything for homework,
-  // go straight to Ask (with whatever the student already typed).
+  // Photos get lesson suggestions first; PDFs go straight to Ask (with
+  // whatever the student already typed).
   const handleFile = (file: File) => {
     if (!isSignedIn) goToLogin()
-    else if (!isHomework && isSuggestableImage(file)) composer.attachPhoto(file)
+    else if (isSuggestableImage(file)) composer.attachPhoto(file)
     else void uploadFile(file, query)
   }
 
@@ -122,10 +112,6 @@ export function CourseComposer({
   // anything else (a sentence, a photo, no local match) asks the model now.
   const submit = () => {
     if (!canSend) return
-    if (isHomework) {
-      solveInAsk()
-      return
-    }
     if (!attachment && filtered.length > 0 && !looksLikeSentence(query)) {
       itemRefs.current[selectedIdx]?.click()
     } else {
@@ -173,9 +159,8 @@ export function CourseComposer({
     }
   }
 
-  const showResults = !isHomework && filtered.length > 0 && !attachment
-  const showSuggestion =
-    !isHomework && (composer.aiLoading || composer.suggestion || composer.aiError)
+  const showResults = filtered.length > 0 && !attachment
+  const showSuggestion = composer.aiLoading || composer.suggestion || composer.aiError
   const placeholderText = placeholder ?? t('placeholder')
 
   return (

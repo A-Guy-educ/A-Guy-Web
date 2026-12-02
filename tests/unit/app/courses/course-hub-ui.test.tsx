@@ -30,6 +30,9 @@ vi.mock('@/infra/loading/components/SystemLink', () => ({
   ),
 }))
 
+const { push } = vi.hoisted(() => ({ push: vi.fn() }))
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }))
+
 vi.mock('@/app/(frontend)/study-plan/_components/StudyPlanPanel', () => ({
   StudyPlanPanel: ({ stacked, course }: { stacked?: boolean; course?: { id: string } }) => (
     <div
@@ -178,10 +181,69 @@ describe('CourseFinder', () => {
     expect(screen.queryByTestId('study-plan')).toBeNull()
   })
 
-  it('asks for the homework exercise itself', () => {
-    renderFinder('homework')
-    expect(screen.getByRole('heading', { name: 'ניגשים לשיעורי הבית' })).toBeTruthy()
-    expect(screen.getByText('אפשר גם להקליד את התרגיל בשורה למטה.')).toBeTruthy()
+  describe('homework', () => {
+    const chat = (n: number, messageCount = 2) => ({
+      id: `chat-${n}`,
+      contextKey: `ask:course-1:${n}`,
+      title: n === 1 ? '' : `שאלה ${n}`,
+      lastMessageAt: '2026-12-05T10:00:00.000Z',
+      messageCount,
+    })
+    const stubChats = (conversations: Array<ReturnType<typeof chat>>) => {
+      const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({ conversations }) }))
+      vi.stubGlobal('fetch', fetchMock)
+      return fetchMock
+    }
+
+    beforeEach(() => push.mockClear())
+
+    it('asks for a photo or file of the exercise, with no hint to type it', () => {
+      stubChats([])
+      renderFinder('homework')
+      expect(screen.getByRole('heading', { name: 'ניגשים לשיעורי הבית' })).toBeTruthy()
+      expect(screen.getByRole('button', { name: 'צילום במצלמה' })).toBeTruthy()
+      expect(screen.getByRole('button', { name: 'העלאת מסמך' })).toBeTruthy()
+      expect(screen.queryByText(/להקליד/)).toBeNull()
+    })
+
+    it("lists the course's five latest Ask chats, then the rest on request", async () => {
+      const fetchMock = stubChats([1, 2, 3, 4, 5, 6, 7].map((n) => chat(n, n === 3 ? 0 : 2)))
+      renderFinder('homework')
+      // Open from the start, no click needed.
+      const details = (await screen.findByText('השיחות הקודמות שלי')).closest('details')!
+      expect(details.open).toBe(true)
+      expect(String(fetchMock.mock.calls[0]?.[0])).toContain('contextKeyPrefix=ask%3Acourse-1')
+
+      // The empty room (3) is skipped; an untitled one still gets a name.
+      const links = () => screen.getAllByRole('link')
+      expect(links().map((a) => a.textContent)).toEqual([
+        'שיחה ללא כותרת5.12',
+        'שאלה 25.12',
+        'שאלה 45.12',
+        'שאלה 55.12',
+        'שאלה 65.12',
+      ])
+      expect(links()[1].getAttribute('href')).toBe('/ask?chat=chat-2&ctx=ask%3Acourse-1%3A2')
+
+      fireEvent.click(screen.getByRole('button', { name: 'הצגת כל השיחות (6)' }))
+      expect(links()).toHaveLength(6)
+      expect(screen.queryByRole('button', { name: /הצגת כל השיחות/ })).toBeNull()
+    })
+
+    it('shows no chats row without any chats', async () => {
+      const fetchMock = stubChats([chat(2, 0)])
+      renderFinder('homework')
+      await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled())
+      expect(screen.queryByText('השיחות הקודמות שלי')).toBeNull()
+    })
+
+    it('sends a signed-out student to log in, without looking up chats', () => {
+      const fetchMock = stubChats([chat(2)])
+      renderFinder('homework', false)
+      fireEvent.click(screen.getByRole('button', { name: 'צילום במצלמה' }))
+      expect(push).toHaveBeenCalledWith('/login?returnTo=%2Fcourses%2Fc')
+      expect(fetchMock).not.toHaveBeenCalled()
+    })
   })
 })
 

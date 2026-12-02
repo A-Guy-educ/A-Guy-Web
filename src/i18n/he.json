@@ -973,9 +973,11 @@
         "chooseTopic": "או בחרו נושא",
         "homeworkTitle": "ניגשים לשיעורי הבית",
         "homeworkSub": "צלם את התרגיל או העלה קובץ.",
-        "homeworkHint": "אפשר גם להקליד את התרגיל בשורה למטה.",
         "topicPlaceholder": "אפשר גם לכתוב נושא…",
-        "homeworkPlaceholder": "כתוב את התרגיל או צרף קובץ…",
+        "recentChats": "השיחות הקודמות שלי",
+        "recentChatsSub": "חוזרים לשאלה שכבר התחלתם",
+        "recentChatsShowAll": "הצגת כל השיחות ({count})",
+        "recentChatUntitled": "שיחה ללא כותרת",
         "planSubDate": "הבחינה ב־{date}"
       }
     }

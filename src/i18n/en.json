@@ -973,9 +973,11 @@
         "chooseTopic": "Or pick a topic",
         "homeworkTitle": "Let's tackle the homework",
         "homeworkSub": "Snap the exercise or upload a file.",
-        "homeworkHint": "You can also type the exercise in the box below.",
         "topicPlaceholder": "You can also type a topic…",
-        "homeworkPlaceholder": "Type the exercise or attach a file…",
+        "recentChats": "My previous chats",
+        "recentChatsSub": "Pick up a question you already started",
+        "recentChatsShowAll": "Show all chats ({count})",
+        "recentChatUntitled": "Untitled chat",
         "planSubDate": "Exam on {date}"
       }
     }
