@@ -194,11 +194,6 @@ describe('CourseFinder', () => {
       vi.stubGlobal('fetch', fetchMock)
       return fetchMock
     }
-    const openChats = async () => {
-      const details = (await screen.findByText('השיחות הקודמות שלי')).closest('details')!
-      details.open = true
-      fireEvent(details, new Event('toggle'))
-    }
 
     beforeEach(() => push.mockClear())
 
@@ -214,7 +209,9 @@ describe('CourseFinder', () => {
     it("lists the course's five latest Ask chats, then the rest on request", async () => {
       const fetchMock = stubChats([1, 2, 3, 4, 5, 6, 7].map((n) => chat(n, n === 3 ? 0 : 2)))
       renderFinder('homework')
-      await openChats()
+      // Open from the start, no click needed.
+      const details = (await screen.findByText('השיחות הקודמות שלי')).closest('details')!
+      expect(details.open).toBe(true)
       expect(String(fetchMock.mock.calls[0]?.[0])).toContain('contextKeyPrefix=ask%3Acourse-1')
 
       // The empty room (3) is skipped; an untitled one still gets a name.

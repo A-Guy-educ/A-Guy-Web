@@ -245,7 +245,7 @@
   font: revert-layer;
   color: revert-layer;
 }
-/* Homework: the student's earlier Ask chats, in the prep plan's collapsed row */
+/* Homework: the student's earlier Ask chats, in a row like the prep plan's */
 .pl-hub .recent-chats {
   width: 100%;
   max-width: 390px;

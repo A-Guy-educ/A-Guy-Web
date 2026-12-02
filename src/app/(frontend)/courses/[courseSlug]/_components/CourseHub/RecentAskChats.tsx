@@ -1,6 +1,6 @@
 /**
- * "My previous chats" on the homework screen: a collapsed row (like the exam
- * hub's prep plan) that opens the student's Ask rooms for this course, the
+ * "My previous chats" on the homework screen: a row like the exam hub's prep
+ * plan, open from the start, with the student's Ask rooms for this course, the
  * five latest first and the rest on request. Each one reopens its room on the
  * Ask page. Nothing shows until there is a room to go back to.
  *
@@ -44,7 +44,7 @@ export function RecentAskChats({ courseId, isSignedIn }: RecentAskChatsProps) {
   const visible = showAll ? chats : chats.slice(0, VISIBLE_CHATS)
 
   return (
-    <details className="recent-chats">
+    <details className="recent-chats" open>
       <summary>
         <span>
           <strong>{t('recentChats')}</strong>
