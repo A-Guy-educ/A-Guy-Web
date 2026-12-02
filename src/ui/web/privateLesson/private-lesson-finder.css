@@ -115,9 +115,16 @@
   color: hsl(var(--pl-homework-sub));
   margin: 0;
 }
-.pl-hub .homework-picker .homework-hint {
-  font-size: 14px;
-  color: hsl(var(--pl-homework-hint));
+.pl-hub .homework-picker.drag-over .upload-actions {
+  outline: 2px dashed hsl(var(--pl-hub-pink));
+  outline-offset: 6px;
+}
+.pl-hub .homework-picker .homework-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  color: hsl(var(--pl-action));
 }
 .pl-hub .upload-actions {
   display: grid;
@@ -189,13 +196,14 @@
   color: hsl(var(--pl-ink));
   margin-bottom: 8px;
 }
-.pl-hub .exam-prep-plan {
+.pl-hub .exam-prep-plan,
+.pl-hub .recent-chats {
   border: 1px solid hsl(var(--pl-exam-plan-line));
   border-radius: 15px;
   margin: 0 0 23px;
   overflow: hidden;
 }
-.pl-hub .exam-prep-plan > summary {
+.pl-hub :is(.exam-prep-plan, .recent-chats) > summary {
   list-style: none;
   display: flex;
   align-items: center;
@@ -204,24 +212,24 @@
   padding: 14px 16px;
   cursor: pointer;
 }
-.pl-hub .exam-prep-plan > summary::-webkit-details-marker {
+.pl-hub :is(.exam-prep-plan, .recent-chats) > summary::-webkit-details-marker {
   display: none;
 }
-.pl-hub .exam-prep-plan > summary::after {
+.pl-hub :is(.exam-prep-plan, .recent-chats) > summary::after {
   content: '+';
   color: hsl(var(--pl-exam-plan-mark));
   font-size: 20px;
 }
-.pl-hub .exam-prep-plan[open] > summary::after {
+.pl-hub :is(.exam-prep-plan, .recent-chats)[open] > summary::after {
   content: '\2212';
 }
-.pl-hub .exam-prep-plan > summary strong {
+.pl-hub :is(.exam-prep-plan, .recent-chats) > summary strong {
   display: block;
   font-size: 15px;
   font-weight: 500;
   color: hsl(var(--pl-exam-plan-title));
 }
-.pl-hub .exam-prep-plan > summary small {
+.pl-hub :is(.exam-prep-plan, .recent-chats) > summary small {
   display: block;
   margin-top: 2px;
   font-size: 13px;
@@ -236,6 +244,27 @@
 .pl-hub .exam-prep-plan-body button {
   font: revert-layer;
   color: revert-layer;
+}
+/* Homework: the student's earlier Ask chats, in the prep plan's collapsed row */
+.pl-hub .recent-chats {
+  width: 100%;
+  max-width: 390px;
+  margin: 8px auto 0;
+  text-align: start;
+}
+.pl-hub .recent-chats-list {
+  border-top: 1px solid hsl(var(--pl-exam-plan-line));
+}
+.pl-hub .recent-chats-more {
+  width: 100%;
+  padding: 11px 16px;
+  border-top: 1px solid hsl(var(--pl-exam-plan-line));
+  color: hsl(var(--pl-action));
+  font-size: 14px;
+  font-weight: 600;
+}
+.pl-hub .recent-chats-more:hover {
+  background: hsl(var(--pl-hub-pill-hover));
 }
 .pl-hub .exam-prep-login {
   color: hsl(var(--pl-action));
