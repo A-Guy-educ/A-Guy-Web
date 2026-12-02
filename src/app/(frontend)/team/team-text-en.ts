@@ -64,7 +64,19 @@ export const TEAM_TEXT_EN: TeamText = {
     },
     yair: {
       name: 'Yair Cohen',
-      role: 'Pedagogy Advisor',
+      role: 'Technology Advisor',
+      shortBio:
+        'Guides the team on strategic technology decisions, infrastructure choices and information security. Brings a broad systems view and deep experience from the high-tech and innovation world.',
+      fullBio:
+        'Yair advises management and the development team at critical technology crossroads. With extensive high-tech experience, he helps shape the technology roadmap, choose advanced cloud architectures, and adopt strict security and privacy standards.',
+      quote:
+        '“The right infrastructure choices today are the key to flexibility, security and fast product growth tomorrow.”',
+      focusAreas: [
+        'Strategic consulting',
+        'Infrastructure & cloud',
+        'Tech innovation',
+        'Information security',
+      ],
     },
   },
 }
