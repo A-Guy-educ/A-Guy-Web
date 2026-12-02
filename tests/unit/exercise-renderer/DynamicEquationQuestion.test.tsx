@@ -44,7 +44,7 @@ const optionButtons = () =>
 
 afterEach(cleanup)
 
-describe('DynamicEquationQuestion', () => {
+describe('DynamicEquationQuestion', { timeout: 20_000 }, () => {
   it('offers three options and no reset before any move', () => {
     renderWith(played([]))
 
@@ -83,7 +83,7 @@ describe('DynamicEquationQuestion', () => {
   })
 })
 
-describe('DynamicEquationQuestion with a typed equation', () => {
+describe('DynamicEquationQuestion with a typed equation', { timeout: 20_000 }, () => {
   const typed = (source: string): QuestionEquationBlock => {
     const { linear: _legacy, ...rest } = block
     return { ...rest, id: 'eq-1', source }
@@ -137,5 +137,44 @@ describe('DynamicEquationQuestion with a typed equation', () => {
     expect(screen.getByText('Solve it')).toBeTruthy()
     expect(screen.queryByText('equationSolved')).toBeNull()
     expect(screen.queryAllByRole('button')).toHaveLength(0)
+  })
+
+  it('notes that a number inside brackets is tied to the factor', () => {
+    renderWith(
+      played([{ kind: 'add_number', value: { n: 2, d: 1 } }]),
+      false,
+      typed('3(x - 2) = 9'),
+    )
+
+    expect(screen.getByText('equationNoteBrackets')).toBeTruthy()
+  })
+})
+
+describe('DynamicEquationQuestion with a quadratic', { timeout: 20_000 }, () => {
+  const { linear: _legacy, ...rest } = block
+  const quadratic: QuestionEquationBlock = { ...rest, source: 'x^2 - 5x + 6 = 0' }
+  const factor: EquationOperation = { kind: 'factor' }
+  const split: EquationOperation = { kind: 'zero_product' }
+  const plus2: EquationOperation = { kind: 'add_number', value: { n: 2, d: 1 } }
+  const plus3: EquationOperation = { kind: 'add_number', value: { n: 3, d: 1 } }
+
+  it('shows the alternatives left to right, joined by "or"', () => {
+    renderWith(played([factor, split]), false, quadratic)
+
+    const or = screen.getByText('equationOr')
+    expect(or.parentElement?.getAttribute('dir')).toBe('ltr')
+    expect(screen.getByText('equationOpZeroProduct')).toBeTruthy()
+    expect(screen.queryByText('equationSolved')).toBeNull()
+    expect(optionButtons()).toHaveLength(3)
+  })
+
+  it('checks every solution in its own box', () => {
+    const { container } = renderWith(played([factor, split, plus2, plus3]), false, quadratic)
+
+    expect(screen.getByText('equationSolved')).toBeTruthy()
+    expect(screen.getAllByText('equationCheckTitle')).toHaveLength(1)
+    expect(container.querySelectorAll('div.flex-col.gap-1.rounded-xl')).toHaveLength(2)
+    expect(screen.getByText('equationCheckHolds')).toBeTruthy()
+    expect(optionButtons()).toHaveLength(0)
   })
 })

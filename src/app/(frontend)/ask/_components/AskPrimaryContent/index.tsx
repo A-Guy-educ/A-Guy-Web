@@ -3,6 +3,7 @@
 import { useCurrentUser } from '@/client/hooks/useCurrentUser'
 import { takeAskPendingQuestion } from '@/client/state/sessionStorage/askPendingQuestion'
 import { interactiveLessonToGuidedExplanation } from '@/infra/llm/services/interactive-lesson/lesson-to-guided-explanation'
+import { shrinkImageForUpload } from '@/infra/media/shrinkImageForUpload'
 import { GuidedExplanationRunner } from '@/ui/web/GuidedExplanationRunner'
 import { LessonNotebookPane } from '@/ui/web/notebook/LessonNotebookPane'
 import { useLocale, useTranslations } from '@/ui/web/providers/I18n'
@@ -183,8 +184,9 @@ export function AskPrimaryContent({ contextKey }: AskPrimaryContentProps) {
     setIsUploading(true)
 
     try {
+      const upload = await shrinkImageForUpload(file)
       const formData = new FormData()
-      formData.append('file', file)
+      formData.append('file', upload)
       const response = await fetch('/api/media', {
         method: 'POST',
         credentials: 'include',
@@ -193,7 +195,7 @@ export function AskPrimaryContent({ contextKey }: AskPrimaryContentProps) {
       if (!response.ok) throw new Error('Upload failed')
       const doc = await response.json()
       const mediaId = doc.doc?.id || doc.id
-      const filename = doc.doc?.filename || doc.filename || file.name
+      const filename = doc.doc?.filename || doc.filename || upload.name
       const uploadedUrl: string | undefined = doc.doc?.url || doc.url
       // Swap the local blob: preview URL for the server-side URL. Chrome
       // blocks blob-sourced PDFs inside iframes with "this content is
@@ -208,7 +210,7 @@ export function AskPrimaryContent({ contextKey }: AskPrimaryContentProps) {
       )
       if (uploadedUrl) {
         URL.revokeObjectURL(previewUrl)
-        savePendingMedia(contextKey, { mediaId, filename, mimeType: file.type, url: uploadedUrl })
+        savePendingMedia(contextKey, { mediaId, filename, mimeType: upload.type, url: uploadedUrl })
       }
       dispatchMediaAttach({ mediaId, filename })
     } catch {

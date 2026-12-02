@@ -9,10 +9,10 @@ interface GoogleLoginButtonProps {
   className?: string
   /**
    * Override the visible label. When provided, the button skips its own
-   * `auth.oauth.continueWithGoogle` translation and uses this string verbatim.
+   * `auth.oauth.continueWithGoogle` translation and renders this instead.
    * Use this when the surrounding surface owns its own copy namespace.
    */
-  label?: string
+  label?: React.ReactNode
   /**
    * Record the click as the guest funnel's `googleClicked` step. Set on every
    * sign-in surface a visitor can sign up from, /login included — otherwise
@@ -20,6 +20,25 @@ interface GoogleLoginButtonProps {
    * server-side for visitors without a guest session.
    */
   trackAsOnboarding?: boolean
+  /** Runs on click, before the `googleClicked` step is recorded. */
+  onClick?: () => void
+  /**
+   * `primary` fills the button with the brand colour, for a page's main call
+   * to action; the Google logo sits on a white chip so it stays legible.
+   */
+  variant?: 'default' | 'primary'
+}
+
+const VARIANT_CLASSES = {
+  default:
+    'bg-card text-card-foreground border border-border hover:scale-[1.03] hover:shadow-card hover:bg-muted',
+  primary:
+    'bg-primary text-primary-foreground hover:scale-[1.02] hover:shadow-elevation-1 hover:bg-primary/90',
+}
+
+const LOGO_CLASSES = {
+  default: 'me-2 h-5 w-5',
+  primary: 'me-2 h-7 w-7 shrink-0 rounded-full bg-primary-foreground p-1',
 }
 
 export function GoogleLoginButton({
@@ -27,24 +46,30 @@ export function GoogleLoginButton({
   className,
   label,
   trackAsOnboarding = false,
+  onClick,
+  variant = 'default',
 }: GoogleLoginButtonProps) {
   const t = useTranslations('auth.oauth')
   const href = `/api/oauth/google?returnTo=${encodeURIComponent(returnTo)}`
+  const handleClick = () => {
+    onClick?.()
+    if (trackAsOnboarding) trackOnboardingStep('googleClicked')
+  }
 
   return (
     <a
       href={href}
-      onClick={trackAsOnboarding ? () => trackOnboardingStep('googleClicked') : undefined}
+      onClick={handleClick}
       className={cn(
         'inline-flex items-center justify-center rounded text-body-sm font-medium no-underline',
-        'bg-card text-card-foreground border border-border cursor-pointer',
-        'transition-all duration-fast hover:scale-[1.03] hover:shadow-card hover:bg-muted',
+        'cursor-pointer transition-all duration-fast',
+        VARIANT_CLASSES[variant],
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
         className,
       )}
     >
       <svg
-        className="me-2 h-5 w-5"
+        className={LOGO_CLASSES[variant]}
         aria-hidden="true"
         focusable="false"
         xmlns="http://www.w3.org/2000/svg"

@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.73.0 — 2026-12-02
+
+### Features
+- Split-test a Google sign-in Start button on lessons (#1700)
+- Make homework upload-only and list previous Ask chats (#1696)
+- Open the previous chats row from the start (#1696)
+- Add brackets, formulas and quadratics to equations and algebra (#1695)
+- Split the team page into pedagogy and development teams (#1694)
+
+### Bug Fixes
+- Yair back to technology advisor on the development team (#1698)
+- Raise ws and websocket-driver overrides for high audit advisories (#1697)
+- Override cross-spawn to 7.1.x for critical audit advisory (#1693)
+- Shrink large photos before posting to /api/media (#1692)
+
 ## v0.72.0 — 2026-11-30
 
 ### Features
@@ -5322,6 +5337,17 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- fix: Yair back to technology advisor on the development team ([#1698](https://github.com/A-Guy-educ/A-Guy-Web/pull/1698)) — @aguyshayb
+- feat: Split-test a Google sign-in Start button on lessons ([#1700](https://github.com/A-Guy-educ/A-Guy-Web/pull/1700)) — @aguyshayb
+- feat(courses): Make homework upload-only and list previous Ask chats ([#1696](https://github.com/A-Guy-educ/A-Guy-Web/pull/1696)) — @aguyshayb
+- fix(deps): Raise ws and websocket-driver overrides for high audit advisories ([#1697](https://github.com/A-Guy-educ/A-Guy-Web/pull/1697)) — @aguyshayb
+- feat(exercises): Add brackets, formulas and quadratics to equations and algebra ([#1695](https://github.com/A-Guy-educ/A-Guy-Web/pull/1695)) — @aguyshayb
+- feat: Split the team page into pedagogy and development teams ([#1694](https://github.com/A-Guy-educ/A-Guy-Web/pull/1694)) — @aguyshayb
+- fix(uploads): Shrink large photos before posting to /api/media ([#1692](https://github.com/A-Guy-educ/A-Guy-Web/pull/1692)) — @aguyshayb
+- fix(deps): Override cross-spawn to 7.1.x for critical audit advisory ([#1693](https://github.com/A-Guy-educ/A-Guy-Web/pull/1693)) — @aguyshayb
+## [v0.72.0] - 2026-11-30
+
+- promote: dev -> main (v0.72.0) ([#1691](https://github.com/A-Guy-educ/A-Guy-Web/pull/1691)) — @aguyshayb
 - chore: Release v0.72.0 ([#1690](https://github.com/A-Guy-educ/A-Guy-Web/pull/1690)) — @aguyshayb
 - fix: Move mobile chat-tool back button below the lesson menu ([#1689](https://github.com/A-Guy-educ/A-Guy-Web/pull/1689)) — @aguyshayb
 - fix(onboarding): Guest trial chat view — no review offer before sign-in, open at exercise 2 after ([#1688](https://github.com/A-Guy-educ/A-Guy-Web/pull/1688)) — @aguyshayb

@@ -2,22 +2,39 @@
  * Equation answers: reading saved dynamic-mode operations, deciding when the
  * equation is solved, and a one-line summary for the AI chat.
  */
-import { applyOperations } from '@/infra/math/equation/equation_apply'
 import { operationLatex } from '@/infra/math/equation/equation_latex'
-import { getSolution } from '@/infra/math/equation/equation_solver'
+import { applyMoves, stateSolutions } from '@/infra/math/equation/equation_solver'
 import { dynamicEquationOf } from '@/infra/math/equation/equation_source'
 import type { EquationOperation } from '@/infra/math/equation/equation_types'
 import type { QuestionEquationBlock, UserAnswer } from '../types'
 
 type EquationAnswer = Extract<UserAnswer, { type: 'equation' }>
 
-const OPERATION_KINDS: ReadonlySet<string> = new Set([
+/** Moves that carry a fraction: both-sides operations. */
+const VALUE_KINDS: ReadonlySet<string> = new Set([
   'add_number',
   'add_x',
+  'add_x2',
   'multiply',
   'divide',
-  'collect',
 ])
+
+/** Moves without a value: rewrites and splits. */
+const VALUELESS_KINDS: ReadonlySet<string> = new Set([
+  'collect',
+  'expand',
+  'factor',
+  'zero_product',
+  'sqrt',
+])
+
+/** Chat wording for moves that have no math label. */
+const MOVE_SUMMARIES: Partial<Record<EquationOperation['kind'], string>> = {
+  collect: 'combine like terms',
+  expand: 'open brackets',
+  zero_product: 'each factor = 0',
+  sqrt: 'square root of both sides',
+}
 
 function isOperation(value: unknown): value is EquationOperation {
   if (typeof value !== 'object' || value === null) return false
@@ -25,9 +42,9 @@ function isOperation(value: unknown): value is EquationOperation {
     kind?: unknown
     value?: { n?: unknown; d?: unknown }
   }
-  if (typeof kind !== 'string' || !OPERATION_KINDS.has(kind)) return false
-  // Rewrites carry no value.
-  if (kind === 'collect') return true
+  if (typeof kind !== 'string') return false
+  if (VALUELESS_KINDS.has(kind)) return true
+  if (!VALUE_KINDS.has(kind)) return false
   const n = fraction?.n
   const d = fraction?.d
   if (!Number.isInteger(n) || !Number.isInteger(d) || (d as number) <= 0) return false
@@ -47,13 +64,13 @@ export function readEquationOperations(answer: UserAnswer): EquationOperation[] 
 
 /**
  * Steps mode: every authored step is done. Dynamic mode: the chosen
- * operations leave x alone on one side.
+ * operations leave x alone on one side (in every alternative, after a split).
  */
 export function isEquationSolved(question: QuestionEquationBlock, answer: EquationAnswer): boolean {
   if (question.mode !== 'dynamic') return answer.completedSteps >= question.steps.length
   const start = dynamicEquationOf(question)
-  const final = start && applyOperations(start, readEquationOperations(answer))
-  return !!final && getSolution(final) !== null
+  const final = start && applyMoves(start, readEquationOperations(answer))
+  return !!final && stateSolutions(final) !== null
 }
 
 export function formatEquationAnswer(
@@ -64,7 +81,9 @@ export function formatEquationAnswer(
     return `${answer.completedSteps}/${question.steps.length} steps`
   }
   const operations = readEquationOperations(answer)
-  const moves = operations.map((op) => operationLatex(op) ?? 'combine like terms').join(', ')
+  const moves = operations
+    .map((op) => operationLatex(op) ?? MOVE_SUMMARIES[op.kind] ?? op.kind)
+    .join(', ')
   const solved = isEquationSolved(question, answer) ? ', solved' : ''
   return `${operations.length} moves${moves && `: ${moves}`}${solved}`
 }

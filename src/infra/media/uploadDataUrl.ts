@@ -4,6 +4,7 @@
  * @pattern client-upload
  * @ai-summary Convert a PNG/data-URL blob into a Payload media doc via `/api/media` and return the new media id.
  */
+import { shrinkImageForUpload } from './shrinkImageForUpload'
 
 /**
  * Upload a base64 data URL (e.g. from a `<canvas>.toDataURL('image/png')`
@@ -60,10 +61,11 @@ export function dataUrlToFile(dataUrl: string, filename: string): File {
 /**
  * Upload a `File` (from an `<input type="file">` or drag/drop) to
  * `/api/media` and return the created Payload media document id. Shares
- * the response-shape handling with `uploadDataUrlAsMedia` above.
+ * the response-shape handling with `uploadDataUrlAsMedia` above. Large
+ * photos are shrunk first to fit the request-body limit.
  */
 export async function uploadFileAsMedia(file: File): Promise<string> {
-  return (await postMediaFile(file)).id
+  return (await postMediaFile(await shrinkImageForUpload(file))).id
 }
 
 async function postMediaFile(file: File): Promise<UploadedMedia> {

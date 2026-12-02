@@ -1,14 +1,15 @@
 /**
  * Group assignment for the try-first-exercise split test: 50/50 for a new
  * browser, nothing assigned while a group is forced, and the forced group
- * winning over whatever a browser carries.
+ * winning over whatever a browser carries. The test has ended — forced to
+ * `popup` — so by default nobody is assigned and nobody gets the trial.
  */
 
 import { describe, expect, it } from 'vitest'
 
 import {
+  TRY_FIRST_EXERCISE_FORCED_GROUP,
   assignTryFirstExerciseGroup,
-  parseGuestExperiments,
   resolveTryFirstExerciseGroup,
 } from '@/infra/analytics/try-first-exercise'
 
@@ -24,9 +25,20 @@ describe('assignTryFirstExerciseGroup', () => {
     expect(assignTryFirstExerciseGroup('try', () => 0.9)).toBeNull()
     expect(assignTryFirstExerciseGroup('popup', () => 0.1)).toBeNull()
   })
+})
 
-  it('runs the split by default', () => {
-    expect(['try', 'popup']).toContain(assignTryFirstExerciseGroup())
+describe('the ended test', () => {
+  it('is forced to popup', () => {
+    expect(TRY_FIRST_EXERCISE_FORCED_GROUP).toBe('popup')
+  })
+
+  it('assigns and records no new browser', () => {
+    expect(assignTryFirstExerciseGroup()).toBeNull()
+  })
+
+  it('gives nobody the trial, even a browser grouped into it before', () => {
+    expect(resolveTryFirstExerciseGroup('try')).toBe('popup')
+    expect(resolveTryFirstExerciseGroup(null)).toBe('popup')
   })
 })
 
@@ -45,17 +57,5 @@ describe('resolveTryFirstExerciseGroup', () => {
   it('sends everyone to the forced group, grouped or not', () => {
     expect(resolveTryFirstExerciseGroup('popup', 'try')).toBe('try')
     expect(resolveTryFirstExerciseGroup(null, 'popup')).toBe('popup')
-  })
-})
-
-describe('parseGuestExperiments', () => {
-  it('keeps a valid group and drops anything else', () => {
-    expect(parseGuestExperiments({ tryFirstExercise: 'try' })).toEqual({ tryFirstExercise: 'try' })
-    expect(parseGuestExperiments({ tryFirstExercise: 'popup', extra: 1 })).toEqual({
-      tryFirstExercise: 'popup',
-    })
-    expect(parseGuestExperiments({ tryFirstExercise: 'other' })).toBeNull()
-    expect(parseGuestExperiments('try')).toBeNull()
-    expect(parseGuestExperiments(undefined)).toBeNull()
   })
 })

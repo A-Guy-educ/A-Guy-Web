@@ -181,7 +181,8 @@ export function CoursePageContent({
           onAction={openFinder}
         />
       )}
-      {searchNodes.length > 0 && (
+      {/* Homework is photo / file only: its screen uploads on its own. */}
+      {searchNodes.length > 0 && finder !== 'homework' && (
         <CourseComposer
           key={finder ?? 'welcome'}
           ref={composerRef}
@@ -191,14 +192,7 @@ export function CoursePageContent({
           courseTitle={course.title}
           onOpenExams={() => openFinder('exams')}
           isSignedIn={Boolean(user)}
-          mode={finder === 'homework' ? 'homework' : 'lessons'}
-          placeholder={
-            finder === 'homework'
-              ? t('hub.finder.homeworkPlaceholder')
-              : lessonFinder
-                ? t('hub.finder.topicPlaceholder')
-                : undefined
-          }
+          placeholder={lessonFinder ? t('hub.finder.topicPlaceholder') : undefined}
         />
       )}
 

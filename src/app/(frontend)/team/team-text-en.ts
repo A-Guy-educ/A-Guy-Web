@@ -17,7 +17,7 @@ export const TEAM_TEXT_EN: TeamText = {
     intro:
       'Our team combines deep technical expertise with a forward-looking teaching vision to build the next generation of learning and innovation.',
     hint: 'Click any team member to see their full profile and focus areas.',
-    gridLabel: 'Team members',
+    teams: { pedagogy: 'Pedagogy team', development: 'Development team' },
     profileCta: 'Profile',
     focusAreasLabel: 'Focus areas',
     linksLabel: 'Get in touch:',
@@ -26,7 +26,7 @@ export const TEAM_TEXT_EN: TeamText = {
   members: {
     guy: {
       name: 'Guy Koren',
-      role: 'Founder, CEO & Head of Pedagogy',
+      role: 'CEO & Head of Pedagogy',
       shortBio:
         'Leads the strategic and teaching vision of the venture. Combines deep experience driving innovation in education with a modern view of technology, to bring fresh, relevant learning to the next generation.',
       fullBio:
@@ -44,17 +44,7 @@ export const TEAM_TEXT_EN: TeamText = {
       name: 'Itay Ben Nevet',
       role: 'School Relations Coordinator',
       shortBio:
-        'Owns the day-to-day connection between our technology and the schools that use it. Supports principals, teaching staff and schools through rollout, training and one-on-one guidance so it works in the classroom.',
-      fullBio:
-        'Itay is the main bridge between our development team and the schools in the field. He works closely with principals, IT coordinators and teachers, runs training workshops, and makes sure the move to new digital tools is smooth, personal and effective.',
-      quote:
-        '“A tech system succeeds when it truly listens to what teachers and students need in the classroom.”',
-      focusAreas: [
-        'Classroom rollout',
-        'Teacher support',
-        'School & community relations',
-        'Training & coaching',
-      ],
+        'Brings years of experience working with teenagers and running large-scale youth programs. Supports schools as they roll out the New Class, until the classroom truly works differently.',
     },
     shai: {
       name: 'Shai Beckman',

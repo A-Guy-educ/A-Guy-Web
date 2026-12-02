@@ -22,6 +22,7 @@ import {
   DialogTitle,
 } from '@/ui/web/components/dialog'
 import { trackOnboardingStep } from '@/client/utils/guest-session-beacon'
+import type { OnboardingTrigger } from '@/infra/analytics/guest-session-event-contract'
 import { GoogleLoginButton } from '@/ui/web/auth/GoogleLoginButton'
 import { type GuestTrial, GuestTrialProvider } from '@/ui/web/guest-trial/GuestTrialContext'
 import { useTranslations } from '@/ui/web/providers/I18n'
@@ -102,6 +103,11 @@ interface LessonIntroPageProps {
    * (decided server-side): Start opens exercise 1 instead of the sign-in popup.
    */
   guestTrial?: boolean
+  /**
+   * Guest in the start-button test's `signin` group (decided server-side):
+   * Start is the Google sign-in itself instead of opening the popup.
+   */
+  startWithGoogle?: boolean
 }
 
 const EMPTY_LANDING: LessonLandingContent = { visual: null, workedExample: null, practice: [] }
@@ -161,6 +167,7 @@ export function LessonIntroPage({
   lessonLearningIndex = null,
   landing = EMPTY_LANDING,
   guestTrial = false,
+  startWithGoogle = false,
 }: LessonIntroPageProps) {
   const t = useTranslations('courses')
   const tCommon = useTranslations('common.languageSwitcher')
@@ -287,6 +294,13 @@ export function LessonIntroPage({
     [isGuestTrial, lesson.id, courseSlug, chapterSlug, lessonSlug],
   )
 
+  const lessonTrigger: OnboardingTrigger | undefined = lessonId
+    ? { type: 'lesson', id: lessonId }
+    : undefined
+  // Same returnTo as the popup's Google button, so both groups land back here.
+  const googleSignInStart =
+    startWithGoogle && !user ? { returnTo: pathname, trigger: lessonTrigger } : null
+
   const requestStart = (index: number) => {
     if (trial) {
       trackOnboardingStep('started', { type: 'lesson', id: trial.lessonId })
@@ -295,10 +309,7 @@ export function LessonIntroPage({
     }
     if (isAnonymous) {
       setShowLoginPrompt(true)
-      trackOnboardingStep(
-        'signupPromptShown',
-        lessonId ? { type: 'lesson', id: lessonId } : undefined,
-      )
+      trackOnboardingStep('signupPromptShown', lessonTrigger)
       return
     }
     handleStart(index)
@@ -439,6 +450,7 @@ export function LessonIntroPage({
             showRestart={hasProgress}
             onStart={() => requestStart(primaryExerciseIndex)}
             onRestart={() => requestStart(0)}
+            googleSignInStart={googleSignInStart}
           />
           <LessonLandingExplanation
             explanation={lesson.publicExplanation}
