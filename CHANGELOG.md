@@ -5322,6 +5322,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- fix(deps): Raise ws and websocket-driver overrides for high audit advisories ([#1697](https://github.com/A-Guy-educ/A-Guy-Web/pull/1697)) — @aguyshayb
 - feat(exercises): Add brackets, formulas and quadratics to equations and algebra ([#1695](https://github.com/A-Guy-educ/A-Guy-Web/pull/1695)) — @aguyshayb
 - feat: Split the team page into pedagogy and development teams ([#1694](https://github.com/A-Guy-educ/A-Guy-Web/pull/1694)) — @aguyshayb
 - fix(uploads): Shrink large photos before posting to /api/media ([#1692](https://github.com/A-Guy-educ/A-Guy-Web/pull/1692)) — @aguyshayb
