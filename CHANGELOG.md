@@ -5337,6 +5337,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- chore: Release v0.73.0 ([#1701](https://github.com/A-Guy-educ/A-Guy-Web/pull/1701)) — @aguyshayb
 ## [v0.73.0] - 2026-12-02
 
 - fix: Yair back to technology advisor on the development team ([#1698](https://github.com/A-Guy-educ/A-Guy-Web/pull/1698)) — @aguyshayb
