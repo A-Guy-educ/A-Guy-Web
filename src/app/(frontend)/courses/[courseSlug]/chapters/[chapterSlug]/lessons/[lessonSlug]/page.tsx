@@ -4,6 +4,7 @@ import { headers } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
 
 import { getSystemLocale } from '@/i18n/server-locale'
+import { START_BUTTON_HEADER, startsWithGoogleSignIn } from '@/infra/analytics/start-button-split'
 import {
   TRY_FIRST_EXERCISE_HEADER,
   resolveTryFirstExerciseGroup,
@@ -373,12 +374,17 @@ export default async function LessonPage({ params }: LessonPageProps) {
     ? // A failed read only loses the resume point; the lesson still opens.
       await findLearningStates(String(viewer.id), learningStateRefs).catch(() => ({}))
     : {}
-  // Middleware forwards the browser's group as a header: on a first visit
-  // the group cookie is only on the response, out of this render's reach.
+  // Middleware forwards the browser's split-test groups as headers: on a first
+  // visit the group cookies are only on the response, out of this render's reach.
+  const requestHeaders = await headers()
   const guestTrial =
     !viewer &&
     isGuestTrialLesson(lesson, accessType, exercises) &&
-    resolveTryFirstExerciseGroup((await headers()).get(TRY_FIRST_EXERCISE_HEADER)) === 'try'
+    resolveTryFirstExerciseGroup(requestHeaders.get(TRY_FIRST_EXERCISE_HEADER)) === 'try'
+  const startWithGoogle = startsWithGoogleSignIn(
+    Boolean(viewer),
+    requestHeaders.get(START_BUTTON_HEADER),
+  )
 
   return (
     <AccessGateProvider
@@ -425,6 +431,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
         lessonLearningIndex={lessonLearningIndex}
         landing={buildLessonLanding(exercises)}
         guestTrial={guestTrial}
+        startWithGoogle={startWithGoogle}
       />
     </AccessGateProvider>
   )

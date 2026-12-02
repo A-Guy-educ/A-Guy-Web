@@ -1,7 +1,7 @@
 /**
- * POST /api/internal/guest-session/create — the try-first-exercise group in
- * the signed loopback body reaches the guest-sessions writer, validated the
- * same way as `device`: anything malformed is dropped, not stored.
+ * POST /api/internal/guest-session/create — the split-test groups in the
+ * signed loopback body reach the guest-sessions writer, validated the same way
+ * as `device`: anything malformed is dropped, not stored.
  */
 
 import { NextRequest } from 'next/server'
@@ -47,13 +47,21 @@ describe('POST /api/internal/guest-session/create — experiments', () => {
 
   afterEach(() => vi.unstubAllEnvs())
 
-  it('passes the browser’s group through to the guest-sessions doc', async () => {
-    expect(await post({ experiments: { tryFirstExercise: 'try' } })).toBe(204)
-    expect(recordedOptions()?.experiments).toEqual({ tryFirstExercise: 'try' })
+  it('passes the browser’s start-button group through to the guest-sessions doc', async () => {
+    expect(await post({ experiments: { startButton: 'signin' } })).toBe(204)
+    expect(recordedOptions()?.experiments).toEqual({ startButton: 'signin' })
+  })
+
+  it('still passes a try-first-exercise group through, alongside the start-button one', async () => {
+    expect(await post({ experiments: { tryFirstExercise: 'try', startButton: 'popup' } })).toBe(204)
+    expect(recordedOptions()?.experiments).toEqual({
+      tryFirstExercise: 'try',
+      startButton: 'popup',
+    })
   })
 
   it('drops a malformed group instead of storing it', async () => {
-    expect(await post({ experiments: { tryFirstExercise: 'everything' } })).toBe(204)
+    expect(await post({ experiments: { startButton: 'everything' } })).toBe(204)
     expect(recordedOptions()?.experiments).toBeNull()
   })
 

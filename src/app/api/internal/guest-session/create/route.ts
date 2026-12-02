@@ -10,7 +10,7 @@
  * in-app browser (see guest-device.ts); `returningBrowser` is set when the
  * browser carries the known-student cookie (see guest-session-cookie.ts);
  * `experiments` holds the split-test groups picked for the browser (see
- * try-first-exercise.ts).
+ * guest-experiments.ts).
  *
  * Auth: HMAC over the raw body with PAYLOAD_SECRET, sent as `x-signature`.
  * The route is on the public /api surface so signature verification is the
@@ -21,10 +21,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 import { parseGuestDevice } from '@/infra/analytics/guest-device'
+import { parseGuestExperiments } from '@/infra/analytics/guest-experiments'
 import { parseGuestLanding } from '@/infra/analytics/guest-landing'
 import { isValidGuestSessionId } from '@/infra/analytics/guest-session-cookie'
 import { verifySignedLoopbackWebhook } from '@/infra/analytics/guest-session-loopback'
-import { parseGuestExperiments } from '@/infra/analytics/try-first-exercise'
 import { logger } from '@/infra/utils/logger/logger'
 import { recordGuestSession } from '@/server/services/guest-sessions/guest-session-writer'
 

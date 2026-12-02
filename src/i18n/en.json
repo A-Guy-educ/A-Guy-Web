@@ -680,6 +680,8 @@
     "lessonIntro": "Intro",
     "lessonIntroWelcome": "Welcome to the Lesson",
     "lessonIntroStart": "Start",
+    "lessonStartWithGoogle": "Start",
+    "lessonStartWithGoogleSignIn": "quick sign-in with Google",
     "lessonLobbySummary": "Lesson summary",
     "lessonLobbyProgress": "Your progress",
     "lessonLobbyContinue": "Continue lesson",
