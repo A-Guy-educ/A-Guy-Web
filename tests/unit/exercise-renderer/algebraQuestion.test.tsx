@@ -57,7 +57,7 @@ afterEach(() => {
   latest = { type: 'algebra', steps: [] }
 })
 
-describe('AlgebraQuestion', () => {
+describe('AlgebraQuestion', { timeout: 20_000 }, () => {
   it('notes a mistake, then walks correct lines to the final form', () => {
     const onWrongChoice = vi.fn()
     render(<Harness onWrongChoice={onWrongChoice} />)

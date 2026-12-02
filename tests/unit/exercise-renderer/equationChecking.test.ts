@@ -170,15 +170,57 @@ describe('dynamic mode', () => {
     }
   })
 
-  it('accepts every move kind, collect without a value', () => {
+  it('accepts every move kind, rewrites and splits without a value', () => {
     const moves: EquationOperation[] = [
       collect,
+      { kind: 'expand' },
+      { kind: 'factor' },
+      { kind: 'zero_product' },
+      { kind: 'sqrt' },
       plus4,
       minusX,
+      { kind: 'add_x2', value: { n: -1, d: 1 } },
       { kind: 'multiply', value: { n: 2, d: 1 } },
       { kind: 'divide', value: { n: -3, d: 2 } },
     ]
     expect(readEquationOperations(answerWith(moves))).toEqual(moves)
+    const noValue = { kind: 'add_x2' } as unknown as EquationOperation
+    expect(readEquationOperations(answerWith([noValue]))).toEqual([])
+  })
+
+  describe('quadratics', () => {
+    const quadratic: QuestionEquationBlock = { ...dynamic, source: 'x^2 - 5x + 6 = 0' }
+    const factor: EquationOperation = { kind: 'factor' }
+    const split: EquationOperation = { kind: 'zero_product' }
+    const plus2: EquationOperation = { kind: 'add_number', value: { n: 2, d: 1 } }
+    const plus3: EquationOperation = { kind: 'add_number', value: { n: 3, d: 1 } }
+
+    it('is correct only once every alternative reads x = k', async () => {
+      const solved = await checkQuestionAnswer(
+        quadratic,
+        answerWith([factor, split, plus2, plus3]),
+        MESSAGES,
+      )
+      expect(solved.isCorrect).toBe(true)
+      expect(isAutoGradedAnswer(quadratic, answerWith([factor, split, plus2]))).toBe(false)
+      expect(isAutoGradedAnswer(quadratic, answerWith([factor, split]))).toBe(false)
+    })
+
+    it('takes the square root into two alternatives', () => {
+      const square = { ...dynamic, source: 'x^2 = 9' }
+      expect(isAutoGradedAnswer(square, answerWith([{ kind: 'sqrt' }]))).toBe(true)
+    })
+
+    it('does not count moves after the whole line is solved', () => {
+      const extra = [factor, split, plus2, plus3, plus2]
+      expect(isAutoGradedAnswer(quadratic, answerWith(extra))).toBe(false)
+    })
+
+    it('summarises the split for the chat', () => {
+      expect(formatEquationAnswer(quadratic, answerWith([factor, split, plus2, plus3]))).toBe(
+        '4 moves: factor, each factor = 0, +2, +3, solved',
+      )
+    })
   })
 
   it('summarises moves for the chat', () => {
