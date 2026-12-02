@@ -32,14 +32,14 @@ const TEAM_MEMBER_PROFILES: readonly TeamMemberProfile[] = [
     image: '/team/itay.webp',
     links: {},
   },
+  { id: 'shai', team: 'development', code: '03 // VP R&D', image: '/team/shai.webp', links: {} },
   {
     id: 'yair',
-    team: 'pedagogy',
-    code: '03 // PEDAGOGY ADVISOR',
+    team: 'development',
+    code: '04 // TECH ADVISOR',
     image: '/team/yair.webp',
     links: {},
   },
-  { id: 'shai', team: 'development', code: '04 // VP R&D', image: '/team/shai.webp', links: {} },
 ]
 
 export function getTeamPageContent(locale: Locale): {
