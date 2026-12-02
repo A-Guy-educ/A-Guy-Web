@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.73.0 — 2026-12-02
+
+### Features
+- Split-test a Google sign-in Start button on lessons (#1700)
+- Make homework upload-only and list previous Ask chats (#1696)
+- Open the previous chats row from the start (#1696)
+- Add brackets, formulas and quadratics to equations and algebra (#1695)
+- Split the team page into pedagogy and development teams (#1694)
+
+### Bug Fixes
+- Yair back to technology advisor on the development team (#1698)
+- Raise ws and websocket-driver overrides for high audit advisories (#1697)
+- Override cross-spawn to 7.1.x for critical audit advisory (#1693)
+- Shrink large photos before posting to /api/media (#1692)
+
 ## v0.72.0 — 2026-11-30
 
 ### Features
