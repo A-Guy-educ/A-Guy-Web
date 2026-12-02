@@ -14,8 +14,8 @@ import { createHash, randomBytes } from 'crypto'
 import { ObjectId, type Collection, type Document } from 'mongodb'
 
 import type { GuestDevice } from '@/infra/analytics/guest-device'
+import type { GuestExperiments } from '@/infra/analytics/guest-experiments'
 import type { GuestLanding } from '@/infra/analytics/guest-landing'
-import type { GuestExperiments } from '@/infra/analytics/try-first-exercise'
 import { getContentDb } from '@/infra/db/content-db'
 import { logger } from '@/infra/utils/logger/logger'
 
@@ -46,7 +46,7 @@ export interface GuestSessionOptions {
   device?: GuestDevice | null
   /** Browser had an account before (known-student cookie): a returning student. */
   returningBrowser?: boolean
-  /** Split-test groups picked for this browser (see try-first-exercise.ts). */
+  /** Split-test groups picked for this browser (see guest-experiments.ts). */
   experiments?: GuestExperiments | null
 }
 

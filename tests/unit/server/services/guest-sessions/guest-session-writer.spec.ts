@@ -17,8 +17,8 @@ describe('buildGuestSessionDoc', () => {
     expect(buildGuestSessionDoc('s1', null)).not.toHaveProperty('returningBrowser')
   })
 
-  it('stores the split-test group picked for the browser', () => {
-    const experiments = { tryFirstExercise: 'try' } as const
+  it('stores the split-test groups picked for the browser', () => {
+    const experiments = { startButton: 'signin' } as const
     expect(buildGuestSessionDoc('s1', null, { experiments }).experiments).toEqual(experiments)
     expect(buildGuestSessionDoc('s1', null, { experiments: null })).not.toHaveProperty(
       'experiments',

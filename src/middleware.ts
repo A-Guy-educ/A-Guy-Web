@@ -20,7 +20,15 @@ import {
   GUEST_SESSION_MAX_AGE_SECONDS,
   NEW_GUEST_SESSION_HEADER,
 } from './infra/analytics/guest-session-cookie'
+import { buildGuestExperiments } from './infra/analytics/guest-experiments'
 import { signGuestPayload } from './infra/analytics/guest-session-signing'
+import {
+  START_BUTTON_COOKIE,
+  START_BUTTON_HEADER,
+  type StartButtonGroup,
+  assignStartButtonGroup,
+  parseStartButtonGroup,
+} from './infra/analytics/start-button-split'
 import {
   TRY_FIRST_EXERCISE_COOKIE,
   TRY_FIRST_EXERCISE_HEADER,
@@ -153,8 +161,9 @@ interface GuestTouch {
   landing: GuestLanding
   device: GuestDevice
   returningBrowser: boolean
-  /** Split-test group picked for this browser; null while a group is forced. */
+  /** Split-test groups picked for this browser; null while that test's group is forced. */
   tryFirstExercise: TryFirstExerciseGroup | null
+  startButton: StartButtonGroup | null
 }
 
 type AnonymousTouch = GuestTouch | { kind: 'bot'; category: BotCategory }
@@ -187,24 +196,39 @@ function classifyAnonymousTouch(request: NextRequest, pathname: string): Anonymo
     device: classifyGuestDevice(userAgent),
     returningBrowser: request.cookies.get(KNOWN_STUDENT_COOKIE) !== undefined,
     tryFirstExercise: assignTryFirstExerciseGroup(),
+    startButton: assignStartButtonGroup(),
   }
 }
 
+function forwardGroup(requestHeaders: Headers, header: string, group: string | null): void {
+  requestHeaders.delete(header)
+  if (group) requestHeaders.set(header, group)
+}
+
 /**
- * The visitor's try-first-exercise group, as a request header for the render.
- * A new session's group is only on the response cookie, which this request's
- * render can't see — so it is read from the touch, otherwise from the cookie.
+ * The visitor's split-test groups, as request headers for the render. A new
+ * session's groups are only on the response cookies, which this request's
+ * render can't see — so they are read from the touch, otherwise from the cookies.
  */
-function forwardTryFirstExerciseGroup(
+function forwardExperimentGroups(
   request: NextRequest,
   requestHeaders: Headers,
   newGuest: GuestTouch | null,
 ): void {
-  requestHeaders.delete(TRY_FIRST_EXERCISE_HEADER)
-  const group = newGuest
-    ? newGuest.tryFirstExercise
-    : parseTryFirstExerciseGroup(request.cookies.get(TRY_FIRST_EXERCISE_COOKIE)?.value)
-  if (group) requestHeaders.set(TRY_FIRST_EXERCISE_HEADER, group)
+  forwardGroup(
+    requestHeaders,
+    TRY_FIRST_EXERCISE_HEADER,
+    newGuest
+      ? newGuest.tryFirstExercise
+      : parseTryFirstExerciseGroup(request.cookies.get(TRY_FIRST_EXERCISE_COOKIE)?.value),
+  )
+  forwardGroup(
+    requestHeaders,
+    START_BUTTON_HEADER,
+    newGuest
+      ? newGuest.startButton
+      : parseStartButtonGroup(request.cookies.get(START_BUTTON_COOKIE)?.value),
+  )
 }
 
 /** Signed in on a page load and not yet marked: remember this browser has had an account. */
@@ -283,7 +307,7 @@ function scheduleLoopback(
 }
 
 /**
- * Apply the newly-minted guest cookie (and the browser's split-test group) to
+ * Apply the newly-minted guest cookie (and the browser's split-test groups) to
  * any response the middleware ends up returning — including
  * `NextResponse.redirect(...)` used for the anonymous auth guards. Without
  * this, an anon visitor whose first hit is a protected route gets a redirect
@@ -298,6 +322,9 @@ function decorateWithGuestCookie(
   target.cookies.set(GUEST_SESSION_COOKIE, guest.sessionId, attrs)
   if (guest.tryFirstExercise) {
     target.cookies.set(TRY_FIRST_EXERCISE_COOKIE, guest.tryFirstExercise, attrs)
+  }
+  if (guest.startButton) {
+    target.cookies.set(START_BUTTON_COOKIE, guest.startButton, attrs)
   }
   return target
 }
@@ -324,7 +351,7 @@ export function middleware(request: NextRequest) {
   const trackingHost = !isPublicApiHost(host)
   const anonymousTouch = trackingHost ? classifyAnonymousTouch(request, pathname) : null
   const newGuest = anonymousTouch?.kind === 'guest' ? anonymousTouch : null
-  forwardTryFirstExerciseGroup(request, requestHeaders, newGuest)
+  forwardExperimentGroups(request, requestHeaders, newGuest)
 
   const response = NextResponse.next({
     request: {
@@ -335,13 +362,14 @@ export function middleware(request: NextRequest) {
   const guestCookie = newGuest ? buildGuestSessionCookieAttrs(request) : null
   if (newGuest && guestCookie) {
     decorateWithGuestCookie(response, newGuest, guestCookie)
-    const { sessionId, landing, device, returningBrowser, tryFirstExercise } = newGuest
+    const { sessionId, landing, device, returningBrowser } = newGuest
+    const experiments = buildGuestExperiments(newGuest)
     scheduleLoopback(request, '/api/internal/guest-session/create', {
       sessionId,
       landing,
       device,
       ...(returningBrowser ? { returningBrowser: true } : {}),
-      ...(tryFirstExercise ? { experiments: { tryFirstExercise } } : {}),
+      ...(experiments ? { experiments } : {}),
     })
   } else if (anonymousTouch?.kind === 'bot') {
     scheduleLoopback(request, '/api/internal/bot-hits/record', {

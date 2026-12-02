@@ -11,6 +11,10 @@
  * first render already knows it. Browsers whose guest session predates the
  * test carry no group and keep today's flow.
  *
+ * Ended: the group is forced to `popup` for everyone, and the start-button
+ * test (start-button-split.ts) runs instead. `experiments.tryFirstExercise`
+ * stays on the docs that were assigned a group.
+ *
  * Pure and edge-safe — middleware imports it.
  */
 
@@ -22,17 +26,12 @@ export type TryFirstExerciseGroup = (typeof TRY_FIRST_EXERCISE_GROUPS)[number]
  * testing locally). While set, new browsers are not assigned or recorded —
  * they are not part of a random split.
  */
-export const TRY_FIRST_EXERCISE_FORCED_GROUP: TryFirstExerciseGroup | null = null
+export const TRY_FIRST_EXERCISE_FORCED_GROUP: TryFirstExerciseGroup | null = 'popup'
 
 export const TRY_FIRST_EXERCISE_COOKIE = 'try_first_exercise'
 
 /** Request header middleware forwards to the render; any client-sent value is stripped. */
 export const TRY_FIRST_EXERCISE_HEADER = 'x-try-first-exercise'
-
-/** Stored on the guest-sessions doc as `experiments`. */
-export interface GuestExperiments {
-  tryFirstExercise: TryFirstExerciseGroup
-}
 
 export function parseTryFirstExerciseGroup(value: unknown): TryFirstExerciseGroup | null {
   return TRY_FIRST_EXERCISE_GROUPS.includes(value as TryFirstExerciseGroup)
@@ -55,13 +54,4 @@ export function resolveTryFirstExerciseGroup(
   forced: TryFirstExerciseGroup | null = TRY_FIRST_EXERCISE_FORCED_GROUP,
 ): TryFirstExerciseGroup | null {
   return forced ?? parseTryFirstExerciseGroup(stored)
-}
-
-/** Validates experiments received over the middleware loopback; null when absent or malformed. */
-export function parseGuestExperiments(value: unknown): GuestExperiments | null {
-  if (!value || typeof value !== 'object') return null
-  const group = parseTryFirstExerciseGroup(
-    (value as { tryFirstExercise?: unknown }).tryFirstExercise,
-  )
-  return group ? { tryFirstExercise: group } : null
 }
