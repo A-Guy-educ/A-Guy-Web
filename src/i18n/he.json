@@ -293,6 +293,8 @@
       "sheet": "דף תרגילים מוקטן",
       "comingSoonTitle": "בקרוב",
       "answersComingSoon": "בקרוב תוכלו לבדוק כאן את התשובה הסופית לכל סעיף, בלי לצאת מהתרגיל.",
+      "answersLoading": "טוען תשובות…",
+      "answersLoadError": "לא הצלחנו לטעון את התשובות. נסו שוב מאוחר יותר.",
       "backToChat": "חזרה לצ׳אט",
       "calcClear": "AC · ניקוי",
       "calcKeypad": "לוח מקשים של מחשבון",

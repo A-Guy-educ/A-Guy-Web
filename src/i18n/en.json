@@ -293,6 +293,8 @@
       "sheet": "Exercise sheet",
       "comingSoonTitle": "Coming soon",
       "answersComingSoon": "Soon you'll be able to check your final answer for each part right here, without leaving the exercise.",
+      "answersLoading": "Loading answers…",
+      "answersLoadError": "We couldn't load the answers. Please try again later.",
       "backToChat": "Back to chat",
       "calcClear": "AC · Clear",
       "calcKeypad": "Calculator keypad",

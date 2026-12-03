@@ -15,6 +15,7 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react'
 import type { FormulaSheet, Media } from '@/infra/types/content'
 import { ChatInterface } from '@/ui/web/chat'
+import { AnswersFilePanel } from '@/ui/web/chat-tools/AnswersFilePanel'
 import { Media as MediaComponent } from '@/ui/web/media'
 import { ExerciseWorkspace } from '@/app/(frontend)/courses/[courseSlug]/chapters/[chapterSlug]/lessons/[lessonSlug]/exercises/[exerciseSlug]/_components/ExerciseWorkspace'
 import { useMediaQuery } from '@/client/hooks/useMediaQuery'
@@ -50,6 +51,8 @@ interface MediaTabContentProps {
   formulaSheet?: FormulaSheet | null
   /** The lesson's own formulas text; the chat's formulas tool shows it when there is no sheet. */
   formulas?: string | null
+  /** Markdown answer key for the files; without it the answers tool keeps its coming-soon placeholder. */
+  answersFile?: Media | null
 }
 
 export function MediaTabContent({
@@ -62,6 +65,7 @@ export function MediaTabContent({
   chatLessonId,
   formulaSheet,
   formulas,
+  answersFile,
 }: MediaTabContentProps) {
   const isDesktop = useMediaQuery('(min-width: 1024px)')
   // Notebook is for tablet/desktop only — too cramped on phones
@@ -276,6 +280,7 @@ export function MediaTabContent({
       chatTools={{
         formulaSheet,
         formulas,
+        answers: answersFile ? <AnswersFilePanel file={answersFile} /> : undefined,
         sheetPreview:
           currentFile && sheetKind ? (
             <MediaSheetPreview
