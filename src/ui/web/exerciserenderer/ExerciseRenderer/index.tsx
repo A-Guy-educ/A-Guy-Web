@@ -73,6 +73,7 @@ import { MediaMapProvider } from '../context/MediaMapContext'
 import { VideoPlayer } from '../components/VideoPlayer'
 import { getMediaUrl } from '@/infra/utils/getMediaUrl'
 import { computeQuestionLabels } from '@/lib/exercises/computeSectionLabels'
+import { useEquationIndependenceLevel } from '@/client/hooks/useEquationIndependenceLevel'
 
 /**
  * Format student's answer as readable text for AI context
@@ -112,7 +113,7 @@ const EMPTY_MEDIA_MAP = {} as const
 
 export function ExerciseRenderer({
   groups,
-  mode: _mode = 'student',
+  mode = 'student',
   showCheckAnswer = true,
   className = '',
   mediaMap = EMPTY_MEDIA_MAP,
@@ -196,6 +197,13 @@ export function ExerciseRenderer({
       exerciseId,
       locale: locale ?? undefined,
     })
+
+  // One independence level per student, shared by every dynamic equation. A
+  // debug preview keeps it inside each question instead of the student's own.
+  const hasDynamicEquation = questionBlocks.some(
+    (block) => block.type === 'question_equation' && block.mode === 'dynamic',
+  )
+  const equationLevel = useEquationIndependenceLevel(hasDynamicEquation && mode !== 'debug')
 
   // Teacher-dashboard capture. Free-response verdicts are recorded by the
   // validate-answer endpoint (via attemptContext); everything graded here in
@@ -933,6 +941,8 @@ export function ExerciseRenderer({
             // Outside batch mode "start over" clears the verdict, so it stays available.
             disabled={batchCheckMode && !!disabled}
             t={t}
+            independenceLevel={equationLevel.level}
+            onIndependenceLevelChange={equationLevel.setLevel}
           />
         )}
         {question.type === 'question_algebra' && (
