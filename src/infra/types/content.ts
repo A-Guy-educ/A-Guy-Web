@@ -133,6 +133,8 @@ export interface Lesson {
   accessType?: string | null
   lessonContextText?: string | null
   contentFiles?: Array<string | Media> | null
+  /** Markdown answer key for the attached files, shown in the Media tab's final-answers tool. */
+  answersFile?: string | Media | null
   visibleRenderers?: string[] | null
   content?: unknown
   blocks?: unknown

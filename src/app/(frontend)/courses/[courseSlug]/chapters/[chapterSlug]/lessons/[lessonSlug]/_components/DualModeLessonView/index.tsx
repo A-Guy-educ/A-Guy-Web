@@ -50,6 +50,8 @@ interface DualModeLessonViewProps {
   interactive: InteractiveSource
   /** Attached media files — when present, a "Media" tab is shown as the first tab. */
   validFiles?: MediaType[]
+  /** Markdown answer key for `validFiles`; fills the Media tab's final-answers tool. */
+  answersFile?: MediaType | null
   mediaMap?: Record<string, MediaType>
   chatLessonId?: string
   showChat?: boolean
@@ -132,6 +134,7 @@ export function DualModeLessonView(props: DualModeLessonViewProps) {
     exercises,
     interactive,
     validFiles = [],
+    answersFile = null,
     mediaMap,
     chatLessonId,
     showChat,
@@ -204,6 +207,7 @@ export function DualModeLessonView(props: DualModeLessonViewProps) {
           backUrl={backUrl}
           lessonId={lessonId}
           validFiles={validFiles}
+          answersFile={answersFile}
           courseSlug={courseSlug}
           chatLessonId={chatLessonId}
           formulaSheet={formulaSheet}

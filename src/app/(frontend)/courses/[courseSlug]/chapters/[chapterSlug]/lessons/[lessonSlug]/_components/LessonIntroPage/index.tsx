@@ -67,6 +67,8 @@ interface LessonIntroPageProps {
   exercises?: import('@/infra/types/content').Exercise[]
   /** Media files (PDFs) for this lesson */
   mediaFiles?: Media[]
+  /** Markdown answer key for the media files (`lesson.answersFile`), resolved server-side. */
+  answersFile?: Media | null
   mediaMap?: Record<string, Media>
   courseSlug?: string
   chapterSlug?: string
@@ -153,6 +155,7 @@ export function LessonIntroPage({
   formulaSheet,
   exercises = [],
   mediaFiles = [],
+  answersFile = null,
   mediaMap = {},
   courseSlug = '',
   chapterSlug = '',
@@ -387,6 +390,7 @@ export function LessonIntroPage({
           exercises={exercises}
           interactive={{ kind: 'exercises', exercises }}
           validFiles={mediaFiles}
+          answersFile={answersFile}
           mediaMap={mediaMap}
           chatLessonId={lesson.id}
           showChat={showChat && !trial}
