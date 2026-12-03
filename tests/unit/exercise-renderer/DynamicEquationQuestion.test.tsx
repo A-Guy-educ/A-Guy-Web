@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react'
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { QuestionEquationBlock } from '@/infra/types/exercise'
 import type { EquationOperation } from '@/infra/math/equation/equation_types'
 import type { UserAnswer } from '@/ui/web/exerciserenderer/types'
@@ -21,12 +21,18 @@ const minusX: EquationOperation = { kind: 'add_x', value: { n: -1, d: 1 } }
 const minus3: EquationOperation = { kind: 'add_number', value: { n: -3, d: 1 } }
 const plus4: EquationOperation = { kind: 'add_number', value: { n: 4, d: 1 } }
 
-function renderWith(answer: UserAnswer, disabled = false, question = block) {
+function renderWith(
+  answer: UserAnswer,
+  disabled = false,
+  question = block,
+  handlers: { onChange?: (answer: UserAnswer) => void; onWrongChoice?: () => void } = {},
+) {
   return render(
     <EquationQuestion
       question={question}
       answer={answer}
-      onChange={vi.fn()}
+      onChange={handlers.onChange ?? vi.fn()}
+      onWrongChoice={handlers.onWrongChoice}
       disabled={disabled}
       t={(key) => key}
     />,
@@ -39,17 +45,45 @@ const played = (operations: EquationOperation[]): UserAnswer => ({
   operations,
 })
 
+/** Everything around the options: level buttons, the hint link, undo and start over. */
+const NOT_OPTIONS =
+  /equationLevel|equationHint|equationUndo|equationReset|equationCheckLine|equationChangeMove/
 const optionButtons = () =>
-  screen.queryAllByRole('button').filter((b) => b.textContent !== 'equationReset')
+  screen.queryAllByRole('button').filter((b) => !NOT_OPTIONS.test(b.textContent ?? ''))
 
 afterEach(cleanup)
 
 describe('DynamicEquationQuestion', { timeout: 20_000 }, () => {
-  it('offers three options and no reset before any move', () => {
+  it('offers three options, the levels and a hint, and no undo or reset before any move', () => {
     renderWith(played([]))
 
     expect(optionButtons()).toHaveLength(3)
+    expect(screen.getAllByRole('button', { name: /equationLevel\d/ })).toHaveLength(4)
+    expect(screen.getByRole('button', { name: 'equationHint' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'equationUndo' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'equationReset' })).toBeNull()
+  })
+
+  it('takes back the last move with undo', () => {
+    const onChange = vi.fn()
+    renderWith(played([minusX, plus4]), false, block, { onChange })
+
+    fireEvent.click(screen.getByRole('button', { name: 'equationUndo' }))
+
+    expect(onChange).toHaveBeenCalledWith(played([minusX]))
+  })
+
+  it('reports a wrong try for a typed line that does not check out', () => {
+    const onWrongChoice = vi.fn()
+    renderWith(played([]), false, { ...block, startLevel: 3, autoLevel: false }, { onWrongChoice })
+
+    fireEvent.click(optionButtons()[0])
+    fireEvent.change(screen.getByLabelText('equationLeftSide'), { target: { value: '0' } })
+    fireEvent.change(screen.getByLabelText('equationRightSide'), { target: { value: '0' } })
+    fireEvent.click(screen.getByRole('button', { name: 'equationCheckLine' }))
+
+    expect(screen.getByText(/equationTyped/)).toBeTruthy()
+    expect(onWrongChoice).toHaveBeenCalledTimes(1)
   })
 
   it('notes a detour and keeps playing', () => {
@@ -106,10 +140,12 @@ describe('DynamicEquationQuestion with a typed equation', { timeout: 20_000 }, (
     expect(screen.getByRole('button', { name: 'equationOpCollect' })).toBeTruthy()
   })
 
-  it('captions a collect step and checks the typed equation once solved', () => {
+  it('shows a collect step on its line and checks the typed equation once solved', () => {
     const { container } = renderWith(played([collect, minus3]), false, collectLike)
 
-    expect(screen.getByText('equationOpCollect').tagName).toBe('P')
+    // The move sits in red at the end of the line it led to.
+    const collectRow = screen.getByText('equationOpCollect').closest('[dir="ltr"]')
+    expect(collectRow?.textContent).toContain('x + 3')
     // Helpful lines and the check's result are bold, so their LaTeX is wrapped.
     expect(annotations(container)).toEqual(
       expect.arrayContaining(['\\boldsymbol{x + 3}', '\\boldsymbol{9}', '\\boldsymbol{6}']),
@@ -162,7 +198,7 @@ describe('DynamicEquationQuestion with a quadratic', { timeout: 20_000 }, () => 
     renderWith(played([factor, split]), false, quadratic)
 
     const or = screen.getByText('equationOr')
-    expect(or.parentElement?.getAttribute('dir')).toBe('ltr')
+    expect(or.closest('[dir]')?.getAttribute('dir')).toBe('ltr')
     expect(screen.getByText('equationOpZeroProduct')).toBeTruthy()
     expect(screen.queryByText('equationSolved')).toBeNull()
     expect(optionButtons()).toHaveLength(3)

@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import { RotateCcw } from 'lucide-react'
 import { MathMarkdown } from '@/ui/web/shared/MathMarkdown'
+import type { IndependenceLevel } from '@/infra/math/equation/equation_independence'
 import type { EquationStep, QuestionEquationBlock, RichTextBlock, UserAnswer } from '../../types'
 import { RichTextRenderer } from '../../blocks/RichTextRenderer'
 import { EquationLine } from './EquationLine'
@@ -17,6 +18,9 @@ interface EquationQuestionProps {
   /** Locks a graded answer; hides "start over". */
   disabled?: boolean
   t: (key: string) => string
+  /** Dynamic mode: the student's saved independence level, when the host keeps one. */
+  independenceLevel?: IndependenceLevel
+  onIndependenceLevelChange?: (level: IndependenceLevel) => void
 }
 
 /**
@@ -31,6 +35,8 @@ export function EquationQuestion({
   onWrongChoice,
   disabled,
   t,
+  independenceLevel,
+  onIndependenceLevelChange,
 }: EquationQuestionProps) {
   const [showRetry, setShowRetry] = useState(false)
 
@@ -76,6 +82,8 @@ export function EquationQuestion({
         disabled={disabled}
         t={t}
         prompt={promptNode}
+        level={independenceLevel}
+        onLevelChange={onIndependenceLevelChange}
       />
     )
   }

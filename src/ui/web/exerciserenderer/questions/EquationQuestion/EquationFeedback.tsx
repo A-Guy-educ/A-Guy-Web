@@ -1,0 +1,30 @@
+import React from 'react'
+import { CheckCircle2, Lightbulb, XCircle } from 'lucide-react'
+import { cn } from '@/infra/utils/ui'
+
+export type FeedbackTone = 'hint' | 'bad' | 'good'
+
+const TONES: Record<FeedbackTone, { box: string; icon: React.ElementType; iconColor: string }> = {
+  hint: { box: 'border-warning/40 bg-warning/10', icon: Lightbulb, iconColor: 'text-warning' },
+  bad: {
+    box: 'border-destructive/30 bg-destructive/5',
+    icon: XCircle,
+    iconColor: 'text-destructive',
+  },
+  good: { box: 'border-success/30 bg-success/10', icon: CheckCircle2, iconColor: 'text-success' },
+}
+
+/** A note under the notebook: a hint, a line to fix, or a level change. */
+export function EquationFeedback({ tone, text }: { tone: FeedbackTone; text: string }) {
+  const { box, icon: Icon, iconColor } = TONES[tone]
+  return (
+    // Joined, not cn(): tailwind-merge files text-body-sm as a colour and drops it.
+    <div
+      role="status"
+      className={`flex items-start gap-content-gap-xs rounded-xl border px-3 py-2 text-body-sm text-foreground ${box}`}
+    >
+      <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', iconColor)} aria-hidden="true" />
+      <span>{text}</span>
+    </div>
+  )
+}
