@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.74.0 — 2026-12-05
+
+### Features
+- Show the lesson's answers file in the Media tab (#1704)
+- Add independence levels to dynamic equations (#1703)
+
 ## v0.73.0 — 2026-12-02
 
 ### Features
