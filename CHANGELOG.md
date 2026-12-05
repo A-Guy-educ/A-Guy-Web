@@ -5346,6 +5346,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- fix(deps): Bump dompurify to 3.5.1 for high audit advisory ([#1706](https://github.com/A-Guy-educ/A-Guy-Web/pull/1706)) — @aguyshayb
 - feat(lessons): Show the lesson's answers file in the Media tab ([#1704](https://github.com/A-Guy-educ/A-Guy-Web/pull/1704)) — @aguyshayb
 - feat(exercises): Add independence levels to dynamic equations ([#1703](https://github.com/A-Guy-educ/A-Guy-Web/pull/1703)) — @aguyshayb
 - promote: dev -> main (v0.73.0) ([#1702](https://github.com/A-Guy-educ/A-Guy-Web/pull/1702)) — @aguyshayb
