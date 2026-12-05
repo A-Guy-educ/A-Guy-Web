@@ -137,6 +137,13 @@ async function getMediaFiles(contentFiles: Array<string | Media> | null | undefi
   )
 }
 
+async function getAnswersFile(answersFile: string | Media | null | undefined) {
+  const id = relationId(answersFile)
+  if (!id) return null
+  const mediaById = await queryMediaByIds([id])
+  return mediaById[id] ?? null
+}
+
 async function getLessonProgress({
   lessonId,
   exercises,
@@ -279,7 +286,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
     redirect(subscriptionsHref(lessonPath))
   }
 
-  const [exercises, mediaFiles, formulaSheetResult] = await Promise.all([
+  const [exercises, mediaFiles, answersFile, formulaSheetResult] = await Promise.all([
     queryExercisesByLesson({ lessonId: lesson.id }).then((exercises) =>
       orderExercisesByPlaylist(
         (exercises ?? []).filter(
@@ -290,6 +297,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
       ),
     ),
     getMediaFiles(lesson.contentFiles),
+    getAnswersFile(lesson.answersFile),
     resolveFormulaSheet({
       lessonId: lesson.id,
       courseId: course.id,
@@ -415,6 +423,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
         formulaSheet={formulaSheet}
         exercises={exercises}
         mediaFiles={mediaFiles}
+        answersFile={answersFile}
         mediaMap={mediaMap}
         courseSlug={courseSlug}
         chapterSlug={chapterSlug}
