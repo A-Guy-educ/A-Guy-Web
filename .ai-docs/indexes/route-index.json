@@ -349,6 +349,12 @@
       "segmentGroup": null
     },
     {
+      "routePath": "/api/stats/equation-level",
+      "filePath": "src/app/api/stats/equation-level/route.ts",
+      "kind": "route",
+      "segmentGroup": null
+    },
+    {
       "routePath": "/api/stats/heartbeat",
       "filePath": "src/app/api/stats/heartbeat/route.ts",
       "kind": "route",
@@ -860,7 +866,7 @@
     }
   ],
   "metadata": {
-    "generatedAt": "2026-11-26T09:29:17.140Z",
-    "totalRoutes": 143
+    "generatedAt": "2026-12-05T08:59:16.898Z",
+    "totalRoutes": 144
   }
 }
