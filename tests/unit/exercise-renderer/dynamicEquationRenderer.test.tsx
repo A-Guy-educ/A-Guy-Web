@@ -14,7 +14,7 @@ import enMessages from '../../../src/i18n/en.json'
 import { I18nProvider } from '@/ui/web/providers/I18n'
 import { ExerciseRenderer } from '@/ui/web/exerciserenderer/ExerciseRenderer'
 import { REWRITE_LABEL_KEYS } from '@/ui/web/exerciserenderer/questions/EquationQuestion/equationLabels'
-import { EQUATION_LEVEL_ENDPOINT } from '@/client/hooks/useEquationIndependenceLevel'
+import { independenceLevelEndpoint } from '@/client/hooks/useIndependenceLevel'
 import type { ExerciseBlockGroup, QuestionEquationBlock } from '@/infra/types/exercise'
 import { equationLatex, operationLatex } from '@/infra/math/equation/equation_latex'
 import { generateOptions } from '@/infra/math/equation/equation_options'
@@ -43,7 +43,9 @@ const BLOCKS: Array<[string, QuestionEquationBlock, number]> = [
 ]
 const courses = enMessages.courses as Record<string, string>
 
-/** What GET /api/stats/equation-level answers: a signed-in student by default. */
+const EQUATION_LEVEL_ENDPOINT = independenceLevelEndpoint('equation')
+
+/** What GET /api/stats/independence-level?kind=equation answers: a signed-in student by default. */
 let savedLevel: { status: number; body: unknown } = { status: 200, body: { level: null } }
 const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
   if (String(input) === EQUATION_LEVEL_ENDPOINT && !init?.method) {

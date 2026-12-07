@@ -51,7 +51,7 @@ import { QuestionWithAttachment } from '../blocks/QuestionWithAttachment'
 import { renderQuestionAttachment } from '../blocks/renderQuestionAttachment'
 import { WorksheetProof } from './WorksheetProof'
 import { algebraExpressionOf } from '@/infra/math/algebra/algebra_analysis'
-import { exprLatex } from '@/infra/math/equation/equation_latex'
+import { lineLatex } from '@/infra/math/algebra/algebra_print'
 import { CUT_BLOCK_ATTR, CopyBlockButton } from '@/ui/web/notebook/RegionCut/CopyBlockButton'
 import { getMediaUrl } from '@/infra/utils/getMediaUrl'
 import { computeQuestionLabels } from '@/lib/exercises/computeSectionLabels'
@@ -573,7 +573,7 @@ function WorksheetAlgebra({ block }: { block: QuestionAlgebraBlock }) {
         block={{
           id: block.id,
           type: 'latex',
-          latex: start ? exprLatex(start) : block.source,
+          latex: start ? lineLatex(start, block.technique) : block.source,
           renderMode: 'block',
         }}
       />

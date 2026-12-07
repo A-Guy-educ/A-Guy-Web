@@ -73,7 +73,7 @@ import { MediaMapProvider } from '../context/MediaMapContext'
 import { VideoPlayer } from '../components/VideoPlayer'
 import { getMediaUrl } from '@/infra/utils/getMediaUrl'
 import { computeQuestionLabels } from '@/lib/exercises/computeSectionLabels'
-import { useEquationIndependenceLevel } from '@/client/hooks/useEquationIndependenceLevel'
+import { useIndependenceLevel } from '@/client/hooks/useIndependenceLevel'
 
 /**
  * Format student's answer as readable text for AI context
@@ -198,12 +198,14 @@ export function ExerciseRenderer({
       locale: locale ?? undefined,
     })
 
-  // One independence level per student, shared by every dynamic equation. A
-  // debug preview keeps it inside each question instead of the student's own.
+  // One independence level per student for dynamic equations and one for
+  // algebra. A debug preview keeps it inside each question instead.
   const hasDynamicEquation = questionBlocks.some(
     (block) => block.type === 'question_equation' && block.mode === 'dynamic',
   )
-  const equationLevel = useEquationIndependenceLevel(hasDynamicEquation && mode !== 'debug')
+  const hasAlgebra = questionBlocks.some((block) => block.type === 'question_algebra')
+  const equationLevel = useIndependenceLevel('equation', hasDynamicEquation && mode !== 'debug')
+  const algebraLevel = useIndependenceLevel('algebra', hasAlgebra && mode !== 'debug')
 
   // Teacher-dashboard capture. Free-response verdicts are recorded by the
   // validate-answer endpoint (via attemptContext); everything graded here in
@@ -957,6 +959,8 @@ export function ExerciseRenderer({
             }
             disabled={batchCheckMode && !!disabled}
             t={t}
+            independenceLevel={algebraLevel.level}
+            onIndependenceLevelChange={algebraLevel.setLevel}
           />
         )}
       </QuestionCard>
