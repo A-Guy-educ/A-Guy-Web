@@ -1,6 +1,6 @@
 /**
- * /api/stats/equation-level: the student's independence level in dynamic
- * equations, kept on their user-stats doc.
+ * /api/stats/independence-level?kind=…: the student's independence level in
+ * dynamic equations and in algebra, each kept on their user-stats doc.
  */
 
 import { NextRequest } from 'next/server'
@@ -33,16 +33,19 @@ const statsDoc = (user: string, overrides: Doc = {}): Doc => ({
   ...overrides,
 })
 
-async function get() {
-  const { GET } = await import('@/app/api/stats/equation-level/route')
-  const response = await GET(new NextRequest('http://localhost/api/stats/equation-level'))
+const url = (kind: string | null) =>
+  `http://localhost/api/stats/independence-level${kind === null ? '' : `?kind=${kind}`}`
+
+async function get(kind: string | null = 'equation') {
+  const { GET } = await import('@/app/api/stats/independence-level/route')
+  const response = await GET(new NextRequest(url(kind)))
   return { status: response.status, body: await response.json() }
 }
 
-async function put(body: unknown) {
-  const { PUT } = await import('@/app/api/stats/equation-level/route')
+async function put(body: unknown, kind: string | null = 'equation') {
+  const { PUT } = await import('@/app/api/stats/independence-level/route')
   const response = await PUT(
-    new NextRequest('http://localhost/api/stats/equation-level', {
+    new NextRequest(url(kind), {
       method: 'PUT',
       body: typeof body === 'string' ? body : JSON.stringify(body),
     }),
@@ -58,7 +61,7 @@ beforeEach(() => {
   mockGetWebUser.mockReset().mockResolvedValue({ id: USER_ID })
 })
 
-describe('GET /api/stats/equation-level', () => {
+describe('GET /api/stats/independence-level', () => {
   it('refuses a signed-out visitor, so the page keeps the level in memory', async () => {
     mockGetWebUser.mockResolvedValue(null)
 
@@ -67,22 +70,43 @@ describe('GET /api/stats/equation-level', () => {
 
   it('reports no level for a student who has not reached one', async () => {
     expect(await get()).toEqual({ status: 200, body: { level: null } })
+    expect(await get('algebra')).toEqual({ status: 200, body: { level: null } })
   })
 
-  it("reports the student's saved level", async () => {
-    seed({ 'user-stats': [statsDoc(USER_ID, { equationIndependenceLevel: 3 })] })
+  it("reports the student's saved level for each kind", async () => {
+    seed({
+      'user-stats': [
+        statsDoc(USER_ID, { equationIndependenceLevel: 3, algebraIndependenceLevel: 2 }),
+      ],
+    })
 
-    expect((await get()).body).toEqual({ level: 3 })
+    expect((await get('equation')).body).toEqual({ level: 3 })
+    expect((await get('algebra')).body).toEqual({ level: 2 })
   })
 
-  it('keeps a stored level within 1–4', async () => {
-    seed({ 'user-stats': [statsDoc(USER_ID, { equationIndependenceLevel: 9 })] })
+  it("keeps a stored level within the kind's levels (equations 1–4, algebra 1–3)", async () => {
+    seed({
+      'user-stats': [
+        statsDoc(USER_ID, { equationIndependenceLevel: 9, algebraIndependenceLevel: 4 }),
+      ],
+    })
 
-    expect((await get()).body).toEqual({ level: 4 })
+    expect((await get('equation')).body).toEqual({ level: 4 })
+    expect((await get('algebra')).body).toEqual({ level: 3 })
+  })
+
+  it.each([
+    ['no kind', null],
+    ['an unknown kind', 'geometry'],
+  ])('rejects %s', async (_label, kind) => {
+    const result = await get(kind)
+
+    expect(result.status).toBe(400)
+    expect(result.body.error).toBe('Invalid request')
   })
 })
 
-describe('PUT /api/stats/equation-level', () => {
+describe('PUT /api/stats/independence-level', () => {
   it("writes the level to the student's user-stats doc and nobody else's", async () => {
     const { status, body } = await put({ level: 3 })
 
@@ -91,6 +115,20 @@ describe('PUT /api/stats/equation-level', () => {
     expect(statsOf(USER_ID)).toMatchObject({ equationIndependenceLevel: 3, currentStreak: 2 })
     expect(statsOf(OTHER_ID)).toMatchObject({ equationIndependenceLevel: 4 })
     expect((await get()).body).toEqual({ level: 3 })
+  })
+
+  it('saves the algebra level apart from the equation level', async () => {
+    await put({ level: 4 }, 'equation')
+    const { status, body } = await put({ level: 2 }, 'algebra')
+
+    expect(status).toBe(200)
+    expect(body).toEqual({ success: true, level: 2 })
+    expect(statsOf(USER_ID)).toMatchObject({
+      equationIndependenceLevel: 4,
+      algebraIndependenceLevel: 2,
+    })
+    expect((await get('algebra')).body).toEqual({ level: 2 })
+    expect((await get('equation')).body).toEqual({ level: 4 })
   })
 
   it('creates the user-stats doc for a student who has none yet', async () => {
@@ -109,14 +147,17 @@ describe('PUT /api/stats/equation-level', () => {
   })
 
   it.each([
-    ['a level above 4', { level: 5 }],
-    ['a level below 1', { level: 0 }],
-    ['a fractional level', { level: 2.5 }],
-    ['a level as text', { level: '2' }],
-    ['no level', {}],
-    ['a body that is not JSON', 'not json'],
-  ])('rejects %s', async (_label, body) => {
-    const result = await put(body)
+    ['an equation level above 4', { level: 5 }, 'equation'],
+    ['an algebra level above 3', { level: 4 }, 'algebra'],
+    ['a level below 1', { level: 0 }, 'equation'],
+    ['a fractional level', { level: 2.5 }, 'equation'],
+    ['a level as text', { level: '2' }, 'equation'],
+    ['no level', {}, 'equation'],
+    ['a body that is not JSON', 'not json', 'equation'],
+    ['no kind', { level: 2 }, null],
+    ['an unknown kind', { level: 2 }, 'geometry'],
+  ])('rejects %s', async (_label, body, kind) => {
+    const result = await put(body, kind)
 
     expect(result.status).toBe(400)
     expect(result.body.error).toBe('Invalid request')

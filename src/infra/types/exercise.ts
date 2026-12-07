@@ -295,8 +295,9 @@ export interface QuestionEquationBlock {
 // ---------------------------------
 /**
  * Practice one algebraic technique on a typed expression (`source`, LaTeX or
- * plain text): open brackets, take out a common factor, or reduce a fraction.
- * The student picks each next line among a correct one and typical mistakes.
+ * plain text): open brackets, take out a common factor, reduce a fraction, or
+ * compute in the order of operations. By independence level the student picks
+ * the next step (1), fills the blank in the next line (2) or writes it (3).
  */
 export interface QuestionAlgebraBlock {
   id: string
@@ -304,6 +305,12 @@ export interface QuestionAlgebraBlock {
   prompt: InlineRichText
   technique: AlgebraTechnique
   source: string
+  /** The level a student with no saved level starts at (1 choose, 2 complete, 3 write). */
+  startLevel?: 1 | 2 | 3
+  /** Options offered per step at level 1 (default 3). */
+  optionCount?: 2 | 3
+  /** Move the student up or down a level automatically (default on). */
+  autoLevel?: boolean
   hint?: InlineRichText
   solution?: InlineRichText
   fullSolution?: InlineRichText

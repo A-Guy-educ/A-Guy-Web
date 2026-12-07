@@ -14,8 +14,15 @@ const TONES: Record<FeedbackTone, { box: string; icon: React.ElementType; iconCo
   good: { box: 'border-success/30 bg-success/10', icon: CheckCircle2, iconColor: 'text-success' },
 }
 
+interface StepFeedbackProps {
+  tone: FeedbackTone
+  /** Plain text, or rich content (math) as children. */
+  text?: string
+  children?: React.ReactNode
+}
+
 /** A note under the notebook: a hint, a line to fix, or a level change. */
-export function EquationFeedback({ tone, text }: { tone: FeedbackTone; text: string }) {
+export function StepFeedback({ tone, text, children }: StepFeedbackProps) {
   const { box, icon: Icon, iconColor } = TONES[tone]
   return (
     // Joined, not cn(): tailwind-merge files text-body-sm as a colour and drops it.
@@ -24,7 +31,7 @@ export function EquationFeedback({ tone, text }: { tone: FeedbackTone; text: str
       className={`flex items-start gap-content-gap-xs rounded-xl border px-3 py-2 text-body-sm text-foreground ${box}`}
     >
       <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', iconColor)} aria-hidden="true" />
-      <span>{text}</span>
+      <span>{children ?? text}</span>
     </div>
   )
 }
