@@ -219,6 +219,10 @@ const config = {
         'tab-learn': 'hsl(var(--tab-learn))',
         'tab-practice': 'hsl(var(--tab-practice))',
         'tab-exams': 'hsl(var(--tab-exams))',
+        'activity-learn': 'hsl(var(--activity-learn))',
+        'activity-practice': 'hsl(var(--activity-practice))',
+        'activity-exam': 'hsl(var(--activity-exam))',
+        'activity-homework': 'hsl(var(--activity-homework))',
         nc: newclassColors,
       },
       fontFamily: {

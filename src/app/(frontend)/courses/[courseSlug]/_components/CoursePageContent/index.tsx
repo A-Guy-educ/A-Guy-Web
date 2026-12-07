@@ -1,33 +1,48 @@
 'use client'
 
 /**
- * The course page in the private-lesson demo's layout (styles under `.pl-hub`
- * in `@/ui/web/privateLesson/private-lesson-hub.css`): the course name, the
- * teacher's welcome with four starting points, the composer, then the last
- * lesson and all content — learning / practice / exams, each as chapters of
- * our lesson cards. A starting point swaps the welcome for its finder (see
- * CourseFinder), as the demo does; "חזרה" brings the welcome back.
+ * The course page, per the home-screen spec and its demo (styles under
+ * `.pl-hub`, see `@/ui/web/privateLesson/private-lesson-today.css`): the
+ * teacher's greeting, the four actions, the composer, then the student's own
+ * lessons — the main one, the upcoming exam and what comes next, or the whole
+ * course. An action swaps the lessons for its own view (that kind's lessons,
+ * or the homework upload); the teacher's photo or line, or the same action
+ * again, comes back home.
  */
 import { useCurrentUser } from '@/client/hooks/useCurrentUser'
 import { useExamCountdown } from '@/client/hooks/useExamCountdown'
 import { SystemLink } from '@/infra/loading/components/SystemLink'
 import type { Chapter, Course, Lesson } from '@/infra/types/content'
+import type { LessonType } from '@/server/constants/lesson-types'
 import type { LessonProgress } from '../types'
 import { useLocale, useTranslations } from '@/ui/web/providers/I18n'
 import { BarChart3, GraduationCap } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { CourseAnalytics } from '../CourseAnalytics'
-import { CourseComposer, type CourseComposerHandle } from '../CourseComposer'
-import { buildLessonHref } from '../CourseComposer/courseComposerLinks'
-import { CourseFinder } from '../CourseHub/CourseFinder'
-import { CourseLastLesson } from '../CourseHub/CourseLastLesson'
-import { CourseWelcome, type CourseHubAction } from '../CourseHub/CourseWelcome'
-import { pickContinueLesson } from '../CourseHub/pickContinueLesson'
+import { CourseComposer } from '../CourseComposer'
+import { CourseActionGrid } from '../CourseHub/CourseActionGrid'
+import { CourseExamPrep } from '../CourseHub/CourseExamPrep'
+import { CourseExamRow } from '../CourseHub/CourseExamRow'
+import {
+  type CourseHubAction,
+  LESSON_TYPE_BY_ACTION,
+  type LessonAction,
+  percentOf,
+} from '../CourseHub/courseHubTypes'
+import { CourseMainLesson } from '../CourseHub/CourseMainLesson'
+import { CourseModePanel } from '../CourseHub/CourseModePanel'
+import { CourseNextUp } from '../CourseHub/CourseNextUp'
+import { CourseTeacherRow } from '../CourseHub/CourseTeacherRow'
+import { HomeworkPicker } from '../CourseHub/HomeworkPicker'
+import { pickMainLesson } from '../CourseHub/pickMainLesson'
+import { pickUpcomingLessons } from '../CourseHub/pickUpcomingLessons'
 import { toPlanCourse } from '../CourseHub/planCourse'
+import { useClassChapter } from '../CourseHub/useClassChapter'
 import { useContinueProgress } from '../CourseHub/useContinueProgress'
 import { CONTENT_TABS, CourseTabs, type ContentTab } from '../CourseTabs'
 import { LessonListTab } from '../LessonListTab'
 import { buildLessonSearchNodes } from '../LessonListTab/buildLessonSearchNodes'
+import type { LessonSearchNode } from '../LessonListTab/lessonRoadmapTypes'
 import { LocaleFallbackBanner } from '../../../_components/LocaleFallbackBanner'
 import { ShareButton } from '@/ui/web/shared/ShareButton'
 import { useTeacherProfileLabel } from '@/ui/web/chat/hooks/useTeacherProfileLabel'
@@ -36,7 +51,7 @@ import { personaForSlug } from '@/ui/web/privateLesson/teacherPersonas'
 import '@/ui/web/privateLesson/private-lesson.css'
 import '@/ui/web/privateLesson/private-lesson-hub.css'
 import '@/ui/web/privateLesson/private-lesson-finder.css'
-import '@/ui/web/privateLesson/private-lesson-hub-desktop.css'
+import '@/ui/web/privateLesson/private-lesson-today.css'
 
 interface CoursePageContentProps {
   course: Course
@@ -55,6 +70,9 @@ interface CoursePageContentProps {
 
 const LESSON_TYPE_BY_TAB = { learn: 'learning', practice: 'practice', exams: 'exam' } as const
 
+/** Exam lessons move up the upcoming list this close to an exam. */
+const EXAM_SOON_DAYS = 14
+
 export function CoursePageContent({
   course,
   chapters,
@@ -67,10 +85,10 @@ export function CoursePageContent({
   const t = useTranslations('coursePage')
   const tCourses = useTranslations('courses')
   const locale = useLocale()
-  // Persist active tab per-course so returning from a lesson via "back to home
-  // page" lands on the originating tab. SSR starts on 'learn' (default), then a
-  // mount-time effect swaps to the stored value — avoids a hydration mismatch
-  // vs. reading localStorage during render.
+  // Persist the full course's tab per-course so returning from a lesson via
+  // "back to home page" lands on the originating tab. SSR starts on 'learn'
+  // (default), then a mount-time effect swaps to the stored value — avoids a
+  // hydration mismatch vs. reading localStorage during render.
   const [activeTab, setActiveTab] = useState<ContentTab>('learn')
   useEffect(() => {
     const raw = readStoredCourseTab(courseSlug)
@@ -81,7 +99,6 @@ export function CoursePageContent({
   useEffect(() => {
     writeStoredCourseTab(courseSlug, activeTab)
   }, [courseSlug, activeTab])
-  const { hasUpcomingExam, daysUntil } = useExamCountdown(course.id)
 
   const searchNodes = useMemo(
     () => buildLessonSearchNodes({ chapters, lessons }),
@@ -91,43 +108,56 @@ export function CoursePageContent({
     () => toPlanCourse(course, courseSlug, searchNodes),
     [course, courseSlug, searchNodes],
   )
+  const classChapters = useMemo(() => learningChapters(searchNodes), [searchNodes])
 
   const { user, isLoading: isAuthLoading } = useCurrentUser()
-  const {
-    label: teacherLabel,
-    slug: teacherSlug,
-    resolved: teacherResolved,
-  } = useTeacherProfileLabel(Boolean(user), isAuthLoading)
-  const composerRef = useRef<CourseComposerHandle>(null)
-  const allContentRef = useRef<HTMLHeadingElement>(null)
-  const lastLessonRef = useRef<HTMLHeadingElement>(null)
-  const continueProgress = useContinueProgress(lessons, course.courseLabel || '', lessonProgressMap)
-  const continueLesson = useMemo(
-    () => pickContinueLesson(searchNodes, continueProgress),
-    [searchNodes, continueProgress],
+  const { slug: teacherSlug, resolved: teacherResolved } = useTeacherProfileLabel(
+    Boolean(user),
+    isAuthLoading,
   )
-  const continueHref = continueLesson ? buildLessonHref(continueLesson, courseSlug) : null
+  const progress = useContinueProgress(lessons, course.courseLabel || '', lessonProgressMap)
+  const exams = useExamCountdown(course.id)
+  const [classChapter, chooseClassChapter] = useClassChapter(course.id)
+  const main = useMemo(
+    () => pickMainLesson(searchNodes, progress, classChapter),
+    [searchNodes, progress, classChapter],
+  )
+  const examSoon = exams.daysUntil !== null && exams.daysUntil <= EXAM_SOON_DAYS
+  const upcoming = useMemo(
+    () => pickUpcomingLessons({ nodes: searchNodes, progress, anchor: main.node, examSoon }),
+    [searchNodes, progress, main.node, examSoon],
+  )
 
-  // A starting point opens its finder; the lesson ones also switch the list
-  // below to their kind of content, so the matching chapters are right there.
-  const [finder, setFinder] = useState<CourseHubAction | null>(null)
-  const openFinder = (action: CourseHubAction) => {
-    setFinder(action)
-    if (action !== 'homework') setActiveTab(action)
-    window.scrollTo({ top: 0 })
+  const [mode, setMode] = useState<CourseHubAction | null>(null)
+  const [fullCourse, setFullCourse] = useState(false)
+  const [query, setQuery] = useState('')
+  const lessonMode: LessonAction | null = mode && mode !== 'homework' ? mode : null
+  const goHome = () => {
+    setMode(null)
+    setFullCourse(false)
+    setQuery('')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
-  const lessonFinder = finder && finder !== 'homework' ? finder : null
-  const finderNodes = useMemo(
-    () =>
-      lessonFinder
-        ? searchNodes.filter((n) => n.lessonType === LESSON_TYPE_BY_TAB[lessonFinder])
-        : searchNodes,
-    [lessonFinder, searchNodes],
-  )
+  const selectAction = (action: CourseHubAction) => {
+    if (mode === action) return goHome()
+    setMode(action)
+    setQuery('')
+  }
 
-  const lessonList = (
+  const loginHref = `/login?returnTo=${encodeURIComponent(`/courses/${courseSlug}`)}`
+  const composerNodes = useMemo(
+    () =>
+      lessonMode
+        ? searchNodes.filter((n) => n.lessonType === LESSON_TYPE_BY_ACTION[lessonMode])
+        : searchNodes,
+    [lessonMode, searchNodes],
+  )
+  const learning = searchNodes.filter((n) => n.lessonType === 'learning')
+  const returning = Object.values(progress).some((p) => p.percent > 0 || Boolean(p.lastOpenedAt))
+
+  const lessonListFor = (lessonType: LessonType) => (
     <LessonListTab
-      key={activeTab}
+      key={lessonType}
       lessons={lessons}
       chapters={chapters}
       courseSlug={courseSlug}
@@ -135,13 +165,32 @@ export function CoursePageContent({
       courseAccessType={course.accessType}
       gradeLevel={course.courseLabel || ''}
       lessonProgressMap={lessonProgressMap}
-      lessonType={LESSON_TYPE_BY_TAB[activeTab]}
+      lessonType={lessonType}
       purchaseHref={purchaseHref}
     />
   )
 
+  const homeLead = (
+    <>
+      <CourseMainLesson
+        main={main}
+        progress={progress}
+        courseSlug={courseSlug}
+        chapters={classChapters}
+        onPickChapter={chooseClassChapter}
+      />
+      {exams.nearestExam && exams.daysUntil !== null && (
+        <CourseExamRow
+          exam={exams.nearestExam}
+          daysUntil={exams.daysUntil}
+          onOpen={() => selectAction('exams')}
+        />
+      )}
+    </>
+  )
+
   return (
-    <div className={finder ? 'pl-hub finding' : 'pl-hub'} dir={locale === 'he' ? 'rtl' : 'ltr'}>
+    <div className="pl-hub" dir={locale === 'he' ? 'rtl' : 'ltr'}>
       <CourseAnalytics courseId={course.id} courseTitle={course.title} />
 
       {isLocaleFallback && (
@@ -155,101 +204,104 @@ export function CoursePageContent({
         <ShareButton title={course.title} ariaLabel={tCourses('shareCourse')} />
       </h1>
 
-      {searchNodes.length > 0 && finder && (
-        <CourseFinder
-          kind={finder}
-          persona={personaForSlug(teacherSlug)}
-          planCourse={planCourse}
-          isSignedIn={Boolean(user)}
-          loginHref={`/login?returnTo=${encodeURIComponent(`/courses/${courseSlug}`)}`}
-          onBack={() => setFinder(null)}
-          onCamera={() => composerRef.current?.openCamera()}
-          onUpload={() => composerRef.current?.openFilePicker()}
-        />
-      )}
-      {searchNodes.length > 0 && !finder && (
-        <CourseWelcome
-          teacherSlug={teacherSlug}
-          teacherLabel={teacherLabel}
-          teacherPending={!teacherResolved}
-          continueLesson={
-            continueLesson && continueHref
-              ? { title: continueLesson.lesson.title, href: continueHref }
-              : null
-          }
-          examDaysUntil={hasUpcomingExam ? daysUntil : null}
-          onAction={openFinder}
-        />
-      )}
-      {/* Homework is photo / file only: its screen uploads on its own. */}
-      {searchNodes.length > 0 && finder !== 'homework' && (
-        <CourseComposer
-          key={finder ?? 'welcome'}
-          ref={composerRef}
-          nodes={finderNodes}
-          courseId={course.id}
-          courseSlug={courseSlug}
-          courseTitle={course.title}
-          onOpenExams={() => openFinder('exams')}
-          isSignedIn={Boolean(user)}
-          placeholder={lessonFinder ? t('hub.finder.topicPlaceholder') : undefined}
-        />
-      )}
+      {searchNodes.length > 0 && (
+        <div className="hub-today">
+          <CourseTeacherRow
+            persona={personaForSlug(teacherSlug)}
+            teacherPending={!teacherResolved}
+            studentName={user?.name?.trim().split(/\s+/)[0] || null}
+            returning={returning}
+            atHome={!mode && !fullCourse}
+            onHome={goHome}
+          />
+          <CourseActionGrid active={mode} onSelect={selectAction} />
 
-      {lessonFinder && finderNodes.length > 0 && (
-        <section className="finder-lessons">
-          <h3 className="finder-list-heading">{t('hub.finder.chooseTopic')}</h3>
-          {lessonList}
-        </section>
-      )}
-
-      {!finder && (
-        <section className="browse">
-          <button
-            type="button"
-            className="browse-cue"
-            onClick={() =>
-              (lastLessonRef.current ?? allContentRef.current)?.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start',
-              })
-            }
-          >
-            {t('hub.browseCue')}
-            <svg viewBox="0 0 24 24" className="pl-icon" aria-hidden="true">
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </button>
-
-          {continueLesson && continueHref && (
-            <>
-              <h2 ref={lastLessonRef}>{t('hub.lastHeading')}</h2>
-              <CourseLastLesson
-                node={continueLesson}
-                href={continueHref}
-                percent={lessonProgressMap[continueLesson.lesson.id]?.percent ?? 0}
-              />
-            </>
+          {lessonMode && <p className="mode-caption">{t(`hub.mode.caption.${lessonMode}`)}</p>}
+          {/* Homework is photo / file only: its screen uploads on its own. */}
+          {mode !== 'homework' && (
+            <CourseComposer
+              key={`composer-${mode ?? 'home'}`}
+              nodes={composerNodes}
+              courseId={course.id}
+              courseSlug={courseSlug}
+              courseTitle={course.title}
+              onOpenExams={() => setMode('exams')}
+              isSignedIn={Boolean(user)}
+              placeholder={lessonMode ? t(`hub.mode.placeholder.${lessonMode}`) : undefined}
+              hideResults={Boolean(lessonMode)}
+              onQueryChange={setQuery}
+            />
           )}
 
-          <h2 ref={allContentRef}>{t('hub.allContent')}</h2>
-          <CourseTabs activeTab={activeTab} onTabChange={setActiveTab} />
-          {lessonList}
-
-          <div className="hub-links">
-            <SystemLink href={`/stats?courseId=${course.id}`} className="demo-view">
-              <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
-              {t('statsAndPerformance')}
-            </SystemLink>
-            <SystemLink href="/study-plan" className="demo-view">
-              <GraduationCap className="w-3.5 h-3.5" aria-hidden="true" />
-              {t('upcomingExam')}
-            </SystemLink>
-          </div>
-        </section>
+          {mode === 'homework' ? (
+            <HomeworkPicker courseId={course.id} isSignedIn={Boolean(user)} loginHref={loginHref} />
+          ) : lessonMode ? (
+            <CourseModePanel
+              key={`panel-${lessonMode}`}
+              action={lessonMode}
+              nodes={searchNodes}
+              progress={progress}
+              anchor={main.node}
+              courseSlug={courseSlug}
+              query={query}
+              browseContent={lessonListFor(LESSON_TYPE_BY_ACTION[lessonMode])}
+              extras={
+                lessonMode === 'exams' ? (
+                  <CourseExamPrep
+                    nearestExam={exams.nearestExam}
+                    daysUntil={exams.daysUntil}
+                    onAddExam={exams.addExam}
+                    planCourse={planCourse}
+                    isSignedIn={Boolean(user)}
+                    loginHref={loginHref}
+                  />
+                ) : undefined
+              }
+            />
+          ) : (
+            <>
+              <CourseNextUp
+                lead={homeLead}
+                upcoming={upcoming}
+                progress={progress}
+                courseSlug={courseSlug}
+                fullCourse={fullCourse}
+                onToggleFullCourse={() => setFullCourse((open) => !open)}
+                fullCourseContent={
+                  <>
+                    <CourseTabs activeTab={activeTab} onTabChange={setActiveTab} />
+                    {lessonListFor(LESSON_TYPE_BY_TAB[activeTab])}
+                  </>
+                }
+                learnedCount={learning.filter((n) => percentOf(progress, n) >= 100).length}
+                learningTotal={learning.length}
+              />
+              <div className="hub-links">
+                <SystemLink href={`/stats?courseId=${course.id}`} className="demo-view">
+                  <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
+                  {t('statsAndPerformance')}
+                </SystemLink>
+                <SystemLink href="/study-plan" className="demo-view">
+                  <GraduationCap className="w-3.5 h-3.5" aria-hidden="true" />
+                  {t('upcomingExam')}
+                </SystemLink>
+              </div>
+            </>
+          )}
+        </div>
       )}
     </div>
   )
+}
+
+/** The chapters with learning lessons, in course order: what a class can be on. */
+function learningChapters(nodes: LessonSearchNode[]): Array<{ slug: string; title: string }> {
+  const seen = new Map<string, string>()
+  for (const node of nodes) {
+    if (node.lessonType !== 'learning' || !node.chapterSlug || seen.has(node.chapterSlug)) continue
+    seen.set(node.chapterSlug, node.chapterTitle ?? node.chapterSlug)
+  }
+  return [...seen].map(([slug, title]) => ({ slug, title }))
 }
 
 const TAB_STORAGE_PREFIX = 'aguy:courseTab:'

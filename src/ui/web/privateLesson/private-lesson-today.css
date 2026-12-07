@@ -1,0 +1,502 @@
+/*
+ * The course page's personal view, from the home-screen spec's demo
+ * (Aguy-Chat-Homework-Direct): the teacher's greeting, the four actions, the
+ * main lesson, the exam reminder and the lesson rows. Scoped under .pl-hub.
+ * Colors are the `--pl-*` tokens (src/app/(frontend)/privatelesson-tokens.css)
+ * and, for anything that belongs to a kind of activity, the `--activity-*`
+ * tokens in globals.css, which stay fixed whatever system color is chosen.
+ */
+
+.pl-hub .kind-learn {
+  --kind: var(--activity-learn);
+}
+.pl-hub .kind-practice {
+  --kind: var(--activity-practice);
+}
+.pl-hub .kind-exam {
+  --kind: var(--activity-exam);
+}
+.pl-hub .kind-homework {
+  --kind: var(--activity-homework);
+}
+
+.pl-hub .hub-today {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 26px 30px 64px;
+}
+
+/* The "‹" ending rows and links; it points the way the page reads. */
+.pl-hub svg.pl-icon.row-chevron {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+.pl-hub[dir='ltr'] svg.pl-icon.row-chevron {
+  transform: scaleX(-1);
+}
+
+/* Teacher */
+.pl-hub .teacher-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+.pl-hub .teacher-home {
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  line-height: 0;
+  transition: transform 150ms ease;
+}
+.pl-hub .teacher-home:hover {
+  transform: scale(1.04);
+}
+.pl-hub .teacher-home:active {
+  transform: scale(0.96);
+}
+.pl-hub .teacher-row .pl-avatar {
+  width: 51px;
+  height: 51px;
+  border: 3px solid hsl(var(--pl-paper));
+  box-shadow: 0 0 0 1px hsl(var(--pl-line));
+}
+/* Until the student's teacher is known the photo stays hidden, so the
+   default teacher never flashes before the real one. */
+.pl-hub .teacher-row.teacher-pending .pl-avatar {
+  visibility: hidden;
+}
+.pl-hub .teacher-hello {
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.5px;
+  color: hsl(var(--pl-ink));
+}
+.pl-hub .teacher-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 32px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: hsl(var(--pl-action));
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: start;
+}
+.pl-hub .teacher-line:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The four actions */
+.pl-hub .hub-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.pl-hub .hub-action {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 68px;
+  padding: 13px 12px;
+  border: 1px solid hsl(var(--kind) / 0.25);
+  border-radius: 12px;
+  background: hsl(var(--kind) / 0.07);
+  color: hsl(var(--kind));
+  transition:
+    background 150ms,
+    border-color 150ms,
+    transform 150ms;
+}
+.pl-hub .hub-action:hover {
+  background: hsl(var(--kind) / 0.13);
+  border-color: hsl(var(--kind));
+}
+.pl-hub .hub-action:active {
+  transform: scale(0.98);
+}
+.pl-hub .hub-action[aria-pressed='true'] {
+  background: hsl(var(--kind) / 0.15);
+  border-color: hsl(var(--kind));
+  box-shadow: inset 0 0 0 1px hsl(var(--kind));
+}
+.pl-hub .hub-action-name {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* An activity's icon on its tint */
+.pl-hub .kind-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  color: hsl(var(--kind));
+  background: hsl(var(--kind) / 0.1);
+}
+.pl-hub .kind-icon svg.pl-icon {
+  width: 16px;
+  height: 16px;
+}
+.pl-hub .hub-action .kind-icon {
+  flex-basis: 35px;
+  width: 35px;
+  height: 35px;
+  border-radius: 10px;
+  background: hsl(var(--kind) / 0.12);
+}
+.pl-hub .hub-action .kind-icon svg.pl-icon {
+  width: 22px;
+  height: 22px;
+}
+.pl-hub .hub-action[aria-pressed='true'] .kind-icon {
+  background: hsl(var(--kind));
+  color: hsl(var(--pl-paper));
+}
+
+/* The composer sits in the column, and over the list in an action's view */
+.pl-hub .hub-today .composer-wrap {
+  padding: 0;
+  margin-bottom: 24px;
+  background: transparent;
+}
+.pl-hub .hub-today .composer {
+  max-width: none;
+}
+.pl-hub .mode-caption {
+  font-size: 13px;
+  color: hsl(var(--pl-muted));
+  margin: 4px 4px 9px;
+}
+
+/* Lesson sections */
+.pl-hub .next-up,
+.pl-hub .mode-panel {
+  border-top: 1px solid hsl(var(--pl-line));
+  padding-top: 23px;
+}
+.pl-hub .section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+.pl-hub .section-head h2 {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: hsl(var(--pl-ink));
+}
+.pl-hub .section-head span {
+  font-size: 12px;
+  color: hsl(var(--pl-muted));
+}
+
+/* The main lesson */
+.pl-hub .main-lesson {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: center;
+  padding: 16px 17px;
+  margin-bottom: 16px;
+  border: 1px solid hsl(var(--pl-action) / 0.2);
+  border-radius: 12px;
+  background: hsl(var(--pl-action-wash));
+}
+.pl-hub .main-lesson-desc {
+  font-size: 12px;
+  color: hsl(var(--pl-action));
+  margin-bottom: 5px;
+}
+.pl-hub .main-lesson-title {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: hsl(var(--pl-ink));
+}
+.pl-hub .main-lesson-title[class*='kind-'] {
+  color: hsl(var(--kind));
+}
+.pl-hub .main-lesson-meta {
+  font-size: 11px;
+  color: hsl(var(--pl-muted));
+  margin-top: 5px;
+}
+.pl-hub .main-lesson-action {
+  grid-column: 2;
+  grid-row: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 43px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 11px;
+  background: hsl(var(--pl-action));
+  color: hsl(var(--pl-on-accent));
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pl-hub .main-lesson-action:hover {
+  background: hsl(var(--pl-action-hover));
+}
+.pl-hub .main-lesson-other {
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 9px 0 0;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  color: hsl(var(--pl-muted));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The exam reminder, and setting a new exam */
+.pl-hub .exam-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 4px;
+  border: 0;
+  border-bottom: 1px solid hsl(var(--pl-line));
+  background: none;
+  text-align: start;
+}
+.pl-hub button.exam-row:hover {
+  background: hsl(var(--kind) / 0.06);
+}
+.pl-hub .exam-row-copy {
+  flex: 1;
+  min-width: 0;
+}
+.pl-hub .exam-row-copy strong {
+  display: block;
+  font-size: 14px;
+  color: hsl(var(--pl-ink));
+}
+.pl-hub .exam-row-copy small {
+  display: block;
+  font-size: 11px;
+  color: hsl(var(--pl-muted));
+}
+.pl-hub .exam-row-when {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  color: hsl(var(--kind));
+  white-space: nowrap;
+}
+.pl-hub .exam-prep {
+  margin-bottom: 23px;
+}
+.pl-hub .exam-prep .exam-prep-plan {
+  margin: 16px 0 0;
+}
+
+/* Lesson rows */
+.pl-hub .hub-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pl-hub .hub-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 4px;
+  border-bottom: 1px solid hsl(var(--pl-line));
+  color: inherit;
+  text-decoration: none;
+}
+.pl-hub .hub-row:hover {
+  background: hsl(var(--kind) / 0.06);
+}
+.pl-hub .hub-row-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.3;
+  color: hsl(var(--kind));
+  overflow-wrap: anywhere;
+}
+.pl-hub .hub-row-percent {
+  flex: 0 0 auto;
+  min-width: 34px;
+  font-size: 11px;
+  text-align: center;
+  direction: ltr;
+  unicode-bidi: isolate;
+  color: hsl(var(--pl-muted));
+}
+.pl-hub .hub-row-percent.started {
+  color: hsl(var(--pl-action));
+}
+.pl-hub .hub-row-percent.done {
+  color: hsl(var(--success));
+}
+.pl-hub .hub-row .row-chevron {
+  color: hsl(var(--pl-muted));
+}
+.pl-hub .hub-empty {
+  font-size: 13px;
+  color: hsl(var(--pl-muted));
+  padding: 12px 0;
+}
+.pl-hub .all-course {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 19px 4px;
+  border: 0;
+  background: none;
+  color: hsl(var(--pl-action));
+  font-size: 13px;
+  font-weight: 700;
+  text-align: start;
+}
+.pl-hub .browse-toggle {
+  display: block;
+  margin: 14px auto 0;
+  padding: 10px;
+  border: 0;
+  background: none;
+  color: hsl(var(--pl-action));
+  font-size: 13px;
+}
+.pl-hub .next-up .content-tabs {
+  margin-top: 8px;
+}
+
+/* Homework opens below the actions, not on a screen of its own */
+.pl-hub .hub-today .homework-picker {
+  min-height: 0;
+  padding: 8px 0 22px;
+}
+
+@media (max-width: 700px) {
+  .pl-hub .hub-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .pl-hub .hub-action {
+    justify-content: flex-start;
+    gap: 8px;
+    min-height: 54px;
+    padding: 10px;
+  }
+  .pl-hub .hub-action-name {
+    font-size: 14px;
+  }
+  .pl-hub .hub-action .kind-icon {
+    flex-basis: 29px;
+    width: 29px;
+    height: 29px;
+  }
+  .pl-hub .hub-action .kind-icon svg.pl-icon {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+@media (max-width: 520px) {
+  .pl-hub .hub-today {
+    padding: 21px 19px 48px;
+  }
+  .pl-hub .teacher-row {
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .pl-hub .teacher-row .pl-avatar {
+    width: 44px;
+    height: 44px;
+  }
+  .pl-hub .teacher-hello {
+    font-size: 20px;
+  }
+  .pl-hub .teacher-line {
+    font-size: 13px;
+  }
+  .pl-hub .hub-actions {
+    margin-bottom: 17px;
+  }
+  .pl-hub .hub-action-name {
+    font-size: 13px;
+  }
+  .pl-hub .section-head h2 {
+    font-size: 18px;
+  }
+  .pl-hub .section-head span {
+    font-size: 11px;
+  }
+  .pl-hub .main-lesson {
+    padding: 14px 12px;
+    margin-bottom: 12px;
+  }
+  .pl-hub .main-lesson-title {
+    font-size: 17px;
+  }
+  .pl-hub .main-lesson-desc {
+    font-size: 11px;
+  }
+  .pl-hub .main-lesson-action {
+    min-height: 40px;
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  .pl-hub .hub-row {
+    gap: 7px;
+    padding: 9px 2px;
+  }
+  .pl-hub .hub-row-title {
+    font-size: 13px;
+  }
+  .pl-hub .exam-row-copy strong {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 350px) {
+  .pl-hub .hub-today {
+    padding-inline: 14px;
+  }
+  .pl-hub .teacher-hello {
+    font-size: 18px;
+  }
+  .pl-hub .hub-action {
+    gap: 6px;
+    padding-inline: 7px;
+  }
+  .pl-hub .hub-action-name {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-hub :is(.teacher-home, .hub-action) {
+    transition: none;
+  }
+}
