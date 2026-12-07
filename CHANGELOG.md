@@ -5346,6 +5346,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- feat(courses): Rebuild the course page home view from the new spec ([#1715](https://github.com/A-Guy-educ/A-Guy-Web/pull/1715)) — @aguyshayb
 - promote: dev -> main (v0.74.0) ([#1707](https://github.com/A-Guy-educ/A-Guy-Web/pull/1707)) — @aguyshayb
 - chore: Release v0.74.0 ([#1705](https://github.com/A-Guy-educ/A-Guy-Web/pull/1705)) — @aguyshayb
 - fix(deps): Bump dompurify to 3.5.1 for high audit advisory ([#1706](https://github.com/A-Guy-educ/A-Guy-Web/pull/1706)) — @aguyshayb
