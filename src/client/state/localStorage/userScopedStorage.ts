@@ -70,6 +70,7 @@ export const USER_SCOPED_KEY_PREFIXES = [
   'a-guy:answers:',
   'aguy:lessonChat',
   'a-guy:exam-dates:',
+  'a-guy:class-chapter:',
   'lesson-view-mode:',
   'aguy:courseTab:',
   'aguy-dismissed-tips',

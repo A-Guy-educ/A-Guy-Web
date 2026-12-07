@@ -976,52 +976,91 @@
       "back": "חזרה לקורס"
     },
     "hub": {
-      "greeting": "מה עושים היום?",
-      "greetingReturning": "היי היי, מה עושים היום?",
-      "continue": "ממשיכים:",
       "actions": {
-        "homework": "שיעורי בית",
+        "homework": "יש לי שיעורי בית",
+        "exams": "יש לי בחינה",
         "learn": "ללמוד מאפס",
-        "practice": "לתרגל נושא",
-        "exams": "להתכונן לבחינה"
+        "practice": "לתרגל נושא"
       },
-      "examBadge": "הבחינה בעוד {days} ימים",
-      "browseCue": "השיעור האחרון וכל התוכן",
-      "lastHeading": "השיעור האחרון",
-      "lastDescription": "ממשיכים מהמקום שעצרנו",
-      "resume": "ממשיכים",
-      "allContent": "כל התוכן",
       "contentTabsLabel": "סוג התוכן ברשימה",
-      "lessonTypes": {
-        "learning": "למידה",
-        "practice": "תרגול",
-        "exam": "בחינה"
-      },
       "chapterMeta": "פרק {num} · {count} שיעורים",
       "chapterMetaOne": "פרק {num} · שיעור אחד",
       "chapterDone": "{done}/{total} הושלמו",
       "noStarted": "עוד לא התחלתם שיעורים במסלול הזה.",
       "finder": {
-        "back": "חזרה",
-        "topicTitle": "איזה נושא?",
-        "topicInstruction": "צלמו תרגיל או כתבו את שם הנושא",
-        "topicHint": "גם משהו שזוכרים מהכיתה מספיק.",
-        "examHubTitle": "מתכוננים לבחינה",
-        "examHubSub": "בחינות ובגרויות — בוחרים ומתחילים.",
         "planTitle": "תוכנית ההכנה שלי",
         "planSub": "אפשר לבנות תוכנית לפי תאריך הבחינה",
         "planLogin": "התחברו כדי לבנות תוכנית הכנה",
         "camera": "צילום במצלמה",
         "upload": "העלאת מסמך",
-        "chooseTopic": "או בחרו נושא",
         "homeworkTitle": "ניגשים לשיעורי הבית",
         "homeworkSub": "צלם את התרגיל או העלה קובץ.",
-        "topicPlaceholder": "אפשר גם לכתוב נושא…",
         "recentChats": "השיחות הקודמות שלי",
         "recentChatsSub": "חוזרים לשאלה שכבר התחלתם",
         "recentChatsShowAll": "הצגת כל השיחות ({count})",
         "recentChatUntitled": "שיחה ללא כותרת",
         "planSubDate": "הבחינה ב־{date}"
+      },
+      "teacher": {
+        "hello": "היי {name}, טוב שחזרת!",
+        "helloAnonymous": "היי, טוב שחזרת!",
+        "helloNew": "היי {name}, נעים להכיר!",
+        "helloNewAnonymous": "היי, נעים להכיר!",
+        "recommendations": "הכנתי לך כמה המלצות להיום",
+        "backToRecommendations": "בוא נחזור להמלצות שלי להיום"
+      },
+      "actionsLabel": "מה עושים היום",
+      "kindSuffix": {
+        "learning": "לימוד",
+        "practice": "תרגול",
+        "exam": "בחינה"
+      },
+      "main": {
+        "continueDesc": "השיעור האחרון שלך",
+        "nextDesc": "סיימנו את השיעור האחרון. נתקדם?",
+        "classDesc": "לפי מה שלומדים בכיתה",
+        "unknownDesc": "נעדכן יחד את תוכנית הלמידה",
+        "unknownTitle": "מה לומדים עכשיו בכיתה?",
+        "percentDone": "{percent}% הושלמו",
+        "nextMeta": "השיעור הבא ברצף",
+        "continueAction": "המשך למידה",
+        "startAction": "בוא נלמד",
+        "pickChapter": "בחירת פרק",
+        "otherTopic": "אנחנו בנושא אחר בכיתה",
+        "pickTitle": "מה לומדים עכשיו בכיתה?",
+        "pickSub": "בחרו את הפרק שלומדים עכשיו, ונמליץ לפיו."
+      },
+      "examOn": "בחינה ב־{date}",
+      "next": {
+        "heading": "השיעורים הבאים",
+        "allLessons": "כל השיעורים בקורס",
+        "backToNext": "חזרה לשיעורים הבאים",
+        "learnedOf": "{done} מתוך {total} שיעורי למידה",
+        "empty": "אין כרגע שיעורים נוספים ברצף המומלץ."
+      },
+      "mode": {
+        "caption": {
+          "learn": "איזה נושא נלמד היום?",
+          "practice": "מה נתרגל היום?",
+          "exams": "לאיזו בחינה נתכונן?"
+        },
+        "placeholder": {
+          "learn": "איזה נושא נלמד?",
+          "practice": "מה תרצה לתרגל?",
+          "exams": "מתי הבחינה ומה החומר?"
+        },
+        "recommended": "מומלץ לך עכשיו",
+        "results": "תוצאות חיפוש",
+        "resultCount": "{count} תוצאות",
+        "all": {
+          "learn": "כל שיעורי הלמידה",
+          "practice": "כל שיעורי התרגול",
+          "exams": "כל הבחינות"
+        },
+        "browseAll": "כל השיעורים",
+        "backToRecommended": "חזרה להמלצות",
+        "noResults": "לא מצאת את מה שחיפשת? שלח לי הודעה ואעזור לך למצוא את השיעור המתאים.",
+        "newExam": "הגדרת בחינה חדשה"
       }
     }
   },

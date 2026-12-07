@@ -976,52 +976,91 @@
       "back": "Back to the course"
     },
     "hub": {
-      "greeting": "What are we doing today?",
-      "greetingReturning": "Hey there, what are we doing today?",
-      "continue": "Continue:",
       "actions": {
-        "homework": "Homework",
+        "homework": "I have homework",
+        "exams": "I have an exam",
         "learn": "Learn from scratch",
-        "practice": "Practice a topic",
-        "exams": "Prepare for an exam"
+        "practice": "Practice a topic"
       },
-      "examBadge": "Exam in {days} days",
-      "browseCue": "Last lesson and all content",
-      "lastHeading": "Last lesson",
-      "lastDescription": "Pick up where we left off",
-      "resume": "Continue",
-      "allContent": "All content",
       "contentTabsLabel": "Content type",
-      "lessonTypes": {
-        "learning": "Learning",
-        "practice": "Practice",
-        "exam": "Exam"
-      },
       "chapterMeta": "Chapter {num} · {count} lessons",
       "chapterMetaOne": "Chapter {num} · one lesson",
       "chapterDone": "{done}/{total} done",
       "noStarted": "You haven't started any lessons in this track yet.",
       "finder": {
-        "back": "Back",
-        "topicTitle": "Which topic?",
-        "topicInstruction": "Snap an exercise or write the topic name",
-        "topicHint": "Even something you remember from class is enough.",
-        "examHubTitle": "Getting ready for an exam",
-        "examHubSub": "Tests and finals — pick one and start.",
         "planTitle": "My prep plan",
         "planSub": "Build a plan around your exam date",
         "planLogin": "Log in to build a prep plan",
         "camera": "Take a photo",
         "upload": "Upload a document",
-        "chooseTopic": "Or pick a topic",
         "homeworkTitle": "Let's tackle the homework",
         "homeworkSub": "Snap the exercise or upload a file.",
-        "topicPlaceholder": "You can also type a topic…",
         "recentChats": "My previous chats",
         "recentChatsSub": "Pick up a question you already started",
         "recentChatsShowAll": "Show all chats ({count})",
         "recentChatUntitled": "Untitled chat",
         "planSubDate": "Exam on {date}"
+      },
+      "teacher": {
+        "hello": "Hi {name}, good to have you back!",
+        "helloAnonymous": "Hi, good to have you back!",
+        "helloNew": "Hi {name}, nice to meet you!",
+        "helloNewAnonymous": "Hi, nice to meet you!",
+        "recommendations": "I've picked a few things for you today",
+        "backToRecommendations": "Back to my picks for today"
+      },
+      "actionsLabel": "What to do today",
+      "kindSuffix": {
+        "learning": "Learning",
+        "practice": "Practice",
+        "exam": "Exam"
+      },
+      "main": {
+        "continueDesc": "Your last lesson",
+        "nextDesc": "You finished your last lesson. Ready for the next one?",
+        "classDesc": "Based on what your class is learning",
+        "unknownDesc": "Let's set up your learning plan together",
+        "unknownTitle": "What is your class learning now?",
+        "percentDone": "{percent}% done",
+        "nextMeta": "Next in line",
+        "continueAction": "Keep learning",
+        "startAction": "Let's learn",
+        "pickChapter": "Choose a chapter",
+        "otherTopic": "My class is on a different topic",
+        "pickTitle": "What is your class learning now?",
+        "pickSub": "Pick the chapter your class is on and I'll recommend from it."
+      },
+      "examOn": "Exam on {date}",
+      "next": {
+        "heading": "Coming up next",
+        "allLessons": "All lessons in the course",
+        "backToNext": "Back to coming up next",
+        "learnedOf": "{done} of {total} learning lessons",
+        "empty": "Nothing more is lined up right now."
+      },
+      "mode": {
+        "caption": {
+          "learn": "What shall we learn today?",
+          "practice": "What shall we practice today?",
+          "exams": "Which exam are we preparing for?"
+        },
+        "placeholder": {
+          "learn": "Which topic?",
+          "practice": "What would you like to practice?",
+          "exams": "When is the exam and what does it cover?"
+        },
+        "recommended": "Recommended for you now",
+        "results": "Search results",
+        "resultCount": "{count} results",
+        "all": {
+          "learn": "All learning lessons",
+          "practice": "All practice lessons",
+          "exams": "All exams"
+        },
+        "browseAll": "All lessons",
+        "backToRecommended": "Back to recommendations",
+        "noResults": "Can't find it? Send me a message and I'll help you find the right lesson.",
+        "newExam": "Set a new exam"
       }
     }
   },
