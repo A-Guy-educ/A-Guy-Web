@@ -5346,6 +5346,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- feat(header): Put the upgrade button where the notebook was ([#1708](https://github.com/A-Guy-educ/A-Guy-Web/pull/1708)) — @aguyshayb
 - feat(exercises): Add order of operations and independence levels to algebra ([#1716](https://github.com/A-Guy-educ/A-Guy-Web/pull/1716)) — @aguyshayb
 - feat(courses): Rebuild the course page home view from the new spec ([#1715](https://github.com/A-Guy-educ/A-Guy-Web/pull/1715)) — @aguyshayb
 - promote: dev -> main (v0.74.0) ([#1707](https://github.com/A-Guy-educ/A-Guy-Web/pull/1707)) — @aguyshayb
