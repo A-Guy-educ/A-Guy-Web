@@ -95,8 +95,6 @@
       "settings": "Settings",
       "systemColor": "System color",
       "language": "Language",
-      "notebook": "Notebook",
-      "comingSoon": "Coming soon",
       "logout": "Logout",
       "loggingOut": "Logging out..."
     }
