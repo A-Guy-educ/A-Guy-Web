@@ -11,38 +11,24 @@ import { generateOptions } from '@/infra/math/equation/equation_options'
 import {
   activeIndex,
   getUnhelpfulReason,
-  isHelpful,
   stateSolutions,
 } from '@/infra/math/equation/equation_solver'
 import { dynamicEquationOf } from '@/infra/math/equation/equation_source'
-import { applyMove } from '@/infra/math/equation/equation_split'
-import {
-  checkTypedSides,
-  hintFor,
-  isOperationProblem,
-  parseOperation,
-} from '@/infra/math/equation/equation_typed'
 import type { Equation, EquationOperation } from '@/infra/math/equation/equation_types'
 import type { QuestionEquationBlock, UserAnswer } from '../../types'
 import { readEquationOperations } from '../../utils/equationAnswer'
 import { IndependenceBar } from '../shared/IndependenceBar'
-import { StepFeedback, type FeedbackTone } from '../shared/StepFeedback'
+import { StepFeedback } from '../shared/StepFeedback'
 import { useIndependence } from '../shared/useIndependence'
 import { EquationOptionButtons } from './EquationOptionButtons'
 import { EquationPlayedStep } from './EquationPlayedStep'
 import { EquationSolvedPanel } from './EquationSolvedPanel'
 import { EquationTypingControls } from './EquationTypingControls'
 import { NotebookRule, StateRow } from './NotebookRow'
-import { TypedLineRow, type LineDraft } from './TypedLineRow'
-import {
-  HINT_KEYS,
-  LEVEL_KEYS,
-  NOTE_KEYS,
-  OPERATION_PROBLEM_KEYS,
-  isSplit,
-  typedWrongKey,
-} from './equationLabels'
+import { TypedLineRow } from './TypedLineRow'
+import { LEVEL_KEYS, NOTE_KEYS } from './equationLabels'
 import { replayMoves } from './replayMoves'
+import { useEquationStep, type StepNote } from './useEquationStep'
 
 interface DynamicEquationQuestionProps {
   question: QuestionEquationBlock
@@ -59,30 +45,12 @@ interface DynamicEquationQuestionProps {
   onLevelChange?: (level: IndependenceLevel) => void
 }
 
-/** The step being worked on: a picked move awaiting its line, what is typed, and how it went. */
-interface StepDraft extends LineDraft {
-  picked: EquationOperation | null
-  attempts: number
-  hinted: boolean
-}
+export const EQUATION_LEVELS = INDEPENDENCE_LEVELS.map((level) => ({
+  level,
+  key: LEVEL_KEYS[level],
+}))
 
-const EMPTY_DRAFT: StepDraft = {
-  picked: null,
-  attempts: 0,
-  hinted: false,
-  left: '',
-  right: '',
-  move: '',
-}
-
-interface Message {
-  tone: FeedbackTone
-  key: string
-}
-
-const EQUATION_LEVELS = INDEPENDENCE_LEVELS.map((level) => ({ level, key: LEVEL_KEYS[level] }))
-
-const BUTTON =
+export const STEP_BUTTON =
   'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-body-sm text-muted-foreground hover:bg-muted hover:text-foreground border border-transparent hover:border-border/20 transition-all duration-normal'
 
 /**
@@ -95,8 +63,7 @@ const BUTTON =
 export function DynamicEquationQuestion(props: DynamicEquationQuestionProps) {
   const { question, answer, onChange, onWrongChoice, disabled, t, prompt } = props
   const [attempt, setAttempt] = useState(0)
-  const [draft, setDraft] = useState<StepDraft>(EMPTY_DRAFT)
-  const [message, setMessage] = useState<Message | null>(null)
+  const [message, setMessage] = useState<StepNote | null>(null)
   const independence = useIndependence({
     startLevel: question.startLevel,
     auto: question.autoLevel ?? true,
@@ -120,68 +87,27 @@ export function DynamicEquationQuestion(props: DynamicEquationQuestionProps) {
     [active, level, question.id, attempt, played.length, optionCount],
   )
 
-  if (!start) return <div className="flex flex-col gap-content-gap">{prompt}</div>
-
   const save = (next: EquationOperation[]) =>
     onChange({ type: 'equation', completedSteps: next.length, operations: next })
 
-  const commit = (operation: EquationOperation) => {
-    const helpful = !!active && isHelpful(active, operation)
-    if (!helpful) onWrongChoice?.()
-    const change = independence.record({
-      helpful,
-      hinted: draft.hinted,
-      attempts: draft.attempts,
-    })
-    setDraft(EMPTY_DRAFT)
-    if (change === 'up') setMessage({ tone: 'good', key: 'equationLevelUp' })
-    else if (change === 'down') setMessage({ tone: 'hint', key: 'equationLevelDown' })
-    else setMessage(null)
-    save([...played.map((p) => p.operation), operation])
-  }
+  const step = useEquationStep({
+    active,
+    level,
+    onCommit: (operation, outcome) => {
+      const change = independence.record(outcome)
+      if (change === 'up') setMessage({ tone: 'good', key: 'equationLevelUp' })
+      else if (change === 'down') setMessage({ tone: 'hint', key: 'equationLevelDown' })
+      else setMessage(null)
+      save([...played.map((p) => p.operation), operation])
+    },
+    onNote: setMessage,
+    onWrong: onWrongChoice,
+  })
 
-  const fail = (key: string) => {
-    onWrongChoice?.()
-    setDraft((d) => ({ ...d, attempts: d.attempts + 1 }))
-    setMessage({ tone: 'bad', key })
-  }
-
-  // Level 1 and splits apply at once; otherwise the student writes the line.
-  const pick = (operation: EquationOperation) => {
-    if (!active || !applyMove(active, operation)) return fail('equationMoveNoFit')
-    if (level === 1 || isSplit(operation)) return commit(operation)
-    setDraft((d) => ({ ...d, picked: operation, move: '' }))
-    setMessage(null)
-  }
-
-  const checkLine = () => {
-    if (!active) return
-    const operation = draft.picked ?? parseOperation(draft.move)
-    if (isOperationProblem(operation)) return fail(OPERATION_PROBLEM_KEYS[operation])
-    const next = applyMove(active, operation)
-    if (!next) return fail('equationMoveNoFit')
-    if (next.length > 1) return commit(operation)
-    const typed = level === 2 ? { right: draft.right } : { left: draft.left, right: draft.right }
-    const { wrong, unreadable } = checkTypedSides(typed, next[0])
-    if (unreadable) return fail('equationTypedUnreadable')
-    if (wrong.length) return fail(typedWrongKey(wrong))
-    commit(operation)
-  }
-
-  const showHint = () => {
-    setDraft((d) => ({ ...d, hinted: true }))
-    const kind = active ? hintFor(active) : null
-    const writingLine = draft.picked || draft.move.trim()
-    if (writingLine || !kind) {
-      setMessage({
-        tone: 'hint',
-        key: level === 2 ? 'equationHintOneSide' : 'equationHintBothSides',
-      })
-    } else setMessage({ tone: 'hint', key: HINT_KEYS[kind] })
-  }
+  if (!start) return <div className="flex flex-col gap-content-gap">{prompt}</div>
 
   const restartStep = () => {
-    setDraft(EMPTY_DRAFT)
+    step.restart()
     setMessage(null)
   }
   const undo = () => {
@@ -199,14 +125,12 @@ export function DynamicEquationQuestion(props: DynamicEquationQuestionProps) {
   }
 
   const last = played.at(-1)
-  const note: Message | null =
+  const note: StepNote | null =
     message ??
     (last && !last.helpful && !solutions
       ? { tone: 'hint', key: NOTE_KEYS[getUnhelpfulReason(last.before, last.operation)] }
       : null)
-  const writing =
-    !disabled && !solutions && !!active && (level === 4 || (level > 1 && !!draft.picked))
-  const expected = writing && active && draft.picked ? applyMove(active, draft.picked) : null
+  const writing = !disabled && !solutions && step.writing
 
   return (
     <div className="flex flex-col gap-content-gap">
@@ -225,19 +149,21 @@ export function DynamicEquationQuestion(props: DynamicEquationQuestionProps) {
         className="rounded-xl border border-border/40 bg-background/60 dark:bg-card px-2 py-section-sm"
       >
         <StateRow state={[start]} t={t} />
-        {played.map((step, index) => (
-          <EquationPlayedStep key={index} {...step} t={t} />
+        {played.map((p, index) => (
+          <EquationPlayedStep key={index} {...p} t={t} />
         ))}
         {writing && (
           <>
             <NotebookRule />
             <TypedLineRow
               level={level as 2 | 3 | 4}
-              draft={draft}
-              onDraft={(change) => setDraft((d) => ({ ...d, ...change }))}
-              givenLeft={expected?.length === 1 ? equationLatex(expected[0]).left : undefined}
-              operation={draft.picked}
-              onSubmit={checkLine}
+              draft={step.draft}
+              onDraft={step.updateDraft}
+              givenLeft={
+                step.expected?.length === 1 ? equationLatex(step.expected[0]).left : undefined
+              }
+              operation={step.draft.picked}
+              onSubmit={step.checkLine}
               t={t}
             />
           </>
@@ -251,24 +177,29 @@ export function DynamicEquationQuestion(props: DynamicEquationQuestionProps) {
       ) : disabled ? null : writing ? (
         <EquationTypingControls
           level={level}
-          picked={draft.picked}
-          onCheck={checkLine}
+          picked={step.draft.picked}
+          onCheck={step.checkLine}
           onChangeMove={restartStep}
-          onPick={pick}
-          onHint={showHint}
+          onPick={step.pick}
+          onHint={step.showHint}
           t={t}
         />
       ) : (
-        <EquationOptionButtons options={options} onChoose={pick} onHint={showHint} t={t} />
+        <EquationOptionButtons
+          options={options}
+          onChoose={step.pick}
+          onHint={step.showHint}
+          t={t}
+        />
       )}
 
       {played.length > 0 && !disabled && (
         <div className="flex gap-1">
-          <button type="button" onClick={undo} className={BUTTON}>
+          <button type="button" onClick={undo} className={STEP_BUTTON}>
             <Undo2 className="w-3.5 h-3.5" />
             {t('equationUndo')}
           </button>
-          <button type="button" onClick={reset} className={BUTTON}>
+          <button type="button" onClick={reset} className={STEP_BUTTON}>
             <RotateCcw className="w-3.5 h-3.5" />
             {t('equationReset')}
           </button>

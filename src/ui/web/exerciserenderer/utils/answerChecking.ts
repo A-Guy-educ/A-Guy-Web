@@ -21,6 +21,7 @@ import type { QuestionAttemptContext } from './questionAttemptReporter'
 import { isAlgebraSolved, readAlgebraSteps } from './algebraAnswer'
 import { checkBlankAnswer } from './blanksAnswer'
 import { isEquationSolved } from './equationAnswer'
+import { isSystemSolved, readSystemAnswer } from './systemAnswer'
 import { validateTableAnswers } from './tableValidation'
 
 export interface AnswerErrorMessages {
@@ -117,6 +118,15 @@ export async function checkQuestionAnswer(
     }
 
     case 'question_equation': {
+      if (question.mode === 'system') {
+        if (answer.type !== 'system') {
+          return { isCorrect: false, message: messages.invalidAnswerType }
+        }
+        if (readSystemAnswer(answer).moves.length === 0) {
+          return { isCorrect: false, message: messages.selectAnAnswer }
+        }
+        return { isCorrect: isSystemSolved(question, answer) }
+      }
       if (answer.type !== 'equation') {
         return { isCorrect: false, message: messages.invalidAnswerType }
       }
@@ -143,6 +153,7 @@ export async function checkQuestionAnswer(
  */
 export function isAutoGradedAnswer(question: QuestionBlock, answer: UserAnswer): boolean {
   if (question.type === 'question_equation') {
+    if (question.mode === 'system') return isSystemSolved(question, answer)
     return answer.type === 'equation' && isEquationSolved(question, answer)
   }
   if (question.type === 'question_algebra') return isAlgebraSolved(question, answer)
@@ -304,7 +315,9 @@ export function getInitialAnswer(question: QuestionBlock): UserAnswer {
     case 'question_matching':
       return { type: 'matching', connections: [] }
     case 'question_equation':
-      return { type: 'equation', completedSteps: 0 }
+      return question.mode === 'system'
+        ? { type: 'system', method: null, moves: [] }
+        : { type: 'equation', completedSteps: 0 }
     case 'question_algebra':
       return { type: 'algebra', steps: [] }
   }
