@@ -138,6 +138,24 @@ describe('buildSupportUserPrompt', () => {
     expect(prompt).toContain('Accepted answers: Paris, paris')
   })
 
+  it('gives each fill-in blank its answers and choices', () => {
+    const block = {
+      ...makeFreeResponseBlock(),
+      answer: {
+        acceptedAnswers: ['4', 'big'],
+        blanks: [
+          { acceptedAnswers: ['4', 'four'] },
+          { acceptedAnswers: ['big'], choices: ['big', 'small'] },
+        ],
+      },
+    }
+    const prompt = buildSupportUserPrompt({ block, targetFields: ['hints'] })
+    expect(prompt).toContain(
+      'Fill in the blanks (each ___ in the question, in order). Blank 1: 4 or four; Blank 2: big (chosen from: big / small)',
+    )
+    expect(prompt).not.toContain('Accepted answers:')
+  })
+
   it('extracts matching pairs', () => {
     const prompt = buildSupportUserPrompt({
       block: makeMatchingBlock(),

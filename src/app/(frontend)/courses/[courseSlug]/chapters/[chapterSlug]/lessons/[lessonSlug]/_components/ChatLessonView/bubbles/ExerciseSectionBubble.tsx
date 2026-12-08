@@ -555,11 +555,12 @@ export function ExerciseSectionBubble({
 
 /**
  * Allowlist guard: a section is chat-native ONLY when every block is one of
- * — `question_select` (any variant), `question_free_response`, a `rich_text`
+ * — `question_select` (any variant), an open `question_free_response`, a `rich_text`
  * decoration, or a decorative sibling sketch (non-interactive svg, display-
  * only geometry/axis — see `isDecorativeSibling`). The chat-native render
  * loop below only knows how to render those; anything else (media, html,
- * latex, multi-axis, table/matching, interactive-hotspot svg) must fall back
+ * latex, multi-axis, table/matching, interactive-hotspot svg, fill-in blanks)
+ * must fall back
  * to the shared ExerciseRenderer so nothing is silently dropped AND the
  * section outcome doesn't fire prematurely on a partial answer count.
  *
@@ -572,7 +573,7 @@ export function ExerciseSectionBubble({
  * Kept as an explicit allowlist (rather than a growing rejectlist) so
  * adding new block types can't accidentally slip through.
  */
-function isChatNativeSection(group: ExerciseBlockGroup): boolean {
+export function isChatNativeSection(group: ExerciseBlockGroup): boolean {
   let hasAnyQuestion = false
   for (const block of group.blocks) {
     if (block.type === 'rich_text') continue
@@ -580,7 +581,8 @@ function isChatNativeSection(group: ExerciseBlockGroup): boolean {
       hasAnyQuestion = true
       continue
     }
-    if (block.type === 'question_free_response') {
+    // Fill-in blanks need the boxes in the sentence, which only ExerciseRenderer draws.
+    if (block.type === 'question_free_response' && !hasBlanks(block)) {
       hasAnyQuestion = true
       continue
     }
@@ -608,6 +610,11 @@ function isDecorativeSibling(block: { type: string; [key: string]: unknown }): b
     return !(interactive && Array.isArray(hotspots) && hotspots.length > 0)
   }
   return false
+}
+
+/** A free-response block in fill-in mode (`answer.blanks`). */
+function hasBlanks(block: { [key: string]: unknown }): boolean {
+  return !!(block as { answer?: { blanks?: unknown } }).answer?.blanks
 }
 
 /** Blocks the chat-native path treats as "gradable questions". */
@@ -655,7 +662,10 @@ function deriveCorrectAnswerText(
 
     if (block.type === 'question_free_response') {
       const fr = block as unknown as QuestionFreeResponseBlock
-      const answer = fr.answer.acceptedAnswers?.[0]
+      // Fill-in: each blank's first answer, in order.
+      const answer = fr.answer.blanks
+        ? fr.answer.blanks.map((blank) => blank.acceptedAnswers[0]).join(', ')
+        : fr.answer.acceptedAnswers?.[0]
       if (answer) parts.push(answer)
       continue
     }

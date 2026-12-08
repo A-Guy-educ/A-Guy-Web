@@ -19,6 +19,7 @@ import { localMatch } from '@/lib/answer-validation/local-match'
 
 import type { QuestionAttemptContext } from './questionAttemptReporter'
 import { isAlgebraSolved, readAlgebraSteps } from './algebraAnswer'
+import { checkBlankAnswer } from './blanksAnswer'
 import { isEquationSolved } from './equationAnswer'
 import { validateTableAnswers } from './tableValidation'
 
@@ -76,6 +77,10 @@ export async function checkQuestionAnswer(
     }
 
     case 'question_free_response': {
+      // Fill-in blanks are graded here, never by validate-answer or the guest matcher.
+      if (question.answer.blanks) {
+        return checkBlankAnswer(question.answer.blanks, answer, messages.enterAnAnswer)
+      }
       if (answer.type !== 'free_response') {
         return { isCorrect: false, message: messages.invalidAnswerType }
       }
@@ -290,7 +295,9 @@ export function getInitialAnswer(question: QuestionBlock): UserAnswer {
       }
       return { type: 'true_false', value: null } // fallback
     case 'question_free_response':
-      return { type: 'free_response', value: '' }
+      return question.answer.blanks
+        ? { type: 'blanks', values: question.answer.blanks.map(() => '') }
+        : { type: 'free_response', value: '' }
     case 'question_table':
     case 'question_proof':
       return { type: 'table', cellValues: {} }

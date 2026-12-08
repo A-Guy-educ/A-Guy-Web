@@ -48,6 +48,7 @@ import { LatexBlockRenderer } from '../blocks/LatexBlockRenderer'
 import { MultiAxisRenderer } from '../blocks/MultiAxisRenderer'
 import { TrueFalseQuestion } from '../questions/TrueFalseQuestion'
 import { McqQuestion } from '../questions/McqQuestion'
+import { FillBlanksQuestion } from '../questions/FillBlanksQuestion'
 import { FreeResponseQuestion } from '../questions/FreeResponseQuestion'
 import { TableQuestion } from '../questions/TableQuestion'
 import { ProofQuestion } from '../questions/ProofQuestion'
@@ -69,6 +70,7 @@ import { readExerciseState, writeExerciseState } from '../utils/exerciseStateSto
 import { isClientGradedSubmission, reportQuestionAttempt } from '../utils/questionAttemptReporter'
 import { formatEquationAnswer } from '../utils/equationAnswer'
 import { formatAlgebraAnswer } from '../utils/algebraAnswer'
+import { formatBlanksAnswer } from '../utils/blanksAnswer'
 import { MediaMapProvider } from '../context/MediaMapContext'
 import { VideoPlayer } from '../components/VideoPlayer'
 import { getMediaUrl } from '@/infra/utils/getMediaUrl'
@@ -88,6 +90,9 @@ function formatStudentAnswer(question: QuestionBlock, answer: UserAnswer): strin
   }
   if (answer.type === 'free_response') {
     return answer.value
+  }
+  if (answer.type === 'blanks') {
+    return formatBlanksAnswer(answer)
   }
   if (answer.type === 'table') {
     return Object.entries(answer.cellValues)
@@ -883,7 +888,18 @@ export function ExerciseRenderer({
             }
           />
         )}
-        {question.type === 'question_free_response' && (
+        {question.type === 'question_free_response' && question.answer.blanks && (
+          <FillBlanksQuestion
+            afterPrompt={afterPrompt}
+            question={question as QuestionFreeResponseBlock}
+            answer={answer}
+            onChange={(ans) => handleAnswerChange(question.id, ans)}
+            disabled={!!disabled}
+            checkResult={checkResult}
+            t={t}
+          />
+        )}
+        {question.type === 'question_free_response' && !question.answer.blanks && (
           <FreeResponseQuestion
             afterPrompt={afterPrompt}
             question={question as QuestionFreeResponseBlock}
