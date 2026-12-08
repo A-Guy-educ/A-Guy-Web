@@ -2,8 +2,8 @@
  * Question Attempt Reporter
  * Fire-and-forget POST to /api/attempts for per-question events the server
  * can't see: client-graded answers (select / matching / table / equation /
- * algebra), hint / explanation clicks and self-compare fallbacks.
- * Free-response verdicts are recorded by validate-answer.
+ * algebra / fill-in blanks), hint / explanation clicks and self-compare
+ * fallbacks. Open free-response verdicts are recorded by validate-answer.
  *
  * A guest trial has no account to record against (the route would 401):
  * nothing is posted, and the first verdict records the guest funnel step.
@@ -16,6 +16,7 @@ import {
 
 import type { QuestionBlock, UserAnswer } from '../types'
 import { readAlgebraSteps } from './algebraAnswer'
+import { hasBlankValue } from './blanksAnswer'
 
 const VERDICT_EVENTS: ReadonlySet<QuestionAttemptEvent> = new Set([
   'wrong',
@@ -58,11 +59,14 @@ export function reportQuestionAttempt(
 
 /**
  * Whether a client-side check produced a real verdict worth recording, as
- * opposed to an "answer first" prompt for an empty submission. Free-response
- * is excluded because validate-answer already records it server-side.
+ * opposed to an "answer first" prompt for an empty submission. Open
+ * free-response is excluded because validate-answer already records it
+ * server-side; fill-in blanks are graded here, so they count once one is filled.
  */
 export function isClientGradedSubmission(question: QuestionBlock, answer: UserAnswer): boolean {
-  if (question.type === 'question_free_response') return false
+  if (question.type === 'question_free_response') {
+    return !!question.answer.blanks && hasBlankValue(answer)
+  }
   switch (answer.type) {
     case 'true_false':
       return answer.value !== null && answer.value !== undefined
