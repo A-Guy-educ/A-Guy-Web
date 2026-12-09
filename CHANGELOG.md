@@ -5346,6 +5346,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- fix(deps): Bump the MongoDB driver to 7.10 for two new advisories ([#1720](https://github.com/A-Guy-educ/A-Guy-Web/pull/1720)) — @aguyshayb
 - feat(exercises): Add a system mode to the equation block ([#1718](https://github.com/A-Guy-educ/A-Guy-Web/pull/1718)) — @aguyshayb
 - feat(exercises): Add fill-in-the-blanks mode to free-response questions ([#1717](https://github.com/A-Guy-educ/A-Guy-Web/pull/1717)) — @aguyshayb
 - feat(header): Put the upgrade button where the notebook was ([#1708](https://github.com/A-Guy-educ/A-Guy-Web/pull/1708)) — @aguyshayb
