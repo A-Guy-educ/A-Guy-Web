@@ -17,6 +17,7 @@ import {
 import type { QuestionBlock, UserAnswer } from '../types'
 import { readAlgebraSteps } from './algebraAnswer'
 import { hasBlankValue } from './blanksAnswer'
+import { readSystemAnswer } from './systemAnswer'
 
 const VERDICT_EVENTS: ReadonlySet<QuestionAttemptEvent> = new Set([
   'wrong',
@@ -78,6 +79,8 @@ export function isClientGradedSubmission(question: QuestionBlock, answer: UserAn
       return answer.completedSteps > 0
     case 'algebra':
       return readAlgebraSteps(answer).length > 0
+    case 'system':
+      return readSystemAnswer(answer).moves.length > 0
     case 'table':
       return true
     default:

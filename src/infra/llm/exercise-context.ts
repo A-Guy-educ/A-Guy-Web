@@ -12,6 +12,7 @@
 import type {
   LatexBlock,
   QuestionAxisBlock,
+  QuestionEquationBlock,
   QuestionFreeResponseBlock,
   QuestionGeometryBlock,
   QuestionMatchingBlock,
@@ -177,6 +178,9 @@ function formatBlock(
     case 'question_proof':
       return formatProofBlock(block as unknown as QuestionProofBlock, index)
 
+    case 'question_equation':
+      return formatEquationBlock(block as unknown as QuestionEquationBlock, index)
+
     case 'latex':
       return formatLatexBlock(block as unknown as LatexBlock, index)
 
@@ -259,6 +263,19 @@ function formatProofBlock(block: QuestionProofBlock, index: number): string {
     .join('; ')
   const hint = block.hint ? ` | Hint: ${truncateText(block.hint.value, 50)}` : ''
   return `${index}. [Question: Proof (claim — reason)] ${prompt}${given} | Rows: ${rows}${hint}`
+}
+
+/** The equation (or both of a system) and how it is solved; never the solution. */
+function formatEquationBlock(block: QuestionEquationBlock, index: number): string {
+  const prompt = truncateText(block.prompt.value, 80)
+  const equation = `${block.equation.left} = ${block.equation.right}`
+  const hint = block.hint ? ` | Hint: ${truncateText(block.hint.value, 50)}` : ''
+  if (block.mode === 'system') {
+    const method = block.systemMethod ?? 'student picks the method'
+    return `${index}. [Question: System of equations] ${prompt} | ${block.source}; ${block.secondSource} | ${method}${hint}`
+  }
+  const steps = block.mode === 'dynamic' ? 'dynamic steps' : `${block.steps.length} steps`
+  return `${index}. [Question: Equation] ${prompt} | ${equation} | ${steps}${hint}`
 }
 
 function formatLatexBlock(block: LatexBlock, index: number): string {

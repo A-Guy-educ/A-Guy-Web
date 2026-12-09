@@ -71,6 +71,7 @@ import { isClientGradedSubmission, reportQuestionAttempt } from '../utils/questi
 import { formatEquationAnswer } from '../utils/equationAnswer'
 import { formatAlgebraAnswer } from '../utils/algebraAnswer'
 import { formatBlanksAnswer } from '../utils/blanksAnswer'
+import { formatSystemAnswer } from '../utils/systemAnswer'
 import { MediaMapProvider } from '../context/MediaMapContext'
 import { VideoPlayer } from '../components/VideoPlayer'
 import { getMediaUrl } from '@/infra/utils/getMediaUrl'
@@ -107,6 +108,9 @@ function formatStudentAnswer(question: QuestionBlock, answer: UserAnswer): strin
   }
   if (answer.type === 'algebra' && question.type === 'question_algebra') {
     return formatAlgebraAnswer(question, answer)
+  }
+  if (answer.type === 'system' && question.type === 'question_equation') {
+    return formatSystemAnswer(question, answer)
   }
   return ''
 }
@@ -203,10 +207,11 @@ export function ExerciseRenderer({
       locale: locale ?? undefined,
     })
 
-  // One independence level per student for dynamic equations and one for
-  // algebra. A debug preview keeps it inside each question instead.
+  // One independence level per student for dynamic equations and systems, and
+  // one for algebra. A debug preview keeps it inside each question instead.
   const hasDynamicEquation = questionBlocks.some(
-    (block) => block.type === 'question_equation' && block.mode === 'dynamic',
+    (block) =>
+      block.type === 'question_equation' && (block.mode === 'dynamic' || block.mode === 'system'),
   )
   const hasAlgebra = questionBlocks.some((block) => block.type === 'question_algebra')
   const equationLevel = useIndependenceLevel('equation', hasDynamicEquation && mode !== 'debug')

@@ -24,7 +24,7 @@
  *   - question_table             -> Hebrew label + prompt + empty table grid
  *   - question_proof             -> Hebrew label + prompt + given + claim/reason table
  *   - question_matching          -> Hebrew label + prompt + two columns of items
- *   - question_equation          -> Hebrew label + prompt + starting equation
+ *   - question_equation          -> Hebrew label + prompt + starting equation (a system: both)
  *   - question_algebra           -> Hebrew label + prompt + starting expression
  *
  * Side-by-side diagrams flip based on locale direction: text starts on the
@@ -54,6 +54,7 @@ import { algebraExpressionOf } from '@/infra/math/algebra/algebra_analysis'
 import { lineLatex } from '@/infra/math/algebra/algebra_print'
 import type { FillBlank } from '@/infra/math/blanks/blanks_match'
 import { blankMarkdown } from '@/infra/math/blanks/blanks_prompt'
+import { pairLatex, systemPairOf } from '@/infra/math/system/system_source'
 import { CUT_BLOCK_ATTR, CopyBlockButton } from '@/ui/web/notebook/RegionCut/CopyBlockButton'
 import { getMediaUrl } from '@/infra/utils/getMediaUrl'
 import { computeQuestionLabels } from '@/lib/exercises/computeSectionLabels'
@@ -569,11 +570,18 @@ function WorksheetFreeResponse({ block }: { block: QuestionFreeResponseBlock }) 
 
 function WorksheetEquation({ block }: { block: QuestionEquationBlock }) {
   const { left, right } = block.equation
+  // A system prints both equations under one brace.
+  const pair = block.mode === 'system' ? systemPairOf(block) : null
   return (
     <div className="flex flex-col gap-3">
       <PromptText prompt={block.prompt} />
       <LatexBlockRenderer
-        block={{ id: block.id, type: 'latex', latex: `${left} = ${right}`, renderMode: 'block' }}
+        block={{
+          id: block.id,
+          type: 'latex',
+          latex: pair ? pairLatex(pair, false) : `${left} = ${right}`,
+          renderMode: 'block',
+        }}
       />
     </div>
   )
