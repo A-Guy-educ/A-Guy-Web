@@ -11,8 +11,10 @@ import { motion } from 'framer-motion'
 import { cn } from '@/infra/utils/ui'
 import { MathMarkdown } from '@/ui/web/shared/MathMarkdown'
 import type { ProofTable as ProofTableData, TableCellResult } from '../../types'
+import { geometryLinkTint } from '../../graphics/geometryHighlights'
 import { ProofCellSelect } from './ProofCellSelect'
 import { CLAIM_COLUMN, PROOF_HEADERS, isProofBlankCell, proofCellKey } from './proofCells'
+import type { ProofLinks } from './useProofLinks'
 
 interface ProofTableProps {
   table: ProofTableData
@@ -21,6 +23,8 @@ interface ProofTableProps {
   cellResults: TableCellResult[]
   disabled: boolean
   t: (key: string) => string
+  /** Links rows to the geometry drawing, when there is one. */
+  links?: ProofLinks | null
 }
 
 export function ProofTable({
@@ -30,6 +34,7 @@ export function ProofTable({
   cellResults,
   disabled,
   t,
+  links,
 }: ProofTableProps) {
   const resultMap = Object.fromEntries(cellResults.map((r) => [r.key, r.isCorrect]))
   const headers = table.headers?.length === 2 ? table.headers : PROOF_HEADERS
@@ -40,7 +45,7 @@ export function ProofTable({
       dir="rtl"
       className="w-full overflow-hidden rounded-xl border border-border/40 bg-background/60 dark:bg-card dark:shadow-card"
     >
-      <table className="w-full border-collapse table-fixed">
+      <table className="w-full border-collapse table-fixed" {...links?.tableProps}>
         <thead>
           <tr>
             {headers.map((header, ci) => (
@@ -63,8 +68,12 @@ export function ProofTable({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.2, delay: ri * 0.03 }}
-              // The concluding row (what the proof sets out to show) is tinted.
+              // The concluding row (what the proof sets out to show) is tinted;
+              // a row linked to the drawing takes the drawing's highlight instead.
               className={cn(ri === lastRow && 'bg-[hsl(var(--tab-learn)/0.04)]')}
+              {...links?.rowProps(ri)}
+              data-linked={links?.isLinked(ri) || undefined}
+              style={links?.isLinked(ri) ? { background: geometryLinkTint(0.12) } : undefined}
             >
               {row.map((cell, ci) => {
                 const key = proofCellKey(ri, ci)
@@ -91,6 +100,7 @@ export function ProofTable({
                         onChange={onCellChange}
                         result={result}
                         disabled={disabled || result === true}
+                        onPreview={links?.previewOption}
                       />
                     ) : cell === '' ? (
                       <span className="block min-h-[1.5em]" />

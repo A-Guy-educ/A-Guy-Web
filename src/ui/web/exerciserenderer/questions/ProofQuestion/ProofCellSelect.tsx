@@ -29,6 +29,8 @@ interface ProofCellSelectProps {
   /** `undefined` until the table has been checked. */
   result: boolean | undefined
   disabled: boolean
+  /** The option the student is on while the list is open; null once it closes. */
+  onPreview?: (text: string | null) => void
 }
 
 export function ProofCellSelect({
@@ -40,6 +42,7 @@ export function ProofCellSelect({
   onChange,
   result,
   disabled,
+  onPreview,
 }: ProofCellSelectProps) {
   return (
     <div className="relative">
@@ -47,6 +50,7 @@ export function ProofCellSelect({
         // Radix treats '' as "no value", which shows the placeholder.
         value={value || undefined}
         onValueChange={(next) => onChange(cellKey, next)}
+        onOpenChange={(open) => !open && onPreview?.(null)}
         disabled={disabled}
       >
         <SelectTrigger
@@ -66,7 +70,7 @@ export function ProofCellSelect({
             full-screen `z-[200]` layer, so the default `z-50` opened behind it. */}
         <SelectContent className="z-popover">
           {options.map((option) => (
-            <SelectItem key={option} value={option}>
+            <SelectItem key={option} value={option} onFocus={() => onPreview?.(option)}>
               <MathMarkdown content={option} />
             </SelectItem>
           ))}

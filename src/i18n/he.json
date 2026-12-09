@@ -507,6 +507,7 @@
     "checkTable": "בדוק טבלה",
     "proofGiven": "נתון",
     "proofChooseReason": "בחרו נימוק",
+    "proofLinkHint": "הקישו על שורה כדי לראות אותה בשרטוט, או על קטע או זווית כדי למצוא אותם בהוכחה.",
     "proofChooseClaim": "בחרו טענה",
     "selectMultiple": "בחר את כל התשובות הנכונות",
     "selectOne": "בחר תשובה אחת",
