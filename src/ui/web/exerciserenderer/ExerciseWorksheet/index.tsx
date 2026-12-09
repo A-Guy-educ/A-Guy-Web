@@ -16,7 +16,8 @@
  *   - latex                      -> rendered via LatexBlockRenderer (hideLatexBlocks prop controls visibility)
  *   - svg / media                -> figure
  *   - question_geometry          -> prompt + diagram side-by-side via GraphWithPrompt (unlabeled — companion of a nearby question)
- *   - question_axis              -> prompt + diagram side-by-side via GraphWithPrompt (unlabeled — companion of a nearby question)
+ *   - question_axis              -> prompt + diagram side-by-side via GraphWithPrompt (unlabeled — companion of a nearby question;
+ *                                   labelled when the student marks points on it, printed without the points)
  *   - question_multi_axis        -> prompt above/below grid of diagrams
  *   - question_select(true_false)-> Hebrew label + prompt + bulleted choice list (empty checkboxes)
  *   - question_select(mcq)       -> Hebrew label + prompt + bulleted choice list (empty radios)
@@ -57,7 +58,7 @@ import { blankMarkdown } from '@/infra/math/blanks/blanks_prompt'
 import { pairLatex, systemPairOf } from '@/infra/math/system/system_source'
 import { CUT_BLOCK_ATTR, CopyBlockButton } from '@/ui/web/notebook/RegionCut/CopyBlockButton'
 import { getMediaUrl } from '@/infra/utils/getMediaUrl'
-import { computeQuestionLabels } from '@/lib/exercises/computeSectionLabels'
+import { computeQuestionLabels, isLabelledQuestion } from '@/lib/exercises/computeSectionLabels'
 import type { Media } from '@/infra/types/content'
 import type {
   ContentBlock,
@@ -121,8 +122,8 @@ export function ExerciseWorksheet({
   const sideBySideLayout: GraphLayout = isRtl ? 'textRight' : 'textLeft'
 
   // Section-aware labels keyed by block id — matches ExerciseRenderer's
-  // `סעיף X` scheme. Uses the default (interactive) question set so
-  // geometry / axis diagrams stay unlabeled companions of a nearby
+  // `סעיף X` scheme. Uses the default (interactive) question test so
+  // geometry / plain axis diagrams stay unlabeled companions of a nearby
   // question instead of getting their own auto-incremented badge (which
   // legacy per-block worksheet code did, before section collections
   // existed — a `question_geometry` between two `question_select`s
@@ -169,23 +170,6 @@ function getBlockKey(block: ContentBlock, index: number): string {
   return 'id' in block && block.id ? block.id : `block_${index}`
 }
 
-/**
- * Question types that receive a Hebrew letter badge in the printed
- * worksheet. Kept in lockstep with `computeQuestionLabels`'s default
- * (interactive) set — geometry / axis diagrams stay unlabeled companions
- * of a nearby question, matching the interactive view and avoiding the
- * stray badge next to a graph that legacy per-block worksheet code emitted.
- */
-const LABELLED_QUESTION_TYPES = new Set([
-  'question_select',
-  'question_free_response',
-  'question_table',
-  'question_proof',
-  'question_matching',
-  'question_equation',
-  'question_algebra',
-])
-
 interface RenderBlockParams {
   block: ContentBlock
   mediaMap: Record<string, Media>
@@ -211,9 +195,10 @@ function renderBlockWithLabel({
   label,
   hideLatexBlocks,
 }: RenderBlockParams): React.ReactNode {
-  const isLabelledQuestion = LABELLED_QUESTION_TYPES.has(block.type)
-
-  if (isLabelledQuestion && label) {
+  // The same test `computeQuestionLabels` uses: geometry / plain axis diagrams
+  // stay unlabeled companions of a nearby question, matching the interactive
+  // view; an axis the student marks points on is its own question.
+  if (isLabelledQuestion(block) && label) {
     const inner = renderQuestionWithOptionalAttachment({
       block,
       mediaMap,

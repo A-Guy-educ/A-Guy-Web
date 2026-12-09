@@ -9,7 +9,7 @@
  */
 
 import type { Exercise } from '@/infra/types/content'
-import type { ExerciseBlockGroup } from '@/infra/types/exercise'
+import { isMarkPointsBlock, type ExerciseBlockGroup } from '@/infra/types/exercise'
 import { getExerciseBlockGroups } from './getExerciseBlocks'
 
 /**
@@ -17,7 +17,8 @@ import { getExerciseBlockGroups } from './getExerciseBlocks'
  * stay in their own section walker step so their answer UI renders.
  * Non-interactive display blocks (rich_text, static svg, latex, html,
  * media, display-only axis/geometry graphs) fall into "given data" and
- * move into the intro card.
+ * move into the intro card. An axis the student marks points on is a
+ * question too (see `isAnswerRequired`).
  */
 const ALWAYS_ANSWER_REQUIRED_BLOCK_TYPES = new Set([
   'question_select',
@@ -51,7 +52,7 @@ function isInteractiveSvg(block: { type: string; [key: string]: unknown }): bool
  */
 export function isAnswerRequired(block: { type: string; [key: string]: unknown }): boolean {
   if (ALWAYS_ANSWER_REQUIRED_BLOCK_TYPES.has(block.type)) return true
-  return isInteractiveSvg(block)
+  return isMarkPointsBlock(block) || isInteractiveSvg(block)
 }
 
 /**

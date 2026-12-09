@@ -17,7 +17,11 @@
 'use client'
 
 import type { Exercise } from '@/infra/types/content'
-import type { ContentBlock, ExerciseBlockGroup } from '@/infra/types/exercise'
+import {
+  isMarkPointsBlock,
+  type ContentBlock,
+  type ExerciseBlockGroup,
+} from '@/infra/types/exercise'
 import { getExerciseBlockGroups } from '@/lib/exercises/getExerciseBlocks'
 import { computeQuestionLabels, computeSectionLabels } from '@/lib/exercises/computeSectionLabels'
 import { isAnswerRequired } from '@/lib/exercises/sectionOutcome'
@@ -70,8 +74,12 @@ const QUESTION_BLOCK_TYPES = new Set([
   'question_equation',
   'question_algebra',
   'question_geometry',
-  'question_axis',
 ])
+
+/** A block the section's question count includes; an axis only when the student marks points on it. */
+export function isWalkerQuestion(block: ContentBlock): boolean {
+  return QUESTION_BLOCK_TYPES.has(block.type as string) || isMarkPointsBlock(block)
+}
 
 interface WalkerStep {
   exerciseIndex: number
@@ -140,9 +148,7 @@ function flattenSteps(exercises: Exercise[], isHebrew: boolean): WalkerStep[] {
     const groupsInExercise = groups.length
     if (groupsInExercise === 0) return
     groups.forEach((group, groupIndex) => {
-      const questionCount = group.blocks.filter((b) =>
-        QUESTION_BLOCK_TYPES.has(b.type as string),
-      ).length
+      const questionCount = group.blocks.filter(isWalkerQuestion).length
       out.push({
         exerciseIndex,
         ordinal: exerciseIndex + 1,

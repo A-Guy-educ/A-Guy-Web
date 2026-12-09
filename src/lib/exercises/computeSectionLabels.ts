@@ -5,7 +5,11 @@
  * @ai-summary Derives labels for exercise question cards and section headers. A section whose Payload `title` matches `סעיף X` gives all its questions the base X (single question → `X`; multiple → `X1`, `X2`, …), which is how the incoming "subsection" schema surfaces labels like `ד3` on the corresponding card. Untitled sections keep the pre-change per-question running counter across the whole exercise (so a legacy exercise with all questions in one preamble still shows `א/ב/ג`, not `א1/א2/א3`). An explicit label also bumps the counter past its base letter so the next auto label doesn't collide with the parent letter.
  */
 
-import type { ExerciseBlockGroup, ContentBlock } from '@/infra/types/exercise'
+import {
+  isMarkPointsBlock,
+  type ExerciseBlockGroup,
+  type ContentBlock,
+} from '@/infra/types/exercise'
 import { HEBREW_LETTERS } from '@/ui/web/exerciserenderer/constants'
 
 const HEBREW_LETTER_INDEX = new Map<string, number>(
@@ -18,15 +22,12 @@ const SECTION_TITLE_RE = /^\s*סעיף\s+(\S+)\s*$/
 /**
  * Block types that count as a standalone labelled question — both the
  * interactive renderer and the printed worksheet apply badges to this
- * exact set. Excludes `question_geometry` and `question_axis` because
- * those render inline through GraphWithPrompt as diagram companions of
- * a nearby question, not as their own question units. Consuming a label
- * slot for them would visually skip a letter in interactive and drop a
- * stray badge next to a graph in scroll view.
- *
- * Exported so callers passing a custom `questionTypes` can narrow (e.g.
- * chat-native section bubbles that render only select/free-response),
- * but the default behaviour matches every renderer we ship today.
+ * exact set, plus an axis the student marks points on (see
+ * `isLabelledQuestion`). Excludes `question_geometry` and plain
+ * `question_axis` because those render inline through GraphWithPrompt as
+ * diagram companions of a nearby question, not as their own question
+ * units. Consuming a label slot for them would visually skip a letter in
+ * interactive and drop a stray badge next to a graph in scroll view.
  */
 export const INTERACTIVE_QUESTION_TYPES: ReadonlySet<string> = new Set<string>([
   'question_select',
@@ -66,8 +67,15 @@ function parseExplicitLabel(title: string | null | undefined): string | null {
   return match ? match[1] : null
 }
 
-function isQuestionBlock(block: ContentBlock, questionTypes: ReadonlySet<string>): boolean {
-  return questionTypes.has((block as { type?: string }).type ?? '')
+/**
+ * Whether a block gets a question label. Callers can pass their own test to
+ * narrow it, but the default matches every renderer we ship today.
+ */
+export function isLabelledQuestion(block: ContentBlock): boolean {
+  return (
+    INTERACTIVE_QUESTION_TYPES.has((block as { type?: string }).type ?? '') ||
+    isMarkPointsBlock(block)
+  )
 }
 
 function autoLetter(idx: number, isHebrew: boolean): string {
@@ -93,20 +101,20 @@ function autoLetter(idx: number, isHebrew: boolean): string {
  *   next auto-letter; the counter advances by one per section, not per
  *   question.
  *
- * `questionTypes` narrows which block types count as questions. The
- * default (`INTERACTIVE_QUESTION_TYPES`) matches every current renderer
- * — override only when the caller renders a strict subset (e.g. chat-
- * native section bubbles that only draw select / free-response cards).
+ * `isQuestion` narrows which blocks count as questions. The default
+ * (`isLabelledQuestion`) matches every current renderer — override only
+ * when the caller renders a strict subset (e.g. chat-native section
+ * bubbles that only draw select / free-response cards).
  */
 export function computeQuestionLabels(
   groups: ExerciseBlockGroup[],
   isHebrew: boolean,
-  questionTypes: ReadonlySet<string> = INTERACTIVE_QUESTION_TYPES,
+  isQuestion: (block: ContentBlock) => boolean = isLabelledQuestion,
 ): Map<string, string> {
   const map = new Map<string, string>()
   let counter = 0
   for (const group of groups) {
-    const questions = group.blocks.filter((b) => isQuestionBlock(b, questionTypes))
+    const questions = group.blocks.filter(isQuestion)
     if (questions.length === 0) continue
     const explicit = group.sectionIndex !== null ? parseExplicitLabel(group.title) : null
     const sectionLabel = explicit ?? autoLetter(counter, isHebrew)
@@ -137,13 +145,13 @@ export function computeQuestionLabels(
 export function computeSectionLabels(
   groups: ExerciseBlockGroup[],
   isHebrew: boolean,
-  questionTypes: ReadonlySet<string> = INTERACTIVE_QUESTION_TYPES,
+  isQuestion: (block: ContentBlock) => boolean = isLabelledQuestion,
 ): string[] {
-  const questionLabels = computeQuestionLabels(groups, isHebrew, questionTypes)
+  const questionLabels = computeQuestionLabels(groups, isHebrew, isQuestion)
   return groups.map((group) => {
     const explicit = group.sectionIndex !== null ? parseExplicitLabel(group.title) : null
     if (explicit !== null) return explicit
-    const firstQ = group.blocks.find((b) => isQuestionBlock(b, questionTypes))
+    const firstQ = group.blocks.find(isQuestion)
     if (!firstQ) return ''
     const id = (firstQ as { id?: string }).id
     return (id && questionLabels.get(id)) || ''

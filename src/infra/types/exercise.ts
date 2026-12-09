@@ -14,6 +14,7 @@ import type { GeometrySpecV1 } from '@/infra/contracts/graphics/geometry.v1'
 import type { AlgebraTechnique } from '@/infra/math/algebra/algebra_types'
 import type { FillBlank } from '@/infra/math/blanks/blanks_match'
 import type { IndependenceLevel } from '@/infra/math/equation/equation_independence'
+import type { MarkPointsAnswer } from '@/infra/math/points/points_marking'
 import type { SystemMethod } from '@/infra/math/system/system_types'
 
 // ---------------------------------
@@ -436,10 +437,19 @@ export interface QuestionAxisBlock {
   layout?: GraphLayout
   axis: AxisSpecV1
   displaySize?: 'small' | 'medium' | 'large' | 'full'
-  answer?: QuestionAnswer
+  /** With `kind: 'points'` the student marks the points on the board. */
+  answer?: QuestionAnswer | MarkPointsAnswer
   hint?: InlineRichText
   solution?: InlineRichText
   fullSolution?: InlineRichText
+}
+
+/** An axis question the student answers by marking points; other axis blocks only draw. */
+export type MarkPointsBlock = QuestionAxisBlock & { answer: MarkPointsAnswer }
+
+export function isMarkPointsBlock(block: { type: string }): block is MarkPointsBlock {
+  const answer = (block as { answer?: { kind?: unknown } }).answer
+  return block.type === 'question_axis' && answer?.kind === 'points'
 }
 
 // ---------------------------------

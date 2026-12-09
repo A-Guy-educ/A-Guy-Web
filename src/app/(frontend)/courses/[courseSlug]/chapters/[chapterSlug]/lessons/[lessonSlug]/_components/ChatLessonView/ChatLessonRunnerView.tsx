@@ -6,7 +6,7 @@ import { useRouterWithLoading } from '@/infra/loading/hooks/useRouterWithLoading
 import { useParams } from 'next/navigation'
 import { GUEST_VIEWER, clampToLearningExerciseGate, getUserTierSlug } from '@/lib/tiers'
 import type { Exercise, Media } from '@/infra/types/content'
-import type { ContentBlock } from '@/infra/types/exercise'
+import { isMarkPointsBlock, type ContentBlock } from '@/infra/types/exercise'
 import { getExerciseBlockGroups } from '@/lib/exercises/getExerciseBlocks'
 import { formatExerciseContextMessage } from '@/infra/llm/exercise-context'
 import { formatAuthoredChatContent } from '@/infra/utils/formatAuthoredChatContent'
@@ -98,7 +98,7 @@ type HelpStage = 'idle' | 'field-shown' | 'ai-asked'
  * Returns an empty string when nothing is authored, which the caller treats
  * as "go straight to Gemini on the first tap and lock the chip."
  */
-function isHelpQuestionBlock(block: { type: string }): boolean {
+export function isHelpQuestionBlock(block: { type: string }): boolean {
   return (
     block.type === 'question_select' ||
     block.type === 'question_free_response' ||
@@ -106,7 +106,8 @@ function isHelpQuestionBlock(block: { type: string }): boolean {
     block.type === 'question_proof' ||
     block.type === 'question_matching' ||
     block.type === 'question_equation' ||
-    block.type === 'question_algebra'
+    block.type === 'question_algebra' ||
+    isMarkPointsBlock(block)
   )
 }
 
