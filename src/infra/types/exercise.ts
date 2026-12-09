@@ -10,10 +10,12 @@
  */
 
 import type { AxisSpecV1 } from '@/infra/contracts/graphics/axis.v1'
+import type { NumberLineSpecV1 } from '@/infra/contracts/graphics/numberLine.v1'
 import type { GeometrySpecV1 } from '@/infra/contracts/graphics/geometry.v1'
 import type { AlgebraTechnique } from '@/infra/math/algebra/algebra_types'
 import type { FillBlank } from '@/infra/math/blanks/blanks_match'
 import type { IndependenceLevel } from '@/infra/math/equation/equation_independence'
+import type { NumberLineAnswer } from '@/infra/math/numberline/numberline'
 import type { MarkPointsAnswer } from '@/infra/math/points/points_marking'
 import type { SystemMethod } from '@/infra/math/system/system_types'
 
@@ -435,22 +437,46 @@ export interface QuestionAxisBlock {
   type: 'question_axis'
   prompt: InlineRichText
   layout?: GraphLayout
-  axis: AxisSpecV1
+  /** A coordinate plane, or a number line (`kind: 'numberLine'`). */
+  axis: AxisSpecV1 | NumberLineSpecV1
   displaySize?: 'small' | 'medium' | 'large' | 'full'
-  /** With `kind: 'points'` the student marks the points on the board. */
-  answer?: QuestionAnswer | MarkPointsAnswer
+  /**
+   * With `kind: 'points'` the student marks points on the plane; with
+   * `kind: 'numberLine'` they fill in boxes and place numbers on the line.
+   */
+  answer?: QuestionAnswer | MarkPointsAnswer | NumberLineAnswer
   hint?: InlineRichText
   solution?: InlineRichText
   fullSolution?: InlineRichText
 }
 
+/** An axis block drawing a coordinate plane (what parsers and importers create). */
+export type PlaneAxisBlock = QuestionAxisBlock & { axis: AxisSpecV1 }
+
 /** An axis question the student answers by marking points; other axis blocks only draw. */
-export type MarkPointsBlock = QuestionAxisBlock & { answer: MarkPointsAnswer }
+export type MarkPointsBlock = QuestionAxisBlock & { axis: AxisSpecV1; answer: MarkPointsAnswer }
+
+/** An axis question on a number line: boxes to fill in and numbers to place. */
+export type NumberLineBlock = QuestionAxisBlock & {
+  axis: NumberLineSpecV1
+  answer: NumberLineAnswer
+}
 
 export function isMarkPointsBlock(block: { type: string }): block is MarkPointsBlock {
   const answer = (block as { answer?: { kind?: unknown } }).answer
   return block.type === 'question_axis' && answer?.kind === 'points'
 }
+
+export function isNumberLineBlock(block: { type: string }): block is NumberLineBlock {
+  const { axis, answer } = block as { axis?: { kind?: unknown }; answer?: { kind?: unknown } }
+  return (
+    block.type === 'question_axis' && axis?.kind === 'numberLine' && answer?.kind === 'numberLine'
+  )
+}
+
+/** An axis block the student answers, rather than a picture. */
+export const isAxisQuestion = (block: { type: string }): boolean =>
+  isMarkPointsBlock(block) || isNumberLineBlock(block)
 
 // ---------------------------------
 // Multi-Axis Graph Item (single graph within multi-axis block)

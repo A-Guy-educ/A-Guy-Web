@@ -3,9 +3,11 @@
  *
  * @ai-summary Extracts prompt text, answer text, and options from a ContentBlock into a structured user prompt for the support generation LLM call. ContentBlock is `any`, so each branch casts to its concrete block type. The prompt format must stay compatible with what SUPPORT_GENERATION_PROMPT expects (three keys: hints, solution, fullSolution). Adding a new block type here with a different answer extraction path requires updating the prompt template too.
  */
+import { numberLineAnswerKey } from '@/infra/math/numberline/numberline'
 import { formatMarkPoints } from '@/infra/math/points/points_marking'
 import {
   isMarkPointsBlock,
+  isNumberLineBlock,
   type ContentBlock,
   type QuestionFreeResponseBlock,
   type QuestionMatchingBlock,
@@ -122,6 +124,10 @@ function extractAnswerText(block: ContentBlock): string {
       })
       .join('; ')
     return `Matching pairs: ${pairs}`
+  }
+
+  if (isNumberLineBlock(block)) {
+    return numberLineAnswerKey(block.axis, block.answer)
   }
 
   if (isMarkPointsBlock(block)) {

@@ -5,6 +5,7 @@
 
 import {
   isMarkPointsBlock,
+  isNumberLineBlock,
   type QuestionBlock,
   type QuestionFreeResponseBlock,
   type QuestionMatchingBlock,
@@ -22,6 +23,7 @@ import type { QuestionAttemptContext } from './questionAttemptReporter'
 import { isAlgebraSolved, readAlgebraSteps } from './algebraAnswer'
 import { checkBlankAnswer } from './blanksAnswer'
 import { isEquationSolved } from './equationAnswer'
+import { checkNumberLineAnswer } from './numberLineAnswer'
 import { checkMarkedPoints } from './pointsAnswer'
 import { isSystemSolved, readSystemAnswer } from './systemAnswer'
 import { validateTableAnswers } from './tableValidation'
@@ -149,6 +151,9 @@ export async function checkQuestionAnswer(
     }
 
     case 'question_axis':
+      if (isNumberLineBlock(question)) {
+        return checkNumberLineAnswer(question, answer, messages.enterAnAnswer)
+      }
       if (!isMarkPointsBlock(question)) {
         return { isCorrect: false, message: messages.invalidAnswerType }
       }
@@ -329,6 +334,13 @@ export function getInitialAnswer(question: QuestionBlock): UserAnswer {
     case 'question_algebra':
       return { type: 'algebra', steps: [] }
     case 'question_axis':
+      if (isNumberLineBlock(question)) {
+        return {
+          type: 'numberLine',
+          values: question.answer.blanks.map(() => ''),
+          marks: question.answer.marks.map(() => null),
+        }
+      }
       return { type: 'points', points: question.answer.points.map(() => null) }
   }
 }

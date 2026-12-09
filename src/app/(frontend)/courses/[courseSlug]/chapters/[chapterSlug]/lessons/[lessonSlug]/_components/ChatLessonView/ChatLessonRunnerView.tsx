@@ -6,7 +6,7 @@ import { useRouterWithLoading } from '@/infra/loading/hooks/useRouterWithLoading
 import { useParams } from 'next/navigation'
 import { GUEST_VIEWER, clampToLearningExerciseGate, getUserTierSlug } from '@/lib/tiers'
 import type { Exercise, Media } from '@/infra/types/content'
-import { isMarkPointsBlock, type ContentBlock } from '@/infra/types/exercise'
+import { isAxisQuestion, type ContentBlock } from '@/infra/types/exercise'
 import { getExerciseBlockGroups } from '@/lib/exercises/getExerciseBlocks'
 import { formatExerciseContextMessage } from '@/infra/llm/exercise-context'
 import { formatAuthoredChatContent } from '@/infra/utils/formatAuthoredChatContent'
@@ -107,7 +107,7 @@ export function isHelpQuestionBlock(block: { type: string }): boolean {
     block.type === 'question_matching' ||
     block.type === 'question_equation' ||
     block.type === 'question_algebra' ||
-    isMarkPointsBlock(block)
+    isAxisQuestion(block)
   )
 }
 
