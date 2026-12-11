@@ -5346,6 +5346,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- feat(auth): Add email login with a one-time code ([#1723](https://github.com/A-Guy-educ/A-Guy-Web/pull/1723)) — @aguyshayb
 - feat(proof): Link proof rows to the geometry sketch ([#1722](https://github.com/A-Guy-educ/A-Guy-Web/pull/1722)) — @aguyshayb
 - feat(exercises): Add a number line to the axis question ([#1721](https://github.com/A-Guy-educ/A-Guy-Web/pull/1721)) — @aguyshayb
 - feat(exercises): Let students mark points on an axis question ([#1719](https://github.com/A-Guy-educ/A-Guy-Web/pull/1719)) — @aguyshayb
