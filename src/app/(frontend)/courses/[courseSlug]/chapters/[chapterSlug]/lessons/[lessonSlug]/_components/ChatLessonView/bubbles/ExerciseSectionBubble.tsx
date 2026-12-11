@@ -4,11 +4,12 @@ import { useMediaQuery } from '@/client/hooks/useMediaQuery'
 import type { AxisSpecV1 } from '@/infra/contracts/graphics/axis.v1'
 import type { GeometrySpecV1 } from '@/infra/contracts/graphics/geometry.v1'
 import type { Exercise, Media } from '@/infra/types/content'
-import type {
-  ExerciseBlockGroup,
-  GraphLayout,
-  InlineRichText,
-  RichTextBlock,
+import {
+  isMarkPointsBlock,
+  type ExerciseBlockGroup,
+  type GraphLayout,
+  type InlineRichText,
+  type RichTextBlock,
 } from '@/infra/types/exercise'
 import type {
   QuestionFreeResponseBlock,
@@ -598,12 +599,13 @@ export function isChatNativeSection(group: ExerciseBlockGroup): boolean {
  * Non-gradable sketch siblings the chat-native loop renders inline next to a
  * question block. Mirrors `useExerciseWalker.isAnswerRequired`: svg is
  * decorative unless it carries interactive hotspots, and `question_axis` /
- * `question_geometry` are always treated as display in chat (their answer
- * flows aren't wired up here — if we need them, the whole group should drop
- * to the ExerciseRenderer fallback so the answer UI isn't silently lost).
+ * `question_geometry` are treated as display in chat (their answer flows
+ * aren't wired up here). An axis the student marks points on is a question,
+ * so its group drops to the ExerciseRenderer fallback and keeps the answer UI.
  */
 function isDecorativeSibling(block: { type: string; [key: string]: unknown }): boolean {
-  if (block.type === 'question_axis' || block.type === 'question_geometry') return true
+  if (block.type === 'question_axis') return !isMarkPointsBlock(block)
+  if (block.type === 'question_geometry') return true
   if (block.type === 'svg') {
     const interactive = (block as { interactive?: boolean }).interactive === true
     const hotspots = (block as { hotspots?: unknown[] }).hotspots

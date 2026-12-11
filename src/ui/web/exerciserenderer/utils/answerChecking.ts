@@ -3,13 +3,14 @@
  * Logic for checking user answers against correct answers
  */
 
-import type {
-  QuestionBlock,
-  QuestionFreeResponseBlock,
-  QuestionMatchingBlock,
-  SvgBlock,
-  UserAnswer,
-  CheckResult,
+import {
+  isMarkPointsBlock,
+  type QuestionBlock,
+  type QuestionFreeResponseBlock,
+  type QuestionMatchingBlock,
+  type SvgBlock,
+  type UserAnswer,
+  type CheckResult,
 } from '../types'
 import {
   isGuestTrialMode,
@@ -21,6 +22,7 @@ import type { QuestionAttemptContext } from './questionAttemptReporter'
 import { isAlgebraSolved, readAlgebraSteps } from './algebraAnswer'
 import { checkBlankAnswer } from './blanksAnswer'
 import { isEquationSolved } from './equationAnswer'
+import { checkMarkedPoints } from './pointsAnswer'
 import { isSystemSolved, readSystemAnswer } from './systemAnswer'
 import { validateTableAnswers } from './tableValidation'
 
@@ -145,6 +147,12 @@ export async function checkQuestionAnswer(
       }
       return { isCorrect: isAlgebraSolved(question, answer) }
     }
+
+    case 'question_axis':
+      if (!isMarkPointsBlock(question)) {
+        return { isCorrect: false, message: messages.invalidAnswerType }
+      }
+      return checkMarkedPoints(question, answer, messages.selectAnAnswer)
   }
 }
 
@@ -320,5 +328,7 @@ export function getInitialAnswer(question: QuestionBlock): UserAnswer {
         : { type: 'equation', completedSteps: 0 }
     case 'question_algebra':
       return { type: 'algebra', steps: [] }
+    case 'question_axis':
+      return { type: 'points', points: question.answer.points.map(() => null) }
   }
 }

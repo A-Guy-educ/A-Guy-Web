@@ -30,6 +30,7 @@ import type {
   UserAnswer,
   CheckResult,
 } from '../types'
+import { isMarkPointsBlock } from '../types'
 import type { GeometrySpecV1, AxisSpecV1 } from '@/infra/contracts'
 import type { DisplaySize } from '../blocks/AxisRenderer'
 import { FadeIn } from '@/ui/web/components/motion'
@@ -55,6 +56,7 @@ import { ProofQuestion } from '../questions/ProofQuestion'
 import { MatchingQuestion } from '../questions/MatchingQuestion'
 import { EquationQuestion } from '../questions/EquationQuestion'
 import { AlgebraQuestion } from '../questions/AlgebraQuestion'
+import { AxisPointsQuestion } from '../questions/AxisPointsQuestion'
 import { QuestionCard } from '../components/QuestionCard'
 import { HelpSystem } from '../components/HelpSystem'
 import { useHelpSystem } from '../hooks/useHelpSystem'
@@ -72,6 +74,7 @@ import { formatEquationAnswer } from '../utils/equationAnswer'
 import { formatAlgebraAnswer } from '../utils/algebraAnswer'
 import { formatBlanksAnswer } from '../utils/blanksAnswer'
 import { formatSystemAnswer } from '../utils/systemAnswer'
+import { formatMarkedPoints } from '../utils/pointsAnswer'
 import { MediaMapProvider } from '../context/MediaMapContext'
 import { VideoPlayer } from '../components/VideoPlayer'
 import { getMediaUrl } from '@/infra/utils/getMediaUrl'
@@ -111,6 +114,9 @@ function formatStudentAnswer(question: QuestionBlock, answer: UserAnswer): strin
   }
   if (answer.type === 'system' && question.type === 'question_equation') {
     return formatSystemAnswer(question, answer)
+  }
+  if (answer.type === 'points' && isMarkPointsBlock(question)) {
+    return formatMarkedPoints(question, answer)
   }
   return ''
 }
@@ -193,7 +199,8 @@ export function ExerciseRenderer({
           block.type === 'question_proof' ||
           block.type === 'question_matching' ||
           block.type === 'question_equation' ||
-          block.type === 'question_algebra',
+          block.type === 'question_algebra' ||
+          isMarkPointsBlock(block),
       ) as QuestionBlock[],
     [flatBlocks],
   )
@@ -538,7 +545,8 @@ export function ExerciseRenderer({
         nextIndex: questionIndex,
       }
     }
-    if (b.type === ('question_axis' as string)) {
+    // Axis blocks only draw, unless the student marks points on them (a question).
+    if (b.type === ('question_axis' as string) && !isMarkPointsBlock(b)) {
       const axisBlock = b as ContentBlock & {
         axis?: AxisSpecV1
         displaySize?: DisplaySize
@@ -757,7 +765,8 @@ export function ExerciseRenderer({
       block.type === 'question_proof' ||
       block.type === 'question_matching' ||
       block.type === 'question_equation' ||
-      block.type === 'question_algebra'
+      block.type === 'question_algebra' ||
+      isMarkPointsBlock(block)
         ? questionIndex + 1
         : questionIndex
 
@@ -859,11 +868,14 @@ export function ExerciseRenderer({
         //      admin toggled it on for this specific block (Admin
         //      repo PR #409).
         // Geometry / axis / multi-axis never wrap in QuestionCard so
-        // they can't opt in even if the field is set. Interactive-SVG
+        // they can't opt in even if the field is set; an axis the student
+        // marks points on does, but has no such field. Interactive-SVG
         // hotspots use the earlier QuestionCard branch and don't
         // read the field either.
         notebookContextTitle={
-          showNotebook && question.showNotebook === true ? questionLabel : undefined
+          showNotebook && (question as { showNotebook?: boolean }).showNotebook === true
+            ? questionLabel
+            : undefined
         }
         animationDelay={nextIndex * 0.08}
         variant={questionCardVariant}
@@ -982,6 +994,16 @@ export function ExerciseRenderer({
             t={t}
             independenceLevel={algebraLevel.level}
             onIndependenceLevelChange={algebraLevel.setLevel}
+          />
+        )}
+        {question.type === 'question_axis' && (
+          <AxisPointsQuestion
+            question={question}
+            answer={answer}
+            onChange={(ans) => handleAnswerChange(question.id, ans)}
+            disabled={!!disabled}
+            checkResult={checkResult}
+            t={t}
           />
         )}
       </QuestionCard>

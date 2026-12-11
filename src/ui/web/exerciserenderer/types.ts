@@ -8,7 +8,9 @@ import type {
   EquationStep,
   ExerciseBlockGroup,
   FillBlank,
+  MarkPointsBlock,
   QuestionAlgebraBlock,
+  QuestionAxisBlock,
   QuestionEquationBlock,
   LatexBlock,
   QuestionAttachment,
@@ -22,13 +24,19 @@ import type {
   MediaBlock,
 } from '@/infra/types/exercise'
 import type { EquationOperation } from '@/infra/math/equation/equation_types'
+import type { PlanePoint } from '@/infra/math/points/points_marking'
 import type { SystemMethod, SystemMove } from '@/infra/math/system/system_types'
+
+// An axis question the student answers by marking points; other axis blocks only draw.
+export { isMarkPointsBlock } from '@/infra/types/exercise'
 
 export type {
   EquationStep,
   ExerciseBlockGroup,
   FillBlank,
+  MarkPointsBlock,
   QuestionAlgebraBlock,
+  QuestionAxisBlock,
   QuestionEquationBlock,
   LatexBlock,
   QuestionAttachment,
@@ -58,6 +66,8 @@ export type UserAnswer =
   | { type: 'algebra'; steps: string[] }
   // Systems of equations record the method (when the student picks it) and every move.
   | { type: 'system'; method: SystemMethod | null; moves: SystemMove[] }
+  // Marked points, one slot per target point; null where nothing is marked yet.
+  | { type: 'points'; points: Array<PlanePoint | null> }
   | { type: 'svg'; selectedHotspotIds: string[] }
 
 export interface TableCellResult {
@@ -216,6 +226,7 @@ export type QuestionBlock =
   | QuestionMatchingBlock
   | QuestionEquationBlock
   | QuestionAlgebraBlock
+  | MarkPointsBlock
 
 export interface HtmlBlock {
   id: string

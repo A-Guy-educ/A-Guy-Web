@@ -14,9 +14,10 @@ import {
   recordGuestAnswerChecked,
 } from '@/client/state/learningState/guestTrialMode'
 
-import type { QuestionBlock, UserAnswer } from '../types'
+import { isMarkPointsBlock, type QuestionBlock, type UserAnswer } from '../types'
 import { readAlgebraSteps } from './algebraAnswer'
 import { hasBlankValue } from './blanksAnswer'
+import { hasMarkedPoint } from './pointsAnswer'
 import { readSystemAnswer } from './systemAnswer'
 
 const VERDICT_EVENTS: ReadonlySet<QuestionAttemptEvent> = new Set([
@@ -62,12 +63,14 @@ export function reportQuestionAttempt(
  * Whether a client-side check produced a real verdict worth recording, as
  * opposed to an "answer first" prompt for an empty submission. Open
  * free-response is excluded because validate-answer already records it
- * server-side; fill-in blanks are graded here, so they count once one is filled.
+ * server-side; fill-in blanks are graded here, so they count once one is filled,
+ * and marked points once one is placed.
  */
 export function isClientGradedSubmission(question: QuestionBlock, answer: UserAnswer): boolean {
   if (question.type === 'question_free_response') {
     return !!question.answer.blanks && hasBlankValue(answer)
   }
+  if (isMarkPointsBlock(question)) return hasMarkedPoint(question, answer)
   switch (answer.type) {
     case 'true_false':
       return answer.value !== null && answer.value !== undefined
