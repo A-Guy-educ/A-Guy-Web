@@ -135,6 +135,28 @@
         "unexpected": "משהו השתבש. נסו שוב."
       }
     },
+    "emailLogin": {
+      "continueWithEmail": "המשך עם מייל",
+      "emailLabel": "כתובת מייל",
+      "sendCode": "שלחו לי קוד למייל",
+      "sending": "שולח...",
+      "codeSentTo": "שלחנו קוד בן 6 ספרות לכתובת {email}",
+      "checkSpam": "לא הגיע? כדאי לבדוק גם בתיקיית הספאם.",
+      "codeLabel": "קוד",
+      "verify": "כניסה",
+      "verifying": "בודק...",
+      "resend": "שלחו קוד חדש",
+      "resendIn": "קוד חדש בעוד {seconds} שניות",
+      "changeEmail": "שינוי כתובת",
+      "errors": {
+        "invalidEmail": "יש להזין כתובת מייל תקינה",
+        "rateLimited": "יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.",
+        "sendFailed": "לא הצלחנו לשלוח את הקוד. בדקו את הכתובת ונסו שוב.",
+        "invalidCode": "הקוד שגוי.",
+        "expiredCode": "תוקף הקוד פג. בקשו קוד חדש.",
+        "unexpected": "משהו השתבש. נסו שוב."
+      }
+    },
     "onboardingComplete": {
       "title": "מעולה, אנחנו מוכנים!",
       "descriptionRest": "כדי לשמור את ההתקדמות שלך ולהתחיל ללמוד, נשאר רק להתחבר.",

@@ -3,25 +3,14 @@
 import { cookies } from 'next/headers'
 import { z } from 'zod'
 
-import { classifySignupSource } from '@/infra/analytics/classify-signup-source'
-import { GUEST_SESSION_COOKIE, isValidGuestSessionId } from '@/infra/analytics/guest-session-cookie'
-import {
-  SIGNUP_SOURCE_COOKIE,
-  parseSignupSourceCookie,
-} from '@/infra/analytics/signup-source-cookie'
-import { sanitizeReturnTo, type SafeDestination } from '@/infra/auth/oauth_sanitize'
+import type { SafeDestination } from '@/infra/auth/oauth_sanitize'
 import { getRequestHeadersSafe } from '@/infra/auth/request-headers'
-import { getSharedLoginPolicy } from '@/infra/auth/shared-login/policy.env'
-import { createSession, setAuthCookie, type GoogleUserAttribution } from '@/infra/auth/web-auth'
-import { getOnboardingRedirect, START_WIZARD_COMPLETED_COOKIE } from '@/infra/onboarding/redirect'
 import { logger } from '@/infra/utils/logger'
-import { claimGuestSession } from '@/server/services/guest-sessions/guest-session-writer'
 import {
   requestWhatsAppLoginCode,
   verifyWhatsAppLoginCode,
 } from '@/server/services/whatsapp-login/whatsapp-login'
-
-type ReadableHeaders = NonNullable<Awaited<ReturnType<typeof getRequestHeadersSafe>>>
+import { clientIp, readSignupAttribution, startCodeLoginSession } from './login_code-session'
 
 export type WhatsAppSendError = 'invalidPhone' | 'rateLimited' | 'sendFailed'
 export type WhatsAppVerifyError =
@@ -33,15 +22,6 @@ const verifySchema = z.object({
   code: z.string().min(1).max(12),
   returnTo: z.string().max(2048).optional(),
 })
-
-/**
- * Vercel sets `x-forwarded-for` itself, so its first hop is the client. The
- * fallback only matters locally, where every request shares one bucket.
- */
-function clientIp(headers: ReadableHeaders | undefined): string {
-  const forwarded = headers?.get('x-forwarded-for')?.split(',')[0]?.trim()
-  return forwarded || headers?.get('x-real-ip') || 'unknown'
-}
 
 export async function sendWhatsAppCodeAction(
   input: z.infer<typeof sendSchema>,
@@ -80,46 +60,16 @@ export async function verifyWhatsAppCodeAction(
     })
     if (!result.ok) return { success: false, error: result.error }
 
-    const { user, isNewUser } = result
-    const { token } = await createSession(user)
-    setAuthCookie({ cookies: store }, token, headers)
-
-    if (isNewUser) {
-      store.set(SIGNUP_SOURCE_COOKIE, '', { path: '/', maxAge: 0 })
-      const guestSessionId = store.get(GUEST_SESSION_COOKIE)?.value
-      if (isValidGuestSessionId(guestSessionId)) {
-        await claimGuestSession(guestSessionId, String(user._id))
-        store.set(GUEST_SESSION_COOKIE, '', { path: '/', maxAge: 0 })
-      }
-    }
-
-    // The client hands back what the page gave it, but anything arriving at a
-    // server action is untrusted — sanitize again against the live policy.
-    const safeReturnTo = sanitizeReturnTo(parsed.data.returnTo, getSharedLoginPolicy())
-    const destination = isNewUser
-      ? getOnboardingRedirect(safeReturnTo, {
-          skipPersona: store.get(START_WIZARD_COMPLETED_COOKIE)?.value === '1',
-        })
-      : safeReturnTo
+    const destination = await startCodeLoginSession({
+      user: result.user,
+      isNewUser: result.isNewUser,
+      returnTo: parsed.data.returnTo,
+      store,
+      headers,
+    })
     return { success: true, destination }
   } catch (error) {
     logger.error({ err: error }, 'WhatsApp login failed')
     return { success: false, error: 'unexpected' }
-  }
-}
-
-/** Same first-touch attribution the Google callback stamps on new accounts. */
-function readSignupAttribution(
-  store: Awaited<ReturnType<typeof cookies>>,
-  headers: ReadableHeaders | undefined,
-): GoogleUserAttribution | null {
-  const payload = parseSignupSourceCookie(store.get(SIGNUP_SOURCE_COOKIE)?.value)
-  if (!payload) return null
-  const host = headers?.get('host')?.split(':')[0]
-  return {
-    signupSource: classifySignupSource(payload.referrer, host),
-    utmSource: payload.utmSource,
-    utmMedium: payload.utmMedium,
-    utmCampaign: payload.utmCampaign,
   }
 }

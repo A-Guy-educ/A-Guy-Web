@@ -3,6 +3,7 @@ import { sanitizeReturnTo } from '@/infra/auth/oauth_sanitize'
 import { getSharedLoginPolicy } from '@/infra/auth/shared-login/policy.env'
 import { getMeUser } from '@/infra/utils/getMeUser'
 import { isWhatsAppLoginConfigured } from '@/infra/whatsapp/cloud-api'
+import { isEmailLoginConfigured } from '@/server/email/services/login-code-service'
 import { LoginPageContent } from './LoginPageContent'
 
 export const metadata = { title: 'Log In' }
@@ -24,5 +25,11 @@ export default async function LoginPage({
   const { returnTo } = await searchParams
   const destination = sanitizeReturnTo(returnTo, getSharedLoginPolicy())
 
-  return <LoginPageContent returnTo={destination} whatsAppEnabled={isWhatsAppLoginConfigured()} />
+  return (
+    <LoginPageContent
+      returnTo={destination}
+      whatsAppEnabled={isWhatsAppLoginConfigured()}
+      emailCodeEnabled={isEmailLoginConfigured()}
+    />
+  )
 }

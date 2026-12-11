@@ -11,6 +11,7 @@ import { Label } from '@/ui/web/components/label'
 import { usePasswordLogin } from '@/ui/web/providers/PasswordLoginProvider'
 import { useI18n, useTranslations } from '@/ui/web/providers/I18n'
 import type { SafeDestination } from '@/infra/auth/oauth_sanitize'
+import { EmailLoginForm } from './EmailLoginForm'
 import { loginAction } from './login_authenticate-action'
 import { WhatsAppLoginForm } from './WhatsAppLoginForm'
 
@@ -22,10 +23,13 @@ import { WhatsAppLoginForm } from './WhatsAppLoginForm'
 export function LoginForm({
   returnTo,
   whatsAppEnabled = false,
+  emailCodeEnabled = false,
 }: {
   returnTo: SafeDestination
   /** Decided on the server: the WhatsApp env vars are not visible here. */
   whatsAppEnabled?: boolean
+  /** Decided on the server: needs EMAIL_LOGIN_ENABLED and RESEND_API_KEY. */
+  emailCodeEnabled?: boolean
 }) {
   const { t: tBrand } = useI18n()
   const t = useTranslations('auth.login')
@@ -103,6 +107,13 @@ export function LoginForm({
 
         {whatsAppEnabled && (
           <WhatsAppLoginForm
+            returnTo={returnTo}
+            className="w-full h-14 rounded-xl text-body-md font-semibold"
+          />
+        )}
+
+        {emailCodeEnabled && (
+          <EmailLoginForm
             returnTo={returnTo}
             className="w-full h-14 rounded-xl text-body-md font-semibold"
           />
