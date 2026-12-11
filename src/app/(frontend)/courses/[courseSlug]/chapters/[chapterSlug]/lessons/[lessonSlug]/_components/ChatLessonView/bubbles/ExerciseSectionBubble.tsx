@@ -3,9 +3,10 @@
 import { useMediaQuery } from '@/client/hooks/useMediaQuery'
 import type { AxisSpecV1 } from '@/infra/contracts/graphics/axis.v1'
 import type { GeometrySpecV1 } from '@/infra/contracts/graphics/geometry.v1'
+import type { NumberLineSpecV1 } from '@/infra/contracts/graphics/numberLine.v1'
 import type { Exercise, Media } from '@/infra/types/content'
 import {
-  isMarkPointsBlock,
+  isAxisQuestion,
   type ExerciseBlockGroup,
   type GraphLayout,
   type InlineRichText,
@@ -22,6 +23,7 @@ import { ExerciseRenderer } from '@/ui/web/exerciserenderer'
 import { AxisRenderer } from '@/ui/web/exerciserenderer/blocks/AxisRenderer'
 import { GeometryRenderer } from '@/ui/web/exerciserenderer/blocks/GeometryRenderer'
 import { GraphWithPrompt } from '@/ui/web/exerciserenderer/blocks/GraphWithPrompt'
+import { NumberLineView } from '@/ui/web/exerciserenderer/blocks/NumberLineRenderer'
 import { RichTextRenderer } from '@/ui/web/exerciserenderer/blocks/RichTextRenderer'
 import { SvgRenderer } from '@/ui/web/exerciserenderer/blocks/SvgRenderer'
 import { MediaMapProvider } from '@/ui/web/exerciserenderer/context/MediaMapContext'
@@ -467,10 +469,22 @@ export function ExerciseSectionBubble({
               if (block.type === 'question_axis') {
                 const a = block as {
                   id: string
-                  axis: AxisSpecV1
+                  axis: AxisSpecV1 | NumberLineSpecV1
                   layout?: GraphLayout
                   prompt?: InlineRichText
                   displaySize?: 'small' | 'medium' | 'large' | 'full'
+                }
+                if (a.axis.kind === 'numberLine') {
+                  return (
+                    <GraphWithPrompt
+                      key={a.id}
+                      blockId={a.id}
+                      layout={a.layout === 'textBelow' ? 'textBelow' : 'textAbove'}
+                      prompt={a.prompt}
+                    >
+                      <NumberLineView spec={a.axis} />
+                    </GraphWithPrompt>
+                  )
                 }
                 return (
                   <GraphWithPrompt
@@ -600,11 +614,12 @@ export function isChatNativeSection(group: ExerciseBlockGroup): boolean {
  * question block. Mirrors `useExerciseWalker.isAnswerRequired`: svg is
  * decorative unless it carries interactive hotspots, and `question_axis` /
  * `question_geometry` are treated as display in chat (their answer flows
- * aren't wired up here). An axis the student marks points on is a question,
- * so its group drops to the ExerciseRenderer fallback and keeps the answer UI.
+ * aren't wired up here). An axis the student answers on (points to mark, a
+ * number line to fill in) is a question, so its group drops to the
+ * ExerciseRenderer fallback and keeps the answer UI.
  */
 function isDecorativeSibling(block: { type: string; [key: string]: unknown }): boolean {
-  if (block.type === 'question_axis') return !isMarkPointsBlock(block)
+  if (block.type === 'question_axis') return !isAxisQuestion(block)
   if (block.type === 'question_geometry') return true
   if (block.type === 'svg') {
     const interactive = (block as { interactive?: boolean }).interactive === true

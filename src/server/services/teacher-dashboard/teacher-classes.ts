@@ -17,7 +17,7 @@ import type { Document } from 'mongodb'
 import { AccountRole } from '@/infra/auth/roles'
 import { getContentDb, objectIdFromString, relationId } from '@/infra/db/content-db'
 import type { Exercise } from '@/infra/types/content'
-import { isMarkPointsBlock } from '@/infra/types/exercise'
+import { isAxisQuestion } from '@/infra/types/exercise'
 import { getExerciseBlocks } from '@/lib/exercises/getExerciseBlocks'
 import { getCountedSections, sectionKey } from '@/lib/exercises/sectionOutcome'
 import { aggregateManySerialized } from '@/server/repos/mongo'
@@ -48,9 +48,9 @@ const QUESTION_BLOCK_TYPES: ReadonlySet<string> = new Set([
   'question_algebra',
 ])
 
-/** A question block a student answers; an axis only when it asks for points to be marked. */
+/** A question block a student answers; an axis only when it asks for points or a number line. */
 export function isGradedQuestionBlock(block: { type: string }): boolean {
-  return QUESTION_BLOCK_TYPES.has(block.type) || isMarkPointsBlock(block)
+  return QUESTION_BLOCK_TYPES.has(block.type) || isAxisQuestion(block)
 }
 
 const HEX24 = /^[a-f0-9]{24}$/i

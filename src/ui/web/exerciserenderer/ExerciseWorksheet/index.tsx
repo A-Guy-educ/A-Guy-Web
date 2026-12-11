@@ -18,6 +18,7 @@
  *   - question_geometry          -> prompt + diagram side-by-side via GraphWithPrompt (unlabeled — companion of a nearby question)
  *   - question_axis              -> prompt + diagram side-by-side via GraphWithPrompt (unlabeled — companion of a nearby question;
  *                                   labelled when the student marks points on it, printed without the points)
+ *   - question_axis (number line)-> prompt + the line with empty boxes, no placed numbers (labelled when it is a question)
  *   - question_multi_axis        -> prompt above/below grid of diagrams
  *   - question_select(true_false)-> Hebrew label + prompt + bulleted choice list (empty checkboxes)
  *   - question_select(mcq)       -> Hebrew label + prompt + bulleted choice list (empty radios)
@@ -44,7 +45,9 @@ import { HtmlBlockRenderer } from '../blocks/HtmlBlockRenderer'
 import { SvgRenderer } from '../blocks/SvgRenderer'
 import { GeometryRenderer } from '../blocks/GeometryRenderer'
 import { containsMathAtom } from '../utils/containsMathAtom'
+import type { NumberLineSpecV1 } from '@/infra/contracts/graphics/numberLine.v1'
 import { AxisRenderer } from '../blocks/AxisRenderer'
+import { NumberLineView } from '../blocks/NumberLineRenderer'
 import { GraphWithPrompt } from '../blocks/GraphWithPrompt'
 import { MultiAxisRenderer } from '../blocks/MultiAxisRenderer'
 import { LatexBlockRenderer } from '../blocks/LatexBlockRenderer'
@@ -66,6 +69,7 @@ import type {
   GraphLayout,
   InlineRichText,
   MediaBlock,
+  PlaneAxisBlock,
   QuestionAttachment,
   QuestionAxisBlock,
   QuestionGeometryBlock,
@@ -197,7 +201,7 @@ function renderBlockWithLabel({
 }: RenderBlockParams): React.ReactNode {
   // The same test `computeQuestionLabels` uses: geometry / plain axis diagrams
   // stay unlabeled companions of a nearby question, matching the interactive
-  // view; an axis the student marks points on is its own question.
+  // view; an axis the student answers on (points, a number line) is its own question.
   if (isLabelledQuestion(block) && label) {
     const inner = renderQuestionWithOptionalAttachment({
       block,
@@ -307,8 +311,25 @@ function renderBlockContent({
     )
   }
 
+  if (block.type === 'question_axis' && (block as QuestionAxisBlock).axis.kind === 'numberLine') {
+    const b = block as QuestionAxisBlock & { axis: NumberLineSpecV1 }
+    // Empty boxes under the ticks to fill in; the numbers to place are in the prompt.
+    const boxes = b.answer?.kind === 'numberLine' ? b.answer.blanks : undefined
+    return (
+      <GraphWithPrompt
+        blockId={b.id}
+        layout={b.layout === 'textBelow' ? 'textBelow' : 'textAbove'}
+        prompt={b.prompt}
+      >
+        <div className="my-4">
+          <NumberLineView spec={b.axis} boxes={boxes} />
+        </div>
+      </GraphWithPrompt>
+    )
+  }
+
   if (block.type === 'question_axis') {
-    const b = block as QuestionAxisBlock
+    const b = block as PlaneAxisBlock
     // AxisRenderer renders an approximately square/landscape board. Aspect 1.5
     // is below the 5/3 wrap threshold so the axis stays side-by-side, matching
     // geometry's default 600×400 canvas behavior.

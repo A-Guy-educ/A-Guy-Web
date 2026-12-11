@@ -17,11 +17,7 @@
 'use client'
 
 import type { Exercise } from '@/infra/types/content'
-import {
-  isMarkPointsBlock,
-  type ContentBlock,
-  type ExerciseBlockGroup,
-} from '@/infra/types/exercise'
+import { isAxisQuestion, type ContentBlock, type ExerciseBlockGroup } from '@/infra/types/exercise'
 import { getExerciseBlockGroups } from '@/lib/exercises/getExerciseBlocks'
 import { computeQuestionLabels, computeSectionLabels } from '@/lib/exercises/computeSectionLabels'
 import { isAnswerRequired } from '@/lib/exercises/sectionOutcome'
@@ -76,9 +72,9 @@ const QUESTION_BLOCK_TYPES = new Set([
   'question_geometry',
 ])
 
-/** A block the section's question count includes; an axis only when the student marks points on it. */
+/** A block the section's question count includes; an axis only when the student answers on it. */
 export function isWalkerQuestion(block: ContentBlock): boolean {
-  return QUESTION_BLOCK_TYPES.has(block.type as string) || isMarkPointsBlock(block)
+  return QUESTION_BLOCK_TYPES.has(block.type as string) || isAxisQuestion(block)
 }
 
 interface WalkerStep {

@@ -5,11 +5,7 @@
  * @ai-summary Derives labels for exercise question cards and section headers. A section whose Payload `title` matches `סעיף X` gives all its questions the base X (single question → `X`; multiple → `X1`, `X2`, …), which is how the incoming "subsection" schema surfaces labels like `ד3` on the corresponding card. Untitled sections keep the pre-change per-question running counter across the whole exercise (so a legacy exercise with all questions in one preamble still shows `א/ב/ג`, not `א1/א2/א3`). An explicit label also bumps the counter past its base letter so the next auto label doesn't collide with the parent letter.
  */
 
-import {
-  isMarkPointsBlock,
-  type ExerciseBlockGroup,
-  type ContentBlock,
-} from '@/infra/types/exercise'
+import { isAxisQuestion, type ExerciseBlockGroup, type ContentBlock } from '@/infra/types/exercise'
 import { HEBREW_LETTERS } from '@/ui/web/exerciserenderer/constants'
 
 const HEBREW_LETTER_INDEX = new Map<string, number>(
@@ -22,8 +18,8 @@ const SECTION_TITLE_RE = /^\s*סעיף\s+(\S+)\s*$/
 /**
  * Block types that count as a standalone labelled question — both the
  * interactive renderer and the printed worksheet apply badges to this
- * exact set, plus an axis the student marks points on (see
- * `isLabelledQuestion`). Excludes `question_geometry` and plain
+ * exact set, plus an axis the student answers on: points to mark or a
+ * number line (see `isLabelledQuestion`). Excludes `question_geometry` and plain
  * `question_axis` because those render inline through GraphWithPrompt as
  * diagram companions of a nearby question, not as their own question
  * units. Consuming a label slot for them would visually skip a letter in
@@ -73,8 +69,7 @@ function parseExplicitLabel(title: string | null | undefined): string | null {
  */
 export function isLabelledQuestion(block: ContentBlock): boolean {
   return (
-    INTERACTIVE_QUESTION_TYPES.has((block as { type?: string }).type ?? '') ||
-    isMarkPointsBlock(block)
+    INTERACTIVE_QUESTION_TYPES.has((block as { type?: string }).type ?? '') || isAxisQuestion(block)
   )
 }
 

@@ -14,9 +14,10 @@ import {
   recordGuestAnswerChecked,
 } from '@/client/state/learningState/guestTrialMode'
 
-import { isMarkPointsBlock, type QuestionBlock, type UserAnswer } from '../types'
+import { isMarkPointsBlock, isNumberLineBlock, type QuestionBlock, type UserAnswer } from '../types'
 import { readAlgebraSteps } from './algebraAnswer'
 import { hasBlankValue } from './blanksAnswer'
+import { hasNumberLineAnswer } from './numberLineAnswer'
 import { hasMarkedPoint } from './pointsAnswer'
 import { readSystemAnswer } from './systemAnswer'
 
@@ -71,6 +72,7 @@ export function isClientGradedSubmission(question: QuestionBlock, answer: UserAn
     return !!question.answer.blanks && hasBlankValue(answer)
   }
   if (isMarkPointsBlock(question)) return hasMarkedPoint(question, answer)
+  if (isNumberLineBlock(question)) return hasNumberLineAnswer(question, answer)
   switch (answer.type) {
     case 'true_false':
       return answer.value !== null && answer.value !== undefined
