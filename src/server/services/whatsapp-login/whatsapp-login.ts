@@ -7,18 +7,16 @@
  * @ai-summary Two-step phone login: send a one-time code over WhatsApp, then exchange the code for the account that owns the number (creating one on first login). Rate-limited per phone and per IP because every send is billed.
  */
 
-import { createHash } from 'crypto'
-
 import {
   createWhatsAppUser,
   findUserByVerifiedPhone,
   type createSession,
   type GoogleUserAttribution,
 } from '@/infra/auth/web-auth'
-import { rateLimit } from '@/infra/security/rate-limit'
 import { logger } from '@/infra/utils/logger'
 import { sendWhatsAppAuthCode } from '@/infra/whatsapp/cloud-api'
 import { normalizeWhatsAppPhone } from '@/infra/whatsapp/phone'
+import { hashedKey, withinLimit } from '@/server/services/login-codes/login-rate-limit'
 import { checkLoginCode, issueLoginCode } from './login-codes'
 
 const MINUTE = 60 * 1000
@@ -44,15 +42,6 @@ export type VerifyCodeResult =
   | { ok: true; user: SessionUser; isNewUser: boolean }
   | { ok: false; error: 'invalidPhone' | 'invalidCode' | 'expiredCode' | 'rateLimited' }
 
-/** Rate-limit keys never hold the raw IP. */
-function ipKey(ip: string): string {
-  return createHash('sha256').update(ip).digest('hex').slice(0, 32)
-}
-
-async function allowed(key: string, window: { limit: number; windowMs: number }) {
-  return (await rateLimit({ key, ...window })).allowed
-}
-
 export async function requestWhatsAppLoginCode(input: {
   phone: string
   ip: string
@@ -62,9 +51,9 @@ export async function requestWhatsAppLoginCode(input: {
 
   // Checked in sequence so a blocked IP does not also burn the phone's quota.
   if (
-    !(await allowed(`whatsapp-send:ip:${ipKey(input.ip)}`, SEND_PER_IP)) ||
-    !(await allowed(`whatsapp-send:phone:${phone}`, SEND_PER_PHONE)) ||
-    !(await allowed(`whatsapp-send:phone-daily:${phone}`, SEND_PER_PHONE_DAILY))
+    !(await withinLimit(`whatsapp-send:ip:${hashedKey(input.ip)}`, SEND_PER_IP)) ||
+    !(await withinLimit(`whatsapp-send:phone:${phone}`, SEND_PER_PHONE)) ||
+    !(await withinLimit(`whatsapp-send:phone-daily:${phone}`, SEND_PER_PHONE_DAILY))
   ) {
     return { ok: false, error: 'rateLimited' }
   }
@@ -92,7 +81,7 @@ export async function verifyWhatsAppLoginCode(input: {
   const code = input.code.trim()
   if (!CODE_FORMAT.test(code)) return { ok: false, error: 'invalidCode' }
 
-  if (!(await allowed(`whatsapp-verify:ip:${ipKey(input.ip)}`, VERIFY_PER_IP))) {
+  if (!(await withinLimit(`whatsapp-verify:ip:${hashedKey(input.ip)}`, VERIFY_PER_IP))) {
     return { ok: false, error: 'rateLimited' }
   }
 

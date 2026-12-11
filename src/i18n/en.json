@@ -135,6 +135,28 @@
         "unexpected": "Something went wrong. Please try again."
       }
     },
+    "emailLogin": {
+      "continueWithEmail": "Continue with email",
+      "emailLabel": "Email address",
+      "sendCode": "Email me a code",
+      "sending": "Sending...",
+      "codeSentTo": "We sent a 6-digit code to {email}",
+      "checkSpam": "Didn't get it? Check your spam folder.",
+      "codeLabel": "Code",
+      "verify": "Log in",
+      "verifying": "Checking...",
+      "resend": "Send a new code",
+      "resendIn": "New code in {seconds}s",
+      "changeEmail": "Change email",
+      "errors": {
+        "invalidEmail": "Enter a valid email address",
+        "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
+        "sendFailed": "We couldn't send the code. Check the address and try again.",
+        "invalidCode": "That code is incorrect.",
+        "expiredCode": "This code has expired. Request a new one.",
+        "unexpected": "Something went wrong. Please try again."
+      }
+    },
     "onboardingComplete": {
       "title": "Awesome, we're ready!",
       "descriptionRest": "To save your progress and start learning, just sign in.",
