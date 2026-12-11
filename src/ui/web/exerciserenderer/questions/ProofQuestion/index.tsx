@@ -9,18 +9,29 @@
  * table's top border. It's a container query, not a viewport breakpoint, so
  * the narrow chat bubble stacks like a phone does: prompt, given, diagram,
  * table, actions.
+ *
+ * A geometry diagram is linked to the table: see useProofLinks.
  */
 
 'use client'
 
-import React, { useState, useCallback, useMemo, type ReactNode } from 'react'
-import type { QuestionProofBlock, UserAnswer, RichTextBlock, TableCellResult } from '../../types'
+import React, { useState, useCallback, useMemo } from 'react'
+import type {
+  QuestionAttachment,
+  QuestionProofBlock,
+  UserAnswer,
+  RichTextBlock,
+  TableCellResult,
+} from '../../types'
 import { RichTextRenderer } from '../../blocks/RichTextRenderer'
+import { GeometryRenderer } from '../../blocks/GeometryRenderer'
+import { renderQuestionAttachment } from '../../blocks/renderQuestionAttachment'
 import { Button } from '@/ui/web/components/button'
 import { cn } from '@/infra/utils/ui'
 import { CheckCircle2 } from 'lucide-react'
 import { ProofTable } from './ProofTable'
 import { getProofBlankKeys, gradeProofAnswer } from './proofCells'
+import { useProofLinks } from './useProofLinks'
 
 interface ProofQuestionProps {
   question: QuestionProofBlock
@@ -30,8 +41,8 @@ interface ProofQuestionProps {
   allCorrect: boolean
   onCheckResult: (isCorrect: boolean) => void
   t: (key: string) => string
-  /** Rendered diagram (from 'renderQuestionAttachment'), placed beside the table. */
-  attachment?: ReactNode
+  /** The diagram placed beside the table; a geometry one is linked to the rows. */
+  attachment?: QuestionAttachment
 }
 
 export function ProofQuestion({
@@ -48,6 +59,8 @@ export function ProofQuestion({
   const EMPTY_CELLS: Record<string, string> = useMemo(() => ({}), [])
   const cellValues = answer.type === 'table' ? answer.cellValues : EMPTY_CELLS
   const hasBlanks = useMemo(() => getProofBlankKeys(question.table).length > 0, [question.table])
+  const geometry = attachment?.kind === 'geometry' ? attachment.geometry : undefined
+  const links = useProofLinks(question.table, cellValues, geometry)
 
   const handleCellChange = useCallback(
     (key: string, value: string) => {
@@ -121,7 +134,22 @@ export function ProofQuestion({
               '@min-[600px]:col-start-2 @min-[600px]:row-start-2 @min-[600px]:row-span-3 @min-[600px]:mt-content-gap @min-[600px]:max-w-none',
             )}
           >
-            {attachment}
+            {geometry ? (
+              <>
+                <GeometryRenderer
+                  blockId={`${question.id}-attachment`}
+                  spec={geometry}
+                  displaySize={attachment?.displaySize}
+                  highlight={links?.highlight}
+                  onPick={links?.pick}
+                />
+                <figcaption className="text-center text-body-sm text-muted-foreground">
+                  {t('proofLinkHint')}
+                </figcaption>
+              </>
+            ) : (
+              attachment && renderQuestionAttachment(question.id, attachment)
+            )}
           </figure>
         )}
 
@@ -139,6 +167,7 @@ export function ProofQuestion({
             cellResults={cellResults}
             disabled={allCorrect}
             t={t}
+            links={links}
           />
         </div>
 

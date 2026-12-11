@@ -965,7 +965,7 @@ export function ExerciseRenderer({
         {question.type === 'question_proof' && (
           <ProofQuestion
             question={question as QuestionProofBlock}
-            attachment={attachment ? renderQuestionAttachment(question.id, attachment) : undefined}
+            attachment={attachment}
             answer={answer}
             onChange={(ans) => handleAnswerChange(question.id, ans)}
             checked={checked}

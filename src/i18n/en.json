@@ -507,6 +507,7 @@
     "checkTable": "Check Table",
     "proofGiven": "Given",
     "proofChooseReason": "Choose a reason",
+    "proofLinkHint": "Tap a row to see it in the drawing, or tap a segment or angle to find it in the proof.",
     "proofChooseClaim": "Choose a claim",
     "selectMultiple": "Select all that apply",
     "selectOne": "Select one answer",
