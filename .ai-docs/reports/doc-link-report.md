@@ -1,6 +1,6 @@
 # Doc Link Fixer - Failure Report
 
-Generated: 2026-11-26T10:35:37.440Z
+Generated: 2026-12-12T16:40:17.175Z
 
 ## Summary
 
