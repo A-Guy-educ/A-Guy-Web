@@ -33,11 +33,24 @@
         "src/app/(frontend)/courses/[courseSlug]/_components/CourseComposer/useCourseComposerDropToAsk.ts",
         "src/app/(frontend)/courses/[courseSlug]/_components/CourseComposer/useCourseComposerState.ts",
         "src/app/(frontend)/courses/[courseSlug]/_components/CourseComposer/useDictation.ts",
-        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseFinder.tsx",
-        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseLastLesson.tsx",
-        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseWelcome.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/ClassChapterDialog.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseActionGrid.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseExamPrep.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseExamRow.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseLessonRows.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseMainLesson.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseModePanel.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseNextUp.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseTeacherRow.tsx",
         "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/ExamPrepPlan.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/HomeworkPicker.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/RecentAskChats.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/UploadActions.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/useClassChapter.ts",
         "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/useContinueProgress.ts",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/useLessonLabel.ts",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/useMonthName.ts",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/useRecentAskChats.ts",
         "src/app/(frontend)/courses/[courseSlug]/_components/CoursePageContent/index.tsx",
         "src/app/(frontend)/courses/[courseSlug]/_components/CourseTabs/index.tsx",
         "src/app/(frontend)/courses/[courseSlug]/_components/ExamReminderBubble/index.tsx",
@@ -136,6 +149,7 @@
         "src/app/(frontend)/join/_components/JoinProfileFields.tsx",
         "src/app/(frontend)/join/_components/StudentJoinForm.tsx",
         "src/app/(frontend)/join/_components/StudentJoinHeader.tsx",
+        "src/app/(frontend)/login/EmailLoginForm.tsx",
         "src/app/(frontend)/login/LoginForm.tsx",
         "src/app/(frontend)/login/LoginPageContent.tsx",
         "src/app/(frontend)/login/WhatsAppLoginForm.tsx",
@@ -191,6 +205,7 @@
         "src/client/hooks/useDebounce.ts",
         "src/client/hooks/useExamCountdown.ts",
         "src/client/hooks/useGuestJsBeacon.ts",
+        "src/client/hooks/useIndependenceLevel.ts",
         "src/client/hooks/useMediaQuery.ts",
         "src/client/hooks/useOpenedLessons.ts",
         "src/client/hooks/usePaywallBeacon.ts",
@@ -237,6 +252,7 @@
         "src/ui/web/bug-report/BugReportForm/index.tsx",
         "src/ui/web/bug-report/FloatingBugReportButton/index.tsx",
         "src/ui/web/bug-report/hooks/useBugReportForm.ts",
+        "src/ui/web/chat-tools/AnswersFilePanel.tsx",
         "src/ui/web/chat-tools/ChatToolPanel.tsx",
         "src/ui/web/chat-tools/ChatToolRail.tsx",
         "src/ui/web/chat-tools/ChatToolsColumn.tsx",
@@ -245,6 +261,7 @@
         "src/ui/web/chat-tools/FormulasPanel.tsx",
         "src/ui/web/chat-tools/SheetPreviewPanel.tsx",
         "src/ui/web/chat-tools/calculator/CalculatorPanel.tsx",
+        "src/ui/web/chat-tools/useAnswersFile.ts",
         "src/ui/web/chat-tools/useChatTools.ts",
         "src/ui/web/chat/ChatErrorSurface/index.tsx",
         "src/ui/web/chat/ChatInterface/index.tsx",
@@ -301,6 +318,7 @@
         "src/ui/web/exerciserenderer/blocks/HtmlBlockRenderer/index.tsx",
         "src/ui/web/exerciserenderer/blocks/LatexBlockRenderer/index.tsx",
         "src/ui/web/exerciserenderer/blocks/MultiAxisRenderer/index.tsx",
+        "src/ui/web/exerciserenderer/blocks/NumberLineRenderer/index.tsx",
         "src/ui/web/exerciserenderer/blocks/QuestionWithAttachment/index.tsx",
         "src/ui/web/exerciserenderer/blocks/SvgRenderer/index.tsx",
         "src/ui/web/exerciserenderer/blocks/renderQuestionAttachment.tsx",
@@ -315,30 +333,39 @@
         "src/ui/web/exerciserenderer/context/MediaMapContext.tsx",
         "src/ui/web/exerciserenderer/context/SketchMaxHeightContext.tsx",
         "src/ui/web/exerciserenderer/graphics/JSXGraphBoard.tsx",
+        "src/ui/web/exerciserenderer/graphics/useGeometryLinks.ts",
         "src/ui/web/exerciserenderer/hooks/useEffectiveDisplaySize.ts",
         "src/ui/web/exerciserenderer/hooks/useHelpSystem.ts",
+        "src/ui/web/exerciserenderer/questions/AlgebraQuestion/index.tsx",
+        "src/ui/web/exerciserenderer/questions/AxisPointsQuestion/MarkingBoard.tsx",
+        "src/ui/web/exerciserenderer/questions/AxisPointsQuestion/index.tsx",
         "src/ui/web/exerciserenderer/questions/EquationQuestion/DynamicEquationQuestion.tsx",
         "src/ui/web/exerciserenderer/questions/EquationQuestion/index.tsx",
+        "src/ui/web/exerciserenderer/questions/FillBlanksQuestion/index.tsx",
         "src/ui/web/exerciserenderer/questions/FreeResponseQuestion/index.tsx",
         "src/ui/web/exerciserenderer/questions/MatchingQuestion/MatchingColumn.tsx",
         "src/ui/web/exerciserenderer/questions/MatchingQuestion/MatchingItem.tsx",
         "src/ui/web/exerciserenderer/questions/MatchingQuestion/MatchingLines.tsx",
         "src/ui/web/exerciserenderer/questions/MatchingQuestion/index.tsx",
         "src/ui/web/exerciserenderer/questions/McqQuestion/index.tsx",
+        "src/ui/web/exerciserenderer/questions/NumberLineQuestion/index.tsx",
         "src/ui/web/exerciserenderer/questions/ProofQuestion/ProofCellSelect.tsx",
         "src/ui/web/exerciserenderer/questions/ProofQuestion/ProofTable.tsx",
         "src/ui/web/exerciserenderer/questions/ProofQuestion/index.tsx",
+        "src/ui/web/exerciserenderer/questions/ProofQuestion/useProofLinks.ts",
+        "src/ui/web/exerciserenderer/questions/SystemQuestion/index.tsx",
         "src/ui/web/exerciserenderer/questions/TableQuestion/ExerciseTable.tsx",
         "src/ui/web/exerciserenderer/questions/TableQuestion/index.tsx",
         "src/ui/web/exerciserenderer/questions/TrueFalseQuestion/index.tsx",
         "src/ui/web/footer/FooterClient.tsx",
         "src/ui/web/guards/RequireCourseSelection.tsx",
+        "src/ui/web/guest-trial/GuestTrialContext.tsx",
+        "src/ui/web/guest-trial/GuestTrialLockCard.tsx",
         "src/ui/web/header/Component.client.tsx",
         "src/ui/web/header/MobileMenu/MobileMenuAuthSection.tsx",
         "src/ui/web/header/MobileMenu/index.tsx",
         "src/ui/web/header/Nav/index.tsx",
         "src/ui/web/header/SignedInBar/ExamCountdownLink.tsx",
-        "src/ui/web/header/SignedInBar/NotebookComingSoon.tsx",
         "src/ui/web/header/SignedInBar/index.tsx",
         "src/ui/web/heros/HighImpact/index.tsx",
         "src/ui/web/heros/PostHero/index.tsx",
@@ -445,10 +472,19 @@
         "src/app/(frontend)/courses/[courseSlug]/_components/AddExamDialog/index.tsx",
         "src/app/(frontend)/courses/[courseSlug]/_components/CourseComposer/CourseComposerSuggestion.tsx",
         "src/app/(frontend)/courses/[courseSlug]/_components/CourseComposer/index.tsx",
-        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseFinder.tsx",
-        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseLastLesson.tsx",
-        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseWelcome.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/ClassChapterDialog.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseActionGrid.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseExamPrep.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseExamRow.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseLessonRows.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseMainLesson.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseModePanel.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseNextUp.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseTeacherRow.tsx",
         "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/ExamPrepPlan.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/HomeworkPicker.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/RecentAskChats.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/useLessonLabel.ts",
         "src/app/(frontend)/courses/[courseSlug]/_components/CoursePageContent/index.tsx",
         "src/app/(frontend)/courses/[courseSlug]/_components/CourseTabs/index.tsx",
         "src/app/(frontend)/courses/[courseSlug]/_components/ExamReminderBubble/index.tsx",
@@ -509,6 +545,7 @@
         "src/app/(frontend)/join/_components/JoinProfileFields.tsx",
         "src/app/(frontend)/join/_components/StudentJoinForm.tsx",
         "src/app/(frontend)/join/_components/StudentJoinHeader.tsx",
+        "src/app/(frontend)/login/EmailLoginForm.tsx",
         "src/app/(frontend)/login/LoginForm.tsx",
         "src/app/(frontend)/login/LoginPageContent.tsx",
         "src/app/(frontend)/login/WhatsAppLoginForm.tsx",
@@ -555,6 +592,7 @@
         "src/ui/web/bug-report/BugReportForm/index.tsx",
         "src/ui/web/bug-report/FloatingBugReportButton/index.tsx",
         "src/ui/web/bug-report/hooks/useBugReportForm.ts",
+        "src/ui/web/chat-tools/AnswersFilePanel.tsx",
         "src/ui/web/chat-tools/ChatToolRail.tsx",
         "src/ui/web/chat-tools/ChatToolsColumn.tsx",
         "src/ui/web/chat-tools/ChatToolsMenuContext.tsx",
@@ -575,11 +613,11 @@
         "src/ui/web/exerciserenderer/components/QuestionNotebook/index.tsx",
         "src/ui/web/exerciserenderer/components/VideoPlayer/index.tsx",
         "src/ui/web/footer/FooterClient.tsx",
+        "src/ui/web/guest-trial/GuestTrialLockCard.tsx",
         "src/ui/web/header/MobileMenu/MobileMenuAuthSection.tsx",
         "src/ui/web/header/MobileMenu/index.tsx",
         "src/ui/web/header/Nav/index.tsx",
         "src/ui/web/header/SignedInBar/ExamCountdownLink.tsx",
-        "src/ui/web/header/SignedInBar/NotebookComingSoon.tsx",
         "src/ui/web/header/SignedInBar/index.tsx",
         "src/ui/web/homepage/GreetingFlow/index.tsx",
         "src/ui/web/homepage/LandingPage/index.tsx",
@@ -625,6 +663,9 @@
         "src/app/(frontend)/ask/_components/AskExerciseCard/index.tsx",
         "src/app/(frontend)/courses/[courseSlug]/_components/CourseComposer/CourseComposerSuggestion.tsx",
         "src/app/(frontend)/courses/[courseSlug]/_components/CourseComposer/index.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseLessonRows.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseTeacherRow.tsx",
+        "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/HomeworkPicker.tsx",
         "src/app/(frontend)/courses/[courseSlug]/_components/LessonListTab/LessonRow.tsx",
         "src/app/(frontend)/courses/[courseSlug]/chapters/[chapterSlug]/lessons/[lessonSlug]/_components/BlocksDocumentLessonView/index.tsx",
         "src/app/(frontend)/courses/[courseSlug]/chapters/[chapterSlug]/lessons/[lessonSlug]/_components/ChatLessonView/ChatInputPanel.tsx",
@@ -659,6 +700,7 @@
         "src/app/(frontend)/join/_components/JoinField.tsx",
         "src/app/(frontend)/join/_components/JoinProfileFields.tsx",
         "src/app/(frontend)/layout.tsx",
+        "src/app/(frontend)/login/EmailLoginForm.tsx",
         "src/app/(frontend)/login/WhatsAppLoginForm.tsx",
         "src/app/(frontend)/onboarding/persona/PersonaSelectionStep.tsx",
         "src/app/(frontend)/prep7/page.tsx",
@@ -749,17 +791,30 @@
         "src/ui/web/exerciserenderer/components/QuestionNotebook/index.tsx",
         "src/ui/web/exerciserenderer/components/VideoPlayer/index.tsx",
         "src/ui/web/exerciserenderer/graphics/JSXGraphBoard.tsx",
+        "src/ui/web/exerciserenderer/questions/AlgebraQuestion/AlgebraLine.tsx",
+        "src/ui/web/exerciserenderer/questions/AlgebraQuestion/AlgebraOptionList.tsx",
+        "src/ui/web/exerciserenderer/questions/AxisPointsQuestion/index.tsx",
         "src/ui/web/exerciserenderer/questions/EquationQuestion/EquationLine.tsx",
+        "src/ui/web/exerciserenderer/questions/EquationQuestion/EquationOptionButtons.tsx",
+        "src/ui/web/exerciserenderer/questions/EquationQuestion/EquationTypingControls.tsx",
+        "src/ui/web/exerciserenderer/questions/EquationQuestion/NotebookRow.tsx",
+        "src/ui/web/exerciserenderer/questions/EquationQuestion/TypedLineRow.tsx",
+        "src/ui/web/exerciserenderer/questions/FillBlanksQuestion/index.tsx",
         "src/ui/web/exerciserenderer/questions/MatchingQuestion/MatchingItem.tsx",
         "src/ui/web/exerciserenderer/questions/McqQuestion/index.tsx",
+        "src/ui/web/exerciserenderer/questions/NumberLineQuestion/index.tsx",
         "src/ui/web/exerciserenderer/questions/ProofQuestion/ProofCellSelect.tsx",
         "src/ui/web/exerciserenderer/questions/ProofQuestion/ProofTable.tsx",
         "src/ui/web/exerciserenderer/questions/ProofQuestion/index.tsx",
         "src/ui/web/exerciserenderer/questions/TableQuestion/ExerciseTable.tsx",
         "src/ui/web/exerciserenderer/questions/TableQuestion/index.tsx",
         "src/ui/web/exerciserenderer/questions/TrueFalseQuestion/index.tsx",
+        "src/ui/web/exerciserenderer/questions/shared/IndependenceBar.tsx",
+        "src/ui/web/exerciserenderer/questions/shared/StepFeedback.tsx",
+        "src/ui/web/guest-trial/GuestTrialLockCard.tsx",
         "src/ui/web/header/Component.client.tsx",
         "src/ui/web/header/MobileMenu/index.tsx",
+        "src/ui/web/header/SignedInBar/index.tsx",
         "src/ui/web/homepage/LandingPage/index.tsx",
         "src/ui/web/homepage/NavigationBar/index.tsx",
         "src/ui/web/layout-blocks/RenderLayout.tsx",
@@ -892,10 +947,20 @@
         "src/app/(frontend)/courses/[courseSlug]/chapters/[chapterSlug]/lessons/[lessonSlug]/_components/TestViewRenderer/index.tsx"
       ]
     },
+    "one-time-code-login": {
+      "pattern": "one-time-code-login",
+      "description": "No description available",
+      "files": [
+        "src/app/(frontend)/login/login_code-session.ts",
+        "src/server/services/login-codes/login-code-store.ts",
+        "src/server/services/login-codes/login-rate-limit.ts"
+      ]
+    },
     "validated-endpoint": {
       "pattern": "validated-endpoint",
       "description": "API endpoint with Zod validation",
       "files": [
+        "src/app/(frontend)/login/login_email-action.ts",
         "src/app/(frontend)/login/login_whatsapp-action.ts",
         "src/app/api/agent/conversation/route.ts",
         "src/app/api/agent/generate-interactive-lesson/route.ts",
@@ -926,6 +991,7 @@
         "src/app/api/teacher/classes/[id]/lessons/[lessonId]/route.ts",
         "src/app/api/user-settings/route.ts",
         "src/infra/llm/schemas/lesson-duplication-output.ts",
+        "src/infra/math/system/system_saved.ts",
         "src/server/services/dashboard/product-health/params.ts",
         "src/server/services/exam-topics/matchExamTopics.ts",
         "src/server/services/lesson-suggest/generateLessonSuggestion.ts",
@@ -1115,6 +1181,11 @@
         "src/server/services/guest-sessions/guest-session-events.ts",
         "src/server/services/guest-sessions/guest-session-writer.ts"
       ]
+    },
+    "shared-store": {
+      "pattern": "shared-store",
+      "description": "No description available",
+      "files": ["src/client/hooks/useIndependenceLevel.ts"]
     },
     "media-query": {
       "pattern": "media-query",
@@ -1390,7 +1461,7 @@
     "client-upload": {
       "pattern": "client-upload",
       "description": "No description available",
-      "files": ["src/infra/media/uploadDataUrl.ts"]
+      "files": ["src/infra/media/shrinkImageForUpload.ts", "src/infra/media/uploadDataUrl.ts"]
     },
     "youtube-detection": {
       "pattern": "youtube-detection",
@@ -1712,6 +1783,16 @@
       "description": "No description available",
       "files": ["src/server/auth/api-auth.ts"]
     },
+    "login-code": {
+      "pattern": "login-code",
+      "description": "No description available",
+      "files": [
+        "src/server/email/services/login-code-service.ts",
+        "src/server/email/templates/login-code/index.ts",
+        "src/server/email/templates/login-code/login-code.en.ts",
+        "src/server/email/templates/login-code/login-code.he.ts"
+      ]
+    },
     "purchase-receipt": {
       "pattern": "purchase-receipt",
       "description": "No description available",
@@ -1789,6 +1870,15 @@
         "src/server/services/diff.ts",
         "src/server/services/lesson-duplication/diff.ts",
         "src/utils/diff.ts"
+      ]
+    },
+    "email-login": {
+      "pattern": "email-login",
+      "description": "No description available",
+      "files": [
+        "src/server/services/email-login/email-login.ts",
+        "src/server/services/email-login/login-codes.ts",
+        "src/server/services/email-login/name-from-email.ts"
       ]
     },
     "image-processing": {
@@ -2328,29 +2418,77 @@
       "aiSummary": "",
       "dependencies": ["react"]
     },
-    "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseFinder.tsx": {
-      "path": "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseFinder.tsx",
+    "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/ClassChapterDialog.tsx": {
+      "path": "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/ClassChapterDialog.tsx",
       "type": "component",
       "domain": "frontend",
       "patterns": ["i18n-component", "client-component"],
       "aiSummary": "",
       "dependencies": []
     },
-    "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseLastLesson.tsx": {
-      "path": "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseLastLesson.tsx",
+    "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseActionGrid.tsx": {
+      "path": "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseActionGrid.tsx",
       "type": "component",
       "domain": "frontend",
       "patterns": ["i18n-component", "client-component"],
       "aiSummary": "",
       "dependencies": []
     },
-    "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseWelcome.tsx": {
-      "path": "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseWelcome.tsx",
+    "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseExamPrep.tsx": {
+      "path": "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseExamPrep.tsx",
+      "type": "component",
+      "domain": "frontend",
+      "patterns": ["i18n-component", "client-component"],
+      "aiSummary": "",
+      "dependencies": []
+    },
+    "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseExamRow.tsx": {
+      "path": "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseExamRow.tsx",
+      "type": "component",
+      "domain": "frontend",
+      "patterns": ["i18n-component", "client-component"],
+      "aiSummary": "",
+      "dependencies": []
+    },
+    "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseLessonRows.tsx": {
+      "path": "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseLessonRows.tsx",
+      "type": "component",
+      "domain": "frontend",
+      "patterns": ["tailwind-component", "i18n-component", "client-component"],
+      "aiSummary": "",
+      "dependencies": []
+    },
+    "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseMainLesson.tsx": {
+      "path": "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseMainLesson.tsx",
       "type": "component",
       "domain": "frontend",
       "patterns": ["i18n-component", "client-component"],
       "aiSummary": "",
       "dependencies": ["react"]
+    },
+    "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseModePanel.tsx": {
+      "path": "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseModePanel.tsx",
+      "type": "component",
+      "domain": "frontend",
+      "patterns": ["i18n-component", "client-component"],
+      "aiSummary": "",
+      "dependencies": ["react"]
+    },
+    "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseNextUp.tsx": {
+      "path": "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseNextUp.tsx",
+      "type": "component",
+      "domain": "frontend",
+      "patterns": ["i18n-component", "client-component"],
+      "aiSummary": "",
+      "dependencies": ["react"]
+    },
+    "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseTeacherRow.tsx": {
+      "path": "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseTeacherRow.tsx",
+      "type": "component",
+      "domain": "frontend",
+      "patterns": ["tailwind-component", "i18n-component", "client-component"],
+      "aiSummary": "",
+      "dependencies": []
     },
     "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/ExamPrepPlan.tsx": {
       "path": "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/ExamPrepPlan.tsx",
@@ -2360,8 +2498,64 @@
       "aiSummary": "",
       "dependencies": ["react"]
     },
+    "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/HomeworkPicker.tsx": {
+      "path": "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/HomeworkPicker.tsx",
+      "type": "component",
+      "domain": "frontend",
+      "patterns": ["tailwind-component", "i18n-component", "client-component"],
+      "aiSummary": "",
+      "dependencies": ["lucide-react", "next/navigation", "react"]
+    },
+    "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/RecentAskChats.tsx": {
+      "path": "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/RecentAskChats.tsx",
+      "type": "component",
+      "domain": "frontend",
+      "patterns": ["i18n-component", "client-component"],
+      "aiSummary": "",
+      "dependencies": ["react"]
+    },
+    "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/UploadActions.tsx": {
+      "path": "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/UploadActions.tsx",
+      "type": "component",
+      "domain": "frontend",
+      "patterns": ["client-component"],
+      "aiSummary": "",
+      "dependencies": []
+    },
+    "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/useClassChapter.ts": {
+      "path": "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/useClassChapter.ts",
+      "type": "hook",
+      "domain": "frontend",
+      "patterns": ["client-component"],
+      "aiSummary": "",
+      "dependencies": ["react"]
+    },
     "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/useContinueProgress.ts": {
       "path": "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/useContinueProgress.ts",
+      "type": "hook",
+      "domain": "frontend",
+      "patterns": ["client-component"],
+      "aiSummary": "",
+      "dependencies": ["react"]
+    },
+    "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/useLessonLabel.ts": {
+      "path": "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/useLessonLabel.ts",
+      "type": "hook",
+      "domain": "frontend",
+      "patterns": ["i18n-component", "client-component"],
+      "aiSummary": "",
+      "dependencies": ["react"]
+    },
+    "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/useMonthName.ts": {
+      "path": "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/useMonthName.ts",
+      "type": "hook",
+      "domain": "frontend",
+      "patterns": ["client-component"],
+      "aiSummary": "",
+      "dependencies": []
+    },
+    "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/useRecentAskChats.ts": {
+      "path": "src/app/(frontend)/courses/[courseSlug]/_components/CourseHub/useRecentAskChats.ts",
       "type": "hook",
       "domain": "frontend",
       "patterns": ["client-component"],
@@ -3205,6 +3399,14 @@
       "aiSummary": "",
       "dependencies": ["next", "geist/font/mono", "geist/font/sans", "next/font/google", "react"]
     },
+    "src/app/(frontend)/login/EmailLoginForm.tsx": {
+      "path": "src/app/(frontend)/login/EmailLoginForm.tsx",
+      "type": "unknown",
+      "domain": "general",
+      "patterns": ["tailwind-component", "i18n-component", "client-component"],
+      "aiSummary": "",
+      "dependencies": ["lucide-react", "react"]
+    },
     "src/app/(frontend)/login/LoginForm.tsx": {
       "path": "src/app/(frontend)/login/LoginForm.tsx",
       "type": "unknown",
@@ -3219,7 +3421,7 @@
       "domain": "general",
       "patterns": ["i18n-component", "client-component"],
       "aiSummary": "",
-      "dependencies": ["lucide-react", "framer-motion"]
+      "dependencies": ["lucide-react", "framer-motion", "react"]
     },
     "src/app/(frontend)/login/WhatsAppLoginForm.tsx": {
       "path": "src/app/(frontend)/login/WhatsAppLoginForm.tsx",
@@ -3228,6 +3430,22 @@
       "patterns": ["tailwind-component", "i18n-component", "client-component"],
       "aiSummary": "",
       "dependencies": ["react"]
+    },
+    "src/app/(frontend)/login/login_code-session.ts": {
+      "path": "src/app/(frontend)/login/login_code-session.ts",
+      "type": "utility",
+      "domain": "auth",
+      "patterns": ["one-time-code-login"],
+      "aiSummary": "Shared by the WhatsApp and email code-login server actions: request IP, first-touch signup attribution, and signing the user in once their code checks out.",
+      "dependencies": ["next/headers"]
+    },
+    "src/app/(frontend)/login/login_email-action.ts": {
+      "path": "src/app/(frontend)/login/login_email-action.ts",
+      "type": "unknown",
+      "domain": "general",
+      "patterns": ["validated-endpoint"],
+      "aiSummary": "",
+      "dependencies": ["next/headers", "zod"]
     },
     "src/app/(frontend)/login/login_whatsapp-action.ts": {
       "path": "src/app/(frontend)/login/login_whatsapp-action.ts",
@@ -3586,7 +3804,7 @@
       "type": "component",
       "domain": "marketing",
       "patterns": ["client-component"],
-      "aiSummary": "Responsive grid of team cards (1 / 2 / 4 columns) plus the",
+      "aiSummary": "One titled section of centred team cards per team (pedagogy,",
       "dependencies": ["react"]
     },
     "src/app/(frontend)/team/_components/TeamMemberDialog.tsx": {
@@ -4205,6 +4423,14 @@
       "aiSummary": "Fires one \"this visitor runs JS\" beacon per tab session for",
       "dependencies": ["react"]
     },
+    "src/client/hooks/useIndependenceLevel.ts": {
+      "path": "src/client/hooks/useIndependenceLevel.ts",
+      "type": "hook",
+      "domain": "exercises",
+      "patterns": ["shared-store", "client-component"],
+      "aiSummary": "The student's independence level per kind of block (dynamic equations, algebra techniques), one per student and shared by every ExerciseRenderer on the page, so the next exercise starts where the last one left off. Signed in: read from and saved to `/api/stats/independence-level?kind=…` (user-stats). Signed out: kept in memory for the visit. Reset on `auth:changed` so a shared computer never carries one student's level to the next.",
+      "dependencies": ["react"]
+    },
     "src/client/hooks/useMediaQuery.ts": {
       "path": "src/client/hooks/useMediaQuery.ts",
       "type": "hook",
@@ -4773,6 +4999,14 @@
       "aiSummary": "Normalizes Next.js href to string for comparison; hash is stripped so same-page anchors never trigger route loading",
       "dependencies": ["url"]
     },
+    "src/infra/math/system/system_saved.ts": {
+      "path": "src/infra/math/system/system_saved.ts",
+      "type": "unknown",
+      "domain": "general",
+      "patterns": ["validated-endpoint"],
+      "aiSummary": "",
+      "dependencies": ["zod"]
+    },
     "src/infra/media/embed/resolve.ts": {
       "path": "src/infra/media/embed/resolve.ts",
       "type": "utility",
@@ -4803,6 +5037,14 @@
       "domain": "media",
       "patterns": ["embed-provider"],
       "aiSummary": "YouTube URL detection, video ID extraction, and oEmbed metadata fetching",
+      "dependencies": []
+    },
+    "src/infra/media/shrinkImageForUpload.ts": {
+      "path": "src/infra/media/shrinkImageForUpload.ts",
+      "type": "utility",
+      "domain": "media",
+      "patterns": ["client-upload"],
+      "aiSummary": "Re-encode a large photo as a ≤2048px JPEG before it is POSTed to `/api/media`, so it fits Vercel's 4.5 MB request-body limit.",
       "dependencies": []
     },
     "src/infra/media/uploadDataUrl.ts": {
@@ -5373,6 +5615,14 @@
       "aiSummary": "Sends bug report emails to office@guykoren.co.il via Resend with idempotency-key dedup.",
       "dependencies": ["resend"]
     },
+    "src/server/email/services/login-code-service.ts": {
+      "path": "src/server/email/services/login-code-service.ts",
+      "type": "service",
+      "domain": "email",
+      "patterns": ["login-code"],
+      "aiSummary": "Sends the 6-digit email-login code via Resend; the login page only offers email login when EMAIL_LOGIN_ENABLED=true and RESEND_API_KEY is set.",
+      "dependencies": ["resend"]
+    },
     "src/server/email/services/purchase-receipt-service.ts": {
       "path": "src/server/email/services/purchase-receipt-service.ts",
       "type": "service",
@@ -5403,6 +5653,30 @@
       "domain": "email",
       "patterns": ["bug-report"],
       "aiSummary": "",
+      "dependencies": []
+    },
+    "src/server/email/templates/login-code/index.ts": {
+      "path": "src/server/email/templates/login-code/index.ts",
+      "type": "barrel",
+      "domain": "email",
+      "patterns": ["login-code"],
+      "aiSummary": "",
+      "dependencies": []
+    },
+    "src/server/email/templates/login-code/login-code.en.ts": {
+      "path": "src/server/email/templates/login-code/login-code.en.ts",
+      "type": "email-template",
+      "domain": "email",
+      "patterns": ["login-code"],
+      "aiSummary": "English email carrying the 6-digit one-time code for email login.",
+      "dependencies": []
+    },
+    "src/server/email/templates/login-code/login-code.he.ts": {
+      "path": "src/server/email/templates/login-code/login-code.he.ts",
+      "type": "email-template",
+      "domain": "email",
+      "patterns": ["login-code"],
+      "aiSummary": "Hebrew email carrying the 6-digit one-time code for email login.",
       "dependencies": []
     },
     "src/server/email/templates/purchase-receipt/index.ts": {
@@ -5573,6 +5847,30 @@
       "aiSummary": "Classifies the type of difference between two exercise block arrays.",
       "dependencies": []
     },
+    "src/server/services/email-login/email-login.ts": {
+      "path": "src/server/services/email-login/email-login.ts",
+      "type": "service",
+      "domain": "auth",
+      "patterns": ["email-login"],
+      "aiSummary": "Two-step passwordless login: email a one-time code, then exchange the code for the account with that address (creating one on first login). Rate-limited per address and per IP so the form cannot be used to flood someone's inbox.",
+      "dependencies": ["zod"]
+    },
+    "src/server/services/email-login/login-codes.ts": {
+      "path": "src/server/services/email-login/login-codes.ts",
+      "type": "service",
+      "domain": "auth",
+      "patterns": ["email-login"],
+      "aiSummary": "The email channel's one-time code store, keyed by normalized email address. See login-code-store for the rules.",
+      "dependencies": []
+    },
+    "src/server/services/email-login/name-from-email.ts": {
+      "path": "src/server/services/email-login/name-from-email.ts",
+      "type": "utility",
+      "domain": "auth",
+      "patterns": ["email-login"],
+      "aiSummary": "First guess at a name for an account created from an email alone: `dana.cohen92@x` → \"Dana Cohen\".",
+      "dependencies": []
+    },
     "src/server/services/entitlement-grants.ts": {
       "path": "src/server/services/entitlement-grants.ts",
       "type": "service",
@@ -5698,7 +5996,7 @@
       "type": "service",
       "domain": "analytics",
       "patterns": ["anonymous-tracking"],
-      "aiSummary": "Stamps client-reported milestones (JS confirmation, onboarding",
+      "aiSummary": "Stamps client-reported milestones (JS confirmation, first real",
       "dependencies": ["mongodb"]
     },
     "src/server/services/guest-sessions/guest-session-writer.ts": {
@@ -5828,6 +6126,22 @@
       "patterns": ["counter-collection + user-schema-counter"],
       "aiSummary": "Per-call token event log + per-user daily+monthly counters with rate-limit check",
       "dependencies": ["mongodb"]
+    },
+    "src/server/services/login-codes/login-code-store.ts": {
+      "path": "src/server/services/login-codes/login-code-store.ts",
+      "type": "service",
+      "domain": "auth",
+      "patterns": ["one-time-code-login"],
+      "aiSummary": "Issues and checks the 6-digit one-time codes behind WhatsApp and email login. One live code per recipient, stored only as an HMAC, expiring after 10 minutes or 5 wrong guesses.",
+      "dependencies": ["crypto", "mongodb"]
+    },
+    "src/server/services/login-codes/login-rate-limit.ts": {
+      "path": "src/server/services/login-codes/login-rate-limit.ts",
+      "type": "service",
+      "domain": "auth",
+      "patterns": ["one-time-code-login"],
+      "aiSummary": "Shared rate-limit helpers for WhatsApp and email code login. Keys are hashed so the rate-limit collection never holds raw IPs or addresses.",
+      "dependencies": ["crypto"]
     },
     "src/server/services/media.ts": {
       "path": "src/server/services/media.ts",
@@ -5962,8 +6276,8 @@
       "type": "service",
       "domain": "auth",
       "patterns": ["whatsapp-login"],
-      "aiSummary": "Issues and checks the 6-digit one-time codes behind WhatsApp login. One live code per phone, stored only as an HMAC, expiring after 10 minutes or 5 wrong guesses.",
-      "dependencies": ["crypto", "mongodb"]
+      "aiSummary": "The WhatsApp channel's one-time code store, keyed by phone number. See login-code-store for the rules.",
+      "dependencies": []
     },
     "src/server/services/whatsapp-login/whatsapp-login.ts": {
       "path": "src/server/services/whatsapp-login/whatsapp-login.ts",
@@ -5971,7 +6285,7 @@
       "domain": "auth",
       "patterns": ["whatsapp-login"],
       "aiSummary": "Two-step phone login: send a one-time code over WhatsApp, then exchange the code for the account that owns the number (creating one on first login). Rate-limited per phone and per IP because every send is billed.",
-      "dependencies": ["crypto"]
+      "dependencies": []
     },
     "src/server/utils/access-gate-server.ts": {
       "path": "src/server/utils/access-gate-server.ts",
@@ -6357,6 +6671,14 @@
       "aiSummary": "",
       "dependencies": ["next/dynamic"]
     },
+    "src/ui/web/chat-tools/AnswersFilePanel.tsx": {
+      "path": "src/ui/web/chat-tools/AnswersFilePanel.tsx",
+      "type": "unknown",
+      "domain": "general",
+      "patterns": ["i18n-component", "client-component"],
+      "aiSummary": "",
+      "dependencies": ["lucide-react", "react-markdown"]
+    },
     "src/ui/web/chat-tools/ChatToolPanel.tsx": {
       "path": "src/ui/web/chat-tools/ChatToolPanel.tsx",
       "type": "unknown",
@@ -6418,6 +6740,14 @@
       "type": "unknown",
       "domain": "general",
       "patterns": ["tailwind-component", "i18n-component", "client-component"],
+      "aiSummary": "",
+      "dependencies": ["react"]
+    },
+    "src/ui/web/chat-tools/useAnswersFile.ts": {
+      "path": "src/ui/web/chat-tools/useAnswersFile.ts",
+      "type": "unknown",
+      "domain": "general",
+      "patterns": ["client-component"],
       "aiSummary": "",
       "dependencies": ["react"]
     },
@@ -6874,6 +7204,14 @@
       "aiSummary": "",
       "dependencies": ["react"]
     },
+    "src/ui/web/exerciserenderer/blocks/NumberLineRenderer/index.tsx": {
+      "path": "src/ui/web/exerciserenderer/blocks/NumberLineRenderer/index.tsx",
+      "type": "unknown",
+      "domain": "general",
+      "patterns": ["client-component"],
+      "aiSummary": "",
+      "dependencies": ["react"]
+    },
     "src/ui/web/exerciserenderer/blocks/QuestionWithAttachment/index.tsx": {
       "path": "src/ui/web/exerciserenderer/blocks/QuestionWithAttachment/index.tsx",
       "type": "unknown",
@@ -6994,6 +7332,14 @@
       "aiSummary": "",
       "dependencies": ["react"]
     },
+    "src/ui/web/exerciserenderer/graphics/useGeometryLinks.ts": {
+      "path": "src/ui/web/exerciserenderer/graphics/useGeometryLinks.ts",
+      "type": "unknown",
+      "domain": "general",
+      "patterns": ["client-component"],
+      "aiSummary": "",
+      "dependencies": ["react"]
+    },
     "src/ui/web/exerciserenderer/hooks/useEffectiveDisplaySize.ts": {
       "path": "src/ui/web/exerciserenderer/hooks/useEffectiveDisplaySize.ts",
       "type": "hook",
@@ -7009,6 +7355,46 @@
       "patterns": ["client-component"],
       "aiSummary": "",
       "dependencies": ["react"]
+    },
+    "src/ui/web/exerciserenderer/questions/AlgebraQuestion/AlgebraLine.tsx": {
+      "path": "src/ui/web/exerciserenderer/questions/AlgebraQuestion/AlgebraLine.tsx",
+      "type": "unknown",
+      "domain": "general",
+      "patterns": ["tailwind-component"],
+      "aiSummary": "",
+      "dependencies": ["react"]
+    },
+    "src/ui/web/exerciserenderer/questions/AlgebraQuestion/AlgebraOptionList.tsx": {
+      "path": "src/ui/web/exerciserenderer/questions/AlgebraQuestion/AlgebraOptionList.tsx",
+      "type": "unknown",
+      "domain": "general",
+      "patterns": ["tailwind-component"],
+      "aiSummary": "",
+      "dependencies": ["react"]
+    },
+    "src/ui/web/exerciserenderer/questions/AlgebraQuestion/index.tsx": {
+      "path": "src/ui/web/exerciserenderer/questions/AlgebraQuestion/index.tsx",
+      "type": "unknown",
+      "domain": "general",
+      "patterns": ["client-component"],
+      "aiSummary": "",
+      "dependencies": ["react", "lucide-react"]
+    },
+    "src/ui/web/exerciserenderer/questions/AxisPointsQuestion/MarkingBoard.tsx": {
+      "path": "src/ui/web/exerciserenderer/questions/AxisPointsQuestion/MarkingBoard.tsx",
+      "type": "unknown",
+      "domain": "general",
+      "patterns": ["client-component"],
+      "aiSummary": "",
+      "dependencies": ["react"]
+    },
+    "src/ui/web/exerciserenderer/questions/AxisPointsQuestion/index.tsx": {
+      "path": "src/ui/web/exerciserenderer/questions/AxisPointsQuestion/index.tsx",
+      "type": "unknown",
+      "domain": "general",
+      "patterns": ["tailwind-component", "client-component"],
+      "aiSummary": "",
+      "dependencies": ["react", "lucide-react"]
     },
     "src/ui/web/exerciserenderer/questions/EquationQuestion/DynamicEquationQuestion.tsx": {
       "path": "src/ui/web/exerciserenderer/questions/EquationQuestion/DynamicEquationQuestion.tsx",
@@ -7026,6 +7412,38 @@
       "aiSummary": "",
       "dependencies": ["react"]
     },
+    "src/ui/web/exerciserenderer/questions/EquationQuestion/EquationOptionButtons.tsx": {
+      "path": "src/ui/web/exerciserenderer/questions/EquationQuestion/EquationOptionButtons.tsx",
+      "type": "unknown",
+      "domain": "general",
+      "patterns": ["tailwind-component"],
+      "aiSummary": "",
+      "dependencies": ["react"]
+    },
+    "src/ui/web/exerciserenderer/questions/EquationQuestion/EquationTypingControls.tsx": {
+      "path": "src/ui/web/exerciserenderer/questions/EquationQuestion/EquationTypingControls.tsx",
+      "type": "unknown",
+      "domain": "general",
+      "patterns": ["tailwind-component"],
+      "aiSummary": "",
+      "dependencies": ["react"]
+    },
+    "src/ui/web/exerciserenderer/questions/EquationQuestion/NotebookRow.tsx": {
+      "path": "src/ui/web/exerciserenderer/questions/EquationQuestion/NotebookRow.tsx",
+      "type": "unknown",
+      "domain": "general",
+      "patterns": ["tailwind-component"],
+      "aiSummary": "",
+      "dependencies": ["react"]
+    },
+    "src/ui/web/exerciserenderer/questions/EquationQuestion/TypedLineRow.tsx": {
+      "path": "src/ui/web/exerciserenderer/questions/EquationQuestion/TypedLineRow.tsx",
+      "type": "unknown",
+      "domain": "general",
+      "patterns": ["tailwind-component"],
+      "aiSummary": "",
+      "dependencies": ["react"]
+    },
     "src/ui/web/exerciserenderer/questions/EquationQuestion/index.tsx": {
       "path": "src/ui/web/exerciserenderer/questions/EquationQuestion/index.tsx",
       "type": "unknown",
@@ -7033,6 +7451,14 @@
       "patterns": ["client-component"],
       "aiSummary": "",
       "dependencies": ["react", "lucide-react"]
+    },
+    "src/ui/web/exerciserenderer/questions/FillBlanksQuestion/index.tsx": {
+      "path": "src/ui/web/exerciserenderer/questions/FillBlanksQuestion/index.tsx",
+      "type": "unknown",
+      "domain": "general",
+      "patterns": ["tailwind-component", "client-component"],
+      "aiSummary": "",
+      "dependencies": ["react", "react-markdown", "lucide-react"]
     },
     "src/ui/web/exerciserenderer/questions/FreeResponseQuestion/index.tsx": {
       "path": "src/ui/web/exerciserenderer/questions/FreeResponseQuestion/index.tsx",
@@ -7082,6 +7508,14 @@
       "aiSummary": "",
       "dependencies": ["react", "framer-motion", "lucide-react"]
     },
+    "src/ui/web/exerciserenderer/questions/NumberLineQuestion/index.tsx": {
+      "path": "src/ui/web/exerciserenderer/questions/NumberLineQuestion/index.tsx",
+      "type": "unknown",
+      "domain": "general",
+      "patterns": ["tailwind-component", "client-component"],
+      "aiSummary": "",
+      "dependencies": ["react", "lucide-react"]
+    },
     "src/ui/web/exerciserenderer/questions/ProofQuestion/ProofCellSelect.tsx": {
       "path": "src/ui/web/exerciserenderer/questions/ProofQuestion/ProofCellSelect.tsx",
       "type": "unknown",
@@ -7103,6 +7537,22 @@
       "type": "unknown",
       "domain": "general",
       "patterns": ["tailwind-component", "client-component"],
+      "aiSummary": "",
+      "dependencies": ["react", "lucide-react"]
+    },
+    "src/ui/web/exerciserenderer/questions/ProofQuestion/useProofLinks.ts": {
+      "path": "src/ui/web/exerciserenderer/questions/ProofQuestion/useProofLinks.ts",
+      "type": "unknown",
+      "domain": "general",
+      "patterns": ["client-component"],
+      "aiSummary": "",
+      "dependencies": ["react"]
+    },
+    "src/ui/web/exerciserenderer/questions/SystemQuestion/index.tsx": {
+      "path": "src/ui/web/exerciserenderer/questions/SystemQuestion/index.tsx",
+      "type": "unknown",
+      "domain": "general",
+      "patterns": ["client-component"],
       "aiSummary": "",
       "dependencies": ["react", "lucide-react"]
     },
@@ -7130,6 +7580,22 @@
       "aiSummary": "",
       "dependencies": ["react", "framer-motion", "lucide-react"]
     },
+    "src/ui/web/exerciserenderer/questions/shared/IndependenceBar.tsx": {
+      "path": "src/ui/web/exerciserenderer/questions/shared/IndependenceBar.tsx",
+      "type": "unknown",
+      "domain": "general",
+      "patterns": ["tailwind-component"],
+      "aiSummary": "",
+      "dependencies": ["react"]
+    },
+    "src/ui/web/exerciserenderer/questions/shared/StepFeedback.tsx": {
+      "path": "src/ui/web/exerciserenderer/questions/shared/StepFeedback.tsx",
+      "type": "unknown",
+      "domain": "general",
+      "patterns": ["tailwind-component"],
+      "aiSummary": "",
+      "dependencies": ["react", "lucide-react"]
+    },
     "src/ui/web/exerciserenderer/utils/safeMathEval.ts": {
       "path": "src/ui/web/exerciserenderer/utils/safeMathEval.ts",
       "type": "utility",
@@ -7153,6 +7619,22 @@
       "patterns": ["client-component"],
       "aiSummary": "",
       "dependencies": ["next/navigation", "react"]
+    },
+    "src/ui/web/guest-trial/GuestTrialContext.tsx": {
+      "path": "src/ui/web/guest-trial/GuestTrialContext.tsx",
+      "type": "unknown",
+      "domain": "general",
+      "patterns": ["client-component"],
+      "aiSummary": "",
+      "dependencies": ["react"]
+    },
+    "src/ui/web/guest-trial/GuestTrialLockCard.tsx": {
+      "path": "src/ui/web/guest-trial/GuestTrialLockCard.tsx",
+      "type": "unknown",
+      "domain": "general",
+      "patterns": ["tailwind-component", "i18n-component", "client-component"],
+      "aiSummary": "",
+      "dependencies": ["react"]
     },
     "src/ui/web/header/Component.client.tsx": {
       "path": "src/ui/web/header/Component.client.tsx",
@@ -7194,19 +7676,11 @@
       "aiSummary": "",
       "dependencies": ["lucide-react"]
     },
-    "src/ui/web/header/SignedInBar/NotebookComingSoon.tsx": {
-      "path": "src/ui/web/header/SignedInBar/NotebookComingSoon.tsx",
-      "type": "unknown",
-      "domain": "general",
-      "patterns": ["i18n-component", "client-component"],
-      "aiSummary": "",
-      "dependencies": ["lucide-react"]
-    },
     "src/ui/web/header/SignedInBar/index.tsx": {
       "path": "src/ui/web/header/SignedInBar/index.tsx",
       "type": "unknown",
       "domain": "general",
-      "patterns": ["i18n-component", "client-component"],
+      "patterns": ["tailwind-component", "i18n-component", "client-component"],
       "aiSummary": "",
       "dependencies": ["lucide-react"]
     },
@@ -8028,8 +8502,8 @@
     }
   },
   "metadata": {
-    "generatedAt": "2026-11-26T09:29:14.879Z",
-    "totalFiles": 740,
-    "totalPatterns": 206
+    "generatedAt": "2026-12-12T15:33:26.421Z",
+    "totalFiles": 788,
+    "totalPatterns": 210
   }
 }

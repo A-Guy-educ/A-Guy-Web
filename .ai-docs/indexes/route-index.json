@@ -355,6 +355,12 @@
       "segmentGroup": null
     },
     {
+      "routePath": "/api/stats/independence-level",
+      "filePath": "src/app/api/stats/independence-level/route.ts",
+      "kind": "route",
+      "segmentGroup": null
+    },
+    {
       "routePath": "/api/stats/streak",
       "filePath": "src/app/api/stats/streak/route.ts",
       "kind": "route",
@@ -860,7 +866,7 @@
     }
   ],
   "metadata": {
-    "generatedAt": "2026-11-26T09:29:17.140Z",
-    "totalRoutes": 143
+    "generatedAt": "2026-12-12T15:33:28.740Z",
+    "totalRoutes": 144
   }
 }
