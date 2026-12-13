@@ -156,6 +156,11 @@ describe('OAuth callback — /start wizard skip-persona flow (issue #783)', () =
     expect(nextRes.headers.get('Location')).not.toContain('/start')
     // The wizard's answers win over lesson sign-up defaults.
     expect(mockApplyLessonSignupDefaults).not.toHaveBeenCalled()
+    // Used up: the next sign-up on this browser (a shared computer) onboards again.
+    const cleared = nextRes.headers
+      .getSetCookie()
+      .find((c) => c.startsWith('start_wizard_completed='))
+    expect(cleared).toMatch(/^start_wizard_completed=;.*Max-Age=0/i)
   })
 
   it('hands a new account its destination for lesson sign-up defaults', async () => {

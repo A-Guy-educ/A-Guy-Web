@@ -12,8 +12,10 @@ import { TutorPortrait } from '@/ui/web/privateLesson/TutorPortrait'
 
 import heMessages from '../../../../src/i18n/he.json'
 
+const auth = vi.hoisted(() => ({ user: { id: 'u1' } as { id: string } | null }))
+
 vi.mock('@/client/hooks/useCurrentUser', () => ({
-  useCurrentUser: () => ({ user: { id: 'u1' }, isLoading: false }),
+  useCurrentUser: () => ({ user: auth.user, isLoading: false }),
 }))
 vi.mock('@/client/utils/guest-session-beacon', () => ({ trackOnboardingStep: vi.fn() }))
 vi.mock('@/ui/web/auth/OnboardingCompleteLoginModal', () => ({
@@ -140,6 +142,8 @@ describe('StartPageClient', () => {
     })
     afterEach(() => {
       Object.defineProperty(window, 'location', { configurable: true, value: originalLocation })
+      document.cookie = 'start_wizard_completed=; path=/; max-age=0'
+      auth.user = { id: 'u1' }
     })
 
     const reachExamStep = async () => {
@@ -169,6 +173,20 @@ describe('StartPageClient', () => {
       fireEvent.click(screen.getByRole('button', { name: 'עדיין אין תאריך' }))
       expect(getExamDates('g8-basic')).toEqual([])
       expect(assign).toHaveBeenCalledWith('/courses/g8-basic')
+    })
+
+    it('leaves no "wizard done" mark for a signed-in student: the next sign-up still onboards', async () => {
+      await reachExamStep()
+      fireEvent.click(screen.getByRole('button', { name: 'עדיין אין תאריך' }))
+      expect(document.cookie).not.toContain('start_wizard_completed')
+    })
+
+    it('marks the wizard done for a guest, for the sign-up that follows', async () => {
+      auth.user = null
+      await reachExamStep()
+      fireEvent.click(screen.getByRole('button', { name: 'עדיין אין תאריך' }))
+      expect(document.cookie).toContain('start_wizard_completed=1')
+      expect(assign).not.toHaveBeenCalled()
     })
 
     it('as sign-up onboarding, saves everything and returns where the student was going', async () => {

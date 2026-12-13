@@ -77,12 +77,15 @@ export async function startCodeLoginSession(input: {
     }
   }
 
+  // One use: whoever signs in next on this browser must not inherit it.
+  const wizardCompleted = store.get(START_WIZARD_COMPLETED_COOKIE)?.value === '1'
+  if (wizardCompleted) store.set(START_WIZARD_COMPLETED_COOKIE, '', { path: '/', maxAge: 0 })
+
   // The client hands back what the page gave it, but anything arriving at a
   // server action is untrusted — sanitize again against the live policy.
   const safeReturnTo = sanitizeReturnTo(input.returnTo, getSharedLoginPolicy())
   if (!isNewUser) return safeReturnTo
 
-  const wizardCompleted = store.get(START_WIZARD_COMPLETED_COOKIE)?.value === '1'
   // Signed up from a lesson: no onboarding, so fill in its answers. The /start
   // wizard's own answers win when the student already went through it.
   if (!wizardCompleted) {

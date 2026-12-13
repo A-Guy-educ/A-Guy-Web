@@ -99,6 +99,9 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 
     const { token } = await createSession(user)
     setAuthCookie(res, token, req.headers)
+    // One use: whoever signs in next on this browser must not inherit it.
+    if (wizardCompleted)
+      res.cookies.set(START_WIZARD_COMPLETED_COOKIE, '', { path: '/', maxAge: 0 })
     await logOAuthEvent(isNewUser ? 'user_created' : 'session_issued', {
       correlationId,
       userId: String(user._id),
