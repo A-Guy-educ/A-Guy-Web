@@ -922,10 +922,10 @@
   },
   "accessControl": {
     "mandatoryTitle": "Sign in Required",
-    "mandatoryDescription": "Sign in with Google to access this content.",
+    "mandatoryDescription": "Sign in to access this content.",
     "gatedWarningTitle": "Free preview ending soon",
     "gatedLockedTitle": "Sign in to Continue",
-    "gatedLockedDescription": "Your free preview has ended. Sign in with Google to keep learning.",
+    "gatedLockedDescription": "Your free preview has ended. Sign in to keep learning.",
     "signInPrompt": "Sign in to unlock full access",
     "warningCountdown": "{{seconds}}s remaining",
     "browseCourses": "Browse Courses",
@@ -1493,7 +1493,7 @@
   },
   "studentJoin": {
     "title": "Nice to meet you!",
-    "subtitle": "Pick your class, sign in with Google and start learning",
+    "subtitle": "Pick your class, sign in and start learning",
     "fields": {
       "school": "School",
       "class": "Class",

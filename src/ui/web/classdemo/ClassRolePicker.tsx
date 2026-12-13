@@ -5,13 +5,13 @@ import { ContactButton } from '@/ui/web/newclass/contact/ContactButton'
 import { card, eyebrow, h2, lead, wrap } from '@/ui/web/newclass/newclassStyles'
 
 // Entry point from the /newclass landing. Students go through /join (school +
-// class + Google sign-in); teachers sign in and are routed to the teacher app
+// class + sign-in); teachers sign in and are routed to the teacher app
 // by /classdemo/teacher, which checks their role.
 const ROLES = [
   {
     href: '/join',
     title: 'אני תלמיד/ה',
-    body: 'בוחרים בית ספר וכיתה, מתחברים עם Google ומתחילים ללמוד.',
+    body: 'בוחרים בית ספר וכיתה, מתחברים ומתחילים ללמוד.',
     cta: 'כניסה לתלמידים',
     Icon: Backpack,
     tone: 'bg-nc-student-tint text-nc-student-deep',
