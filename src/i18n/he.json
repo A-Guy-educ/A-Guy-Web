@@ -148,7 +148,6 @@
       "resend": "שלחו קוד חדש",
       "resendIn": "קוד חדש בעוד {seconds} שניות",
       "changeEmail": "שינוי כתובת",
-      "orWithEmailCode": "או עם קוד למייל",
       "errors": {
         "invalidEmail": "יש להזין כתובת מייל תקינה",
         "rateLimited": "יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.",
@@ -803,6 +802,7 @@
     "lessonIntroStart": "התחל",
     "lessonStartWithGoogle": "מתחילים",
     "lessonStartWithGoogleSignIn": "התחברות מהירה עם Google",
+    "lessonSignUpWithEmail": "הרשמה עם מייל",
     "lessonLobbySummary": "תקציר השיעור",
     "lessonLobbyProgress": "ההתקדמות שלך",
     "lessonLobbyContinue": "המשך שיעור",

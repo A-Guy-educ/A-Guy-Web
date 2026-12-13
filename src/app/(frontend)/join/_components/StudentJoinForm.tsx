@@ -237,10 +237,7 @@ export function StudentJoinForm({ schools }: { schools: JoinableSchool[] }) {
           className="flex flex-col gap-content-gap rounded-2xl bg-card p-card-padding text-center shadow-elevation-1"
         >
           <p className="text-body-md font-semibold text-foreground">{t('signInToFinish')}</p>
-          <SignInOptions
-            returnTo={JOIN_RESUME_PATH}
-            google={{ className: 'h-12 w-full rounded-xl' }}
-          />
+          <SignInOptions returnTo={JOIN_RESUME_PATH} />
         </section>
       ) : null}
     </>

@@ -45,13 +45,7 @@ export function OnboardingCompleteLoginModal({
         </DialogHeader>
         <div className="mt-6 flex flex-col items-center gap-3">
           {/* No trigger: /start records its signupPromptShown without one. */}
-          <SignInOptions
-            returnTo={returnTo}
-            google={{
-              label: t('primaryCta'),
-              className: 'h-12 w-full rounded-xl border-2 text-body-md font-semibold',
-            }}
-          />
+          <SignInOptions returnTo={returnTo} googleLabel={t('primaryCta')} />
         </div>
       </DialogContent>
     </Dialog>

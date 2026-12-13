@@ -5,9 +5,11 @@ import { ChevronLeft, Clock, Layers, RotateCcw, Target } from 'lucide-react'
 import { trackOnboardingStep } from '@/client/utils/guest-session-beacon'
 import type { OnboardingTrigger } from '@/infra/analytics/guest-session-event-contract'
 import type { ContentBlock } from '@/infra/types/exercise'
-import { SignInOptions } from '@/ui/web/auth/SignInOptions'
+import { EmailSignInButton } from '@/ui/web/auth/EmailSignInButton'
+import { GoogleLoginButton } from '@/ui/web/auth/GoogleLoginButton'
 import { Button } from '@/ui/web/components/button'
 import { Progress } from '@/ui/web/components/progress'
+import { useEmailLoginEnabled } from '@/ui/web/providers/EmailLoginProvider'
 import { useTranslations } from '@/ui/web/providers/I18n'
 import { MathMarkdown } from '@/ui/web/shared/MathMarkdown'
 
@@ -29,12 +31,18 @@ export interface LessonLandingHeroProps {
   onRestart: () => void
   /**
    * Start-button test, `signin` group: Start is a Google sign-in link instead
-   * of the button, with the email-code option under it (SignInOptions). Picking
-   * either is the lesson's sign-up prompt, so it records `signupPromptShown`
-   * (with `trigger`) before `googleClicked` / `emailChosen`.
+   * of the button. Clicking it is the lesson's sign-up prompt, so it records
+   * `signupPromptShown` (with `trigger`) before `googleClicked`.
    */
   googleSignInStart?: { returnTo: string; trigger?: OnboardingTrigger } | null
+  /**
+   * With the Google Start, and while email sign-in is on: a "sign up with
+   * email" button beside it, which opens the lesson's sign-in popup.
+   */
+  onEmailSignUp?: () => void
 }
+
+const SIGN_IN_START = 'min-h-11 rounded-md px-4 py-1.5 text-center sm:min-w-56 sm:px-8'
 
 export function LessonLandingHero({
   breadcrumb,
@@ -51,8 +59,10 @@ export function LessonLandingHero({
   onStart,
   onRestart,
   googleSignInStart,
+  onEmailSignUp,
 }: LessonLandingHeroProps) {
   const t = useTranslations('courses')
+  const emailLoginEnabled = useEmailLoginEnabled()
   const metricClass =
     'inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-body-sm text-muted-foreground'
 
@@ -110,12 +120,14 @@ export function LessonLandingHero({
 
           <div className="flex flex-col gap-content-gap-xs sm:flex-row sm:items-center">
             {googleSignInStart ? (
-              <SignInOptions
-                returnTo={googleSignInStart.returnTo}
-                onboardingTrigger={googleSignInStart.trigger}
-                onChoose={() => trackOnboardingStep('signupPromptShown', googleSignInStart.trigger)}
-                google={{
-                  label: (
+              <>
+                <GoogleLoginButton
+                  returnTo={googleSignInStart.returnTo}
+                  trackAsOnboarding
+                  onClick={() =>
+                    trackOnboardingStep('signupPromptShown', googleSignInStart.trigger)
+                  }
+                  label={
                     // One line from sm up; on phones the sign-in part takes its own line.
                     <span>
                       {t('lessonStartWithGoogle')}
@@ -123,12 +135,18 @@ export function LessonLandingHero({
                       <br className="sm:hidden" />
                       {t('lessonStartWithGoogleSignIn')}
                     </span>
-                  ),
-                  variant: 'primary',
-                  className: 'min-h-11 rounded-md px-4 py-1.5 text-center sm:min-w-56 sm:px-8',
-                }}
-                className="sm:w-auto"
-              />
+                  }
+                  variant="primary"
+                  className={SIGN_IN_START}
+                />
+                {emailLoginEnabled && onEmailSignUp ? (
+                  <EmailSignInButton
+                    onClick={onEmailSignUp}
+                    label={t('lessonSignUpWithEmail')}
+                    className={SIGN_IN_START}
+                  />
+                ) : null}
+              </>
             ) : (
               <Button onClick={onStart} size="lg" className="sm:min-w-56">
                 {primaryLabel}

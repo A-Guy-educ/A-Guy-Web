@@ -41,7 +41,6 @@ export function GuestTrialLockCard({ className }: { className?: string }) {
       <SignInOptions
         returnTo={trial.signInReturnTo}
         onboardingTrigger={{ type: 'lesson', id: trial.lessonId }}
-        google={{ className: 'min-h-[44px] w-full' }}
       />
     </div>
   )

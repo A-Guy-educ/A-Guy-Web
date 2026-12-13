@@ -154,11 +154,7 @@ export function AccessGateProvider({
             </DialogDescription>
           </DialogHeader>
           <div className="mt-4 flex justify-center">
-            <SignInOptions
-              returnTo={pathname}
-              onboardingTrigger={onboardingTrigger}
-              google={{ className: 'w-full' }}
-            />
+            <SignInOptions returnTo={pathname} onboardingTrigger={onboardingTrigger} />
           </div>
         </DialogContent>
       </Dialog>
@@ -236,11 +232,7 @@ function PaidContentModal({
         </DialogHeader>
         <div className="mt-4 flex flex-col items-center gap-content-gap">
           {!isAuthenticated ? (
-            <SignInOptions
-              returnTo={pathname}
-              onboardingTrigger={onboardingTrigger}
-              google={{ className: 'w-full' }}
-            />
+            <SignInOptions returnTo={pathname} onboardingTrigger={onboardingTrigger} />
           ) : (
             <Button onClick={() => (window.location.href = '/products')} className="w-full">
               {t('goToStore')}

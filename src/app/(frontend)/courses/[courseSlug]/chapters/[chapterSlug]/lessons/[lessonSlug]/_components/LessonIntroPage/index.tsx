@@ -108,7 +108,8 @@ interface LessonIntroPageProps {
   guestTrial?: boolean
   /**
    * Guest in the start-button test's `signin` group (decided server-side):
-   * Start is the Google sign-in itself instead of opening the popup.
+   * Start is the Google sign-in itself instead of opening the popup; the
+   * "sign up with email" button beside it opens the popup.
    */
   startWithGoogle?: boolean
 }
@@ -305,11 +306,17 @@ export function LessonIntroPage({
   const googleSignInStart =
     startWithGoogle && !user ? { returnTo: pathname, trigger: lessonTrigger } : null
 
-  // Popup group, back from the mail app to a reloaded tab with a code on its
-  // way: reopen the popup, whose email form resumes on the code step.
+  // Back from the mail app to a reloaded tab with a code on its way: reopen
+  // the popup, whose email form resumes on the code step. Both start-button
+  // groups reach email through the popup.
   useEffect(() => {
-    if (isAnonymous && !startWithGoogle && readPendingEmailCode()) setShowLoginPrompt(true)
-  }, [isAnonymous, startWithGoogle])
+    if (isAnonymous && readPendingEmailCode()) setShowLoginPrompt(true)
+  }, [isAnonymous])
+
+  const openSignUpPopup = () => {
+    setShowLoginPrompt(true)
+    trackOnboardingStep('signupPromptShown', lessonTrigger)
+  }
 
   const requestStart = (index: number) => {
     if (trial) {
@@ -318,8 +325,7 @@ export function LessonIntroPage({
       return
     }
     if (isAnonymous) {
-      setShowLoginPrompt(true)
-      trackOnboardingStep('signupPromptShown', lessonTrigger)
+      openSignUpPopup()
       return
     }
     handleStart(index)
@@ -462,6 +468,7 @@ export function LessonIntroPage({
             onStart={() => requestStart(primaryExerciseIndex)}
             onRestart={() => requestStart(0)}
             googleSignInStart={googleSignInStart}
+            onEmailSignUp={openSignUpPopup}
           />
           <LessonLandingExplanation
             explanation={lesson.publicExplanation}
@@ -490,11 +497,7 @@ export function LessonIntroPage({
             </DialogDescription>
           </DialogHeader>
           <div className="mt-4 flex justify-center">
-            <SignInOptions
-              returnTo={pathname}
-              onboardingTrigger={lessonTrigger}
-              google={{ className: 'w-full' }}
-            />
+            <SignInOptions returnTo={pathname} onboardingTrigger={lessonTrigger} />
           </div>
         </DialogContent>
       </Dialog>
