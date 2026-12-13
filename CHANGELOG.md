@@ -5346,6 +5346,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- feat(onboarding): Class joins get the /start card without the course step ([#1731](https://github.com/A-Guy-educ/A-Guy-Web/pull/1731)) — @aguyshayb
 - feat(onboarding): /start wizard for new accounts, none for lesson sign-ups ([#1730](https://github.com/A-Guy-educ/A-Guy-Web/pull/1730)) — @aguyshayb
 - feat(lessons): Email Start in the sign-in group, and start the lesson after sign-in ([#1729](https://github.com/A-Guy-educ/A-Guy-Web/pull/1729)) — @aguyshayb
 - feat(auth): Use the /login email button everywhere sign-up is offered ([#1728](https://github.com/A-Guy-educ/A-Guy-Web/pull/1728)) — @aguyshayb
