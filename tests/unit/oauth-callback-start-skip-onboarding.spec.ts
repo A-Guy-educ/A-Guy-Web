@@ -1,12 +1,12 @@
 /**
  * Regression tests for issue #783 — mobile Google login after the `/start`
  * wizard must land the new user directly on the picked course (or its
- * returnTo), not bounce them through `/onboarding/persona`.
+ * returnTo), not send them through the `/start` wizard again.
  *
  * Locks in the contract that the OAuth callback:
  * - Reads the `start_wizard_completed` cookie set by `/start`.
  * - For new users with that cookie present, redirects to the sanitized
- *   returnTo instead of `/onboarding/persona?returnTo=...`.
+ *   returnTo instead of `/start?returnTo=...`.
  * - For new users without the cookie, still wraps in persona (legacy flow).
  * - For returning users, never wraps in persona.
  */
@@ -106,9 +106,7 @@ describe('OAuth callback — /start wizard skip-persona flow (issue #783)', () =
     mockSetAuthCookie.mockReturnValue(undefined)
     mockGetOnboardingRedirect.mockImplementation(
       (returnTo: string, options?: { skipPersona?: boolean }) =>
-        options?.skipPersona
-          ? returnTo
-          : `/onboarding/persona?returnTo=${encodeURIComponent(returnTo)}`,
+        options?.skipPersona ? returnTo : `/start?returnTo=${encodeURIComponent(returnTo)}`,
     )
 
     // Mock the two outbound fetches: token exchange + userinfo.
@@ -139,7 +137,7 @@ describe('OAuth callback — /start wizard skip-persona flow (issue #783)', () =
     vi.restoreAllMocks()
   })
 
-  it('skips /onboarding/persona for new users when start_wizard_completed cookie is present', async () => {
+  it('skips onboarding for new users when start_wizard_completed cookie is present', async () => {
     const { req } = buildRequest({ wizardCookie: '1' })
     const { GET } = await import('@/app/api/oauth/google/callback/route')
 
@@ -150,10 +148,10 @@ describe('OAuth callback — /start wizard skip-persona flow (issue #783)', () =
       expect.objectContaining({ skipPersona: true }),
     )
     expect(nextRes.headers.get('Location')).toBe('https://app.example.com/courses/algebra')
-    expect(nextRes.headers.get('Location')).not.toContain('/onboarding/persona')
+    expect(nextRes.headers.get('Location')).not.toContain('/start')
   })
 
-  it('wraps in /onboarding/persona for new users when the wizard cookie is missing (legacy flow preserved)', async () => {
+  it('sends new users through the /start wizard when the wizard cookie is missing', async () => {
     const { req } = buildRequest()
     const { GET } = await import('@/app/api/oauth/google/callback/route')
 
@@ -164,7 +162,7 @@ describe('OAuth callback — /start wizard skip-persona flow (issue #783)', () =
       expect.objectContaining({ skipPersona: false }),
     )
     expect(nextRes.headers.get('Location')).toBe(
-      'https://app.example.com/onboarding/persona?returnTo=%2Fcourses%2Falgebra',
+      'https://app.example.com/start?returnTo=%2Fcourses%2Falgebra',
     )
   })
 

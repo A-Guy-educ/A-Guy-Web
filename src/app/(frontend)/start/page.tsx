@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 
 import { getDirection } from '@/i18n/config'
 import { getSystemLocale } from '@/i18n/server-locale'
+import { sanitizeReturnTo, SITE_ROOT } from '@/infra/auth/oauth_sanitize'
+import { getSharedLoginPolicy } from '@/infra/auth/shared-login/policy.env'
 import { pageMetadata } from '@/infra/seo/pageMetadata'
 import { isValidContentLocale } from '@/infra/types/content'
 import { getContentDb } from '@/infra/db/content-db'
@@ -18,7 +20,11 @@ export default async function StartPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const { teacher } = await searchParams
+  const { teacher, returnTo } = await searchParams
+  // Set when sign-up sent a new account here as its onboarding: finish there
+  // instead of on the picked course. The site root says nothing, so it doesn't count.
+  const destination =
+    typeof returnTo === 'string' ? sanitizeReturnTo(returnTo, getSharedLoginPolicy()) : SITE_ROOT
   const locale = await getSystemLocale()
   const contentLocale = isValidContentLocale(locale) ? locale : undefined
   const courses = await getPublishedCourseList(contentLocale)
@@ -40,6 +46,7 @@ export default async function StartPage({
       direction={getDirection(locale)}
       isNewUser={isNewUser}
       initialTeacherSlug={typeof teacher === 'string' ? teacher : undefined}
+      returnTo={destination === SITE_ROOT ? undefined : destination}
     />
   )
 }

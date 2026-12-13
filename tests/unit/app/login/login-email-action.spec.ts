@@ -129,7 +129,7 @@ describe('verifyEmailCodeAction', () => {
     // Onboarding first, then back to the lesson — where a Google signup lands too.
     expect(result).toEqual({
       success: true,
-      destination: `/onboarding/persona?returnTo=${encodeURIComponent(LESSON)}`,
+      destination: `/start?returnTo=${encodeURIComponent(LESSON)}`,
     })
   })
 
@@ -247,7 +247,7 @@ describe('email sign-up matches the Google callback', () => {
     })
     expect(result).toEqual({
       success: true,
-      destination: `/onboarding/persona?returnTo=${encodeURIComponent('/')}`,
+      destination: `/start?returnTo=${encodeURIComponent('/')}`,
     })
   })
 })
