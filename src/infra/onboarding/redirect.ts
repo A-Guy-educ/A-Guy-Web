@@ -21,6 +21,22 @@ function isUnder(path: string, page: string): boolean {
   return next === '' || next === '?' || next === '#' || next === '/'
 }
 
+const LESSON_PATH = /^\/courses\/([^/?#]+)\/chapters\/[^/?#]+\/lessons\/[^/?#]+(?:[/?#]|$)/
+
+/**
+ * The course slug when `destination` is a lesson on this site (sign-up started
+ * from it), otherwise `null`. Sibling-app URLs never count.
+ */
+export function lessonCourseSlug(destination: SafeDestination): string | null {
+  const slug = LESSON_PATH.exec(destination)?.[1]
+  if (!slug) return null
+  try {
+    return decodeURIComponent(slug)
+  } catch {
+    return null
+  }
+}
+
 /**
  * Cookie set by the `/start` wizard when the user completes the
  * teacher / class / exam-date flow. Its presence means onboarding is
@@ -38,6 +54,9 @@ export const START_WIZARD_COMPLETED_COOKIE = 'start_wizard_completed'
  *   destination verbatim — the wizard already ran, so sending the user
  *   through onboarding again would bounce them into a redundant step and (on
  *   mobile) trigger the cookie-loss round-trip described in #783.
+ * - A lesson is returned as is: signing up there gets no onboarding at all, so
+ *   the student goes straight into the lesson. Sign-up gives that account
+ *   defaults instead (`applyLessonSignupDefaults`).
  * - Otherwise, wraps it in the `/start` wizard, which returns to it when done.
  *   A class join (`/join`) gets the teacher-only step instead: the class
  *   decides the course, so asking for one would contradict it.
@@ -59,7 +78,7 @@ export function getOnboardingRedirect(
     return destination
   }
 
-  if (options.skipPersona) {
+  if (options.skipPersona || lessonCourseSlug(destination)) {
     return destination
   }
 

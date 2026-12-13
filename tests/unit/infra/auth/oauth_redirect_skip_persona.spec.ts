@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
 import { SITE_ROOT, type SafeDestination } from '@/infra/auth/oauth_sanitize'
-import { getOnboardingRedirect, START_WIZARD_COMPLETED_COOKIE } from '@/infra/onboarding/redirect'
+import {
+  getOnboardingRedirect,
+  lessonCourseSlug,
+  START_WIZARD_COMPLETED_COOKIE,
+} from '@/infra/onboarding/redirect'
 
 /** Stands in for a value that has already passed `sanitizeReturnTo`. */
 const safe = (destination: string) => destination as SafeDestination
@@ -13,10 +17,17 @@ describe('getOnboardingRedirect', () => {
     )
   })
 
-  it('keeps a lesson destination, query and all, for the wizard to return to', () => {
+  it('sends a lesson sign-up straight back to the lesson, with no onboarding', () => {
     expect(getOnboardingRedirect(safe('/courses/c/chapters/ch/lessons/l?start=1'))).toBe(
-      `/start?returnTo=${encodeURIComponent('/courses/c/chapters/ch/lessons/l?start=1')}`,
+      '/courses/c/chapters/ch/lessons/l?start=1',
     )
+    expect(getOnboardingRedirect(safe('/courses/c/chapters/ch/lessons/l/exercises/e'))).toBe(
+      '/courses/c/chapters/ch/lessons/l/exercises/e',
+    )
+  })
+
+  it('still onboards a course page (not a lesson)', () => {
+    expect(getOnboardingRedirect(safe('/courses/c'))).toBe('/start?returnTo=%2Fcourses%2Fc')
   })
 
   it('returns the sanitized returnTo verbatim when skipPersona is true (start wizard completed)', () => {
@@ -77,5 +88,22 @@ describe('getOnboardingRedirect', () => {
 
   it('exposes the wizard completion cookie name', () => {
     expect(START_WIZARD_COMPLETED_COOKIE).toBe('start_wizard_completed')
+  })
+})
+
+describe('lessonCourseSlug', () => {
+  it('reads the course slug off a lesson on this site', () => {
+    expect(lessonCourseSlug(safe('/courses/T1/chapters/geometry/lessons/makbiliot'))).toBe('T1')
+    expect(lessonCourseSlug(safe('/courses/T1/chapters/g/lessons/m?start=1'))).toBe('T1')
+    expect(lessonCourseSlug(safe('/courses/%D7%90/chapters/g/lessons/m'))).toBe('א')
+  })
+
+  it('is null for anything that is not a lesson here', () => {
+    expect(lessonCourseSlug(safe('/courses/T1'))).toBeNull()
+    expect(lessonCourseSlug(safe('/courses/T1/chapters/g'))).toBeNull()
+    expect(lessonCourseSlug(SITE_ROOT)).toBeNull()
+    expect(
+      lessonCourseSlug(safe('https://app2.aguy.co.il/courses/T1/chapters/g/lessons/m')),
+    ).toBeNull()
   })
 })

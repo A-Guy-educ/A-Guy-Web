@@ -19,8 +19,10 @@ import { sanitizeReturnTo, type SafeDestination } from '@/infra/auth/oauth_sanit
 import type { getRequestHeadersSafe } from '@/infra/auth/request-headers'
 import { getSharedLoginPolicy } from '@/infra/auth/shared-login/policy.env'
 import { createSession, setAuthCookie, type GoogleUserAttribution } from '@/infra/auth/web-auth'
+import { cookieName as localeCookieName } from '@/i18n/config'
 import { getOnboardingRedirect, START_WIZARD_COMPLETED_COOKIE } from '@/infra/onboarding/redirect'
 import { claimGuestSession } from '@/server/services/guest-sessions/guest-session-writer'
+import { applyLessonSignupDefaults } from '@/server/services/lesson-signup-defaults'
 
 type ReadableHeaders = NonNullable<Awaited<ReturnType<typeof getRequestHeadersSafe>>>
 type CookieStore = Awaited<ReturnType<typeof cookies>>
@@ -52,7 +54,8 @@ export function readSignupAttribution(
 
 /**
  * Sign in the user a correct code resolved to, and return where to send them:
- * onboarding for a new account, otherwise back where they came from.
+ * onboarding for a new account (none when it signed up from a lesson),
+ * otherwise back where they came from.
  */
 export async function startCodeLoginSession(input: {
   user: Parameters<typeof createSession>[0]
@@ -77,9 +80,17 @@ export async function startCodeLoginSession(input: {
   // The client hands back what the page gave it, but anything arriving at a
   // server action is untrusted — sanitize again against the live policy.
   const safeReturnTo = sanitizeReturnTo(input.returnTo, getSharedLoginPolicy())
-  return isNewUser
-    ? getOnboardingRedirect(safeReturnTo, {
-        skipPersona: store.get(START_WIZARD_COMPLETED_COOKIE)?.value === '1',
-      })
-    : safeReturnTo
+  if (!isNewUser) return safeReturnTo
+
+  const wizardCompleted = store.get(START_WIZARD_COMPLETED_COOKIE)?.value === '1'
+  // Signed up from a lesson: no onboarding, so fill in its answers. The /start
+  // wizard's own answers win when the student already went through it.
+  if (!wizardCompleted) {
+    await applyLessonSignupDefaults({
+      userId: String(user._id),
+      destination: safeReturnTo,
+      locale: store.get(localeCookieName)?.value,
+    })
+  }
+  return getOnboardingRedirect(safeReturnTo, { skipPersona: wizardCompleted })
 }

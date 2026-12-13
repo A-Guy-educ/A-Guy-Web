@@ -53,6 +53,11 @@ vi.mock('@/infra/onboarding/redirect', () => ({
   START_WIZARD_COMPLETED_COOKIE: 'start_wizard_completed',
 }))
 
+const mockApplyLessonSignupDefaults = vi.fn()
+vi.mock('@/server/services/lesson-signup-defaults', () => ({
+  applyLessonSignupDefaults: mockApplyLessonSignupDefaults,
+}))
+
 function buildRequest({ wizardCookie }: { wizardCookie?: string } = {}): {
   req: unknown
   res: { cookies: { set: ReturnType<typeof vi.fn> }; headers: Headers }
@@ -149,6 +154,21 @@ describe('OAuth callback — /start wizard skip-persona flow (issue #783)', () =
     )
     expect(nextRes.headers.get('Location')).toBe('https://app.example.com/courses/algebra')
     expect(nextRes.headers.get('Location')).not.toContain('/start')
+    // The wizard's answers win over lesson sign-up defaults.
+    expect(mockApplyLessonSignupDefaults).not.toHaveBeenCalled()
+  })
+
+  it('hands a new account its destination for lesson sign-up defaults', async () => {
+    const { req } = buildRequest()
+    const { GET } = await import('@/app/api/oauth/google/callback/route')
+
+    await GET(req as never)
+
+    expect(mockApplyLessonSignupDefaults).toHaveBeenCalledWith({
+      userId: 'new-user-id',
+      destination: '/courses/algebra',
+      locale: undefined,
+    })
   })
 
   it('sends new users through the /start wizard when the wizard cookie is missing', async () => {
