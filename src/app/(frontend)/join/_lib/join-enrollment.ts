@@ -74,16 +74,29 @@ export function savePendingJoin(pending: PendingJoin): void {
   }
 }
 
-/** Reads and clears the pending join, so a reload doesn't re-run it. */
-export function takePendingJoin(): PendingJoin | null {
+/**
+ * The pending join, left in place until it is settled (`clearPendingJoin`).
+ * The first signed-in page load can wipe and reload the page (shared-device
+ * storage check); a join still saved is simply resumed again on the reload.
+ * Enrolling twice is harmless — the roster update is idempotent.
+ */
+export function readPendingJoin(): PendingJoin | null {
   try {
     const raw = sessionStorage.getItem(PENDING_JOIN_KEY)
-    sessionStorage.removeItem(PENDING_JOIN_KEY)
     const pending = raw ? (JSON.parse(raw) as Partial<PendingJoin>) : null
     return pending && typeof pending.classId === 'string' && isJoinProfile(pending.profile)
       ? { classId: pending.classId, profile: pending.profile }
       : null
   } catch {
     return null
+  }
+}
+
+/** Forget the pending join once it enrolled or failed, so it isn't run again. */
+export function clearPendingJoin(): void {
+  try {
+    sessionStorage.removeItem(PENDING_JOIN_KEY)
+  } catch {
+    // Storage blocked: there was nothing saved to forget.
   }
 }

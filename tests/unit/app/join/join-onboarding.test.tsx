@@ -5,7 +5,7 @@
  * the class's course (teacher and exam date only) before the course opens.
  * Existing accounts go straight to the course, as before.
  */
-import { cleanup, render, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/client/hooks/useCurrentUser', () => ({
@@ -18,7 +18,11 @@ vi.mock('@/app/(frontend)/login/login_email-action', () => ({
 }))
 
 import { StudentJoinForm } from '@/app/(frontend)/join/_components/StudentJoinForm'
-import { joinOnboardingHref, savePendingJoin } from '@/app/(frontend)/join/_lib/join-enrollment'
+import {
+  joinOnboardingHref,
+  readPendingJoin,
+  savePendingJoin,
+} from '@/app/(frontend)/join/_lib/join-enrollment'
 import { I18nProvider } from '@/ui/web/providers/I18n'
 
 import heMessages from '../../../../src/i18n/he.json'
@@ -92,5 +96,61 @@ describe('StudentJoinForm — back from sign-up', () => {
     arriveWith('?resume=1')
     renderForm()
     await waitFor(() => expect(assign).toHaveBeenCalledWith(COURSE_HREF))
+  })
+
+  it('forgets the join once enrolled', async () => {
+    arriveWith('?resume=1&onboard=1')
+    renderForm()
+    await waitFor(() => expect(assign).toHaveBeenCalled())
+    expect(readPendingJoin()).toBeNull()
+  })
+
+  it('keeps the join, flags and all, until the server answers — and says it is joining', () => {
+    const replaceState = vi.spyOn(window.history, 'replaceState')
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise(() => {})),
+    )
+    arriveWith('?resume=1&onboard=1')
+    renderForm()
+
+    expect(readPendingJoin()).not.toBeNull()
+    expect(replaceState).not.toHaveBeenCalled()
+    // The form gives way to a status while the join finishes.
+    expect(screen.getByRole('status').textContent).toBe('מצרפים אותך לכיתה…')
+    expect(screen.queryByRole('button', { name: /קדימה/ })).toBeNull()
+    replaceState.mockRestore()
+  })
+
+  it('a reload mid-join (first signed-in page load) picks it up again and finishes', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise(() => {})),
+    )
+    arriveWith('?resume=1&onboard=1')
+    renderForm()
+    cleanup() // the shared-device check reloads the page before the server answered
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(new Response(JSON.stringify({ courseHref: COURSE_HREF }), { status: 200 })),
+      ),
+    )
+    renderForm()
+    await waitFor(() => expect(assign).toHaveBeenCalledWith(joinOnboardingHref(COURSE_HREF)))
+  })
+
+  it('a failed join is forgotten and says so', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response('{}', { status: 500 }))),
+    )
+    arriveWith('?resume=1&onboard=1')
+    renderForm()
+
+    expect(await screen.findByText('משהו השתבש. נסה שוב בעוד רגע.')).toBeTruthy()
+    expect(readPendingJoin()).toBeNull()
+    expect(assign).not.toHaveBeenCalled()
   })
 })

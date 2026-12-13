@@ -30,13 +30,14 @@ import type { JoinableSchool } from '@/server/services/classroom/class-enrollmen
 import { JOIN_ONBOARD_PARAM } from '@/infra/onboarding/redirect'
 
 import {
+  clearPendingJoin,
   GOOGLE_SIGN_IN_HREF,
   JOIN_RESUME_PATH,
   joinOnboardingHref,
+  readPendingJoin,
   RESUME_PARAM,
   requestEnroll,
   savePendingJoin,
-  takePendingJoin,
   type PendingJoin,
 } from '../_lib/join-enrollment'
 import {
@@ -61,15 +62,26 @@ export function StudentJoinForm({ schools }: { schools: JoinableSchool[] }) {
   const [problem, setProblem] = useState<Problem | null>(null)
   const emailLoginEnabled = useEmailLoginEnabled()
   const [signInNeeded, setSignInNeeded] = useState(false)
+  // Back from sign-in and finishing the join: the form gives way to a status,
+  // since the enrollment and the next page can take a few seconds.
+  const [resuming, setResuming] = useState(false)
   const signInRef = useRef<HTMLElement>(null)
 
   const school = schools.find((s) => s.id === schoolId)
+
+  // A resumed join stays saved, flags and all, until the server has answered:
+  // the page may reload under it (see readPendingJoin) and must pick it up again.
+  const settleResumedJoin = () => {
+    clearPendingJoin()
+    window.history.replaceState(null, '', window.location.pathname)
+  }
 
   const join = async (pending: PendingJoin, afterSignIn: boolean, onboard = false) => {
     setIsBusy(true)
     setProblem(null)
     try {
       const outcome = await requestEnroll(pending)
+      if (afterSignIn) settleResumedJoin()
       // Leaving the page: keep the spinner up until the navigation lands.
       if (outcome.kind === 'enrolled') {
         window.location.assign(
@@ -91,8 +103,11 @@ export function StudentJoinForm({ schools }: { schools: JoinableSchool[] }) {
       }
       setProblem(outcome.kind === 'classNotFound' ? 'classNotFound' : 'failed')
     } catch {
+      // No answer (offline, or the page is reloading): a resumed join stays
+      // saved, so a reload tries it again.
       setProblem('failed')
     }
+    setResuming(false)
     setIsBusy(false)
   }
 
@@ -102,13 +117,16 @@ export function StudentJoinForm({ schools }: { schools: JoinableSchool[] }) {
     if (!params.has(RESUME_PARAM)) return
     // Sign-up marks a brand-new account, which onboards once enrolled.
     const onboard = params.has(JOIN_ONBOARD_PARAM)
-    window.history.replaceState(null, '', window.location.pathname)
-    const pending = takePendingJoin()
+    const pending = readPendingJoin()
     const owner = pending && schools.find((s) => s.classes.some((c) => c.id === pending.classId))
-    if (!pending || !owner) return
+    if (!pending || !owner) {
+      settleResumedJoin()
+      return
+    }
     setSchoolId(owner.id)
     setClassId(pending.classId)
     setProfile(pending.profile)
+    setResuming(true)
     void join(pending, true, onboard)
     // Runs once on mount; `join` and `schools` are stable for this purpose.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -145,6 +163,18 @@ export function StudentJoinForm({ schools }: { schools: JoinableSchool[] }) {
   }
 
   const invalidProfileField = missing === 'school' || missing === 'class' ? null : missing
+
+  if (resuming) {
+    return (
+      <section
+        role="status"
+        className="flex flex-col items-center gap-content-gap rounded-2xl bg-card p-card-padding text-center shadow-elevation-1"
+      >
+        <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden />
+        <p className="text-body-md font-semibold text-foreground">{t('resuming')}</p>
+      </section>
+    )
+  }
 
   return (
     <>
