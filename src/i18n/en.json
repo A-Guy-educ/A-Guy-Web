@@ -1516,6 +1516,7 @@
     "submit": "Let's go",
     "submitting": "One moment...",
     "signInToFinish": "Sign in to finish joining your class",
+    "resuming": "Adding you to your class…",
     "result": {
       "classNotFound": "That class is no longer available. Pick another or ask your teacher.",
       "failed": "Something went wrong. Try again in a moment."
