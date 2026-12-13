@@ -1,21 +1,28 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mockGetMeUser = vi.hoisted(() => vi.fn())
+// The request headers middleware forwarded (the email-option group rides on them).
+const requestHeaders = vi.hoisted(() => ({ current: new Headers() }))
 
 vi.mock('@/infra/utils/getMeUser', () => ({ getMeUser: mockGetMeUser }))
+vi.mock('next/headers', () => ({ headers: async () => requestHeaders.current }))
 vi.mock('next/navigation', () => ({
   redirect: (to: string) => {
     throw new Error(`redirected to ${to}`)
   },
 }))
 
-async function renderLoginPage(returnTo: string) {
+async function renderLoginPageProps(returnTo: string) {
   const { default: LoginPage } = await import('@/app/(frontend)/login/page')
   const element = (await LoginPage({
     searchParams: Promise.resolve({ returnTo }),
-  })) as { props: { returnTo: string } }
+  })) as { props: { returnTo: string; emailCodeEnabled: boolean } }
 
-  return element.props.returnTo
+  return element.props
+}
+
+async function renderLoginPage(returnTo: string) {
+  return (await renderLoginPageProps(returnTo)).returnTo
 }
 
 /**
@@ -27,6 +34,7 @@ async function renderLoginPage(returnTo: string) {
 describe('login page resolves returnTo on the server', () => {
   beforeEach(() => {
     mockGetMeUser.mockResolvedValue({ user: null })
+    requestHeaders.current = new Headers()
   })
 
   afterEach(() => {
@@ -51,5 +59,39 @@ describe('login page resolves returnTo on the server', () => {
   it('keeps relative destinations working when shared login is off', async () => {
     vi.stubEnv('ROOT_DOMAIN', '')
     expect(await renderLoginPage('/courses/algebra')).toBe('/courses/algebra')
+  })
+})
+
+/**
+ * Email-option test: /login follows the browser's group, so the `google`
+ * control group can't reach email login through it.
+ */
+describe('login page follows the email-option group', () => {
+  const emailCodeEnabledFor = async (group: string | null) => {
+    requestHeaders.current = new Headers(group ? { 'x-email-option': group } : {})
+    return (await renderLoginPageProps('/')).emailCodeEnabled
+  }
+
+  beforeEach(() => {
+    mockGetMeUser.mockResolvedValue({ user: null })
+    vi.stubEnv('EMAIL_LOGIN_ENABLED', 'true')
+    vi.stubEnv('RESEND_API_KEY', 're_test')
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.resetModules()
+  })
+
+  it('hides email from the google group only', async () => {
+    expect(await emailCodeEnabledFor('google')).toBe(false)
+    expect(await emailCodeEnabledFor('email')).toBe(true)
+    expect(await emailCodeEnabledFor(null)).toBe(true)
+  })
+
+  it('offers email to nobody while email login is off', async () => {
+    vi.stubEnv('EMAIL_LOGIN_ENABLED', '')
+    expect(await emailCodeEnabledFor('email')).toBe(false)
+    expect(await emailCodeEnabledFor(null)).toBe(false)
   })
 })
