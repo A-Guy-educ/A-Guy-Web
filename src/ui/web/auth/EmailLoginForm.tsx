@@ -1,6 +1,5 @@
 'use client'
 
-import { Mail } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import {
@@ -11,6 +10,7 @@ import {
 import { trackOnboardingStep } from '@/client/utils/guest-session-beacon'
 import type { OnboardingTrigger } from '@/infra/analytics/guest-session-event-contract'
 import { cn } from '@/infra/utils/ui'
+import { EmailSignInButton } from '@/ui/web/auth/EmailSignInButton'
 import { Button } from '@/ui/web/components/button'
 import { Input } from '@/ui/web/components/input'
 import { Label } from '@/ui/web/components/label'
@@ -32,28 +32,28 @@ function cooldownLeft(sentAt: number): number {
 
 /**
  * Email + one-time-code login. Starts collapsed as a button matching the
- * Google one (or open, in the lesson dialog), opens to an email field, then
- * to the code we mailed. A code sent in the last few minutes brings it back
- * on the code step — the student may come back from the mail app to a
- * reloaded tab.
+ * Google one, opens to an email field, then to the code we mailed. A code
+ * sent in the last few minutes brings it back on the code step — the student
+ * may come back from the mail app to a reloaded tab.
  */
 export function EmailLoginForm({
   returnTo,
   className,
-  initialStep = 'closed',
   onboardingTrigger,
+  onOpen,
 }: {
   /** Where to go after signing in; the verify action sanitizes it again. */
   returnTo: string
+  /** Size of the collapsed button, to match the Google button beside it. */
   className?: string
-  /** `email` opens straight on the address field (the lesson dialog). */
-  initialStep?: 'closed' | 'email'
   /** Recorded with `emailChosen` when the collapsed button is opened. */
   onboardingTrigger?: OnboardingTrigger
+  /** Runs when the collapsed button is opened. */
+  onOpen?: () => void
 }) {
   const t = useTranslations('auth.emailLogin')
   const locale = useLocale() === 'en' ? 'en' : 'he'
-  const [step, setStep] = useState<Step>(initialStep)
+  const [step, setStep] = useState<Step>('closed')
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -77,6 +77,7 @@ export function EmailLoginForm({
 
   function open() {
     setStep('email')
+    onOpen?.()
     if (onboardingTrigger) trackOnboardingStep('emailChosen', onboardingTrigger)
   }
 
@@ -120,24 +121,7 @@ export function EmailLoginForm({
     }
   }
 
-  if (step === 'closed') {
-    return (
-      <button
-        type="button"
-        onClick={open}
-        className={cn(
-          'inline-flex items-center justify-center rounded text-body-sm font-medium',
-          'bg-card text-card-foreground border border-border cursor-pointer',
-          'transition-all duration-fast hover:scale-[1.03] hover:shadow-card hover:bg-muted',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-          className,
-        )}
-      >
-        <Mail className="me-2 h-5 w-5 text-primary" aria-hidden="true" />
-        {t('continueWithEmail')}
-      </button>
-    )
-  }
+  if (step === 'closed') return <EmailSignInButton onClick={open} className={className} />
 
   return (
     <form

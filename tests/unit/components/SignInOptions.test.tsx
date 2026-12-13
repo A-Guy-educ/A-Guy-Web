@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 /**
- * The shared sign-in block: Google always, the email-code option only while
- * email login is on and nobody is signed in, `emailChosen` recorded with the
- * place's trigger, and a pending code reopening the email form after a reload.
+ * The shared sign-in block, laid out like /login: the Google button and the
+ * same-size "המשך עם מייל" button, the latter only while email login is on
+ * and nobody is signed in. Opening email records `emailChosen` with the
+ * place's trigger and signs in to the same returnTo; a pending code reopens
+ * the form on its code step after a reload.
  */
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { writePendingEmailCode } from '@/client/state/localStorage/pendingEmailCode'
@@ -17,6 +19,8 @@ import heMessages from '../../../src/i18n/he.json'
 const mocks = vi.hoisted(() => ({
   user: null as null | { id: string },
   trackOnboardingStep: vi.fn(),
+  sendEmailCodeAction: vi.fn(),
+  verifyEmailCodeAction: vi.fn(),
 }))
 
 vi.mock('@/client/hooks/useCurrentUser', () => ({
@@ -25,13 +29,12 @@ vi.mock('@/client/hooks/useCurrentUser', () => ({
 vi.mock('@/client/utils/guest-session-beacon', () => ({
   trackOnboardingStep: mocks.trackOnboardingStep,
 }))
-vi.mock('@/ui/web/auth/EmailLoginForm', () => ({
-  EmailLoginForm: ({ returnTo }: { returnTo: string }) => (
-    <div data-testid="email-form" data-return-to={returnTo} />
-  ),
+vi.mock('@/app/(frontend)/login/login_email-action', () => ({
+  sendEmailCodeAction: mocks.sendEmailCodeAction,
+  verifyEmailCodeAction: mocks.verifyEmailCodeAction,
 }))
 
-const LINK = 'או עם קוד למייל'
+const EMAIL_BUTTON = 'המשך עם מייל'
 const TRIGGER = { type: 'lesson', id: 'lesson-1' } as const
 
 function renderBlock(emailLoginEnabled: boolean, onChoose?: () => void) {
@@ -43,6 +46,8 @@ function renderBlock(emailLoginEnabled: boolean, onChoose?: () => void) {
     </I18nProvider>,
   )
 }
+
+const emailButton = () => screen.queryByRole('button', { name: EMAIL_BUTTON })
 
 beforeEach(() => {
   mocks.user = null
@@ -63,41 +68,66 @@ describe('showsEmailSignIn', () => {
 })
 
 describe('SignInOptions', () => {
-  it('offers Google and the email code to a guest while email login is on', () => {
+  it('offers Google and a same-size email button to a guest while email login is on', () => {
     renderBlock(true)
-    expect(screen.getByRole('link').getAttribute('href')).toBe(
+    const google = screen.getByRole('link')
+    expect(google.getAttribute('href')).toBe(
       `/api/oauth/google?returnTo=${encodeURIComponent('/courses/c')}`,
     )
-    expect(screen.getByRole('button', { name: LINK })).toBeTruthy()
+    expect(emailButton()).toBeTruthy()
+    expect(emailButton()!.className).toContain('h-14 w-full')
+    expect(google.className).toContain('h-14 w-full')
   })
 
   it('is Google only while email login is off', () => {
     renderBlock(false)
     expect(screen.getByRole('link')).toBeTruthy()
-    expect(screen.queryByRole('button', { name: LINK })).toBeNull()
+    expect(emailButton()).toBeNull()
   })
 
   it('is Google only once someone is signed in', () => {
     mocks.user = { id: 'u1' }
     renderBlock(true)
-    expect(screen.queryByRole('button', { name: LINK })).toBeNull()
+    expect(emailButton()).toBeNull()
   })
 
-  it('opens the email form in place, to the same returnTo, recording the choice', () => {
+  it('opens the email form in place, recording the choice with the trigger', () => {
     const onChoose = vi.fn()
     renderBlock(true, onChoose)
-    fireEvent.click(screen.getByRole('button', { name: LINK }))
+    fireEvent.click(emailButton()!)
 
     expect(onChoose).toHaveBeenCalledTimes(1)
-    expect(mocks.trackOnboardingStep).toHaveBeenCalledWith('emailChosen', TRIGGER)
-    expect(screen.getByTestId('email-form').getAttribute('data-return-to')).toBe('/courses/c')
-    expect(screen.queryByRole('button', { name: LINK })).toBeNull()
+    expect(mocks.trackOnboardingStep.mock.calls).toEqual([['emailChosen', TRIGGER]])
+    expect(screen.getByLabelText('כתובת מייל')).toBeTruthy()
+    expect(emailButton()).toBeNull()
   })
 
-  it('reopens the email form when a code is on its way (back from the mail app)', () => {
+  it('signs in to the same returnTo as the Google button', async () => {
+    mocks.sendEmailCodeAction.mockResolvedValue({ success: true })
+    mocks.verifyEmailCodeAction.mockResolvedValue({ success: false, error: 'invalidCode' })
+    renderBlock(true)
+    fireEvent.click(emailButton()!)
+    fireEvent.change(screen.getByLabelText('כתובת מייל'), {
+      target: { value: 'dana@example.com' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'שלחו לי קוד למייל' }))
+    const codeField = await screen.findByLabelText('קוד')
+    fireEvent.change(codeField, { target: { value: '123456' } })
+    fireEvent.click(screen.getByRole('button', { name: 'כניסה' }))
+
+    await waitFor(() =>
+      expect(mocks.verifyEmailCodeAction).toHaveBeenCalledWith({
+        email: 'dana@example.com',
+        code: '123456',
+        returnTo: '/courses/c',
+      }),
+    )
+  })
+
+  it('reopens on the code step when a code is on its way (back from the mail app)', async () => {
     writePendingEmailCode('dana@example.com')
     renderBlock(true)
-    expect(screen.getByTestId('email-form')).toBeTruthy()
+    expect(await screen.findByLabelText('קוד')).toBeTruthy()
     // Not a fresh choice: nothing new recorded.
     expect(mocks.trackOnboardingStep).not.toHaveBeenCalled()
   })

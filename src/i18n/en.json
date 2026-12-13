@@ -148,7 +148,6 @@
       "resend": "Send a new code",
       "resendIn": "New code in {seconds}s",
       "changeEmail": "Change email",
-      "orWithEmailCode": "or with an email code",
       "errors": {
         "invalidEmail": "Enter a valid email address",
         "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
@@ -803,6 +802,7 @@
     "lessonIntroStart": "Start",
     "lessonStartWithGoogle": "Start",
     "lessonStartWithGoogleSignIn": "quick sign-in with Google",
+    "lessonSignUpWithEmail": "Sign up with email",
     "lessonLobbySummary": "Lesson summary",
     "lessonLobbyProgress": "Your progress",
     "lessonLobbyContinue": "Continue lesson",

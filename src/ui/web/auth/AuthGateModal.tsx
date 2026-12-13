@@ -47,11 +47,7 @@ export function AuthGateModal({
           <DialogDescription className="mt-2">{description}</DialogDescription>
         </DialogHeader>
         <div className="mt-4 flex flex-col items-center gap-3">
-          <SignInOptions
-            returnTo={returnTo}
-            onboardingTrigger={onboardingTrigger}
-            google={{ className: 'w-full' }}
-          />
+          <SignInOptions returnTo={returnTo} onboardingTrigger={onboardingTrigger} />
           <Link
             href="/courses"
             onClick={handleBrowseCoursesClick}
