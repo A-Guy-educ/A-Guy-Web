@@ -11,6 +11,7 @@ import { Progress } from '@/ui/web/components/progress'
 import { useTranslations } from '@/ui/web/providers/I18n'
 import { MathMarkdown } from '@/ui/web/shared/MathMarkdown'
 
+import { LessonEmailCodeOption } from './LessonEmailCodeOption'
 import { LessonLandingVisual } from './LessonLandingVisual'
 
 export interface LessonLandingHeroProps {
@@ -31,8 +32,13 @@ export interface LessonLandingHeroProps {
    * Start-button test, `signin` group: Start is a Google sign-in link instead
    * of the button. Its click is the lesson's sign-up prompt, so it records
    * `signupPromptShown` (with `trigger`) before `googleClicked`.
+   * `emailOption` (email-option test, `email` group) adds the email-code link.
    */
-  googleSignInStart?: { returnTo: string; trigger?: OnboardingTrigger } | null
+  googleSignInStart?: {
+    returnTo: string
+    trigger?: OnboardingTrigger
+    emailOption?: boolean
+  } | null
 }
 
 export function LessonLandingHero({
@@ -138,6 +144,12 @@ export function LessonLandingHero({
               </Button>
             ) : null}
           </div>
+          {googleSignInStart?.emailOption ? (
+            <LessonEmailCodeOption
+              returnTo={googleSignInStart.returnTo}
+              trigger={googleSignInStart.trigger}
+            />
+          ) : null}
           {progressPercent > 0 ? (
             <div className="flex max-w-sm items-center gap-content-gap-xs">
               <Progress value={progressPercent} className="h-2" />

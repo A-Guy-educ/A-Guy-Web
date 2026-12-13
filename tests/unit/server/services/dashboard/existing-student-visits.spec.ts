@@ -64,8 +64,33 @@ describe('excludeExistingStudents', () => {
       $nor: [
         { returningBrowser: true, claimedByUser: { $exists: false } },
         { 'onboarding.googleOutcome': 'existing_login', claimedByUser: { $exists: false } },
+        { 'onboarding.emailOutcome': 'existing_login', claimedByUser: { $exists: false } },
       ],
     })
+  })
+
+  it('treats an email-code login to an existing account like a Google one', () => {
+    const { $nor } = excludeExistingStudents([]) as { $nor: Record<string, unknown>[] }
+    const matches = (doc: Record<string, unknown>) =>
+      $nor.some((clause) =>
+        Object.entries(clause).every(([key, value]) => {
+          const actual = key
+            .split('.')
+            .reduce<unknown>(
+              (node, part) => (node as Record<string, unknown> | undefined)?.[part],
+              doc,
+            )
+          return typeof value === 'object' && value !== null && '$exists' in value
+            ? (actual !== undefined) === (value as { $exists: boolean }).$exists
+            : actual === value
+        }),
+      )
+    expect(matches({ onboarding: { emailOutcome: 'existing_login' } })).toBe(true)
+    expect(matches({ onboarding: { emailOutcome: 'failed' } })).toBe(false)
+    // Claimed by a new account: a real signup, kept in the funnel.
+    expect(
+      matches({ onboarding: { emailOutcome: 'existing_login' }, claimedByUser: 'user-1' }),
+    ).toBe(false)
   })
 
   it('also drops the estimated sessions', () => {

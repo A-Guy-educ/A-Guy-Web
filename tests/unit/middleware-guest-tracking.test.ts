@@ -42,6 +42,9 @@ describe('middleware guest tracking', () => {
   beforeEach(() => {
     afterCallbacks.length = 0
     vi.stubEnv('PAYLOAD_SECRET', SECRET)
+    // Email login on, so new browsers enter the email-option test.
+    vi.stubEnv('EMAIL_LOGIN_ENABLED', 'true')
+    vi.stubEnv('RESEND_API_KEY', 're_test')
     fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }))
     vi.stubGlobal('fetch', fetchMock)
   })
@@ -74,7 +77,7 @@ describe('middleware guest tracking', () => {
         utmCampaign: null,
       },
       device: { platform: 'computer', inApp: null },
-      experiments: { startButton: response.cookies.get('start_button')?.value },
+      experiments: { emailOption: response.cookies.get('email_option')?.value },
     })
     expect(call?.signature).toBe(await signGuestPayload(call!.body, SECRET))
     expect(call!.body).not.toContain('secret=1')
@@ -134,51 +137,71 @@ describe('middleware guest tracking', () => {
     afterEach(() => vi.restoreAllMocks())
 
     it.each([
-      [0.2, 'signin'],
-      [0.7, 'popup'],
+      [0.2, 'email'],
+      [0.7, 'google'],
     ])(
-      'gives a new browser a start-button group (random %s → %s), stored and forwarded to the render',
+      'gives a new browser an email-option group (random %s → %s), stored and forwarded to the render',
       async (roll, group) => {
         vi.spyOn(Math, 'random').mockReturnValue(roll)
         const response = middleware(
           request('/courses/m/chapters/c/lessons/l', { 'user-agent': CHROME }),
         )
 
-        const cookie = response.cookies.get('start_button')
+        const cookie = response.cookies.get('email_option')
         expect(cookie?.value).toBe(group)
         expect(cookie?.httpOnly).toBe(true)
         expect(response.cookies.get('guest_session_id')?.httpOnly).toBe(true)
         // The render of this same request can't see the response cookie.
-        expect(forwarded(response, 'x-start-button')).toBe(group)
+        expect(forwarded(response, 'x-email-option')).toBe(group)
 
         const [call] = await flushLoopbacks(fetchMock)
-        expect(JSON.parse(call!.body).experiments).toEqual({ startButton: group })
+        expect(JSON.parse(call!.body).experiments).toEqual({ emailOption: group })
       },
     )
 
-    it('no longer puts new browsers in the ended try-first-exercise test', async () => {
+    it('puts nobody in the email-option test while email login is off', async () => {
+      vi.stubEnv('EMAIL_LOGIN_ENABLED', '')
       const response = middleware(
         request('/courses/m/chapters/c/lessons/l', { 'user-agent': CHROME }),
       )
+      expect(response.cookies.get('guest_session_id')?.value).toBeTruthy()
+      expect(response.cookies.get('email_option')).toBeUndefined()
+      expect(forwarded(response, 'x-email-option')).toBeNull()
+
+      const [call] = await flushLoopbacks(fetchMock)
+      expect(JSON.parse(call!.body)).not.toHaveProperty('experiments')
+    })
+
+    it('no longer puts new browsers in the ended start-button and try-first-exercise tests', async () => {
+      const response = middleware(
+        request('/courses/m/chapters/c/lessons/l', { 'user-agent': CHROME }),
+      )
+      expect(response.cookies.get('start_button')).toBeUndefined()
       expect(response.cookies.get('try_first_exercise')).toBeUndefined()
+      expect(forwarded(response, 'x-start-button')).toBeNull()
       expect(forwarded(response, 'x-try-first-exercise')).toBeNull()
 
       const [call] = await flushLoopbacks(fetchMock)
-      expect(JSON.parse(call!.body).experiments).not.toHaveProperty('tryFirstExercise')
+      const { experiments } = JSON.parse(call!.body)
+      expect(experiments).not.toHaveProperty('startButton')
+      expect(experiments).not.toHaveProperty('tryFirstExercise')
     })
 
     it('forwards a returning browser’s groups from its cookies, never a client-sent header', () => {
       const response = middleware(
         request('/courses/m/chapters/c/lessons/l', {
           'user-agent': CHROME,
-          cookie: `guest_session_id=${GUEST_ID}; start_button=popup; try_first_exercise=popup`,
+          cookie: `guest_session_id=${GUEST_ID}; start_button=popup; try_first_exercise=popup; email_option=google`,
           'x-start-button': 'signin',
           'x-try-first-exercise': 'try',
+          'x-email-option': 'email',
         }),
       )
       expect(forwarded(response, 'x-start-button')).toBe('popup')
       expect(forwarded(response, 'x-try-first-exercise')).toBe('popup')
+      expect(forwarded(response, 'x-email-option')).toBe('google')
       expect(response.cookies.get('start_button')).toBeUndefined()
+      expect(response.cookies.get('email_option')).toBeUndefined()
     })
 
     it('leaves a browser whose session predates the test out of it', () => {
@@ -188,18 +211,20 @@ describe('middleware guest tracking', () => {
           cookie: `guest_session_id=${GUEST_ID}`,
           'x-start-button': 'signin',
           'x-try-first-exercise': 'try',
+          'x-email-option': 'email',
         }),
       )
       expect(forwarded(response, 'x-start-button')).toBeNull()
       expect(forwarded(response, 'x-try-first-exercise')).toBeNull()
-      expect(response.cookies.get('start_button')).toBeUndefined()
+      expect(forwarded(response, 'x-email-option')).toBeNull()
+      expect(response.cookies.get('email_option')).toBeUndefined()
     })
 
     it('keeps the group cookie on the sign-in redirect of a first hit', () => {
       vi.spyOn(Math, 'random').mockReturnValue(0.2)
       const response = middleware(request('/study', { 'user-agent': CHROME }))
       expect(response.status).toBe(307)
-      expect(response.cookies.get('start_button')?.value).toBe('signin')
+      expect(response.cookies.get('email_option')?.value).toBe('email')
     })
   })
 

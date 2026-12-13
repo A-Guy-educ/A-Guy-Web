@@ -148,11 +148,15 @@
       "resend": "Send a new code",
       "resendIn": "New code in {seconds}s",
       "changeEmail": "Change email",
+      "orWithEmailCode": "or with an email code",
+      "dialogTitle": "Sign in with an email code",
+      "dialogDescription": "We'll email you a 6-digit code. No password needed.",
       "errors": {
         "invalidEmail": "Enter a valid email address",
         "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
         "sendFailed": "We couldn't send the code. Check the address and try again.",
         "invalidCode": "That code is incorrect.",
+        "attemptsExhausted": "Too many wrong codes. Request a new one.",
         "expiredCode": "This code has expired. Request a new one.",
         "unexpected": "Something went wrong. Please try again."
       }

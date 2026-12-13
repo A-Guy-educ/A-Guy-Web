@@ -116,6 +116,7 @@ export function LoginForm({
           <EmailLoginForm
             returnTo={returnTo}
             className="w-full h-14 rounded-xl text-body-md font-semibold"
+            onboardingTrigger={{ type: 'login' }}
           />
         )}
 

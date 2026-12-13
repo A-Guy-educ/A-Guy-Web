@@ -52,7 +52,6 @@ export const GRANDFATHERED = new Set([
   'src/app/(frontend)/courses/[courseSlug]/_components/CourseComposer/useCourseComposerDropToAsk.ts',
   'src/app/(frontend)/courses/[courseSlug]/chapters/[chapterSlug]/lessons/[lessonSlug]/_components/LessonAnalytics.tsx',
   'src/app/(frontend)/join/_lib/join-enrollment.ts',
-  'src/client/hooks/useGuestJsBeacon.ts',
   'src/infra/analytics/core/tracker.ts',
   'src/infra/analytics/providers/AnalyticsProvider.tsx',
   'src/infra/analytics/system-events-subscriber.ts',

@@ -3,7 +3,13 @@
 import { Mail } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
-import type { SafeDestination } from '@/infra/auth/oauth_sanitize'
+import {
+  clearPendingEmailCode,
+  readPendingEmailCode,
+  writePendingEmailCode,
+} from '@/client/state/localStorage/pendingEmailCode'
+import { trackOnboardingStep } from '@/client/utils/guest-session-beacon'
+import type { OnboardingTrigger } from '@/infra/analytics/guest-session-event-contract'
 import { cn } from '@/infra/utils/ui'
 import { Button } from '@/ui/web/components/button'
 import { Input } from '@/ui/web/components/input'
@@ -12,34 +18,64 @@ import { useLocale, useTranslations } from '@/ui/web/providers/I18n'
 import { sendEmailCodeAction, verifyEmailCodeAction } from './login_email-action'
 
 const RESEND_COOLDOWN_SECONDS = 30
+/** 16px on phones: iOS zooms the page into any smaller input on focus. */
+const INPUT_TEXT = 'text-body-md sm:text-body-sm'
 
 type Step = 'closed' | 'email' | 'code'
 
+function cooldownLeft(sentAt: number): number {
+  return Math.max(0, RESEND_COOLDOWN_SECONDS - Math.floor((Date.now() - sentAt) / 1000))
+}
+
 /**
  * Email + one-time-code login. Starts collapsed as a button matching the
- * Google one, opens to an email field, then to the code we mailed.
+ * Google one (or open, in the lesson dialog), opens to an email field, then
+ * to the code we mailed. A code sent in the last few minutes brings it back
+ * on the code step — the student may come back from the mail app to a
+ * reloaded tab.
  */
 export function EmailLoginForm({
   returnTo,
   className,
+  initialStep = 'closed',
+  onboardingTrigger,
 }: {
-  returnTo: SafeDestination
+  /** Where to go after signing in; the verify action sanitizes it again. */
+  returnTo: string
   className?: string
+  /** `email` opens straight on the address field (the lesson dialog). */
+  initialStep?: 'closed' | 'email'
+  /** Recorded with `emailChosen` when the collapsed button is opened. */
+  onboardingTrigger?: OnboardingTrigger
 }) {
   const t = useTranslations('auth.emailLogin')
   const locale = useLocale() === 'en' ? 'en' : 'he'
-  const [step, setStep] = useState<Step>('closed')
+  const [step, setStep] = useState<Step>(initialStep)
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [resendIn, setResendIn] = useState(0)
 
+  // After mount, not in the initial state: the server render can't see storage.
+  useEffect(() => {
+    const pending = readPendingEmailCode()
+    if (!pending) return
+    setEmail(pending.email)
+    setStep('code')
+    setResendIn(cooldownLeft(pending.sentAt))
+  }, [])
+
   useEffect(() => {
     if (resendIn <= 0) return
     const timer = setTimeout(() => setResendIn((s) => s - 1), 1000)
     return () => clearTimeout(timer)
   }, [resendIn])
+
+  function open() {
+    setStep('email')
+    if (onboardingTrigger) trackOnboardingStep('emailChosen', onboardingTrigger)
+  }
 
   async function sendCode() {
     if (isLoading) return
@@ -48,6 +84,7 @@ export function EmailLoginForm({
     try {
       const result = await sendEmailCodeAction({ email, locale })
       if (result.success) {
+        writePendingEmailCode(email.trim())
         setStep('code')
         setCode('')
         setResendIn(RESEND_COOLDOWN_SECONDS)
@@ -68,6 +105,7 @@ export function EmailLoginForm({
     try {
       const result = await verifyEmailCodeAction({ email, code, returnTo })
       if (result.success) {
+        clearPendingEmailCode()
         window.location.href = result.destination
         return
       }
@@ -83,7 +121,7 @@ export function EmailLoginForm({
     return (
       <button
         type="button"
-        onClick={() => setStep('email')}
+        onClick={open}
         className={cn(
           'inline-flex items-center justify-center rounded text-body-sm font-medium',
           'bg-card text-card-foreground border border-border cursor-pointer',
@@ -118,6 +156,7 @@ export function EmailLoginForm({
             dir="ltr"
             autoFocus
             placeholder="name@example.com"
+            className={INPUT_TEXT}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
@@ -136,7 +175,7 @@ export function EmailLoginForm({
             dir="ltr"
             autoFocus
             maxLength={6}
-            className="tracking-widest text-center"
+            className={cn('tracking-widest text-center', INPUT_TEXT)}
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
           />
@@ -162,6 +201,7 @@ export function EmailLoginForm({
             type="button"
             className="text-muted-foreground hover:text-foreground underline-offset-4 hover:underline"
             onClick={() => {
+              clearPendingEmailCode()
               setStep('email')
               setError(null)
             }}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  buildEmailOutcomeUpdate,
   buildGoogleOutcomeUpdate,
   buildGuestSessionDoc,
 } from '@/server/services/guest-sessions/guest-session-writer'
@@ -31,6 +32,18 @@ describe('buildGoogleOutcomeUpdate', () => {
     const now = new Date('2026-11-25T08:00:00Z')
     expect(buildGoogleOutcomeUpdate('existing_login', now)).toEqual({
       $set: { 'onboarding.googleOutcome': 'existing_login', 'onboarding.googleOutcomeAt': now },
+    })
+  })
+})
+
+describe('buildEmailOutcomeUpdate', () => {
+  it('stamps the email outcome beside the Google one, last write wins', () => {
+    const now = new Date('2026-12-13T08:00:00Z')
+    expect(buildEmailOutcomeUpdate('existing_login', now)).toEqual({
+      $set: { 'onboarding.emailOutcome': 'existing_login', 'onboarding.emailOutcomeAt': now },
+    })
+    expect(buildEmailOutcomeUpdate('failed', now)).toEqual({
+      $set: { 'onboarding.emailOutcome': 'failed', 'onboarding.emailOutcomeAt': now },
     })
   })
 })

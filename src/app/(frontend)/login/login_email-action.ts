@@ -11,10 +11,16 @@ import {
   verifyEmailLoginCode,
 } from '@/server/services/email-login/email-login'
 import { clientIp, readSignupAttribution, startCodeLoginSession } from './login_code-session'
+import { recordGuestEmailCodeSent, recordGuestEmailOutcome } from './login_email-funnel'
 
 export type EmailSendError = 'invalidEmail' | 'rateLimited' | 'sendFailed'
 export type EmailVerifyError =
-  'invalidEmail' | 'invalidCode' | 'expiredCode' | 'rateLimited' | 'unexpected'
+  | 'invalidEmail'
+  | 'invalidCode'
+  | 'attemptsExhausted'
+  | 'expiredCode'
+  | 'rateLimited'
+  | 'unexpected'
 
 const sendSchema = z.object({
   email: z.string().min(1).max(254),
@@ -32,15 +38,22 @@ export async function sendEmailCodeAction(
   const parsed = sendSchema.safeParse(input)
   if (!parsed.success) return { success: false, error: 'invalidEmail' }
 
+  const store = await cookies()
   try {
     const result = await requestEmailLoginCode({
       email: parsed.data.email,
       ip: clientIp(await getRequestHeadersSafe()),
       locale: parsed.data.locale ?? 'he',
     })
-    return result.ok ? { success: true } : { success: false, error: result.error }
+    if (result.ok) {
+      await recordGuestEmailCodeSent(store)
+      return { success: true }
+    }
+    if (result.error === 'sendFailed') await recordGuestEmailOutcome(store, 'failed')
+    return { success: false, error: result.error }
   } catch (error) {
     logger.error({ err: error }, 'Email login code request failed')
+    await recordGuestEmailOutcome(store, 'failed')
     return { success: false, error: 'sendFailed' }
   }
 }
@@ -62,8 +75,13 @@ export async function verifyEmailCodeAction(
       ip: clientIp(headers),
       attribution: readSignupAttribution(store, headers) ?? undefined,
     })
-    if (!result.ok) return { success: false, error: result.error }
+    if (!result.ok) {
+      if (result.error === 'attemptsExhausted') await recordGuestEmailOutcome(store, 'failed')
+      return { success: false, error: result.error }
+    }
 
+    // A new account claims the guest session inside startCodeLoginSession.
+    if (!result.isNewUser) await recordGuestEmailOutcome(store, 'existing_login')
     const destination = await startCodeLoginSession({
       user: result.user,
       isNewUser: result.isNewUser,

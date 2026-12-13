@@ -17,7 +17,12 @@ export const CODE_TTL_MINUTES = 10
 const CODE_TTL_MS = CODE_TTL_MINUTES * 60 * 1000
 export const MAX_CODE_ATTEMPTS = 5
 
-export type CodeCheckResult = 'ok' | 'invalid' | 'expired'
+/**
+ * - `invalid`   wrong code, guesses left;
+ * - `exhausted` wrong code, and it was the last allowed guess — the code is dead;
+ * - `expired`   no live code: never issued, timed out, used, or already exhausted.
+ */
+export type CodeCheckResult = 'ok' | 'invalid' | 'exhausted' | 'expired'
 
 export interface LoginCodeStore {
   issue: (recipient: string) => Promise<string>
@@ -113,7 +118,9 @@ export function createLoginCodeStore(options: {
 
     const expected = Buffer.from(claimed.codeHash, 'hex')
     const actual = Buffer.from(hashCode(recipient, code), 'hex')
-    if (!timingSafeEqual(expected, actual)) return 'invalid'
+    if (!timingSafeEqual(expected, actual)) {
+      return claimed.attempts >= MAX_CODE_ATTEMPTS ? 'exhausted' : 'invalid'
+    }
 
     // Conditional on the hash so a code issued in between is left alone.
     const consumed = await collection.deleteOne({
