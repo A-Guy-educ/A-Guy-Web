@@ -69,8 +69,7 @@ export function StudentJoinForm({ schools }: { schools: JoinableSchool[] }) {
 
   const school = schools.find((s) => s.id === schoolId)
 
-  // A resumed join stays saved, flags and all, until the server has answered:
-  // the page may reload under it (see readPendingJoin) and must pick it up again.
+  // A resumed join that failed is dropped, flags and all, so it isn't retried.
   const settleResumedJoin = () => {
     clearPendingJoin()
     window.history.replaceState(null, '', window.location.pathname)
@@ -81,14 +80,21 @@ export function StudentJoinForm({ schools }: { schools: JoinableSchool[] }) {
     setProblem(null)
     try {
       const outcome = await requestEnroll(pending)
-      if (afterSignIn) settleResumedJoin()
       // Leaving the page: keep the spinner up until the navigation lands.
       if (outcome.kind === 'enrolled') {
-        window.location.assign(
-          onboard ? joinOnboardingHref(outcome.courseHref) : outcome.courseHref,
-        )
+        const next = onboard ? joinOnboardingHref(outcome.courseHref) : outcome.courseHref
+        if (!afterSignIn) {
+          window.location.assign(next)
+          return
+        }
+        // Resumed: the first signed-in load may still reload this page (see
+        // readPendingJoin), even after this answer, and a reload cancels the
+        // navigation below. So the join stays saved and the URL keeps its flags,
+        // for the reload to finish it again. replace() keeps Back out of it.
+        window.location.replace(next)
         return
       }
+      if (afterSignIn) settleResumedJoin()
       if (outcome.kind === 'signInRequired' && !afterSignIn) {
         savePendingJoin(pending)
         // With email sign-in on, the student picks Google or an email code;

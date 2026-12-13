@@ -52,17 +52,20 @@ describe('joinOnboardingHref', () => {
 
 describe('StudentJoinForm — back from sign-up', () => {
   const assign = vi.fn()
+  /** A resumed join leaves with replace(), so Back can't land on the resume again. */
+  const replace = vi.fn()
   const originalLocation = window.location
 
   const arriveWith = (search: string) => {
     Object.defineProperty(window, 'location', {
       configurable: true,
-      value: { ...originalLocation, assign, pathname: '/join', search },
+      value: { ...originalLocation, assign, replace, pathname: '/join', search },
     })
   }
 
   beforeEach(() => {
     assign.mockReset()
+    replace.mockReset()
     savePendingJoin({ classId: CLASS_ID, profile: PROFILE })
     vi.stubGlobal(
       'fetch',
@@ -89,20 +92,35 @@ describe('StudentJoinForm — back from sign-up', () => {
   it('a brand-new account onboards on the class course after joining', async () => {
     arriveWith('?resume=1&onboard=1')
     renderForm()
-    await waitFor(() => expect(assign).toHaveBeenCalledWith(joinOnboardingHref(COURSE_HREF)))
+    await waitFor(() => expect(replace).toHaveBeenCalledWith(joinOnboardingHref(COURSE_HREF)))
   })
 
   it('an existing account goes straight to the class course', async () => {
     arriveWith('?resume=1')
     renderForm()
-    await waitFor(() => expect(assign).toHaveBeenCalledWith(COURSE_HREF))
+    await waitFor(() => expect(replace).toHaveBeenCalledWith(COURSE_HREF))
   })
 
-  it('forgets the join once enrolled', async () => {
+  it('leaves the join and its flags in place as it leaves: a late reload must find them', async () => {
+    const replaceState = vi.spyOn(window.history, 'replaceState')
     arriveWith('?resume=1&onboard=1')
     renderForm()
-    await waitFor(() => expect(assign).toHaveBeenCalled())
-    expect(readPendingJoin()).toBeNull()
+    await waitFor(() => expect(replace).toHaveBeenCalled())
+
+    expect(readPendingJoin()).not.toBeNull()
+    expect(replaceState).not.toHaveBeenCalled()
+    replaceState.mockRestore()
+  })
+
+  it('a reload right after the server answered (cancelling the navigation) still finishes', async () => {
+    arriveWith('?resume=1&onboard=1')
+    renderForm()
+    await waitFor(() => expect(replace).toHaveBeenCalledTimes(1))
+    cleanup() // the shared-device check reloads /join?resume=1&onboard=1 instead
+
+    renderForm()
+    await waitFor(() => expect(replace).toHaveBeenCalledTimes(2))
+    expect(replace).toHaveBeenLastCalledWith(joinOnboardingHref(COURSE_HREF))
   })
 
   it('keeps the join, flags and all, until the server answers — and says it is joining', () => {
@@ -138,7 +156,7 @@ describe('StudentJoinForm — back from sign-up', () => {
       ),
     )
     renderForm()
-    await waitFor(() => expect(assign).toHaveBeenCalledWith(joinOnboardingHref(COURSE_HREF)))
+    await waitFor(() => expect(replace).toHaveBeenCalledWith(joinOnboardingHref(COURSE_HREF)))
   })
 
   it('a failed join is forgotten and says so', async () => {
@@ -152,5 +170,6 @@ describe('StudentJoinForm — back from sign-up', () => {
     expect(await screen.findByText('משהו השתבש. נסה שוב בעוד רגע.')).toBeTruthy()
     expect(readPendingJoin()).toBeNull()
     expect(assign).not.toHaveBeenCalled()
+    expect(replace).not.toHaveBeenCalled()
   })
 })
