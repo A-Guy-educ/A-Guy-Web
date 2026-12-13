@@ -26,6 +26,7 @@ import { trackOnboardingStep } from '@/client/utils/guest-session-beacon'
 import type { OnboardingTrigger } from '@/infra/analytics/guest-session-event-contract'
 import { SignInOptions } from '@/ui/web/auth/SignInOptions'
 import { type GuestTrial, GuestTrialProvider } from '@/ui/web/guest-trial/GuestTrialContext'
+import { useEmailLoginEnabled } from '@/ui/web/providers/EmailLoginProvider'
 import { useTranslations } from '@/ui/web/providers/I18n'
 import type { LessonLandingContent } from '@/lib/lessons/buildLessonLanding'
 import { GUEST_FREE_EXERCISE_COUNT } from '@/lib/tiers'
@@ -44,6 +45,12 @@ import {
 } from '../LessonLanding'
 import { useLessonIntroPage } from './useLessonIntroPage'
 import { ShareButton } from '@/ui/web/shared/ShareButton'
+
+/**
+ * Added to the lesson URL that sign-in (Google or email) returns to, so the
+ * student lands in the lesson they pressed Start on rather than its intro.
+ */
+export const START_AFTER_SIGN_IN_PARAM = 'start'
 
 interface LessonProgressSummary {
   completed: number
@@ -108,8 +115,8 @@ interface LessonIntroPageProps {
   guestTrial?: boolean
   /**
    * Guest in the start-button test's `signin` group (decided server-side):
-   * Start is the Google sign-in itself instead of opening the popup; the
-   * "sign up with email" button beside it opens the popup.
+   * Start reads "Start · quick sign-in with email" and opens the popup. With
+   * email sign-in off, Start is the Google sign-in itself instead.
    */
   startWithGoogle?: boolean
 }
@@ -302,9 +309,13 @@ export function LessonIntroPage({
   const lessonTrigger: OnboardingTrigger | undefined = lessonId
     ? { type: 'lesson', id: lessonId }
     : undefined
-  // Same returnTo as the popup's Google button, so both groups land back here.
+  const emailLoginEnabled = useEmailLoginEnabled()
+  // Every sign-in from this page comes back here and goes straight into the lesson.
+  const signInReturnTo = `${pathname}?${START_AFTER_SIGN_IN_PARAM}=1`
+  const signInStart = startWithGoogle && !user
+  const emailSignInStart = signInStart && emailLoginEnabled
   const googleSignInStart =
-    startWithGoogle && !user ? { returnTo: pathname, trigger: lessonTrigger } : null
+    signInStart && !emailLoginEnabled ? { returnTo: signInReturnTo, trigger: lessonTrigger } : null
 
   // Back from the mail app to a reloaded tab with a code on its way: reopen
   // the popup, whose email form resumes on the code step. Both start-button
@@ -343,6 +354,18 @@ export function LessonIntroPage({
     : hasProgress
       ? t('lessonLobbyContinue')
       : t('lessonIntroStart')
+
+  // Back from sign-in: press Start for the student, once, and drop the param
+  // so a reload shows the lesson as usual.
+  const startAfterSignIn = searchParams.get(START_AFTER_SIGN_IN_PARAM) === '1'
+  const startedAfterSignInRef = useRef(false)
+  useEffect(() => {
+    if (!startAfterSignIn || !user || startedAfterSignInRef.current) return
+    startedAfterSignInRef.current = true
+    window.history.replaceState(window.history.state, '', pathname)
+    handleStart(primaryExerciseIndex)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the signed-in student arrives
+  }, [startAfterSignIn, user])
 
   const workspaceChatContent =
     showChat && !trial ? (
@@ -467,8 +490,8 @@ export function LessonIntroPage({
             showRestart={hasProgress}
             onStart={() => requestStart(primaryExerciseIndex)}
             onRestart={() => requestStart(0)}
+            emailSignInStart={emailSignInStart}
             googleSignInStart={googleSignInStart}
-            onEmailSignUp={openSignUpPopup}
           />
           <LessonLandingExplanation
             explanation={lesson.publicExplanation}
@@ -497,7 +520,7 @@ export function LessonIntroPage({
             </DialogDescription>
           </DialogHeader>
           <div className="mt-4 flex justify-center">
-            <SignInOptions returnTo={pathname} onboardingTrigger={lessonTrigger} />
+            <SignInOptions returnTo={signInReturnTo} onboardingTrigger={lessonTrigger} />
           </div>
         </DialogContent>
       </Dialog>
