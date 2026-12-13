@@ -21,6 +21,7 @@ import { addExamDate, getExamDates } from '@/client/state/localStorage/examDates
 import { selectCourse, setUserProfile } from '@/client/state/localStorage/userProfile'
 import { trackOnboardingStep } from '@/client/utils/guest-session-beacon'
 import { formatYmd, startOfDay } from '@/lib/dates'
+import { START_WIZARD_COMPLETED_COOKIE } from '@/infra/onboarding/redirect'
 import type { Course } from '@/infra/types/content'
 import { OnboardingCompleteLoginModal } from '@/ui/web/auth/OnboardingCompleteLoginModal'
 import {
@@ -201,14 +202,16 @@ export function StartPageClient({
       courseId: course.id,
       source: 'start-page',
     })
-    // Signal to sign-up (the Google callback, email/WhatsApp codes) that the
-    // wizard already collected teacher / course / exam date, so a new account
-    // lands directly on its destination instead of being sent through this
-    // card again — which on mobile can appear as a second login popup (#783).
-    document.cookie = `start_wizard_completed=1; path=/; max-age=600; SameSite=Lax`
     setStep('redirecting')
 
     if (isAnonymous) {
+      // Signal to the sign-up that follows (the Google callback, email/WhatsApp
+      // codes) that the wizard already collected teacher / course / exam date,
+      // so the new account lands directly on its destination instead of being
+      // sent through this card again — which on mobile can appear as a second
+      // login popup (#783). Guests only, and sign-in clears it: on a shared
+      // computer it must never skip the next student's onboarding.
+      document.cookie = `${START_WIZARD_COMPLETED_COOKIE}=1; path=/; max-age=600; SameSite=Lax`
       trackOnboardingStep('signupPromptShown')
       setShowLoginModal(true)
       return

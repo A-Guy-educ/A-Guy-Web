@@ -262,6 +262,19 @@ describe('email sign-up matches the Google callback', () => {
     })
     expect(result).toEqual({ success: true, destination: LESSON })
     expect(mocks.applyLessonSignupDefaults).not.toHaveBeenCalled()
+    // Used up: the next sign-up on this browser (a shared computer) onboards again.
+    expect(mocks.store.jar.has('start_wizard_completed')).toBe(false)
+  })
+
+  it('an existing account clears a left-over "wizard done" mark too', async () => {
+    mocks.store = cookieStore({ guest_session_id: GUEST_ID, start_wizard_completed: '1' })
+    mocks.verifyEmailLoginCode.mockResolvedValue({
+      ok: true,
+      user: { _id: USER_ID },
+      isNewUser: false,
+    })
+    await verifyEmailCodeAction({ email: EMAIL, code: '123456', returnTo: LESSON })
+    expect(mocks.store.jar.has('start_wizard_completed')).toBe(false)
   })
 
   it('/join: returns to the resume URL that finishes the class enrollment', async () => {
