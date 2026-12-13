@@ -4,7 +4,7 @@ import { trackOnboardingStep } from '@/client/utils/guest-session-beacon'
 import { useTranslations } from '@/ui/web/providers/I18n'
 import { cn } from '@/infra/utils/ui'
 
-interface GoogleLoginButtonProps {
+export interface GoogleLoginButtonProps {
   returnTo?: string
   className?: string
   /**

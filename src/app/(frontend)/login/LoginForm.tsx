@@ -3,15 +3,16 @@
 import { useRef, useState } from 'react'
 
 import { BrandLogo } from '@/ui/web/BrandLogo'
+import { EmailLoginForm } from '@/ui/web/auth/EmailLoginForm'
 import { GoogleLoginButton } from '@/ui/web/auth/GoogleLoginButton'
 import { Button } from '@/ui/web/components/button'
 import { Card, CardContent, CardHeader } from '@/ui/web/components/card'
 import { Input } from '@/ui/web/components/input'
 import { Label } from '@/ui/web/components/label'
+import { useEmailLoginEnabled } from '@/ui/web/providers/EmailLoginProvider'
 import { usePasswordLogin } from '@/ui/web/providers/PasswordLoginProvider'
 import { useI18n, useTranslations } from '@/ui/web/providers/I18n'
 import type { SafeDestination } from '@/infra/auth/oauth_sanitize'
-import { EmailLoginForm } from './EmailLoginForm'
 import { loginAction } from './login_authenticate-action'
 import { WhatsAppLoginForm } from './WhatsAppLoginForm'
 
@@ -19,22 +20,23 @@ import { WhatsAppLoginForm } from './WhatsAppLoginForm'
  * `returnTo` arrives already sanitized from the server component: deciding
  * which sibling apps are trustworthy needs deployment configuration the
  * browser cannot see.
+ *
+ * Google and email get equal-size buttons here, the sign-in page's own
+ * layout, rather than SignInOptions' "or with an email code" link.
  */
 export function LoginForm({
   returnTo,
   whatsAppEnabled = false,
-  emailCodeEnabled = false,
 }: {
   returnTo: SafeDestination
   /** Decided on the server: the WhatsApp env vars are not visible here. */
   whatsAppEnabled?: boolean
-  /** Decided on the server: needs EMAIL_LOGIN_ENABLED and RESEND_API_KEY. */
-  emailCodeEnabled?: boolean
 }) {
   const { t: tBrand } = useI18n()
   const t = useTranslations('auth.login')
   const tOauth = useTranslations('auth.oauth')
   const passwordEnabled = usePasswordLogin()
+  const emailCodeEnabled = useEmailLoginEnabled()
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)

@@ -166,3 +166,88 @@ describe('verifyEmailCodeAction', () => {
     expect(mocks.store.jar.get('guest_session_id')).toBe(GUEST_ID)
   })
 })
+
+/**
+ * Every after-sign-up step of the Google callback
+ * (src/app/api/oauth/google/callback/route.ts), done for email too.
+ */
+describe('email sign-up matches the Google callback', () => {
+  const SIGNUP_SOURCE = encodeURIComponent(
+    JSON.stringify({
+      referrer: 'https://www.google.com/',
+      utmSource: 'fb',
+      utmMedium: 'cpc',
+      utmCampaign: 'winter',
+      capturedAt: '2026-12-13T08:00:00Z',
+    }),
+  )
+  const newAccount = () =>
+    mocks.verifyEmailLoginCode.mockResolvedValue({
+      ok: true,
+      user: { _id: USER_ID },
+      isNewUser: true,
+    })
+
+  it('passes signupSource / utm to the new account and clears the first-touch cookie', async () => {
+    mocks.store = cookieStore({ guest_session_id: GUEST_ID, aguy_signup_source: SIGNUP_SOURCE })
+    newAccount()
+    await verifyEmailCodeAction({ email: EMAIL, code: '123456', returnTo: LESSON })
+
+    expect(mocks.verifyEmailLoginCode).toHaveBeenCalledWith(
+      expect.objectContaining({
+        attribution: {
+          signupSource: 'google',
+          utmSource: 'fb',
+          utmMedium: 'cpc',
+          utmCampaign: 'winter',
+        },
+      }),
+    )
+    expect(mocks.store.jar.has('aguy_signup_source')).toBe(false)
+  })
+
+  it('claims the guest visit and signs the account in', async () => {
+    newAccount()
+    await verifyEmailCodeAction({ email: EMAIL, code: '123456', returnTo: LESSON })
+    expect(mocks.claimGuestSession).toHaveBeenCalledWith(GUEST_ID, USER_ID)
+    expect(mocks.createSession).toHaveBeenCalledWith({ _id: USER_ID })
+    expect(mocks.setAuthCookie).toHaveBeenCalled()
+  })
+
+  it('after /start, skips the persona step and lands on the picked course', async () => {
+    mocks.store = cookieStore({ guest_session_id: GUEST_ID, start_wizard_completed: '1' })
+    newAccount()
+    const result = await verifyEmailCodeAction({
+      email: EMAIL,
+      code: '123456',
+      returnTo: '/courses/algebra',
+    })
+    expect(result).toEqual({ success: true, destination: '/courses/algebra' })
+  })
+
+  it('/join: returns to the resume URL that finishes the class enrollment', async () => {
+    newAccount()
+    const result = await verifyEmailCodeAction({
+      email: EMAIL,
+      code: '123456',
+      returnTo: '/join?resume=1',
+    })
+    expect(result).toEqual({
+      success: true,
+      destination: `/onboarding/persona?returnTo=${encodeURIComponent('/join?resume=1')}`,
+    })
+  })
+
+  it('never redirects off-site, whatever returnTo the client sends', async () => {
+    newAccount()
+    const result = await verifyEmailCodeAction({
+      email: EMAIL,
+      code: '123456',
+      returnTo: 'https://evil.example/steal',
+    })
+    expect(result).toEqual({
+      success: true,
+      destination: `/onboarding/persona?returnTo=${encodeURIComponent('/')}`,
+    })
+  })
+})

@@ -2,7 +2,7 @@
 
 /**
  * Student join form: school → class → name and mobile, then "קדימה".
- * Signed-out students go through Google sign-in and come back here to finish;
+ * Signed-out students sign in (Google, or an email code) and come back here to finish;
  * the class and details are then added to their account and they land on the
  * class's course.
  *
@@ -11,8 +11,10 @@
  */
 
 import { ArrowRight, Loader2 } from 'lucide-react'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 
+import { readPendingEmailCode } from '@/client/state/localStorage/pendingEmailCode'
+import { SignInOptions } from '@/ui/web/auth/SignInOptions'
 import { Button } from '@/ui/web/components/button'
 import {
   Select,
@@ -21,11 +23,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/ui/web/components/select'
+import { useEmailLoginEnabled } from '@/ui/web/providers/EmailLoginProvider'
 import { useTranslations } from '@/ui/web/providers/I18n'
 import type { JoinableSchool } from '@/server/services/classroom/class-enrollment'
 
 import {
   GOOGLE_SIGN_IN_HREF,
+  JOIN_RESUME_PATH,
   RESUME_PARAM,
   requestEnroll,
   savePendingJoin,
@@ -52,6 +56,9 @@ export function StudentJoinForm({ schools }: { schools: JoinableSchool[] }) {
   const [missing, setMissing] = useState<FieldKey | null>(null)
   const [isBusy, setIsBusy] = useState(false)
   const [problem, setProblem] = useState<Problem | null>(null)
+  const emailLoginEnabled = useEmailLoginEnabled()
+  const [signInNeeded, setSignInNeeded] = useState(false)
+  const signInRef = useRef<HTMLElement>(null)
 
   const school = schools.find((s) => s.id === schoolId)
 
@@ -67,7 +74,14 @@ export function StudentJoinForm({ schools }: { schools: JoinableSchool[] }) {
       }
       if (outcome.kind === 'signInRequired' && !afterSignIn) {
         savePendingJoin(pending)
-        window.location.assign(GOOGLE_SIGN_IN_HREF)
+        // With email sign-in on, the student picks Google or an email code;
+        // otherwise straight to Google, as before.
+        if (!emailLoginEnabled) {
+          window.location.assign(GOOGLE_SIGN_IN_HREF)
+          return
+        }
+        setSignInNeeded(true)
+        setIsBusy(false)
         return
       }
       setProblem(outcome.kind === 'classNotFound' ? 'classNotFound' : 'failed')
@@ -77,7 +91,7 @@ export function StudentJoinForm({ schools }: { schools: JoinableSchool[] }) {
     setIsBusy(false)
   }
 
-  // Back from Google sign-in: finish the join the student started.
+  // Back from sign-in: finish the join the student started.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     if (!params.has(RESUME_PARAM)) return
@@ -92,6 +106,16 @@ export function StudentJoinForm({ schools }: { schools: JoinableSchool[] }) {
     // Runs once on mount; `join` and `schools` are stable for this purpose.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // Back from the mail app to a reloaded tab mid email sign-in: show the
+  // sign-in again (its form resumes on the code step); the join is still saved.
+  useEffect(() => {
+    if (emailLoginEnabled && readPendingEmailCode()) setSignInNeeded(true)
+  }, [emailLoginEnabled])
+
+  useEffect(() => {
+    if (signInNeeded) signInRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [signInNeeded])
 
   const handleProfileChange = (field: ProfileField, value: string) => {
     setProfile((current) => ({ ...current, [field]: value }))
@@ -116,94 +140,109 @@ export function StudentJoinForm({ schools }: { schools: JoinableSchool[] }) {
   const invalidProfileField = missing === 'school' || missing === 'class' ? null : missing
 
   return (
-    <form
-      noValidate
-      onSubmit={handleSubmit}
-      className="flex flex-col gap-content-gap rounded-2xl bg-card p-card-padding shadow-elevation-1"
-    >
-      <JoinField
-        fieldKey="school"
-        label={t('fields.school')}
-        error={missing === 'school' && t('errors.school')}
+    <>
+      <form
+        noValidate
+        onSubmit={handleSubmit}
+        className="flex flex-col gap-content-gap rounded-2xl bg-card p-card-padding shadow-elevation-1"
       >
-        <Select
-          value={schoolId}
-          onValueChange={(v) => {
-            setSchoolId(v)
-            setClassId('')
-            setMissing(null)
-          }}
+        <JoinField
+          fieldKey="school"
+          label={t('fields.school')}
+          error={missing === 'school' && t('errors.school')}
         >
-          <SelectTrigger id={fieldId('school')} className={fieldClass(missing === 'school')}>
-            <SelectValue placeholder={t('placeholders.school')} />
-          </SelectTrigger>
-          <SelectContent>
-            {schools.map((s) => (
-              <SelectItem key={s.id} value={s.id}>
-                {s.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </JoinField>
+          <Select
+            value={schoolId}
+            onValueChange={(v) => {
+              setSchoolId(v)
+              setClassId('')
+              setMissing(null)
+            }}
+          >
+            <SelectTrigger id={fieldId('school')} className={fieldClass(missing === 'school')}>
+              <SelectValue placeholder={t('placeholders.school')} />
+            </SelectTrigger>
+            <SelectContent>
+              {schools.map((s) => (
+                <SelectItem key={s.id} value={s.id}>
+                  {s.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </JoinField>
 
-      <JoinField
-        fieldKey="class"
-        label={t('fields.class')}
-        error={missing === 'class' && t('errors.class')}
-      >
-        <Select
-          value={classId}
-          disabled={!school}
-          onValueChange={(v) => {
-            setClassId(v)
-            setMissing(null)
-          }}
+        <JoinField
+          fieldKey="class"
+          label={t('fields.class')}
+          error={missing === 'class' && t('errors.class')}
         >
-          <SelectTrigger id={fieldId('class')} className={fieldClass(missing === 'class')}>
-            <SelectValue
-              placeholder={school ? t('placeholders.class') : t('placeholders.classNeedsSchool')}
-            />
-          </SelectTrigger>
-          <SelectContent>
-            {school?.classes.map((c) => (
-              <SelectItem key={c.id} value={c.id}>
-                {c.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </JoinField>
+          <Select
+            value={classId}
+            disabled={!school}
+            onValueChange={(v) => {
+              setClassId(v)
+              setMissing(null)
+            }}
+          >
+            <SelectTrigger id={fieldId('class')} className={fieldClass(missing === 'class')}>
+              <SelectValue
+                placeholder={school ? t('placeholders.class') : t('placeholders.classNeedsSchool')}
+              />
+            </SelectTrigger>
+            <SelectContent>
+              {school?.classes.map((c) => (
+                <SelectItem key={c.id} value={c.id}>
+                  {c.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </JoinField>
 
-      <JoinProfileFields
-        profile={profile}
-        invalid={invalidProfileField}
-        onChange={handleProfileChange}
-      />
+        <JoinProfileFields
+          profile={profile}
+          invalid={invalidProfileField}
+          onChange={handleProfileChange}
+        />
 
-      <Button
-        type="submit"
-        disabled={isBusy}
-        className="mt-1 h-14 w-full gap-content-gap-xs rounded-xl text-heading-md font-bold"
-      >
-        {isBusy ? (
-          <>
-            <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
-            {t('submitting')}
-          </>
-        ) : (
-          <>
-            {t('submit')}
-            <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden />
-          </>
-        )}
-      </Button>
+        <Button
+          type="submit"
+          disabled={isBusy}
+          className="mt-1 h-14 w-full gap-content-gap-xs rounded-xl text-heading-md font-bold"
+        >
+          {isBusy ? (
+            <>
+              <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+              {t('submitting')}
+            </>
+          ) : (
+            <>
+              {t('submit')}
+              <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden />
+            </>
+          )}
+        </Button>
 
-      {problem ? (
-        <p role="status" className="text-center text-body-sm text-destructive">
-          {t(`result.${problem}`)}
-        </p>
+        {problem ? (
+          <p role="status" className="text-center text-body-sm text-destructive">
+            {t(`result.${problem}`)}
+          </p>
+        ) : null}
+      </form>
+      {/* Outside the join form: the email sign-in is a form of its own. */}
+      {signInNeeded ? (
+        <section
+          ref={signInRef}
+          className="flex flex-col gap-content-gap rounded-2xl bg-card p-card-padding text-center shadow-elevation-1"
+        >
+          <p className="text-body-md font-semibold text-foreground">{t('signInToFinish')}</p>
+          <SignInOptions
+            returnTo={JOIN_RESUME_PATH}
+            google={{ className: 'h-12 w-full rounded-xl' }}
+          />
+        </section>
       ) : null}
-    </form>
+    </>
   )
 }

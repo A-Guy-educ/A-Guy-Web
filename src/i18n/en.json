@@ -149,8 +149,6 @@
       "resendIn": "New code in {seconds}s",
       "changeEmail": "Change email",
       "orWithEmailCode": "or with an email code",
-      "dialogTitle": "Sign in with an email code",
-      "dialogDescription": "We'll email you a 6-digit code. No password needed.",
       "errors": {
         "invalidEmail": "Enter a valid email address",
         "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
@@ -1517,6 +1515,7 @@
     },
     "submit": "Let's go",
     "submitting": "One moment...",
+    "signInToFinish": "Sign in to finish joining your class",
     "result": {
       "classNotFound": "That class is no longer available. Pick another or ask your teacher.",
       "failed": "Something went wrong. Try again in a moment."

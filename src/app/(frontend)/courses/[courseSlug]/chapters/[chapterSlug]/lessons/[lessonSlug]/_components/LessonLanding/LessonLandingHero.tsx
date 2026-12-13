@@ -5,13 +5,12 @@ import { ChevronLeft, Clock, Layers, RotateCcw, Target } from 'lucide-react'
 import { trackOnboardingStep } from '@/client/utils/guest-session-beacon'
 import type { OnboardingTrigger } from '@/infra/analytics/guest-session-event-contract'
 import type { ContentBlock } from '@/infra/types/exercise'
-import { GoogleLoginButton } from '@/ui/web/auth/GoogleLoginButton'
+import { SignInOptions } from '@/ui/web/auth/SignInOptions'
 import { Button } from '@/ui/web/components/button'
 import { Progress } from '@/ui/web/components/progress'
 import { useTranslations } from '@/ui/web/providers/I18n'
 import { MathMarkdown } from '@/ui/web/shared/MathMarkdown'
 
-import { LessonEmailCodeOption } from './LessonEmailCodeOption'
 import { LessonLandingVisual } from './LessonLandingVisual'
 
 export interface LessonLandingHeroProps {
@@ -30,15 +29,11 @@ export interface LessonLandingHeroProps {
   onRestart: () => void
   /**
    * Start-button test, `signin` group: Start is a Google sign-in link instead
-   * of the button. Its click is the lesson's sign-up prompt, so it records
-   * `signupPromptShown` (with `trigger`) before `googleClicked`.
-   * `emailOption` (email-option test, `email` group) adds the email-code link.
+   * of the button, with the email-code option under it (SignInOptions). Picking
+   * either is the lesson's sign-up prompt, so it records `signupPromptShown`
+   * (with `trigger`) before `googleClicked` / `emailChosen`.
    */
-  googleSignInStart?: {
-    returnTo: string
-    trigger?: OnboardingTrigger
-    emailOption?: boolean
-  } | null
+  googleSignInStart?: { returnTo: string; trigger?: OnboardingTrigger } | null
 }
 
 export function LessonLandingHero({
@@ -115,21 +110,24 @@ export function LessonLandingHero({
 
           <div className="flex flex-col gap-content-gap-xs sm:flex-row sm:items-center">
             {googleSignInStart ? (
-              <GoogleLoginButton
+              <SignInOptions
                 returnTo={googleSignInStart.returnTo}
-                label={
-                  // One line from sm up; on phones the sign-in part takes its own line.
-                  <span>
-                    {t('lessonStartWithGoogle')}
-                    <span className="hidden sm:inline"> · </span>
-                    <br className="sm:hidden" />
-                    {t('lessonStartWithGoogleSignIn')}
-                  </span>
-                }
-                variant="primary"
-                trackAsOnboarding
-                onClick={() => trackOnboardingStep('signupPromptShown', googleSignInStart.trigger)}
-                className="min-h-11 rounded-md px-4 py-1.5 text-center sm:min-w-56 sm:px-8"
+                onboardingTrigger={googleSignInStart.trigger}
+                onChoose={() => trackOnboardingStep('signupPromptShown', googleSignInStart.trigger)}
+                google={{
+                  label: (
+                    // One line from sm up; on phones the sign-in part takes its own line.
+                    <span>
+                      {t('lessonStartWithGoogle')}
+                      <span className="hidden sm:inline"> · </span>
+                      <br className="sm:hidden" />
+                      {t('lessonStartWithGoogleSignIn')}
+                    </span>
+                  ),
+                  variant: 'primary',
+                  className: 'min-h-11 rounded-md px-4 py-1.5 text-center sm:min-w-56 sm:px-8',
+                }}
+                className="sm:w-auto"
               />
             ) : (
               <Button onClick={onStart} size="lg" className="sm:min-w-56">
@@ -144,12 +142,6 @@ export function LessonLandingHero({
               </Button>
             ) : null}
           </div>
-          {googleSignInStart?.emailOption ? (
-            <LessonEmailCodeOption
-              returnTo={googleSignInStart.returnTo}
-              trigger={googleSignInStart.trigger}
-            />
-          ) : null}
           {progressPercent > 0 ? (
             <div className="flex max-w-sm items-center gap-content-gap-xs">
               <Progress value={progressPercent} className="h-2" />

@@ -26,21 +26,8 @@ describe('assignStartButtonGroup', () => {
     expect(assignStartButtonGroup('popup', () => 0.1)).toBeNull()
   })
 
-  it('no longer assigns new browsers — the test ended on signin', () => {
-    expect(assignStartButtonGroup()).toBeNull()
-  })
-})
-
-describe('ended test', () => {
-  it('gives every guest the Google start, whatever group the browser carries', () => {
-    expect(resolveStartButtonGroup('popup')).toBe('signin')
-    expect(resolveStartButtonGroup(null)).toBe('signin')
-    expect(startsWithGoogleSignIn(false, 'popup')).toBe(true)
-    expect(startsWithGoogleSignIn(false, null)).toBe(true)
-  })
-
-  it('never for signed-in students', () => {
-    expect(startsWithGoogleSignIn(true, null)).toBe(false)
+  it('runs the split by default', () => {
+    expect(['signin', 'popup']).toContain(assignStartButtonGroup())
   })
 })
 

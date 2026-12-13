@@ -1,12 +1,12 @@
 /**
  * Client side of /join: enroll in the picked class, or, when signed out,
- * remember the class and the student's details and go through Google
- * sign-in first.
+ * remember the class and the student's details and go through sign-in first
+ * (Google, or an email code when that's on).
  *
- * The pending join survives the OAuth round-trip in sessionStorage (same tab,
- * same origin) rather than in the returnTo URL, so a shared link can't enroll
- * someone into a class they never chose, and the phone number never lands in
- * a URL.
+ * The pending join survives the sign-in round-trip in sessionStorage (same
+ * tab, same origin) rather than in the returnTo URL, so a shared link can't
+ * enroll someone into a class they never chose, and the phone number never
+ * lands in a URL.
  *
  * @fileType utility
  * @domain classroom
@@ -19,8 +19,11 @@ const PENDING_JOIN_KEY = 'aguy:join:pending'
 /** Query flag on the post-sign-in return URL that resumes the pending join. */
 export const RESUME_PARAM = 'resume'
 
+/** Where sign-in (Google or email code) returns to finish the pending join. */
+export const JOIN_RESUME_PATH = `/join?${RESUME_PARAM}=1`
+
 export const GOOGLE_SIGN_IN_HREF = `/api/oauth/google?returnTo=${encodeURIComponent(
-  `/join?${RESUME_PARAM}=1`,
+  JOIN_RESUME_PATH,
 )}`
 
 export interface PendingJoin {
