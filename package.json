@@ -380,6 +380,9 @@
         "GHSA-mrhx-c7xc-m3w5",
         "GHSA-fc5q-39xc-vjpf"
       ]
+    },
+    "patchedDependencies": {
+      "next@15.5.28": "patches/next@15.5.28.patch"
     }
   },
   "packageManager": "pnpm@10.33.0"
