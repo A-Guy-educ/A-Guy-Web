@@ -1,8 +1,11 @@
 /**
- * The progress "continue" picks from: the server-rendered map, with each
- * lesson's last-opened time re-read on mount. Pressing back from a lesson can
- * restore the course page from the router cache, whose map predates the
+ * The progress the course page's own lessons (main lesson, upcoming list, the
+ * actions' lists) read: the server-rendered map, with each lesson's
+ * last-opened time and percent re-read on mount. Pressing back from a lesson
+ * can restore the course page from the router cache, whose map predates the
  * lesson just opened; the fresh read makes that lesson count straight away.
+ * The percent is the best of the server map, the Progress API and the chat
+ * view's local record — the same sources the chapter list merges.
  *
  * @fileType hook
  * @domain frontend
@@ -11,6 +14,7 @@
 
 import { useMemo } from 'react'
 
+import { useChatProgressMap } from '@/client/hooks/useChatProgressMap'
 import { useProgressMap } from '@/client/hooks/useProgressMap'
 import type { Lesson } from '@/infra/types/content'
 import type { LessonProgress } from '../types'
@@ -22,23 +26,36 @@ export function useContinueProgress(
   serverMap: Record<string, LessonProgress>,
 ): Record<string, LessonProgress> {
   const lessonIds = useMemo(() => lessons.map((lesson) => lesson.id), [lessons])
-  const { lastAccessedMap } = useProgressMap({
+  const { progressMap, lastAccessedMap } = useProgressMap({
     recordType: 'lesson',
     recordIds: lessonIds,
     // The server reads the 'default' bucket for a course without a label.
     gradeLevel: courseLabel || 'default',
   })
+  const { chatProgressMap } = useChatProgressMap(lessonIds)
 
   return useMemo(() => {
-    const fresh = Object.entries(lastAccessedMap)
-    if (fresh.length === 0) return serverMap
     const merged = { ...serverMap }
-    for (const [lessonId, openedAt] of fresh) {
+    const ids = new Set([
+      ...Object.keys(lastAccessedMap),
+      ...Object.keys(progressMap),
+      ...Object.keys(chatProgressMap),
+    ])
+    for (const lessonId of ids) {
       const known = merged[lessonId] ?? { completed: 0, total: 0, percent: 0 }
-      if (!known.lastOpenedAt || openedAt > known.lastOpenedAt) {
-        merged[lessonId] = { ...known, lastOpenedAt: openedAt }
+      const openedAt = lastAccessedMap[lessonId]
+      merged[lessonId] = {
+        ...known,
+        percent: Math.max(
+          known.percent,
+          progressMap[lessonId] ?? 0,
+          chatProgressMap[lessonId] ?? 0,
+        ),
+        ...(openedAt && (!known.lastOpenedAt || openedAt > known.lastOpenedAt)
+          ? { lastOpenedAt: openedAt }
+          : {}),
       }
     }
     return merged
-  }, [lastAccessedMap, serverMap])
+  }, [lastAccessedMap, progressMap, chatProgressMap, serverMap])
 }

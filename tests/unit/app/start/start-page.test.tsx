@@ -12,8 +12,10 @@ import { TutorPortrait } from '@/ui/web/privateLesson/TutorPortrait'
 
 import heMessages from '../../../../src/i18n/he.json'
 
+const auth = vi.hoisted(() => ({ user: { id: 'u1' } as { id: string } | null }))
+
 vi.mock('@/client/hooks/useCurrentUser', () => ({
-  useCurrentUser: () => ({ user: { id: 'u1' }, isLoading: false }),
+  useCurrentUser: () => ({ user: auth.user, isLoading: false }),
 }))
 vi.mock('@/client/utils/guest-session-beacon', () => ({ trackOnboardingStep: vi.fn() }))
 vi.mock('@/ui/web/auth/OnboardingCompleteLoginModal', () => ({
@@ -81,7 +83,7 @@ describe('StartPageClient', () => {
     window.localStorage.clear()
   })
 
-  const renderStart = (initialTeacherSlug?: string) =>
+  const renderStart = (initialTeacherSlug?: string, returnTo?: string, presetCourse?: Course) =>
     render(
       <I18nProvider locale="he" messages={heMessages}>
         <StartPageClient
@@ -89,6 +91,8 @@ describe('StartPageClient', () => {
           direction="rtl"
           isNewUser
           initialTeacherSlug={initialTeacherSlug}
+          returnTo={returnTo}
+          presetCourse={presetCourse}
         />
       </I18nProvider>,
     )
@@ -138,6 +142,8 @@ describe('StartPageClient', () => {
     })
     afterEach(() => {
       Object.defineProperty(window, 'location', { configurable: true, value: originalLocation })
+      document.cookie = 'start_wizard_completed=; path=/; max-age=0'
+      auth.user = { id: 'u1' }
     })
 
     const reachExamStep = async () => {
@@ -167,6 +173,54 @@ describe('StartPageClient', () => {
       fireEvent.click(screen.getByRole('button', { name: 'עדיין אין תאריך' }))
       expect(getExamDates('g8-basic')).toEqual([])
       expect(assign).toHaveBeenCalledWith('/courses/g8-basic')
+    })
+
+    it('leaves no "wizard done" mark for a signed-in student: the next sign-up still onboards', async () => {
+      await reachExamStep()
+      fireEvent.click(screen.getByRole('button', { name: 'עדיין אין תאריך' }))
+      expect(document.cookie).not.toContain('start_wizard_completed')
+    })
+
+    it('marks the wizard done for a guest, for the sign-up that follows', async () => {
+      auth.user = null
+      await reachExamStep()
+      fireEvent.click(screen.getByRole('button', { name: 'עדיין אין תאריך' }))
+      expect(document.cookie).toContain('start_wizard_completed=1')
+      expect(assign).not.toHaveBeenCalled()
+    })
+
+    it('as sign-up onboarding, saves everything and returns where the student was going', async () => {
+      const lesson = '/courses/g8-basic/chapters/ch/lessons/l?start=1'
+      renderStart('teacher_focused', lesson)
+      fireEvent.click(await screen.findByRole('button', { name: "כיתה ח' · בסיס" }))
+      fireEvent.click(screen.getByRole('button', { name: 'ממשיכים' }))
+      fireEvent.change(screen.getByLabelText('תאריך הבחינה'), { target: { value: '2099-06-01' } })
+      fireEvent.click(screen.getByRole('button', { name: 'מתחילים' }))
+
+      expect(getExamDates('g8-basic').map((e) => e.date)).toEqual(['2099-06-01'])
+      expect(assign).toHaveBeenCalledWith(lesson)
+    })
+
+    it('with the course already decided (class join): teacher, then exam date, 2 steps', async () => {
+      // A class course that isn't in the picker's list.
+      const classCourse = course('class-7', 'כיתה ז׳ — בית ספר הדר')
+      renderStart(undefined, '/courses/class-7', classCourse)
+      expect(screen.getByText('נעים להכיר · 1 מתוך 2')).toBeTruthy()
+
+      fireEvent.click(await screen.findByRole('button', { name: /הקשוב/ }))
+      expect(screen.queryByRole('heading', { name: 'באיזו כיתה וברמה לומדים?' })).toBeNull()
+      expect(screen.getByRole('heading', { name: 'מתי הבחינה הקרובה?' })).toBeTruthy()
+      expect(screen.getByText('נעים להכיר · 2 מתוך 2')).toBeTruthy()
+
+      // Back goes to the teacher, not to a class question.
+      fireEvent.click(screen.getByRole('button', { name: 'חזרה' }))
+      expect(screen.getByRole('heading', { name: 'איזה מורה תרצו?' })).toBeTruthy()
+      fireEvent.click(screen.getByRole('button', { name: /הקשוב/ }))
+
+      fireEvent.change(screen.getByLabelText('תאריך הבחינה'), { target: { value: '2099-06-01' } })
+      fireEvent.click(screen.getByRole('button', { name: 'מתחילים' }))
+      expect(getExamDates('class-7').map((e) => e.date)).toEqual(['2099-06-01'])
+      expect(assign).toHaveBeenCalledWith('/courses/class-7')
     })
   })
 

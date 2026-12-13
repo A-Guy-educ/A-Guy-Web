@@ -3,6 +3,7 @@
  * finished, and a one-line summary for the AI chat.
  */
 import { algebraExpressionOf } from '@/infra/math/algebra/algebra_analysis'
+import { lineLatex } from '@/infra/math/algebra/algebra_print'
 import { isAlgebraDone, replayAlgebra } from '@/infra/math/algebra/algebra_solver'
 import type { QuestionAlgebraBlock, UserAnswer } from '../types'
 
@@ -25,9 +26,15 @@ export function isAlgebraSolved(question: QuestionAlgebraBlock, answer: UserAnsw
   return played.length === steps.length && !!last && isAlgebraDone(last.result, question.technique)
 }
 
+/** The lines as the student sees them (× and ÷ in the order of operations); keys that do not replay stay raw. */
 export function formatAlgebraAnswer(question: QuestionAlgebraBlock, answer: UserAnswer): string {
   const steps = readAlgebraSteps(answer)
+  const start = algebraExpressionOf(question)
+  const played = start ? replayAlgebra(start, question.technique, steps) : []
+  const lines = steps.map((key, i) =>
+    played[i] ? lineLatex(played[i].result, question.technique) : key,
+  )
   const count = `${steps.length} ${steps.length === 1 ? 'line' : 'lines'}`
   const solved = isAlgebraSolved(question, answer) ? ', solved' : ''
-  return `${count}${steps.length ? `: ${steps.join(', ')}` : ''}${solved}`
+  return `${count}${lines.length ? `: ${lines.join(', ')}` : ''}${solved}`
 }

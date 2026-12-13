@@ -3,12 +3,14 @@
 import { useMediaQuery } from '@/client/hooks/useMediaQuery'
 import type { AxisSpecV1 } from '@/infra/contracts/graphics/axis.v1'
 import type { GeometrySpecV1 } from '@/infra/contracts/graphics/geometry.v1'
+import type { NumberLineSpecV1 } from '@/infra/contracts/graphics/numberLine.v1'
 import type { Exercise, Media } from '@/infra/types/content'
-import type {
-  ExerciseBlockGroup,
-  GraphLayout,
-  InlineRichText,
-  RichTextBlock,
+import {
+  isAxisQuestion,
+  type ExerciseBlockGroup,
+  type GraphLayout,
+  type InlineRichText,
+  type RichTextBlock,
 } from '@/infra/types/exercise'
 import type {
   QuestionFreeResponseBlock,
@@ -21,6 +23,7 @@ import { ExerciseRenderer } from '@/ui/web/exerciserenderer'
 import { AxisRenderer } from '@/ui/web/exerciserenderer/blocks/AxisRenderer'
 import { GeometryRenderer } from '@/ui/web/exerciserenderer/blocks/GeometryRenderer'
 import { GraphWithPrompt } from '@/ui/web/exerciserenderer/blocks/GraphWithPrompt'
+import { NumberLineView } from '@/ui/web/exerciserenderer/blocks/NumberLineRenderer'
 import { RichTextRenderer } from '@/ui/web/exerciserenderer/blocks/RichTextRenderer'
 import { SvgRenderer } from '@/ui/web/exerciserenderer/blocks/SvgRenderer'
 import { MediaMapProvider } from '@/ui/web/exerciserenderer/context/MediaMapContext'
@@ -466,10 +469,22 @@ export function ExerciseSectionBubble({
               if (block.type === 'question_axis') {
                 const a = block as {
                   id: string
-                  axis: AxisSpecV1
+                  axis: AxisSpecV1 | NumberLineSpecV1
                   layout?: GraphLayout
                   prompt?: InlineRichText
                   displaySize?: 'small' | 'medium' | 'large' | 'full'
+                }
+                if (a.axis.kind === 'numberLine') {
+                  return (
+                    <GraphWithPrompt
+                      key={a.id}
+                      blockId={a.id}
+                      layout={a.layout === 'textBelow' ? 'textBelow' : 'textAbove'}
+                      prompt={a.prompt}
+                    >
+                      <NumberLineView spec={a.axis} />
+                    </GraphWithPrompt>
+                  )
                 }
                 return (
                   <GraphWithPrompt
@@ -555,11 +570,12 @@ export function ExerciseSectionBubble({
 
 /**
  * Allowlist guard: a section is chat-native ONLY when every block is one of
- * — `question_select` (any variant), `question_free_response`, a `rich_text`
+ * — `question_select` (any variant), an open `question_free_response`, a `rich_text`
  * decoration, or a decorative sibling sketch (non-interactive svg, display-
  * only geometry/axis — see `isDecorativeSibling`). The chat-native render
  * loop below only knows how to render those; anything else (media, html,
- * latex, multi-axis, table/matching, interactive-hotspot svg) must fall back
+ * latex, multi-axis, table/matching, interactive-hotspot svg, fill-in blanks)
+ * must fall back
  * to the shared ExerciseRenderer so nothing is silently dropped AND the
  * section outcome doesn't fire prematurely on a partial answer count.
  *
@@ -572,7 +588,7 @@ export function ExerciseSectionBubble({
  * Kept as an explicit allowlist (rather than a growing rejectlist) so
  * adding new block types can't accidentally slip through.
  */
-function isChatNativeSection(group: ExerciseBlockGroup): boolean {
+export function isChatNativeSection(group: ExerciseBlockGroup): boolean {
   let hasAnyQuestion = false
   for (const block of group.blocks) {
     if (block.type === 'rich_text') continue
@@ -580,7 +596,8 @@ function isChatNativeSection(group: ExerciseBlockGroup): boolean {
       hasAnyQuestion = true
       continue
     }
-    if (block.type === 'question_free_response') {
+    // Fill-in blanks need the boxes in the sentence, which only ExerciseRenderer draws.
+    if (block.type === 'question_free_response' && !hasBlanks(block)) {
       hasAnyQuestion = true
       continue
     }
@@ -596,18 +613,25 @@ function isChatNativeSection(group: ExerciseBlockGroup): boolean {
  * Non-gradable sketch siblings the chat-native loop renders inline next to a
  * question block. Mirrors `useExerciseWalker.isAnswerRequired`: svg is
  * decorative unless it carries interactive hotspots, and `question_axis` /
- * `question_geometry` are always treated as display in chat (their answer
- * flows aren't wired up here — if we need them, the whole group should drop
- * to the ExerciseRenderer fallback so the answer UI isn't silently lost).
+ * `question_geometry` are treated as display in chat (their answer flows
+ * aren't wired up here). An axis the student answers on (points to mark, a
+ * number line to fill in) is a question, so its group drops to the
+ * ExerciseRenderer fallback and keeps the answer UI.
  */
 function isDecorativeSibling(block: { type: string; [key: string]: unknown }): boolean {
-  if (block.type === 'question_axis' || block.type === 'question_geometry') return true
+  if (block.type === 'question_axis') return !isAxisQuestion(block)
+  if (block.type === 'question_geometry') return true
   if (block.type === 'svg') {
     const interactive = (block as { interactive?: boolean }).interactive === true
     const hotspots = (block as { hotspots?: unknown[] }).hotspots
     return !(interactive && Array.isArray(hotspots) && hotspots.length > 0)
   }
   return false
+}
+
+/** A free-response block in fill-in mode (`answer.blanks`). */
+function hasBlanks(block: { [key: string]: unknown }): boolean {
+  return !!(block as { answer?: { blanks?: unknown } }).answer?.blanks
 }
 
 /** Blocks the chat-native path treats as "gradable questions". */
@@ -655,7 +679,10 @@ function deriveCorrectAnswerText(
 
     if (block.type === 'question_free_response') {
       const fr = block as unknown as QuestionFreeResponseBlock
-      const answer = fr.answer.acceptedAnswers?.[0]
+      // Fill-in: each blank's first answer, in order.
+      const answer = fr.answer.blanks
+        ? fr.answer.blanks.map((blank) => blank.acceptedAnswers[0]).join(', ')
+        : fr.answer.acceptedAnswers?.[0]
       if (answer) parts.push(answer)
       continue
     }

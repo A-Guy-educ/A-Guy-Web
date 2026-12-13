@@ -8,6 +8,9 @@ import { formatAlgebraAnswer } from '@/ui/web/exerciserenderer/utils/algebraAnsw
 import { isClientGradedSubmission } from '@/ui/web/exerciserenderer/utils/questionAttemptReporter'
 import type { UserAnswer } from '@/ui/web/exerciserenderer/types'
 import type { QuestionAlgebraBlock } from '@/infra/types/exercise'
+import { algebraExpressionOf } from '@/infra/math/algebra/algebra_analysis'
+import { lineLatex } from '@/infra/math/algebra/algebra_print'
+import { correctMoves } from '@/infra/math/algebra/algebra_solver'
 
 const MESSAGES = {
   invalidAnswerType: 'Invalid answer type',
@@ -67,6 +70,19 @@ describe('algebra answer reporting', () => {
     expect(formatAlgebraAnswer(block, answer(SOLVED))).toBe(`3 lines: ${SOLVED.join(', ')}, solved`)
     expect(formatAlgebraAnswer(block, answer(SOLVED.slice(0, 1)))).toBe(`1 line: ${SOLVED[0]}`)
     expect(formatAlgebraAnswer(block, answer(null))).toBe('0 lines')
+  })
+
+  it('prints order-of-operations lines with × and ÷, as the student sees them', () => {
+    const order: QuestionAlgebraBlock = {
+      ...block,
+      technique: 'order',
+      source: '20 \\div (2 + 3) \\times 2 - 1',
+    }
+    const [bracket] = correctMoves(algebraExpressionOf(order)!, 'order')
+    const summary = formatAlgebraAnswer(order, answer([bracket.key]))
+    expect(summary).toBe(`1 line: ${lineLatex(bracket.result, 'order')}`)
+    expect(summary).toContain('\\div')
+    expect(summary).toContain('\\times')
   })
 
   it('records a verdict for the teacher dashboard only once a line is chosen', () => {

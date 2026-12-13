@@ -7,7 +7,11 @@
 import type {
   EquationStep,
   ExerciseBlockGroup,
+  FillBlank,
+  MarkPointsBlock,
+  NumberLineBlock,
   QuestionAlgebraBlock,
+  QuestionAxisBlock,
   QuestionEquationBlock,
   LatexBlock,
   QuestionAttachment,
@@ -21,11 +25,20 @@ import type {
   MediaBlock,
 } from '@/infra/types/exercise'
 import type { EquationOperation } from '@/infra/math/equation/equation_types'
+import type { PlanePoint } from '@/infra/math/points/points_marking'
+import type { SystemMethod, SystemMove } from '@/infra/math/system/system_types'
+
+// Axis questions: points to mark on a plane, or a number line to fill in; other axis blocks only draw.
+export { isAxisQuestion, isMarkPointsBlock, isNumberLineBlock } from '@/infra/types/exercise'
 
 export type {
   EquationStep,
   ExerciseBlockGroup,
+  FillBlank,
+  MarkPointsBlock,
+  NumberLineBlock,
   QuestionAlgebraBlock,
+  QuestionAxisBlock,
   QuestionEquationBlock,
   LatexBlock,
   QuestionAttachment,
@@ -45,12 +58,20 @@ export type UserAnswer =
   | { type: 'mcq'; selectedIds: string[] }
   | { type: 'true_false'; value: boolean | null }
   | { type: 'free_response'; value: string }
+  // Fill-in questions record what is in each blank, in order.
+  | { type: 'blanks'; values: string[] }
   | { type: 'table'; cellValues: Record<string, string> }
   | { type: 'matching'; connections: Array<{ leftId: string; rightId: string }> }
   // Dynamic mode records each chosen operation; completedSteps counts them.
   | { type: 'equation'; completedSteps: number; operations?: EquationOperation[] }
   // Algebra techniques record the key of each correct line chosen.
   | { type: 'algebra'; steps: string[] }
+  // Systems of equations record the method (when the student picks it) and every move.
+  | { type: 'system'; method: SystemMethod | null; moves: SystemMove[] }
+  // Marked points, one slot per target point; null where nothing is marked yet.
+  | { type: 'points'; points: Array<PlanePoint | null> }
+  // A number line: what is in each box (in line order) and where each number was placed.
+  | { type: 'numberLine'; values: string[]; marks: Array<number | null> }
   | { type: 'svg'; selectedHotspotIds: string[] }
 
 export interface TableCellResult {
@@ -110,6 +131,7 @@ export interface McqAnswer {
 
 export interface FreeResponseAnswer {
   acceptedAnswers: string[]
+  blanks?: FillBlank[]
 }
 
 /**
@@ -208,6 +230,8 @@ export type QuestionBlock =
   | QuestionMatchingBlock
   | QuestionEquationBlock
   | QuestionAlgebraBlock
+  | MarkPointsBlock
+  | NumberLineBlock
 
 export interface HtmlBlock {
   id: string

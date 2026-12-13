@@ -1,5 +1,34 @@
 # Changelog
 
+## v0.75.0 — 2026-12-13
+
+### Features
+- Class joins get the /start card without the course step (#1731)
+- Send new accounts through the /start wizard, and skip onboarding for lesson sign-ups (#1730)
+- Email Start in the lesson sign-in group, and start the lesson after sign-in (#1729)
+- Use the /login email button everywhere sign-up is offered (#1728)
+- Offer email-code sign-in wherever Google sign-up is (#1726)
+- Split-test an email-code sign-in option on lessons (#1724)
+- Add email login with a one-time code (#1723)
+- Link proof rows to the geometry sketch (#1722)
+- Add a number line to the axis question (#1721)
+- Let students mark points on an axis question (#1719)
+- Add a system mode to the equation block (#1718)
+- Add fill-in-the-blanks mode to free-response questions (#1717)
+- Add order of operations and independence levels to algebra (#1716)
+- Rebuild the course page home view from the new spec (#1715)
+- Put the upgrade button where the notebook was (#1708)
+
+### Bug Fixes
+- Survive a reload right after a resumed join succeeds (#1734)
+- Set the wizard-done mark for guests only, and clear it on sign-in (#1733)
+- Keep a resumed join through the first signed-in reload (#1732)
+- Patch next/font for extensionless Google font URLs (#1725)
+- Bump the MongoDB driver to 7.10 for two new advisories (#1720)
+
+### Maintenance
+- Keep local key notes out of CLI Vercel deploys (#1727)
+
 ## v0.74.0 — 2026-12-05
 
 ### Features
@@ -5346,6 +5375,28 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- chore: Release v0.75.0 ([#1735](https://github.com/A-Guy-educ/A-Guy-Web/pull/1735)) — @aguyshayb
+- fix(join): Survive a reload right after a resumed join succeeds ([#1734](https://github.com/A-Guy-educ/A-Guy-Web/pull/1734)) — @aguyshayb
+- fix(onboarding): Set the wizard-done mark for guests only, and clear it on sign-in ([#1733](https://github.com/A-Guy-educ/A-Guy-Web/pull/1733)) — @aguyshayb
+- fix(join): Keep a resumed join through the first signed-in reload ([#1732](https://github.com/A-Guy-educ/A-Guy-Web/pull/1732)) — @aguyshayb
+- feat(onboarding): Class joins get the /start card without the course step ([#1731](https://github.com/A-Guy-educ/A-Guy-Web/pull/1731)) — @aguyshayb
+- feat(onboarding): /start wizard for new accounts, none for lesson sign-ups ([#1730](https://github.com/A-Guy-educ/A-Guy-Web/pull/1730)) — @aguyshayb
+- feat(lessons): Email Start in the sign-in group, and start the lesson after sign-in ([#1729](https://github.com/A-Guy-educ/A-Guy-Web/pull/1729)) — @aguyshayb
+- feat(auth): Use the /login email button everywhere sign-up is offered ([#1728](https://github.com/A-Guy-educ/A-Guy-Web/pull/1728)) — @aguyshayb
+- feat(auth): Offer email-code sign-in wherever Google sign-up is ([#1726](https://github.com/A-Guy-educ/A-Guy-Web/pull/1726)) — @aguyshayb
+- feat(funnel): Split-test an email-code sign-in option on lessons ([#1724](https://github.com/A-Guy-educ/A-Guy-Web/pull/1724)) — @aguyshayb
+- fix(build): Patch next/font for extensionless Google font URLs ([#1725](https://github.com/A-Guy-educ/A-Guy-Web/pull/1725)) — @aguyshayb
+- feat(auth): Add email login with a one-time code ([#1723](https://github.com/A-Guy-educ/A-Guy-Web/pull/1723)) — @aguyshayb
+- feat(proof): Link proof rows to the geometry sketch ([#1722](https://github.com/A-Guy-educ/A-Guy-Web/pull/1722)) — @aguyshayb
+- feat(exercises): Add a number line to the axis question ([#1721](https://github.com/A-Guy-educ/A-Guy-Web/pull/1721)) — @aguyshayb
+- feat(exercises): Let students mark points on an axis question ([#1719](https://github.com/A-Guy-educ/A-Guy-Web/pull/1719)) — @aguyshayb
+- fix(deps): Bump the MongoDB driver to 7.10 for two new advisories ([#1720](https://github.com/A-Guy-educ/A-Guy-Web/pull/1720)) — @aguyshayb
+- feat(exercises): Add a system mode to the equation block ([#1718](https://github.com/A-Guy-educ/A-Guy-Web/pull/1718)) — @aguyshayb
+- feat(exercises): Add fill-in-the-blanks mode to free-response questions ([#1717](https://github.com/A-Guy-educ/A-Guy-Web/pull/1717)) — @aguyshayb
+- feat(header): Put the upgrade button where the notebook was ([#1708](https://github.com/A-Guy-educ/A-Guy-Web/pull/1708)) — @aguyshayb
+- feat(exercises): Add order of operations and independence levels to algebra ([#1716](https://github.com/A-Guy-educ/A-Guy-Web/pull/1716)) — @aguyshayb
+- feat(courses): Rebuild the course page home view from the new spec ([#1715](https://github.com/A-Guy-educ/A-Guy-Web/pull/1715)) — @aguyshayb
+- promote: dev -> main (v0.74.0) ([#1707](https://github.com/A-Guy-educ/A-Guy-Web/pull/1707)) — @aguyshayb
 - chore: Release v0.74.0 ([#1705](https://github.com/A-Guy-educ/A-Guy-Web/pull/1705)) — @aguyshayb
 - fix(deps): Bump dompurify to 3.5.1 for high audit advisory ([#1706](https://github.com/A-Guy-educ/A-Guy-Web/pull/1706)) — @aguyshayb
 - feat(lessons): Show the lesson's answers file in the Media tab ([#1704](https://github.com/A-Guy-educ/A-Guy-Web/pull/1704)) — @aguyshayb

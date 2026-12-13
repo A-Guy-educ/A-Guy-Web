@@ -3,11 +3,16 @@
  *
  * @ai-summary Extracts prompt text, answer text, and options from a ContentBlock into a structured user prompt for the support generation LLM call. ContentBlock is `any`, so each branch casts to its concrete block type. The prompt format must stay compatible with what SUPPORT_GENERATION_PROMPT expects (three keys: hints, solution, fullSolution). Adding a new block type here with a different answer extraction path requires updating the prompt template too.
  */
-import type {
-  ContentBlock,
-  QuestionMatchingBlock,
-  QuestionProofBlock,
-  QuestionSelectMcqBlock,
+import { numberLineAnswerKey } from '@/infra/math/numberline/numberline'
+import { formatMarkPoints } from '@/infra/math/points/points_marking'
+import {
+  isMarkPointsBlock,
+  isNumberLineBlock,
+  type ContentBlock,
+  type QuestionFreeResponseBlock,
+  type QuestionMatchingBlock,
+  type QuestionProofBlock,
+  type QuestionSelectMcqBlock,
 } from '@/infra/types/exercise'
 
 export interface SupportPromptInput {
@@ -70,6 +75,16 @@ function extractAnswerText(block: ContentBlock): string {
   }
 
   if (block.type === 'question_free_response') {
+    const { blanks } = (block as QuestionFreeResponseBlock).answer
+    if (blanks) {
+      const filled = blanks
+        .map((blank, i) => {
+          const choices = blank.choices ? ` (chosen from: ${blank.choices.join(' / ')})` : ''
+          return `Blank ${i + 1}: ${blank.acceptedAnswers.join(' or ')}${choices}`
+        })
+        .join('; ')
+      return `Fill in the blanks (each ___ in the question, in order). ${filled}`
+    }
     return `Accepted answers: ${block.answer.acceptedAnswers.join(', ')}`
   }
 
@@ -109,6 +124,14 @@ function extractAnswerText(block: ContentBlock): string {
       })
       .join('; ')
     return `Matching pairs: ${pairs}`
+  }
+
+  if (isNumberLineBlock(block)) {
+    return numberLineAnswerKey(block.axis, block.answer)
+  }
+
+  if (isMarkPointsBlock(block)) {
+    return `The student marks these points on the coordinate plane: ${formatMarkPoints(block.answer.points)}`
   }
 
   return '(answer not extractable for this block type)'

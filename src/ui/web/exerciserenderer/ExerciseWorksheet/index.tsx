@@ -16,7 +16,9 @@
  *   - latex                      -> rendered via LatexBlockRenderer (hideLatexBlocks prop controls visibility)
  *   - svg / media                -> figure
  *   - question_geometry          -> prompt + diagram side-by-side via GraphWithPrompt (unlabeled — companion of a nearby question)
- *   - question_axis              -> prompt + diagram side-by-side via GraphWithPrompt (unlabeled — companion of a nearby question)
+ *   - question_axis              -> prompt + diagram side-by-side via GraphWithPrompt (unlabeled — companion of a nearby question;
+ *                                   labelled when the student marks points on it, printed without the points)
+ *   - question_axis (number line)-> prompt + the line with empty boxes, no placed numbers (labelled when it is a question)
  *   - question_multi_axis        -> prompt above/below grid of diagrams
  *   - question_select(true_false)-> Hebrew label + prompt + bulleted choice list (empty checkboxes)
  *   - question_select(mcq)       -> Hebrew label + prompt + bulleted choice list (empty radios)
@@ -24,7 +26,7 @@
  *   - question_table             -> Hebrew label + prompt + empty table grid
  *   - question_proof             -> Hebrew label + prompt + given + claim/reason table
  *   - question_matching          -> Hebrew label + prompt + two columns of items
- *   - question_equation          -> Hebrew label + prompt + starting equation
+ *   - question_equation          -> Hebrew label + prompt + starting equation (a system: both)
  *   - question_algebra           -> Hebrew label + prompt + starting expression
  *
  * Side-by-side diagrams flip based on locale direction: text starts on the
@@ -43,7 +45,9 @@ import { HtmlBlockRenderer } from '../blocks/HtmlBlockRenderer'
 import { SvgRenderer } from '../blocks/SvgRenderer'
 import { GeometryRenderer } from '../blocks/GeometryRenderer'
 import { containsMathAtom } from '../utils/containsMathAtom'
+import type { NumberLineSpecV1 } from '@/infra/contracts/graphics/numberLine.v1'
 import { AxisRenderer } from '../blocks/AxisRenderer'
+import { NumberLineView } from '../blocks/NumberLineRenderer'
 import { GraphWithPrompt } from '../blocks/GraphWithPrompt'
 import { MultiAxisRenderer } from '../blocks/MultiAxisRenderer'
 import { LatexBlockRenderer } from '../blocks/LatexBlockRenderer'
@@ -51,10 +55,13 @@ import { QuestionWithAttachment } from '../blocks/QuestionWithAttachment'
 import { renderQuestionAttachment } from '../blocks/renderQuestionAttachment'
 import { WorksheetProof } from './WorksheetProof'
 import { algebraExpressionOf } from '@/infra/math/algebra/algebra_analysis'
-import { exprLatex } from '@/infra/math/equation/equation_latex'
+import { lineLatex } from '@/infra/math/algebra/algebra_print'
+import type { FillBlank } from '@/infra/math/blanks/blanks_match'
+import { blankMarkdown } from '@/infra/math/blanks/blanks_prompt'
+import { pairLatex, systemPairOf } from '@/infra/math/system/system_source'
 import { CUT_BLOCK_ATTR, CopyBlockButton } from '@/ui/web/notebook/RegionCut/CopyBlockButton'
 import { getMediaUrl } from '@/infra/utils/getMediaUrl'
-import { computeQuestionLabels } from '@/lib/exercises/computeSectionLabels'
+import { computeQuestionLabels, isLabelledQuestion } from '@/lib/exercises/computeSectionLabels'
 import type { Media } from '@/infra/types/content'
 import type {
   ContentBlock,
@@ -62,6 +69,7 @@ import type {
   GraphLayout,
   InlineRichText,
   MediaBlock,
+  PlaneAxisBlock,
   QuestionAttachment,
   QuestionAxisBlock,
   QuestionGeometryBlock,
@@ -118,8 +126,8 @@ export function ExerciseWorksheet({
   const sideBySideLayout: GraphLayout = isRtl ? 'textRight' : 'textLeft'
 
   // Section-aware labels keyed by block id — matches ExerciseRenderer's
-  // `סעיף X` scheme. Uses the default (interactive) question set so
-  // geometry / axis diagrams stay unlabeled companions of a nearby
+  // `סעיף X` scheme. Uses the default (interactive) question test so
+  // geometry / plain axis diagrams stay unlabeled companions of a nearby
   // question instead of getting their own auto-incremented badge (which
   // legacy per-block worksheet code did, before section collections
   // existed — a `question_geometry` between two `question_select`s
@@ -166,23 +174,6 @@ function getBlockKey(block: ContentBlock, index: number): string {
   return 'id' in block && block.id ? block.id : `block_${index}`
 }
 
-/**
- * Question types that receive a Hebrew letter badge in the printed
- * worksheet. Kept in lockstep with `computeQuestionLabels`'s default
- * (interactive) set — geometry / axis diagrams stay unlabeled companions
- * of a nearby question, matching the interactive view and avoiding the
- * stray badge next to a graph that legacy per-block worksheet code emitted.
- */
-const LABELLED_QUESTION_TYPES = new Set([
-  'question_select',
-  'question_free_response',
-  'question_table',
-  'question_proof',
-  'question_matching',
-  'question_equation',
-  'question_algebra',
-])
-
 interface RenderBlockParams {
   block: ContentBlock
   mediaMap: Record<string, Media>
@@ -208,9 +199,10 @@ function renderBlockWithLabel({
   label,
   hideLatexBlocks,
 }: RenderBlockParams): React.ReactNode {
-  const isLabelledQuestion = LABELLED_QUESTION_TYPES.has(block.type)
-
-  if (isLabelledQuestion && label) {
+  // The same test `computeQuestionLabels` uses: geometry / plain axis diagrams
+  // stay unlabeled companions of a nearby question, matching the interactive
+  // view; an axis the student answers on (points, a number line) is its own question.
+  if (isLabelledQuestion(block) && label) {
     const inner = renderQuestionWithOptionalAttachment({
       block,
       mediaMap,
@@ -319,8 +311,25 @@ function renderBlockContent({
     )
   }
 
+  if (block.type === 'question_axis' && (block as QuestionAxisBlock).axis.kind === 'numberLine') {
+    const b = block as QuestionAxisBlock & { axis: NumberLineSpecV1 }
+    // Empty boxes under the ticks to fill in; the numbers to place are in the prompt.
+    const boxes = b.answer?.kind === 'numberLine' ? b.answer.blanks : undefined
+    return (
+      <GraphWithPrompt
+        blockId={b.id}
+        layout={b.layout === 'textBelow' ? 'textBelow' : 'textAbove'}
+        prompt={b.prompt}
+      >
+        <div className="my-4">
+          <NumberLineView spec={b.axis} boxes={boxes} />
+        </div>
+      </GraphWithPrompt>
+    )
+  }
+
   if (block.type === 'question_axis') {
-    const b = block as QuestionAxisBlock
+    const b = block as PlaneAxisBlock
     // AxisRenderer renders an approximately square/landscape board. Aspect 1.5
     // is below the 5/3 wrap threshold so the axis stays side-by-side, matching
     // geometry's default 600×400 canvas behavior.
@@ -543,10 +552,23 @@ function WorksheetMcq({ block }: { block: QuestionSelectMcqBlock }) {
   )
 }
 
+/** A blank on paper: a line, with its choices after it when it has some. */
+const printedBlank = (blank: FillBlank | undefined) => {
+  const line = String.raw`\_\_\_\_\_\_`
+  return blank?.choices ? `${line} (${blank.choices.join(' / ')})` : line
+}
+
 function WorksheetFreeResponse({ block }: { block: QuestionFreeResponseBlock }) {
+  const blanks = block.answer.blanks
+  const prompt = blanks
+    ? {
+        ...block.prompt,
+        value: blankMarkdown(block.prompt.value, (index) => printedBlank(blanks[index])),
+      }
+    : block.prompt
   return (
     <div className="flex flex-col gap-3">
-      <PromptText prompt={block.prompt} />
+      <PromptText prompt={prompt} />
       {/* Answer lines removed per issue #1396 — solutions appear in a collected section at the end of the document */}
     </div>
   )
@@ -554,11 +576,18 @@ function WorksheetFreeResponse({ block }: { block: QuestionFreeResponseBlock }) 
 
 function WorksheetEquation({ block }: { block: QuestionEquationBlock }) {
   const { left, right } = block.equation
+  // A system prints both equations under one brace.
+  const pair = block.mode === 'system' ? systemPairOf(block) : null
   return (
     <div className="flex flex-col gap-3">
       <PromptText prompt={block.prompt} />
       <LatexBlockRenderer
-        block={{ id: block.id, type: 'latex', latex: `${left} = ${right}`, renderMode: 'block' }}
+        block={{
+          id: block.id,
+          type: 'latex',
+          latex: pair ? pairLatex(pair, false) : `${left} = ${right}`,
+          renderMode: 'block',
+        }}
       />
     </div>
   )
@@ -573,7 +602,7 @@ function WorksheetAlgebra({ block }: { block: QuestionAlgebraBlock }) {
         block={{
           id: block.id,
           type: 'latex',
-          latex: start ? exprLatex(start) : block.source,
+          latex: start ? lineLatex(start, block.technique) : block.source,
           renderMode: 'block',
         }}
       />

@@ -10,6 +10,7 @@
 
 import { z } from 'zod'
 
+/** Steps the client beacon may report. */
 export const ONBOARDING_STEPS = [
   'started',
   'personaSelected',
@@ -18,9 +19,21 @@ export const ONBOARDING_STEPS = [
   'googleClicked',
   /** Try-first-exercise test: the guest checked an answer before signing in. */
   'guestExerciseAnswered',
+  /** Opened the email-code sign-in (lesson link or the /login button). */
+  'emailChosen',
 ] as const
 
-export type OnboardingStep = (typeof ONBOARDING_STEPS)[number]
+/**
+ * Steps only the server records, so a client can't claim them: the beacon
+ * schema below rejects them.
+ */
+export const SERVER_ONBOARDING_STEPS = [
+  /** An email-login code was actually sent (written by the request-code action). */
+  'emailCodeSent',
+] as const
+
+export type ClientOnboardingStep = (typeof ONBOARDING_STEPS)[number]
+export type OnboardingStep = ClientOnboardingStep | (typeof SERVER_ONBOARDING_STEPS)[number]
 
 /** What put the sign-in in front of the visitor: a piece of content, or the /login page. */
 const OnboardingTriggerSchema = z.union([

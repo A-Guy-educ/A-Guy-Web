@@ -5,6 +5,7 @@ import { ChevronLeft, Clock, Layers, RotateCcw, Target } from 'lucide-react'
 import { trackOnboardingStep } from '@/client/utils/guest-session-beacon'
 import type { OnboardingTrigger } from '@/infra/analytics/guest-session-event-contract'
 import type { ContentBlock } from '@/infra/types/exercise'
+import { cn } from '@/infra/utils/ui'
 import { GoogleLoginButton } from '@/ui/web/auth/GoogleLoginButton'
 import { Button } from '@/ui/web/components/button'
 import { Progress } from '@/ui/web/components/progress'
@@ -28,11 +29,31 @@ export interface LessonLandingHeroProps {
   onStart: () => void
   onRestart: () => void
   /**
-   * Start-button test, `signin` group: Start is a Google sign-in link instead
-   * of the button. Its click is the lesson's sign-up prompt, so it records
-   * `signupPromptShown` (with `trigger`) before `googleClicked`.
+   * Start-button test, `signin` group, while email sign-in is on: Start reads
+   * "Start · quick sign-in with email" and opens the sign-in popup (onStart).
+   */
+  emailSignInStart?: boolean
+  /**
+   * Start-button test, `signin` group, while email sign-in is off: Start is a
+   * Google sign-in link instead of the button. Clicking it is the lesson's
+   * sign-up prompt, so it records `signupPromptShown` (with `trigger`) before
+   * `googleClicked`.
    */
   googleSignInStart?: { returnTo: string; trigger?: OnboardingTrigger } | null
+}
+
+const SIGN_IN_START = 'min-h-11 rounded-md px-4 py-1.5 text-center sm:min-w-56 sm:px-8'
+
+/** "Start · <sign-in>": one line from sm up; on phones the sign-in part takes its own line. */
+function SignInStartLabel({ start, signIn }: { start: string; signIn: string }) {
+  return (
+    <span>
+      {start}
+      <span className="hidden sm:inline"> · </span>
+      <br className="sm:hidden" />
+      {signIn}
+    </span>
+  )
 }
 
 export function LessonLandingHero({
@@ -49,6 +70,7 @@ export function LessonLandingHero({
   showRestart,
   onStart,
   onRestart,
+  emailSignInStart = false,
   googleSignInStart,
 }: LessonLandingHeroProps) {
   const t = useTranslations('courses')
@@ -108,22 +130,26 @@ export function LessonLandingHero({
           ) : null}
 
           <div className="flex flex-col gap-content-gap-xs sm:flex-row sm:items-center">
-            {googleSignInStart ? (
+            {emailSignInStart ? (
+              <Button onClick={onStart} size="lg" className={cn('h-auto', SIGN_IN_START)}>
+                <SignInStartLabel
+                  start={t('lessonStartWithGoogle')}
+                  signIn={t('lessonStartWithEmailSignIn')}
+                />
+              </Button>
+            ) : googleSignInStart ? (
               <GoogleLoginButton
                 returnTo={googleSignInStart.returnTo}
-                label={
-                  // One line from sm up; on phones the sign-in part takes its own line.
-                  <span>
-                    {t('lessonStartWithGoogle')}
-                    <span className="hidden sm:inline"> · </span>
-                    <br className="sm:hidden" />
-                    {t('lessonStartWithGoogleSignIn')}
-                  </span>
-                }
-                variant="primary"
                 trackAsOnboarding
                 onClick={() => trackOnboardingStep('signupPromptShown', googleSignInStart.trigger)}
-                className="min-h-11 rounded-md px-4 py-1.5 text-center sm:min-w-56 sm:px-8"
+                label={
+                  <SignInStartLabel
+                    start={t('lessonStartWithGoogle')}
+                    signIn={t('lessonStartWithGoogleSignIn')}
+                  />
+                }
+                variant="primary"
+                className={SIGN_IN_START}
               />
             ) : (
               <Button onClick={onStart} size="lg" className="sm:min-w-56">

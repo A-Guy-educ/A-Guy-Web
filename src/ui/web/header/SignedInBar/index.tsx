@@ -11,7 +11,6 @@ import { Button } from '@/ui/web/components/button'
 import { useTranslations } from '@/ui/web/providers/I18n'
 import { UserDropdown } from '@/ui/web/UserDropdown'
 import { ExamCountdownLink } from './ExamCountdownLink'
-import { NotebookComingSoon } from './NotebookComingSoon'
 
 export function SignedInBar({ user }: { user: User }) {
   const t = useTranslations('common.header')
@@ -20,7 +19,9 @@ export function SignedInBar({ user }: { user: User }) {
   const tier = getUserTierSlug(user as { currentTier?: string | null })
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-content-gap-xs md:gap-content-gap">
+    // Phones: the sides take only what they need, so the upgrade button can't
+    // run into the exam countdown; from md the countdown is truly centred.
+    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-content-gap-xs md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:gap-content-gap">
       <div className="flex min-w-0 items-center gap-content-gap-xs justify-self-start md:gap-content-gap">
         <SystemLink
           href="/"
@@ -34,20 +35,22 @@ export function SignedInBar({ user }: { user: User }) {
           <span className="text-body-xs text-muted-foreground">{t('myPlan')}</span>
           <span className="text-body-sm font-bold">{tPlans(`tiers.${tier}.name`)}</span>
         </div>
-        {tier !== 'premium' && (
-          <Button size="sm" asChild className="whitespace-nowrap">
-            <SystemLink href={subscribeHref}>
-              {t('upgrade')}
-              <ChevronRight className="hidden h-4 w-4 sm:block rtl:rotate-180" aria-hidden />
-            </SystemLink>
-          </Button>
-        )}
       </div>
 
       <ExamCountdownLink courseId={user.courseSelection?.courseId} />
 
       <div className="flex items-center gap-content-gap-xs justify-self-end">
-        <NotebookComingSoon />
+        {tier !== 'premium' && (
+          // Compact on phones so it fits beside the avatar. The text size sits
+          // on the span: cn() would drop a text-body-* passed next to the
+          // button's text colour.
+          <Button size="sm" asChild className="h-8 px-2.5 sm:h-9 sm:px-3">
+            <SystemLink href={subscribeHref}>
+              <span className="text-body-xs sm:text-body-sm">{t('upgrade')}</span>
+              <ChevronRight className="hidden h-4 w-4 sm:block rtl:rotate-180" aria-hidden />
+            </SystemLink>
+          </Button>
+        )}
         <UserDropdown user={user} />
       </div>
     </div>

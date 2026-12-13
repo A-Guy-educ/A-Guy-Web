@@ -3,13 +3,15 @@
  * Logic for checking user answers against correct answers
  */
 
-import type {
-  QuestionBlock,
-  QuestionFreeResponseBlock,
-  QuestionMatchingBlock,
-  SvgBlock,
-  UserAnswer,
-  CheckResult,
+import {
+  isMarkPointsBlock,
+  isNumberLineBlock,
+  type QuestionBlock,
+  type QuestionFreeResponseBlock,
+  type QuestionMatchingBlock,
+  type SvgBlock,
+  type UserAnswer,
+  type CheckResult,
 } from '../types'
 import {
   isGuestTrialMode,
@@ -19,7 +21,11 @@ import { localMatch } from '@/lib/answer-validation/local-match'
 
 import type { QuestionAttemptContext } from './questionAttemptReporter'
 import { isAlgebraSolved, readAlgebraSteps } from './algebraAnswer'
+import { checkBlankAnswer } from './blanksAnswer'
 import { isEquationSolved } from './equationAnswer'
+import { checkNumberLineAnswer } from './numberLineAnswer'
+import { checkMarkedPoints } from './pointsAnswer'
+import { isSystemSolved, readSystemAnswer } from './systemAnswer'
 import { validateTableAnswers } from './tableValidation'
 
 export interface AnswerErrorMessages {
@@ -76,6 +82,10 @@ export async function checkQuestionAnswer(
     }
 
     case 'question_free_response': {
+      // Fill-in blanks are graded here, never by validate-answer or the guest matcher.
+      if (question.answer.blanks) {
+        return checkBlankAnswer(question.answer.blanks, answer, messages.enterAnAnswer)
+      }
       if (answer.type !== 'free_response') {
         return { isCorrect: false, message: messages.invalidAnswerType }
       }
@@ -112,6 +122,15 @@ export async function checkQuestionAnswer(
     }
 
     case 'question_equation': {
+      if (question.mode === 'system') {
+        if (answer.type !== 'system') {
+          return { isCorrect: false, message: messages.invalidAnswerType }
+        }
+        if (readSystemAnswer(answer).moves.length === 0) {
+          return { isCorrect: false, message: messages.selectAnAnswer }
+        }
+        return { isCorrect: isSystemSolved(question, answer) }
+      }
       if (answer.type !== 'equation') {
         return { isCorrect: false, message: messages.invalidAnswerType }
       }
@@ -130,6 +149,15 @@ export async function checkQuestionAnswer(
       }
       return { isCorrect: isAlgebraSolved(question, answer) }
     }
+
+    case 'question_axis':
+      if (isNumberLineBlock(question)) {
+        return checkNumberLineAnswer(question, answer, messages.enterAnAnswer)
+      }
+      if (!isMarkPointsBlock(question)) {
+        return { isCorrect: false, message: messages.invalidAnswerType }
+      }
+      return checkMarkedPoints(question, answer, messages.selectAnAnswer)
   }
 }
 
@@ -138,6 +166,7 @@ export async function checkQuestionAnswer(
  */
 export function isAutoGradedAnswer(question: QuestionBlock, answer: UserAnswer): boolean {
   if (question.type === 'question_equation') {
+    if (question.mode === 'system') return isSystemSolved(question, answer)
     return answer.type === 'equation' && isEquationSolved(question, answer)
   }
   if (question.type === 'question_algebra') return isAlgebraSolved(question, answer)
@@ -290,15 +319,28 @@ export function getInitialAnswer(question: QuestionBlock): UserAnswer {
       }
       return { type: 'true_false', value: null } // fallback
     case 'question_free_response':
-      return { type: 'free_response', value: '' }
+      return question.answer.blanks
+        ? { type: 'blanks', values: question.answer.blanks.map(() => '') }
+        : { type: 'free_response', value: '' }
     case 'question_table':
     case 'question_proof':
       return { type: 'table', cellValues: {} }
     case 'question_matching':
       return { type: 'matching', connections: [] }
     case 'question_equation':
-      return { type: 'equation', completedSteps: 0 }
+      return question.mode === 'system'
+        ? { type: 'system', method: null, moves: [] }
+        : { type: 'equation', completedSteps: 0 }
     case 'question_algebra':
       return { type: 'algebra', steps: [] }
+    case 'question_axis':
+      if (isNumberLineBlock(question)) {
+        return {
+          type: 'numberLine',
+          values: question.answer.blanks.map(() => ''),
+          marks: question.answer.marks.map(() => null),
+        }
+      }
+      return { type: 'points', points: question.answer.points.map(() => null) }
   }
 }

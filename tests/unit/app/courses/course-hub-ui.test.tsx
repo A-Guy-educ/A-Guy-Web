@@ -4,12 +4,21 @@ import * as AccordionPrimitive from '@radix-ui/react-accordion'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useDictation } from '@/app/(frontend)/courses/[courseSlug]/_components/CourseComposer/useDictation'
-import { CourseFinder } from '@/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseFinder'
-import { CourseWelcome } from '@/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseWelcome'
+import { CourseActionGrid } from '@/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseActionGrid'
+import { CourseExamRow } from '@/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseExamRow'
+import { CourseMainLesson } from '@/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseMainLesson'
+import { CourseModePanel } from '@/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseModePanel'
+import { CourseTeacherRow } from '@/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseTeacherRow'
+import { ExamPrepPlan } from '@/app/(frontend)/courses/[courseSlug]/_components/CourseHub/ExamPrepPlan'
+import { HomeworkPicker } from '@/app/(frontend)/courses/[courseSlug]/_components/CourseHub/HomeworkPicker'
 import { CourseTabs } from '@/app/(frontend)/courses/[courseSlug]/_components/CourseTabs'
 import { ChapterAccordion } from '@/app/(frontend)/courses/[courseSlug]/_components/LessonListTab/ChapterAccordion'
-import type { ChapterRoadmapGroup } from '@/app/(frontend)/courses/[courseSlug]/_components/LessonListTab/lessonRoadmapTypes'
+import type {
+  ChapterRoadmapGroup,
+  LessonSearchNode,
+} from '@/app/(frontend)/courses/[courseSlug]/_components/LessonListTab/lessonRoadmapTypes'
 import { setExamDates } from '@/client/state/localStorage/examDates'
+import type { Lesson } from '@/infra/types/content'
 import { I18nProvider } from '@/ui/web/providers/I18n'
 
 import heMessages from '../../../../src/i18n/he.json'
@@ -56,106 +65,197 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-describe('CourseWelcome', () => {
-  // jsdom has no matchMedia; full motion, as in most browsers.
-  beforeEach(() => {
-    vi.stubGlobal('matchMedia', () => ({ matches: false }))
-  })
-
-  it('greets a new student and hands each starting point to the page', () => {
-    const onAction = vi.fn()
+describe('CourseTeacherRow', () => {
+  it('greets a returning student by name and offers the recommendations', () => {
+    const onHome = vi.fn()
     he(
-      <CourseWelcome
-        teacherSlug="teacher_focused"
-        teacherLabel="מורה ממוקד"
-        continueLesson={null}
-        examDaysUntil={null}
-        onAction={onAction}
+      <CourseTeacherRow
+        persona="focused"
+        teacherPending={false}
+        studentName="נועם"
+        returning
+        atHome
+        onHome={onHome}
       />,
     )
-    expect(screen.getByText('מה עושים היום?')).toBeTruthy()
-    expect(screen.getByText('הממוקדת')).toBeTruthy()
-    expect(screen.queryByText('ממשיכים:')).toBeNull()
-    expect(screen.queryByRole('button', { name: /הסתר/ })).toBeNull()
-
-    fireEvent.click(screen.getByRole('button', { name: 'שיעורי בית' }))
-    fireEvent.click(screen.getByRole('button', { name: 'להתכונן לבחינה' }))
-    expect(onAction.mock.calls).toEqual([['homework'], ['exams']])
+    expect(screen.getByRole('heading', { name: 'היי נועם, טוב שחזרת!' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'הכנתי לך כמה המלצות להיום' }))
+    expect(onHome).toHaveBeenCalledTimes(1)
   })
 
-  it('welcomes a returning student back to their lesson and shows the exam countdown', () => {
+  it('leads back home from both the photo and the line, away from home', () => {
+    const onHome = vi.fn()
     he(
-      <CourseWelcome
-        teacherSlug={null}
-        teacherLabel={null}
-        continueLesson={{ title: 'ייצוג של קו ישר', href: '/courses/c/chapters/ch/lessons/l1' }}
-        examDaysUntil={5}
-        onAction={vi.fn()}
+      <CourseTeacherRow
+        persona="detailed"
+        teacherPending={false}
+        studentName={null}
+        returning={false}
+        atHome={false}
+        onHome={onHome}
       />,
     )
-    expect(screen.getByText('היי היי, מה עושים היום?')).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'ייצוג של קו ישר' }).getAttribute('href')).toBe(
-      '/courses/c/chapters/ch/lessons/l1',
-    )
-    expect(screen.getByText('הבחינה בעוד 5 ימים')).toBeTruthy()
-  })
-
-  it("gives way to the teacher's line after 3.2 seconds, then comes back", () => {
-    vi.useFakeTimers()
-    he(
-      <CourseWelcome
-        teacherSlug="teacher_patient"
-        teacherLabel={null}
-        continueLesson={null}
-        examDaysUntil={null}
-        onAction={vi.fn()}
-      />,
-    )
-    const title = screen.getByRole('heading', { level: 2 })
-    expect(title.className).not.toContain('show-teacher-line')
-    act(() => {
-      vi.advanceTimersByTime(3200)
-    })
-    expect(title.className).toContain('show-teacher-line')
-    expect(screen.getByText('כדי להבין באמת, נרד לפרטים הקטנים.')).toBeTruthy()
-    act(() => {
-      vi.advanceTimersByTime(4800)
-    })
-    expect(title.className).not.toContain('show-teacher-line')
+    expect(screen.getByRole('heading', { name: 'היי, נעים להכיר!' })).toBeTruthy()
+    const back = screen.getAllByRole('button', { name: 'בוא נחזור להמלצות שלי להיום' })
+    expect(back).toHaveLength(2)
+    back.forEach((button) => fireEvent.click(button))
+    expect(onHome).toHaveBeenCalledTimes(2)
   })
 })
 
-describe('CourseFinder', () => {
-  const renderFinder = (kind: 'learn' | 'homework' | 'exams', isSignedIn = true) => {
-    const handlers = { onBack: vi.fn(), onCamera: vi.fn(), onUpload: vi.fn() }
+describe('CourseActionGrid', () => {
+  it('shows the four actions in the demo order, each in its activity color', () => {
+    const onSelect = vi.fn()
+    he(<CourseActionGrid active="exams" onSelect={onSelect} />)
+    const buttons = screen.getAllByRole('button')
+    expect(buttons.map((b) => b.textContent)).toEqual([
+      'יש לי שיעורי בית',
+      'יש לי בחינה',
+      'ללמוד מאפס',
+      'לתרגל נושא',
+    ])
+    expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual([
+      'false',
+      'true',
+      'false',
+      'false',
+    ])
+    expect(buttons.map((b) => b.className.match(/kind-\w+/)?.[0])).toEqual([
+      'kind-homework',
+      'kind-exam',
+      'kind-learn',
+      'kind-practice',
+    ])
+    fireEvent.click(buttons[3])
+    expect(onSelect).toHaveBeenCalledWith('practice')
+  })
+})
+
+const hubNode = (
+  id: string,
+  title: string,
+  lessonType: LessonSearchNode['lessonType'] = 'learning',
+): LessonSearchNode => ({
+  lesson: { id, title, slug: id } as Lesson,
+  chapterSlug: 'linear',
+  chapterTitle: 'פונקציה קווית',
+  displayIndex: 1,
+  lessonType,
+})
+
+describe('CourseMainLesson', () => {
+  const chapters = [
+    { slug: 'algebra', title: 'אלגברה' },
+    { slug: 'linear', title: 'פונקציה קווית' },
+  ]
+
+  it('continues the last lesson, with its kind and how much is done', () => {
     he(
-      <CourseFinder
-        kind={kind}
-        persona="detailed"
-        planCourse={{ id: 'course-1', slug: 'c', title: 'קורס', lessons: [] }}
-        isSignedIn={isSignedIn}
-        loginHref="/login?returnTo=%2Fcourses%2Fc"
-        {...handlers}
+      <CourseMainLesson
+        main={{ state: 'continue', node: hubNode('line', 'משוואת ישר') }}
+        progress={{ line: { completed: 3, total: 5, percent: 60 } }}
+        courseSlug="c"
+        chapters={chapters}
+        onPickChapter={vi.fn()}
       />,
     )
-    return handlers
-  }
-
-  it('asks for the topic, with camera and upload, for learning', () => {
-    const handlers = renderFinder('learn')
-    expect(screen.getByRole('heading', { name: 'איזה נושא?' })).toBeTruthy()
-    expect(screen.getByText('צלמו תרגיל או כתבו את שם הנושא')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'צילום במצלמה' }))
-    fireEvent.click(screen.getByRole('button', { name: 'העלאת מסמך' }))
-    fireEvent.click(screen.getByRole('button', { name: 'חזרה' }))
-    expect(handlers.onCamera).toHaveBeenCalled()
-    expect(handlers.onUpload).toHaveBeenCalled()
-    expect(handlers.onBack).toHaveBeenCalled()
+    expect(screen.getByText('השיעור האחרון שלך')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'משוואת ישר - לימוד' })).toBeTruthy()
+    expect(screen.getByText('60% הושלמו')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'המשך למידה' }).getAttribute('href')).toBe(
+      '/courses/c/chapters/linear/lessons/line',
+    )
+    expect(screen.getByRole('button', { name: 'אנחנו בנושא אחר בכיתה' })).toBeTruthy()
   })
 
-  it('opens the exam hub with the study plan inside "my prep plan"', () => {
-    renderFinder('exams')
-    expect(screen.getByRole('heading', { name: 'מתכוננים לבחינה' })).toBeTruthy()
+  it('asks what the class is on when there is nothing to go on', async () => {
+    const onPickChapter = vi.fn()
+    he(
+      <CourseMainLesson
+        main={{ state: 'unknown', node: null }}
+        progress={{}}
+        courseSlug="c"
+        chapters={chapters}
+        onPickChapter={onPickChapter}
+      />,
+    )
+    expect(screen.getByRole('heading', { name: 'מה לומדים עכשיו בכיתה?' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'בחירת פרק' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'פונקציה קווית' }))
+    expect(onPickChapter).toHaveBeenCalledWith('linear')
+  })
+})
+
+describe('CourseExamRow', () => {
+  it('names the exam day and how long is left, and opens the exam view', () => {
+    const onOpen = vi.fn()
+    he(
+      <CourseExamRow
+        exam={{ id: 'e1', date: '2026-12-13', label: 'משוואות ופונקציה קווית' }}
+        daysUntil={7}
+        onOpen={onOpen}
+      />,
+    )
+    expect(screen.getByText('בחינה ב־13 בדצמבר')).toBeTruthy()
+    expect(screen.getByText('משוואות ופונקציה קווית')).toBeTruthy()
+    expect(screen.getByText('בעוד 7 ימים')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button'))
+    expect(onOpen).toHaveBeenCalled()
+  })
+})
+
+describe('CourseModePanel', () => {
+  const nodes = [
+    hubNode('ratio', 'יחס — מבוא'),
+    hubNode('proportion', 'פרופורציה'),
+    hubNode('ratio-drill', 'יחס', 'practice'),
+  ]
+  const renderPanel = (query: string) =>
+    he(
+      <CourseModePanel
+        action="learn"
+        nodes={nodes}
+        progress={{}}
+        anchor={null}
+        courseSlug="c"
+        query={query}
+        browseContent={<div data-testid="browse" />}
+      />,
+    )
+
+  it('recommends its kind of lessons before anything is typed', () => {
+    renderPanel('')
+    expect(screen.getByRole('heading', { name: 'מומלץ לך עכשיו' })).toBeTruthy()
+    expect(screen.getByText('יחס — מבוא - לימוד')).toBeTruthy()
+    expect(screen.getByText('פרופורציה - לימוד')).toBeTruthy()
+    expect(screen.queryByText('יחס - תרגול')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'כל השיעורים' }))
+    expect(screen.getByRole('heading', { name: 'כל שיעורי הלמידה' })).toBeTruthy()
+    expect(screen.getByTestId('browse')).toBeTruthy()
+  })
+
+  it('narrows to the lessons matching what was typed', () => {
+    renderPanel('פרופ')
+    expect(screen.getByRole('heading', { name: 'תוצאות חיפוש' })).toBeTruthy()
+    expect(screen.getByText('1 תוצאות')).toBeTruthy()
+    expect(screen.getAllByRole('link')).toHaveLength(1)
+    expect(screen.queryByRole('button', { name: 'כל השיעורים' })).toBeNull()
+  })
+})
+
+describe('ExamPrepPlan', () => {
+  const renderPlan = (isSignedIn = true) =>
+    he(
+      <ExamPrepPlan
+        course={{ id: 'course-1', slug: 'c', title: 'קורס', lessons: [] }}
+        isSignedIn={isSignedIn}
+        loginHref="/login?returnTo=%2Fcourses%2Fc"
+      />,
+    )
+
+  it('opens the study plan inside "my prep plan"', () => {
+    renderPlan()
     // The plan only loads once the row is opened.
     expect(screen.queryByTestId('study-plan')).toBeNull()
     const details = screen.getByText('תוכנית ההכנה שלי').closest('details')!
@@ -168,82 +268,91 @@ describe('CourseFinder', () => {
 
   it("shows the course's exam date on the plan row, as the demo does", () => {
     setExamDates('course-1', [{ id: 'e1', date: '2099-12-05' }])
-    renderFinder('exams')
+    renderPlan()
     expect(screen.getByText('הבחינה ב־5.12')).toBeTruthy()
     window.localStorage.clear()
   })
 
   it('asks a signed-out student to log in before building a plan', () => {
-    renderFinder('exams', false)
+    renderPlan(false)
     expect(
       screen.getByRole('link', { name: 'התחברו כדי לבנות תוכנית הכנה' }).getAttribute('href'),
     ).toBe('/login?returnTo=%2Fcourses%2Fc')
     expect(screen.queryByTestId('study-plan')).toBeNull()
   })
+})
 
-  describe('homework', () => {
-    const chat = (n: number, messageCount = 2) => ({
-      id: `chat-${n}`,
-      contextKey: `ask:course-1:${n}`,
-      title: n === 1 ? '' : `שאלה ${n}`,
-      lastMessageAt: '2026-12-05T10:00:00.000Z',
-      messageCount,
-    })
-    const stubChats = (conversations: Array<ReturnType<typeof chat>>) => {
-      const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({ conversations }) }))
-      vi.stubGlobal('fetch', fetchMock)
-      return fetchMock
-    }
+describe('HomeworkPicker', () => {
+  const renderHomework = (isSignedIn = true) =>
+    he(
+      <HomeworkPicker
+        courseId="course-1"
+        isSignedIn={isSignedIn}
+        loginHref="/login?returnTo=%2Fcourses%2Fc"
+      />,
+    )
 
-    beforeEach(() => push.mockClear())
+  const chat = (n: number, messageCount = 2) => ({
+    id: `chat-${n}`,
+    contextKey: `ask:course-1:${n}`,
+    title: n === 1 ? '' : `שאלה ${n}`,
+    lastMessageAt: '2026-12-05T10:00:00.000Z',
+    messageCount,
+  })
+  const stubChats = (conversations: Array<ReturnType<typeof chat>>) => {
+    const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({ conversations }) }))
+    vi.stubGlobal('fetch', fetchMock)
+    return fetchMock
+  }
 
-    it('asks for a photo or file of the exercise, with no hint to type it', () => {
-      stubChats([])
-      renderFinder('homework')
-      expect(screen.getByRole('heading', { name: 'ניגשים לשיעורי הבית' })).toBeTruthy()
-      expect(screen.getByRole('button', { name: 'צילום במצלמה' })).toBeTruthy()
-      expect(screen.getByRole('button', { name: 'העלאת מסמך' })).toBeTruthy()
-      expect(screen.queryByText(/להקליד/)).toBeNull()
-    })
+  beforeEach(() => push.mockClear())
 
-    it("lists the course's five latest Ask chats, then the rest on request", async () => {
-      const fetchMock = stubChats([1, 2, 3, 4, 5, 6, 7].map((n) => chat(n, n === 3 ? 0 : 2)))
-      renderFinder('homework')
-      // Open from the start, no click needed.
-      const details = (await screen.findByText('השיחות הקודמות שלי')).closest('details')!
-      expect(details.open).toBe(true)
-      expect(String(fetchMock.mock.calls[0]?.[0])).toContain('contextKeyPrefix=ask%3Acourse-1')
+  it('asks for a photo or file of the exercise, with no hint to type it', () => {
+    stubChats([])
+    renderHomework()
+    expect(screen.getByRole('heading', { name: 'ניגשים לשיעורי הבית' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'צילום במצלמה' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'העלאת מסמך' })).toBeTruthy()
+    expect(screen.queryByText(/להקליד/)).toBeNull()
+  })
 
-      // The empty room (3) is skipped; an untitled one still gets a name.
-      const links = () => screen.getAllByRole('link')
-      expect(links().map((a) => a.textContent)).toEqual([
-        'שיחה ללא כותרת5.12',
-        'שאלה 25.12',
-        'שאלה 45.12',
-        'שאלה 55.12',
-        'שאלה 65.12',
-      ])
-      expect(links()[1].getAttribute('href')).toBe('/ask?chat=chat-2&ctx=ask%3Acourse-1%3A2')
+  it("lists the course's five latest Ask chats, then the rest on request", async () => {
+    const fetchMock = stubChats([1, 2, 3, 4, 5, 6, 7].map((n) => chat(n, n === 3 ? 0 : 2)))
+    renderHomework()
+    // Open from the start, no click needed.
+    const details = (await screen.findByText('השיחות הקודמות שלי')).closest('details')!
+    expect(details.open).toBe(true)
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain('contextKeyPrefix=ask%3Acourse-1')
 
-      fireEvent.click(screen.getByRole('button', { name: 'הצגת כל השיחות (6)' }))
-      expect(links()).toHaveLength(6)
-      expect(screen.queryByRole('button', { name: /הצגת כל השיחות/ })).toBeNull()
-    })
+    // The empty room (3) is skipped; an untitled one still gets a name.
+    const links = () => screen.getAllByRole('link')
+    expect(links().map((a) => a.textContent)).toEqual([
+      'שיחה ללא כותרת5.12',
+      'שאלה 25.12',
+      'שאלה 45.12',
+      'שאלה 55.12',
+      'שאלה 65.12',
+    ])
+    expect(links()[1].getAttribute('href')).toBe('/ask?chat=chat-2&ctx=ask%3Acourse-1%3A2')
 
-    it('shows no chats row without any chats', async () => {
-      const fetchMock = stubChats([chat(2, 0)])
-      renderFinder('homework')
-      await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled())
-      expect(screen.queryByText('השיחות הקודמות שלי')).toBeNull()
-    })
+    fireEvent.click(screen.getByRole('button', { name: 'הצגת כל השיחות (6)' }))
+    expect(links()).toHaveLength(6)
+    expect(screen.queryByRole('button', { name: /הצגת כל השיחות/ })).toBeNull()
+  })
 
-    it('sends a signed-out student to log in, without looking up chats', () => {
-      const fetchMock = stubChats([chat(2)])
-      renderFinder('homework', false)
-      fireEvent.click(screen.getByRole('button', { name: 'צילום במצלמה' }))
-      expect(push).toHaveBeenCalledWith('/login?returnTo=%2Fcourses%2Fc')
-      expect(fetchMock).not.toHaveBeenCalled()
-    })
+  it('shows no chats row without any chats', async () => {
+    const fetchMock = stubChats([chat(2, 0)])
+    renderHomework()
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled())
+    expect(screen.queryByText('השיחות הקודמות שלי')).toBeNull()
+  })
+
+  it('sends a signed-out student to log in, without looking up chats', () => {
+    const fetchMock = stubChats([chat(2)])
+    renderHomework(false)
+    fireEvent.click(screen.getByRole('button', { name: 'צילום במצלמה' }))
+    expect(push).toHaveBeenCalledWith('/login?returnTo=%2Fcourses%2Fc')
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 })
 

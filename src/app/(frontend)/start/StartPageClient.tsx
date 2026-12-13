@@ -6,7 +6,10 @@
  * or go straight to the course. The date is saved as that course's exam date,
  * which the course page counts down to and the prep plan starts from. A
  * teacher picked on the landing page (`?teacher=<slug>`) opens the card on
- * the class step.
+ * the class step. It is also every new account's onboarding: sign-up sends
+ * them here with `?returnTo=`, and the card finishes there instead of on the
+ * picked course. A class join also passes `?course=` (the class's course), so
+ * the card skips the class question: teacher, then exam date.
  *
  * @fileType component
  * @domain frontend
@@ -18,6 +21,7 @@ import { addExamDate, getExamDates } from '@/client/state/localStorage/examDates
 import { selectCourse, setUserProfile } from '@/client/state/localStorage/userProfile'
 import { trackOnboardingStep } from '@/client/utils/guest-session-beacon'
 import { formatYmd, startOfDay } from '@/lib/dates'
+import { START_WIZARD_COMPLETED_COOKIE } from '@/infra/onboarding/redirect'
 import type { Course } from '@/infra/types/content'
 import { OnboardingCompleteLoginModal } from '@/ui/web/auth/OnboardingCompleteLoginModal'
 import {
@@ -48,11 +52,15 @@ interface StartPageClientProps {
   isNewUser: boolean
   /** Teacher already picked on the landing page (`/start?teacher=<slug>`). */
   initialTeacherSlug?: string
+  /** Where to go when done, in place of the picked course (already sanitized). */
+  returnTo?: string
+  /** Course already decided (a class join): the card skips the class question. */
+  presetCourse?: Course
 }
 
 const START_COPY = {
   he: {
-    progress: 'נעים להכיר · {step} מתוך 3',
+    progress: 'נעים להכיר · {step} מתוך {total}',
     teacherQuestion: 'איזה מורה תרצו?',
     courseQuestion: 'באיזו כיתה וברמה לומדים?',
     examQuestion: 'מתי הבחינה הקרובה?',
@@ -70,7 +78,7 @@ const START_COPY = {
     openingCourse: 'פותחים את הקורס…',
   },
   en: {
-    progress: 'Nice to meet you · {step} of 3',
+    progress: 'Nice to meet you · {step} of {total}',
     teacherQuestion: 'Which teacher would you like?',
     courseQuestion: 'Which class and level are you in?',
     examQuestion: "When's your next exam?",
@@ -91,14 +99,23 @@ const START_COPY = {
 
 type StartCopy = (typeof START_COPY)['he'] | (typeof START_COPY)['en']
 
-export function StartPageClient({ courses, direction, initialTeacherSlug }: StartPageClientProps) {
+export function StartPageClient({
+  courses,
+  direction,
+  initialTeacherSlug,
+  returnTo,
+  presetCourse,
+}: StartPageClientProps) {
   const locale = useLocale()
   const copy = locale === 'he' ? START_COPY.he : START_COPY.en
   const tp = useTranslations('teacherPersonas')
   const [step, setStep] = useState<Step>('teacher')
   const [teacherProfiles, setTeacherProfiles] = useState<TeacherProfile[]>([])
   const [teacherSlug, setTeacherSlug] = useState<string | null>(null)
-  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null)
+  const [selectedCourse, setSelectedCourse] = useState<Course | null>(presetCourse ?? null)
+  // With the course already decided, the card is teacher → exam date.
+  const afterTeacher: Step = presetCourse ? 'exam' : 'course'
+  const totalSteps = presetCourse ? 2 : 3
   const [showLoginModal, setShowLoginModal] = useState(false)
   const [teacherFromLanding, setTeacherFromLanding] = useState(false)
   const { user, isLoading: isAuthLoading } = useCurrentUser()
@@ -158,20 +175,20 @@ export function StartPageClient({ courses, direction, initialTeacherSlug }: Star
         setTeacherSlug(initialTeacherSlug)
         setTeacherFromLanding(true)
         void saveTeacherProfile(initialTeacherSlug)
-        setStep('course')
+        setStep(afterTeacher)
       }
     }
     void load()
     return () => {
       cancelled = true
     }
-  }, [initialTeacherSlug, saveTeacherProfile])
+  }, [initialTeacherSlug, saveTeacherProfile, afterTeacher])
 
   const selectTeacher = (slug: string) => {
     setTeacherSlug(slug)
     if (isAnonymous) trackOnboardingStep('personaSelected')
     void saveTeacherProfile(slug)
-    setStep('course')
+    setStep(afterTeacher)
   }
 
   const finish = (examDate: string | null) => {
@@ -185,21 +202,21 @@ export function StartPageClient({ courses, direction, initialTeacherSlug }: Star
       courseId: course.id,
       source: 'start-page',
     })
-    // Signal to the OAuth callback that the wizard already collected
-    // teacher / course — the persona onboarding wrap is redundant.
-    // Server-side readers (the Google OAuth callback) use this cookie to
-    // land the new user directly on their selected course instead of
-    // bouncing them through `/onboarding/persona`, which on mobile can
-    // appear as a second login popup (issue #783).
-    document.cookie = `start_wizard_completed=1; path=/; max-age=600; SameSite=Lax`
     setStep('redirecting')
 
     if (isAnonymous) {
+      // Signal to the sign-up that follows (the Google callback, email/WhatsApp
+      // codes) that the wizard already collected teacher / course / exam date,
+      // so the new account lands directly on its destination instead of being
+      // sent through this card again — which on mobile can appear as a second
+      // login popup (#783). Guests only, and sign-in clears it: on a shared
+      // computer it must never skip the next student's onboarding.
+      document.cookie = `${START_WIZARD_COMPLETED_COOKIE}=1; path=/; max-age=600; SameSite=Lax`
       trackOnboardingStep('signupPromptShown')
       setShowLoginModal(true)
       return
     }
-    window.location.assign(getCourseHref(course))
+    window.location.assign(returnTo ?? getCourseHref(course))
   }
 
   return (
@@ -211,7 +228,8 @@ export function StartPageClient({ courses, direction, initialTeacherSlug }: Star
           profiles={teacherProfiles}
           selectedSlug={teacherSlug}
           onSelect={selectTeacher}
-          onSkip={() => setStep('course')}
+          onSkip={() => setStep(afterTeacher)}
+          totalSteps={totalSteps}
         />
       )}
       {step === 'course' && (
@@ -228,7 +246,12 @@ export function StartPageClient({ courses, direction, initialTeacherSlug }: Star
         />
       )}
       {step === 'exam' && (
-        <ExamStep copy={copy} onFinish={finish} onBack={() => setStep('course')} />
+        <ExamStep
+          copy={copy}
+          onFinish={finish}
+          onBack={() => setStep(presetCourse ? 'teacher' : 'course')}
+          totalSteps={totalSteps}
+        />
       )}
       {step === 'redirecting' && (
         <div className="pl-onboarding" role="status">
@@ -238,14 +261,18 @@ export function StartPageClient({ courses, direction, initialTeacherSlug }: Star
 
       <OnboardingCompleteLoginModal
         isOpen={showLoginModal}
-        returnTo={selectedCourse ? getCourseHref(selectedCourse) : '/courses'}
+        returnTo={returnTo ?? (selectedCourse ? getCourseHref(selectedCourse) : '/courses')}
       />
     </main>
   )
 }
 
-function Progress({ copy, step }: { copy: StartCopy; step: 1 | 2 | 3 }) {
-  return <div className="onboarding-progress">{copy.progress.replace('{step}', String(step))}</div>
+function Progress({ copy, step, total }: { copy: StartCopy; step: number; total: number }) {
+  return (
+    <div className="onboarding-progress">
+      {copy.progress.replace('{step}', String(step)).replace('{total}', String(total))}
+    </div>
+  )
 }
 
 function TeacherStep({
@@ -255,6 +282,7 @@ function TeacherStep({
   selectedSlug,
   onSelect,
   onSkip,
+  totalSteps,
 }: {
   copy: StartCopy
   tp: (key: string) => string
@@ -262,6 +290,8 @@ function TeacherStep({
   selectedSlug: string | null
   onSelect: (slug: string) => void
   onSkip: () => void
+  /** 2 when the course is already decided, so there's no class step to skip to. */
+  totalSteps: number
 }) {
   // The demo's three teachers first, in the demo's order; any other profile after.
   const options = useMemo(
@@ -274,13 +304,13 @@ function TeacherStep({
 
   return (
     <section className="pl-onboarding" aria-labelledby="onboarding-title">
-      <Progress copy={copy} step={1} />
+      <Progress copy={copy} step={1} total={totalSteps} />
       <h2 id="onboarding-title">{copy.teacherQuestion}</h2>
       {options.length === 0 ? (
         <>
           <p className="teachers-empty">{copy.noTeachers}</p>
           <button type="button" className="text-button" onClick={onSkip}>
-            {copy.skipTeacher}
+            {totalSteps === 3 ? copy.skipTeacher : copy.continue}
           </button>
         </>
       ) : (
@@ -329,7 +359,7 @@ function CourseStep({
 
   return (
     <section className="pl-onboarding choosing-course" aria-labelledby="onboarding-title">
-      <Progress copy={copy} step={2} />
+      <Progress copy={copy} step={2} total={3} />
       <h2 id="onboarding-title">{copy.courseQuestion}</h2>
       <div className="course-picker-body">
         {groups.length === 0 ? (
@@ -379,18 +409,21 @@ function ExamStep({
   copy,
   onFinish,
   onBack,
+  totalSteps,
 }: {
   copy: StartCopy
   /** The picked date, or null for "no date yet". */
   onFinish: (examDate: string | null) => void
   onBack: () => void
+  /** The exam date is always the last step. */
+  totalSteps: number
 }) {
   const [date, setDate] = useState('')
   const today = formatYmd(startOfDay(new Date()))
 
   return (
     <section className="pl-onboarding" aria-labelledby="onboarding-title">
-      <Progress copy={copy} step={3} />
+      <Progress copy={copy} step={totalSteps} total={totalSteps} />
       <h2 id="onboarding-title">{copy.examQuestion}</h2>
       <p className="onboarding-sub">{copy.examSub}</p>
       <form

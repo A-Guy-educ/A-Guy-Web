@@ -21,12 +21,14 @@ import {
 } from '@/infra/auth/web-auth'
 import { sanitizeReturnTo } from '@/infra/auth/oauth_sanitize'
 import { getSharedLoginPolicy } from '@/infra/auth/shared-login/policy.env'
+import { cookieName as localeCookieName } from '@/i18n/config'
 import { getOnboardingRedirect, START_WIZARD_COMPLETED_COOKIE } from '@/infra/onboarding/redirect'
 import {
   claimGuestSession,
   recordGoogleOutcome,
   type GoogleOutcome,
 } from '@/server/services/guest-sessions/guest-session-writer'
+import { applyLessonSignupDefaults } from '@/server/services/lesson-signup-defaults'
 
 const googleUserSchema = z.object({
   sub: z.string().min(1),
@@ -97,6 +99,9 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 
     const { token } = await createSession(user)
     setAuthCookie(res, token, req.headers)
+    // One use: whoever signs in next on this browser must not inherit it.
+    if (wizardCompleted)
+      res.cookies.set(START_WIZARD_COMPLETED_COOKIE, '', { path: '/', maxAge: 0 })
     await logOAuthEvent(isNewUser ? 'user_created' : 'session_issued', {
       correlationId,
       userId: String(user._id),
@@ -106,6 +111,15 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     // Re-sanitized rather than trusted: `returnTo` comes back from a cookie,
     // and the policy may have changed since the handshake began.
     const safeReturnTo = sanitizeReturnTo(returnTo, getSharedLoginPolicy())
+    // Signed up from a lesson: no onboarding, so fill in its answers. The /start
+    // wizard's own answers win when the student already went through it.
+    if (isNewUser && !wizardCompleted) {
+      await applyLessonSignupDefaults({
+        userId: String(user._id),
+        destination: safeReturnTo,
+        locale: req.cookies.get(localeCookieName)?.value,
+      })
+    }
     const destination = isNewUser
       ? getOnboardingRedirect(safeReturnTo, { skipPersona: wizardCompleted })
       : safeReturnTo

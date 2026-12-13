@@ -156,6 +156,19 @@ describe('middleware guest tracking', () => {
       },
     )
 
+    it('runs no email-option test: email sign-in is offered to everyone, not split', async () => {
+      vi.stubEnv('EMAIL_LOGIN_ENABLED', 'true')
+      vi.stubEnv('RESEND_API_KEY', 're_test')
+      const response = middleware(
+        request('/courses/m/chapters/c/lessons/l', { 'user-agent': CHROME }),
+      )
+      expect(response.cookies.get('email_option')).toBeUndefined()
+      expect(forwarded(response, 'x-email-option')).toBeNull()
+
+      const [call] = await flushLoopbacks(fetchMock)
+      expect(JSON.parse(call!.body).experiments).not.toHaveProperty('emailOption')
+    })
+
     it('no longer puts new browsers in the ended try-first-exercise test', async () => {
       const response = middleware(
         request('/courses/m/chapters/c/lessons/l', { 'user-agent': CHROME }),

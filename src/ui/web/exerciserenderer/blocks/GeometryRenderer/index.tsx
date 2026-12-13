@@ -3,7 +3,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import type { GeometrySpecV1 } from '@/infra/contracts'
+import type { GeometryRef } from '@/infra/utils/graphics/geometry-refs'
 import { renderGeometrySpec } from '../../graphics/geometryElements'
+import { useGeometryLinks } from '../../graphics/useGeometryLinks'
 import { computeBoardSize } from '@/infra/utils/graphics/board-sizing'
 import { fitBoundingBoxToBoard } from '@/infra/utils/graphics/bounding-box-fit'
 import { useSketchMaxHeight } from '../../context/SketchMaxHeightContext'
@@ -27,14 +29,21 @@ interface GeometryRendererProps {
   spec: GeometrySpecV1
   /** Legacy — see note on `DisplaySize` above. Unused in sizing math. */
   displaySize?: DisplaySize
+  /** Parts to light up, e.g. what the proof row the student is on names. */
+  highlight?: readonly GeometryRef[]
+  /** Makes the drawing tappable: the segment, angle or shape tapped, or null for empty space. */
+  onPick?: (ref: GeometryRef | null) => void
 }
 
-export function GeometryRenderer({ blockId, spec }: GeometryRendererProps) {
+export function GeometryRenderer({ blockId, spec, highlight, onPick }: GeometryRendererProps) {
+  const links = useGeometryLinks(spec, highlight, onPick)
+  const { onBoard } = links
   const handleBoardReady = useCallback(
     (board: JXG.Board) => {
       renderGeometrySpec(board, spec)
+      onBoard(board)
     },
-    [spec],
+    [spec, onBoard],
   )
 
   const { canvas } = spec
@@ -108,7 +117,12 @@ export function GeometryRenderer({ blockId, spec }: GeometryRendererProps) {
   // this keeps svg / geometry / axis sketches visually consistent when
   // authored side-by-side).
   return (
-    <div className="w-full flex justify-center my-4" ref={containerRef}>
+    <div
+      className="w-full flex justify-center my-4"
+      ref={containerRef}
+      style={onPick ? { cursor: 'pointer', WebkitTapHighlightColor: 'transparent' } : undefined}
+      {...links.tapHandlers}
+    >
       <JSXGraphBoard
         id={blockId}
         width={dimensions.width}
@@ -117,7 +131,8 @@ export function GeometryRenderer({ blockId, spec }: GeometryRendererProps) {
         showGrid={canvas.grid ?? false}
         showAxis={canvas.axis ?? false}
         onBoardReady={handleBoardReady}
-        interactive={spec.interactive !== false}
+        // A tappable drawing takes the taps itself; JSXGraph's hover would fight its highlights.
+        interactive={!onPick && spec.interactive !== false}
         className="border-border"
       />
     </div>

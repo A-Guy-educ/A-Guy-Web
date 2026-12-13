@@ -11,7 +11,7 @@ import type {
   QuestionSelectMcqBlock,
   QuestionFreeResponseBlock,
   QuestionTableBlock,
-  QuestionAxisBlock,
+  PlaneAxisBlock,
   QuestionGeometryBlock,
   InlineRichText,
 } from '@/infra/types/exercise'
@@ -81,7 +81,7 @@ export function makeTableBlock(
   }
 }
 
-export function makeAxisBlock(prompt: string, axis: AxisSpecV1): QuestionAxisBlock {
+export function makeAxisBlock(prompt: string, axis: AxisSpecV1): PlaneAxisBlock {
   return {
     id: generateId(),
     type: 'question_axis',

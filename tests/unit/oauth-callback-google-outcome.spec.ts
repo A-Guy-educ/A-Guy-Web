@@ -36,6 +36,9 @@ vi.mock('@/server/services/guest-sessions/guest-session-writer', () => ({
   claimGuestSession: mockClaimGuestSession,
   recordGoogleOutcome: mockRecordGoogleOutcome,
 }))
+vi.mock('@/server/services/lesson-signup-defaults', () => ({
+  applyLessonSignupDefaults: vi.fn(),
+}))
 
 import { GET } from '@/app/api/oauth/google/callback/route'
 

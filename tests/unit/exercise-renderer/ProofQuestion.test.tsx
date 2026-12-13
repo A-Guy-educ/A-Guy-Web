@@ -1,10 +1,26 @@
 // @vitest-environment jsdom
 import React from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { ProofQuestion } from '@/ui/web/exerciserenderer/questions/ProofQuestion'
+import type { QuestionAttachment } from '@/infra/types/exercise'
 import { formatExerciseContextMessage } from '@/infra/llm/exercise-context'
 import { proofCommonSideAbcAdc, proofSasKlmXyz } from './fixtures/questionProofDemo'
+
+// The SVG attachment's renderer reads a media query; jsdom has no matchMedia, so nothing matches.
+beforeAll(() => {
+  if (window.matchMedia) return
+  window.matchMedia = (query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => {},
+    removeListener: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: () => false,
+  })
+})
 
 const LABELS: Record<string, string> = {
   proofGiven: 'נתון',
@@ -16,7 +32,7 @@ const LABELS: Record<string, string> = {
 }
 const t = (key: string) => LABELS[key] ?? key
 
-function renderProof(attachment?: React.ReactNode) {
+function renderProof(attachment?: QuestionAttachment) {
   return render(
     <ProofQuestion
       question={proofSasKlmXyz}
@@ -44,9 +60,9 @@ describe('ProofQuestion', () => {
   })
 
   it('stacks prompt, given, diagram, table, actions in DOM order', () => {
-    const { container } = renderProof(<svg data-testid="diagram" />)
+    const { container } = renderProof(proofSasKlmXyz.attachment)
     const given = screen.getByText('נתון', { selector: 'div' })
-    const diagram = screen.getByTestId('diagram')
+    const diagram = container.querySelector('figure svg')!
     const table = container.querySelector('table')!
     const check = screen.getByRole('button', { name: 'בדיקת תשובה' })
     const follows = (a: Node, b: Node) =>

@@ -471,6 +471,58 @@ export async function createWhatsAppUser(
   }
 }
 
+/** `email` must already be verified (a code sent to it was entered). */
+export async function createEmailUser(
+  input: { email: string; name: string },
+  attribution?: GoogleUserAttribution,
+): Promise<{ user: UserDoc; created: boolean }> {
+  const now = new Date()
+  const tenantId = await resolveDefaultTenantId()
+  const collection = await users()
+  try {
+    const result = await collection.insertOne({
+      email: input.email,
+      name: input.name,
+      role: 'student',
+      verifiedEmail: input.email,
+      registrationMethod: 'email',
+      registeredAt: now,
+      // See createPasswordUser: raw inserts skip Payload's defaultValue.
+      llmTokensLimit: TIER_LLM_TOKEN_CAP_MONTHLY.free,
+      ...(tenantId ? { tenant: tenantId } : {}),
+      ...(attribution
+        ? {
+            signupSource: attribution.signupSource,
+            utmSource: attribution.utmSource,
+            utmMedium: attribution.utmMedium,
+            utmCampaign: attribution.utmCampaign,
+          }
+        : {}),
+      sessions: [],
+      createdAt: now,
+      updatedAt: now,
+    })
+    const user = await collection.findOne({ _id: result.insertedId })
+    if (!user) throw new Error('Created user was not found')
+    return { user, created: true }
+  } catch (error) {
+    // Lost the race to another signup with the same address.
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 11000) {
+      const existing = await findUserByEmail(input.email)
+      if (existing) return { user: existing, created: false }
+    }
+    throw error
+  }
+}
+
+/** Record that whoever owns `user` just proved they can read mail at `email`. */
+export async function markEmailVerified(user: UserDoc, email: string): Promise<void> {
+  if (user.verifiedEmail === email) return
+  await (
+    await users()
+  ).updateOne({ _id: user._id }, { $set: { verifiedEmail: email, updatedAt: new Date() } })
+}
+
 export function setAuthCookie(
   res: {
     cookies: {

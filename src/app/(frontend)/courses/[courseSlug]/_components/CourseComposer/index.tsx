@@ -36,6 +36,12 @@ interface CourseComposerProps {
   onOpenExams: () => void
   isSignedIn: boolean
   placeholder?: string
+  /**
+   * The page lists the matching lessons itself (the learn / practice / exam
+   * views): no dropdown here, and send always goes to the teacher.
+   */
+  hideResults?: boolean
+  onQueryChange?: (query: string) => void
   ref?: Ref<CourseComposerHandle>
 }
 
@@ -57,6 +63,8 @@ export function CourseComposer({
   onOpenExams,
   isSignedIn,
   placeholder,
+  hideResults = false,
+  onQueryChange,
   ref,
 }: CourseComposerProps) {
   const t = useTranslations('coursePage.composer')
@@ -112,7 +120,7 @@ export function CourseComposer({
   // anything else (a sentence, a photo, no local match) asks the model now.
   const submit = () => {
     if (!canSend) return
-    if (!attachment && filtered.length > 0 && !looksLikeSentence(query)) {
+    if (!hideResults && !attachment && filtered.length > 0 && !looksLikeSentence(query)) {
       itemRefs.current[selectedIdx]?.click()
     } else {
       void composer.send()
@@ -135,6 +143,10 @@ export function CourseComposer({
     onFailed: () => toast(t('micFailed')),
   })
 
+  useEffect(() => {
+    onQueryChange?.(query)
+  }, [onQueryChange, query])
+
   // Auto-grow the textarea to fit content, up to the demo's 100px.
   useEffect(() => {
     const el = textareaRef.current
@@ -149,7 +161,7 @@ export function CourseComposer({
       submit()
       return
     }
-    if (filtered.length === 0) return
+    if (hideResults || filtered.length === 0) return
     if (e.key === 'ArrowDown') {
       e.preventDefault()
       setSelectedIdx((idx) => (idx + 1) % filtered.length)
@@ -159,7 +171,7 @@ export function CourseComposer({
     }
   }
 
-  const showResults = filtered.length > 0 && !attachment
+  const showResults = !hideResults && filtered.length > 0 && !attachment
   const showSuggestion = composer.aiLoading || composer.suggestion || composer.aiError
   const placeholderText = placeholder ?? t('placeholder')
 

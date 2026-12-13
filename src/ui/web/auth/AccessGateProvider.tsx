@@ -14,7 +14,7 @@ import {
   DialogTitle,
 } from '@/ui/web/components/dialog'
 import { Button } from '@/ui/web/components/button'
-import { GoogleLoginButton } from '@/ui/web/auth/GoogleLoginButton'
+import { SignInOptions } from '@/ui/web/auth/SignInOptions'
 import { useTranslations } from '@/ui/web/providers/I18n'
 import { usePathname } from 'next/navigation'
 
@@ -154,7 +154,7 @@ export function AccessGateProvider({
             </DialogDescription>
           </DialogHeader>
           <div className="mt-4 flex justify-center">
-            <GoogleLoginButton returnTo={pathname} className="w-full" trackAsOnboarding />
+            <SignInOptions returnTo={pathname} onboardingTrigger={onboardingTrigger} />
           </div>
         </DialogContent>
       </Dialog>
@@ -165,6 +165,7 @@ export function AccessGateProvider({
         title={t('mandatoryTitle')}
         description={t('mandatoryDescription')}
         returnTo={pathname}
+        onboardingTrigger={onboardingTrigger}
       />
 
       {/* Non-dismissible gated lock modal (after timer expires) */}
@@ -173,11 +174,17 @@ export function AccessGateProvider({
         title={t('gatedLockedTitle')}
         description={t('gatedLockedDescription')}
         returnTo={pathname}
+        onboardingTrigger={onboardingTrigger}
       />
 
       {/* Paid content modal */}
       {showPaidModal && (
-        <PaidContentModal isAuthenticated={isAuthenticated} pathname={pathname} t={t} />
+        <PaidContentModal
+          isAuthenticated={isAuthenticated}
+          pathname={pathname}
+          onboardingTrigger={onboardingTrigger}
+          t={t}
+        />
       )}
 
       {isBlocked ? (
@@ -206,10 +213,12 @@ export function AccessGateProvider({
 function PaidContentModal({
   isAuthenticated,
   pathname,
+  onboardingTrigger,
   t,
 }: {
   isAuthenticated?: boolean
   pathname: string
+  onboardingTrigger?: OnboardingTrigger
   t: (key: string) => string
 }) {
   return (
@@ -223,7 +232,7 @@ function PaidContentModal({
         </DialogHeader>
         <div className="mt-4 flex flex-col items-center gap-content-gap">
           {!isAuthenticated ? (
-            <GoogleLoginButton returnTo={pathname} className="w-full" trackAsOnboarding />
+            <SignInOptions returnTo={pathname} onboardingTrigger={onboardingTrigger} />
           ) : (
             <Button onClick={() => (window.location.href = '/products')} className="w-full">
               {t('goToStore')}

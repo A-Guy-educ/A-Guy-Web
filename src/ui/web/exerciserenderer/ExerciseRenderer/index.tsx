@@ -30,7 +30,9 @@ import type {
   UserAnswer,
   CheckResult,
 } from '../types'
+import { isAxisQuestion, isMarkPointsBlock, isNumberLineBlock } from '../types'
 import type { GeometrySpecV1, AxisSpecV1 } from '@/infra/contracts'
+import type { NumberLineSpecV1 } from '@/infra/contracts/graphics/numberLine.v1'
 import type { DisplaySize } from '../blocks/AxisRenderer'
 import { FadeIn } from '@/ui/web/components/motion'
 import { Confetti } from '@/ui/web/components/confetti'
@@ -41,6 +43,7 @@ import { RichTextRenderer } from '../blocks/RichTextRenderer'
 import { SvgRenderer } from '../blocks/SvgRenderer'
 import { GeometryRenderer } from '../blocks/GeometryRenderer'
 import { AxisRenderer } from '../blocks/AxisRenderer'
+import { NumberLineView } from '../blocks/NumberLineRenderer'
 import { GraphWithPrompt } from '../blocks/GraphWithPrompt'
 import { QuestionWithAttachment } from '../blocks/QuestionWithAttachment'
 import { renderQuestionAttachment } from '../blocks/renderQuestionAttachment'
@@ -48,12 +51,15 @@ import { LatexBlockRenderer } from '../blocks/LatexBlockRenderer'
 import { MultiAxisRenderer } from '../blocks/MultiAxisRenderer'
 import { TrueFalseQuestion } from '../questions/TrueFalseQuestion'
 import { McqQuestion } from '../questions/McqQuestion'
+import { FillBlanksQuestion } from '../questions/FillBlanksQuestion'
 import { FreeResponseQuestion } from '../questions/FreeResponseQuestion'
 import { TableQuestion } from '../questions/TableQuestion'
 import { ProofQuestion } from '../questions/ProofQuestion'
 import { MatchingQuestion } from '../questions/MatchingQuestion'
 import { EquationQuestion } from '../questions/EquationQuestion'
 import { AlgebraQuestion } from '../questions/AlgebraQuestion'
+import { AxisPointsQuestion } from '../questions/AxisPointsQuestion'
+import { NumberLineQuestion } from '../questions/NumberLineQuestion'
 import { QuestionCard } from '../components/QuestionCard'
 import { HelpSystem } from '../components/HelpSystem'
 import { useHelpSystem } from '../hooks/useHelpSystem'
@@ -69,11 +75,15 @@ import { readExerciseState, writeExerciseState } from '../utils/exerciseStateSto
 import { isClientGradedSubmission, reportQuestionAttempt } from '../utils/questionAttemptReporter'
 import { formatEquationAnswer } from '../utils/equationAnswer'
 import { formatAlgebraAnswer } from '../utils/algebraAnswer'
+import { formatBlanksAnswer } from '../utils/blanksAnswer'
+import { formatSystemAnswer } from '../utils/systemAnswer'
+import { formatMarkedPoints } from '../utils/pointsAnswer'
+import { formatNumberLineAnswer } from '../utils/numberLineAnswer'
 import { MediaMapProvider } from '../context/MediaMapContext'
 import { VideoPlayer } from '../components/VideoPlayer'
 import { getMediaUrl } from '@/infra/utils/getMediaUrl'
 import { computeQuestionLabels } from '@/lib/exercises/computeSectionLabels'
-import { useEquationIndependenceLevel } from '@/client/hooks/useEquationIndependenceLevel'
+import { useIndependenceLevel } from '@/client/hooks/useIndependenceLevel'
 
 /**
  * Format student's answer as readable text for AI context
@@ -89,6 +99,9 @@ function formatStudentAnswer(question: QuestionBlock, answer: UserAnswer): strin
   if (answer.type === 'free_response') {
     return answer.value
   }
+  if (answer.type === 'blanks') {
+    return formatBlanksAnswer(answer)
+  }
   if (answer.type === 'table') {
     return Object.entries(answer.cellValues)
       .map(([key, val]) => `[${key}]: ${val}`)
@@ -102,6 +115,15 @@ function formatStudentAnswer(question: QuestionBlock, answer: UserAnswer): strin
   }
   if (answer.type === 'algebra' && question.type === 'question_algebra') {
     return formatAlgebraAnswer(question, answer)
+  }
+  if (answer.type === 'system' && question.type === 'question_equation') {
+    return formatSystemAnswer(question, answer)
+  }
+  if (answer.type === 'points' && isMarkPointsBlock(question)) {
+    return formatMarkedPoints(question, answer)
+  }
+  if (answer.type === 'numberLine' && isNumberLineBlock(question)) {
+    return formatNumberLineAnswer(question, answer)
   }
   return ''
 }
@@ -184,7 +206,8 @@ export function ExerciseRenderer({
           block.type === 'question_proof' ||
           block.type === 'question_matching' ||
           block.type === 'question_equation' ||
-          block.type === 'question_algebra',
+          block.type === 'question_algebra' ||
+          isAxisQuestion(block),
       ) as QuestionBlock[],
     [flatBlocks],
   )
@@ -198,12 +221,15 @@ export function ExerciseRenderer({
       locale: locale ?? undefined,
     })
 
-  // One independence level per student, shared by every dynamic equation. A
-  // debug preview keeps it inside each question instead of the student's own.
+  // One independence level per student for dynamic equations and systems, and
+  // one for algebra. A debug preview keeps it inside each question instead.
   const hasDynamicEquation = questionBlocks.some(
-    (block) => block.type === 'question_equation' && block.mode === 'dynamic',
+    (block) =>
+      block.type === 'question_equation' && (block.mode === 'dynamic' || block.mode === 'system'),
   )
-  const equationLevel = useEquationIndependenceLevel(hasDynamicEquation && mode !== 'debug')
+  const hasAlgebra = questionBlocks.some((block) => block.type === 'question_algebra')
+  const equationLevel = useIndependenceLevel('equation', hasDynamicEquation && mode !== 'debug')
+  const algebraLevel = useIndependenceLevel('algebra', hasAlgebra && mode !== 'debug')
 
   // Teacher-dashboard capture. Free-response verdicts are recorded by the
   // validate-answer endpoint (via attemptContext); everything graded here in
@@ -526,10 +552,26 @@ export function ExerciseRenderer({
         nextIndex: questionIndex,
       }
     }
-    if (b.type === ('question_axis' as string)) {
+    // Axis blocks only draw, unless the student answers on them (a question).
+    if (b.type === ('question_axis' as string) && !isAxisQuestion(b)) {
       const axisBlock = b as ContentBlock & {
-        axis?: AxisSpecV1
+        axis?: AxisSpecV1 | NumberLineSpecV1
         displaySize?: DisplaySize
+      }
+      if (axisBlock.axis?.kind === 'numberLine') {
+        return {
+          node: (
+            <GraphWithPrompt
+              key={b.id}
+              blockId={b.id}
+              layout={b.layout === 'textBelow' ? 'textBelow' : 'textAbove'}
+              prompt={b.prompt as import('@/infra/types/exercise').InlineRichText | undefined}
+            >
+              <NumberLineView spec={axisBlock.axis} />
+            </GraphWithPrompt>
+          ),
+          nextIndex: questionIndex,
+        }
       }
       return {
         node: (
@@ -745,7 +787,8 @@ export function ExerciseRenderer({
       block.type === 'question_proof' ||
       block.type === 'question_matching' ||
       block.type === 'question_equation' ||
-      block.type === 'question_algebra'
+      block.type === 'question_algebra' ||
+      isAxisQuestion(block)
         ? questionIndex + 1
         : questionIndex
 
@@ -847,11 +890,14 @@ export function ExerciseRenderer({
         //      admin toggled it on for this specific block (Admin
         //      repo PR #409).
         // Geometry / axis / multi-axis never wrap in QuestionCard so
-        // they can't opt in even if the field is set. Interactive-SVG
+        // they can't opt in even if the field is set; an axis the student
+        // answers on (points, a number line) does, but has no such field. Interactive-SVG
         // hotspots use the earlier QuestionCard branch and don't
         // read the field either.
         notebookContextTitle={
-          showNotebook && question.showNotebook === true ? questionLabel : undefined
+          showNotebook && (question as { showNotebook?: boolean }).showNotebook === true
+            ? questionLabel
+            : undefined
         }
         animationDelay={nextIndex * 0.08}
         variant={questionCardVariant}
@@ -881,7 +927,18 @@ export function ExerciseRenderer({
             }
           />
         )}
-        {question.type === 'question_free_response' && (
+        {question.type === 'question_free_response' && question.answer.blanks && (
+          <FillBlanksQuestion
+            afterPrompt={afterPrompt}
+            question={question as QuestionFreeResponseBlock}
+            answer={answer}
+            onChange={(ans) => handleAnswerChange(question.id, ans)}
+            disabled={!!disabled}
+            checkResult={checkResult}
+            t={t}
+          />
+        )}
+        {question.type === 'question_free_response' && !question.answer.blanks && (
           <FreeResponseQuestion
             afterPrompt={afterPrompt}
             question={question as QuestionFreeResponseBlock}
@@ -908,7 +965,7 @@ export function ExerciseRenderer({
         {question.type === 'question_proof' && (
           <ProofQuestion
             question={question as QuestionProofBlock}
-            attachment={attachment ? renderQuestionAttachment(question.id, attachment) : undefined}
+            attachment={attachment}
             answer={answer}
             onChange={(ans) => handleAnswerChange(question.id, ans)}
             checked={checked}
@@ -956,6 +1013,28 @@ export function ExerciseRenderer({
                 : () => reportQuestionAttempt(attemptContext, question.id, 'wrong')
             }
             disabled={batchCheckMode && !!disabled}
+            t={t}
+            independenceLevel={algebraLevel.level}
+            onIndependenceLevelChange={algebraLevel.setLevel}
+          />
+        )}
+        {isNumberLineBlock(question) && (
+          <NumberLineQuestion
+            question={question}
+            answer={answer}
+            onChange={(ans) => handleAnswerChange(question.id, ans)}
+            disabled={!!disabled}
+            checkResult={checkResult}
+            t={t}
+          />
+        )}
+        {isMarkPointsBlock(question) && (
+          <AxisPointsQuestion
+            question={question}
+            answer={answer}
+            onChange={(ans) => handleAnswerChange(question.id, ans)}
+            disabled={!!disabled}
+            checkResult={checkResult}
             t={t}
           />
         )}

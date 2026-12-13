@@ -16,7 +16,7 @@
  */
 
 import type { AxisSpecV1 } from '@/infra/contracts/graphics/axis.v1'
-import type { QuestionAxisBlock } from '@/infra/types/exercise'
+import type { PlaneAxisBlock } from '@/infra/types/exercise'
 import { makeAxisBlock } from '@/lib/latex-parser/block-generators'
 import { generateId } from '@/infra/types/exercise'
 
@@ -321,7 +321,7 @@ function attachFillAreas(
  * Attempts to parse a tikzpicture containing an axis environment
  * into a QuestionAxisBlock. Returns null if no axis found.
  */
-export function parseTikzAxis(tikzContent: string): QuestionAxisBlock | null {
+export function parseTikzAxis(tikzContent: string): PlaneAxisBlock | null {
   if (!tikzContent.includes('\\begin{axis}')) return null
 
   const {
@@ -390,7 +390,7 @@ export function parseTikzAxis(tikzContent: string): QuestionAxisBlock | null {
  * (without \begin{axis}) into a QuestionAxisBlock.
  * Returns null if no plot commands found.
  */
-export function parseTikzDrawPlot(tikzContent: string): QuestionAxisBlock | null {
+export function parseTikzDrawPlot(tikzContent: string): PlaneAxisBlock | null {
   // Only handle content without \begin{axis} (that's handled by parseTikzAxis)
   if (tikzContent.includes('\\begin{axis}')) return null
 

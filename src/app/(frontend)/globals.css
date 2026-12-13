@@ -134,6 +134,13 @@
     --tab-exams: 330 81% 60%; /* Pink — Matching */
     --tab-ask: 142 71% 45%; /* Green — Free Response */
 
+    /* Activity colors — one per kind of activity wherever it appears (course
+       page, stats, study). Fixed: the chosen system color never changes them. */
+    --activity-learn: 211 52% 47%; /* #3975B5 */
+    --activity-practice: 164 58% 33%; /* #23836A */
+    --activity-exam: 33 64% 39%; /* #A46A24 */
+    --activity-homework: 272 29% 49%; /* #8059A2 */
+
     /* Notebook pen inks — the Ask-page canvas (`AskDrawingCanvas`) reads
        these at runtime via `getComputedStyle` so drawings re-tint with
        dark mode / brand themes instead of shipping hardcoded hex. */
@@ -255,6 +262,12 @@
     --tab-practice: 0 72% 62%; /* Red — True/False */
     --tab-exams: 330 81% 68%; /* Pink — Matching */
     --tab-ask: 142 71% 55%; /* Green — Free Response */
+
+    /* Activity colors - lifted for dark backgrounds */
+    --activity-learn: 211 60% 64%;
+    --activity-practice: 164 45% 50%;
+    --activity-exam: 33 65% 58%;
+    --activity-homework: 272 40% 70%;
 
     /* Notebook pen inks — brighter lifts so strokes on white paper stay
        legible on dark surfaces. Kept in sync with the light block above. */

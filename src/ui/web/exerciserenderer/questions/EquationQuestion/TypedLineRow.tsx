@@ -1,5 +1,5 @@
 import React from 'react'
-import type { EquationOperation } from '@/infra/math/equation/equation_types'
+import type { EquationOperation, Letter } from '@/infra/math/equation/equation_types'
 import { MathMarkdown } from '@/ui/web/shared/MathMarkdown'
 import { MoveCell, NotebookRow } from './NotebookRow'
 
@@ -19,6 +19,8 @@ interface TypedLineRowProps {
   /** The move being written out; at level 4 with none, the student types it. */
   operation: EquationOperation | null
   onSubmit: () => void
+  /** The unknown's letter, y in the second part of a system. */
+  letter?: Letter
   t: (key: string) => string
 }
 
@@ -27,7 +29,7 @@ const FIELD =
 
 /** The line the student writes, in the notebook's own columns. */
 export function TypedLineRow(props: TypedLineRowProps) {
-  const { level, draft, onDraft, givenLeft, operation, onSubmit, t } = props
+  const { level, draft, onDraft, givenLeft, operation, onSubmit, letter = 'x', t } = props
   const field = (
     key: keyof LineDraft,
     label: string,
@@ -45,7 +47,7 @@ export function TypedLineRow(props: TypedLineRowProps) {
         }
       }}
       aria-label={t(label)}
-      placeholder={key === 'move' ? '−x' : '?'}
+      placeholder={key === 'move' ? `−${letter}` : '?'}
       autoComplete="off"
       spellCheck={false}
       // Joined, not cn(): tailwind-merge files text-body-lg as a colour and drops it.
@@ -59,7 +61,7 @@ export function TypedLineRow(props: TypedLineRowProps) {
       field('left', 'equationLeftSide')
     )
   const move = operation ? (
-    <MoveCell operation={operation} t={t} />
+    <MoveCell operation={operation} letter={letter} t={t} />
   ) : (
     field('move', 'equationMoveField', 'border-destructive/30 font-semibold text-destructive')
   )

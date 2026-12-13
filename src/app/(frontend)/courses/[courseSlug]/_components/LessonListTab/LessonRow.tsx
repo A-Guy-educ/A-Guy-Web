@@ -11,11 +11,10 @@ import { CheckCircle2, Clock, Lock, Play } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from '@/infra/utils/ui'
 import { SystemLink } from '@/infra/loading/components/SystemLink'
-import { storeLessonOpenTimestamp } from '@/infra/analytics/utils/lesson-load-timing'
-import { SYSTEM_EVENTS, systemEventBus } from '@/infra/system-events'
 import { subscriptionsHref } from '@/lib/tiers/subscribe-return'
 import { useTranslations } from '@/ui/web/providers/I18n'
 import type { LessonRoadmapNode } from './lessonRoadmapTypes'
+import { trackLessonOpen } from './trackLessonOpen'
 
 interface LessonRowProps {
   node: LessonRoadmapNode
@@ -56,13 +55,7 @@ export function LessonRow({ node, courseSlug, purchaseHref }: LessonRowProps) {
       e.preventDefault()
       return
     }
-    storeLessonOpenTimestamp(lesson.id)
-    systemEventBus.emit(SYSTEM_EVENTS.LESSON_OPEN_ATTEMPTED, {
-      lesson_id: lesson.id,
-      content_type: (lesson.contentFiles?.length ?? 0) > 0 ? 'pdf' : 'exercises',
-      platform: 'web',
-      course_id: courseSlug,
-    })
+    trackLessonOpen(lesson, courseSlug)
   }
 
   const isActiveTone = node.isFeatured || status === 'active'

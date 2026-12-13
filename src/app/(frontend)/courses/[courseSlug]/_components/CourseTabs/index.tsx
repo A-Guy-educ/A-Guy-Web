@@ -4,12 +4,16 @@ import { useTranslations } from '@/ui/web/providers/I18n'
 
 export type CourseTab = 'learn' | 'practice' | 'ask' | 'exams'
 
-/** Per-type accents, still used by the stats and study pages. */
+/**
+ * Per-type accents for the stats and study pages: the activity colors, the
+ * same as on the course page. Ask is where homework is solved, so it takes
+ * the homework color.
+ */
 export const TAB_COLORS: Record<CourseTab, { text: string; stroke: string }> = {
-  learn: { text: 'hsl(var(--tab-learn))', stroke: 'hsl(var(--tab-learn))' },
-  practice: { text: 'hsl(var(--tab-practice))', stroke: 'hsl(var(--tab-practice))' },
-  exams: { text: 'hsl(var(--tab-exams))', stroke: 'hsl(var(--tab-exams))' },
-  ask: { text: 'hsl(var(--tab-ask))', stroke: 'hsl(var(--tab-ask))' },
+  learn: { text: 'hsl(var(--activity-learn))', stroke: 'hsl(var(--activity-learn))' },
+  practice: { text: 'hsl(var(--activity-practice))', stroke: 'hsl(var(--activity-practice))' },
+  exams: { text: 'hsl(var(--activity-exam))', stroke: 'hsl(var(--activity-exam))' },
+  ask: { text: 'hsl(var(--activity-homework))', stroke: 'hsl(var(--activity-homework))' },
 }
 
 /** The course page's content types, in the demo's order (Ask lives in /ask). */

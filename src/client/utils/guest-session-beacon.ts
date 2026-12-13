@@ -11,7 +11,7 @@
 
 import type {
   GuestSessionEvent,
-  OnboardingStep,
+  ClientOnboardingStep,
   OnboardingTrigger,
 } from '@/infra/analytics/guest-session-event-contract'
 
@@ -34,7 +34,7 @@ async function postGuestSessionEvent(event: GuestSessionEvent): Promise<boolean>
   }
 }
 
-export function trackOnboardingStep(step: OnboardingStep, trigger?: OnboardingTrigger): void {
+export function trackOnboardingStep(step: ClientOnboardingStep, trigger?: OnboardingTrigger): void {
   void postGuestSessionEvent({ event: 'onboarding', step, ...(trigger ? { trigger } : {}) })
 }
 
