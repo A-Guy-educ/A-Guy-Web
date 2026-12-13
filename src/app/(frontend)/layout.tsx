@@ -6,12 +6,14 @@ import { GeistSans } from 'geist/font/sans'
 import { Heebo, STIX_Two_Text } from 'next/font/google'
 import React from 'react'
 
+import { isEmailLoginConfigured } from '@/infra/auth/email-login-config'
 import { isPasswordLoginEnabled } from '@/infra/config/system-params'
 import { mergeOpenGraph } from '@/infra/utils/mergeOpenGraph'
 import { Toaster } from '@/ui/web/components/toaster'
 import { Footer } from '@/ui/web/footer/Component'
 import { Header } from '@/ui/web/header/Component'
 import { Providers } from '@/ui/web/providers'
+import { EmailLoginProvider } from '@/ui/web/providers/EmailLoginProvider'
 import { PasswordLoginProvider } from '@/ui/web/providers/PasswordLoginProvider'
 import { InitTheme } from '@/ui/web/providers/Theme/InitTheme'
 import { accentInitScript } from '@/client/state/localStorage/accentColor'
@@ -84,27 +86,29 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Providers>
             <ActiveTimeProvider>
               <PasswordLoginProvider enabled={passwordLoginEnabled}>
-                <a
-                  href="#main-content"
-                  className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:start-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-foreground focus:rounded-md focus:shadow-elevation-3"
-                >
-                  Skip to content
-                </a>
-                <RouteLoadingIndicator />
-                <LayoutClient />
-                <LayoutChromeGate>
-                  <Header />
-                </LayoutChromeGate>
-                <LayoutChromeGate>
-                  <NavigationBar />
-                </LayoutChromeGate>
-                <div id="main-content" className="flex-1">
-                  {children}
-                </div>
-                <LayoutChromeGate>
-                  <Footer />
-                </LayoutChromeGate>
-                <Toaster />
+                <EmailLoginProvider enabled={isEmailLoginConfigured()}>
+                  <a
+                    href="#main-content"
+                    className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:start-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-foreground focus:rounded-md focus:shadow-elevation-3"
+                  >
+                    Skip to content
+                  </a>
+                  <RouteLoadingIndicator />
+                  <LayoutClient />
+                  <LayoutChromeGate>
+                    <Header />
+                  </LayoutChromeGate>
+                  <LayoutChromeGate>
+                    <NavigationBar />
+                  </LayoutChromeGate>
+                  <div id="main-content" className="flex-1">
+                    {children}
+                  </div>
+                  <LayoutChromeGate>
+                    <Footer />
+                  </LayoutChromeGate>
+                  <Toaster />
+                </EmailLoginProvider>
               </PasswordLoginProvider>
             </ActiveTimeProvider>
           </Providers>

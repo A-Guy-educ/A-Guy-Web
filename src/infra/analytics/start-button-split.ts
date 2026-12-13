@@ -11,11 +11,6 @@
  * very first render already knows it. Browsers whose guest session predates
  * the test carry no group and keep the popup.
  *
- * Ended (a tie): the group is forced to `signin` for everyone, so every guest
- * gets the Google Start, and the email-option test (email-option-split.ts)
- * runs on top of it. `experiments.startButton` stays on the docs that were
- * assigned a group.
- *
  * Pure and edge-safe — middleware imports it.
  */
 
@@ -27,7 +22,7 @@ export type StartButtonGroup = (typeof START_BUTTON_GROUPS)[number]
  * testing locally). While set, new browsers are not assigned or recorded —
  * they are not part of a random split.
  */
-export const START_BUTTON_FORCED_GROUP: StartButtonGroup | null = 'signin'
+export const START_BUTTON_FORCED_GROUP: StartButtonGroup | null = null
 
 export const START_BUTTON_COOKIE = 'start_button'
 

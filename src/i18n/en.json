@@ -149,8 +149,6 @@
       "resendIn": "New code in {seconds}s",
       "changeEmail": "Change email",
       "orWithEmailCode": "or with an email code",
-      "dialogTitle": "Sign in with an email code",
-      "dialogDescription": "We'll email you a 6-digit code. No password needed.",
       "errors": {
         "invalidEmail": "Enter a valid email address",
         "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
@@ -924,10 +922,10 @@
   },
   "accessControl": {
     "mandatoryTitle": "Sign in Required",
-    "mandatoryDescription": "Sign in with Google to access this content.",
+    "mandatoryDescription": "Sign in to access this content.",
     "gatedWarningTitle": "Free preview ending soon",
     "gatedLockedTitle": "Sign in to Continue",
-    "gatedLockedDescription": "Your free preview has ended. Sign in with Google to keep learning.",
+    "gatedLockedDescription": "Your free preview has ended. Sign in to keep learning.",
     "signInPrompt": "Sign in to unlock full access",
     "warningCountdown": "{{seconds}}s remaining",
     "browseCourses": "Browse Courses",
@@ -1495,7 +1493,7 @@
   },
   "studentJoin": {
     "title": "Nice to meet you!",
-    "subtitle": "Pick your class, sign in with Google and start learning",
+    "subtitle": "Pick your class, sign in and start learning",
     "fields": {
       "school": "School",
       "class": "Class",
@@ -1517,6 +1515,7 @@
     },
     "submit": "Let's go",
     "submitting": "One moment...",
+    "signInToFinish": "Sign in to finish joining your class",
     "result": {
       "classNotFound": "That class is no longer available. Pick another or ask your teacher.",
       "failed": "Something went wrong. Try again in a moment."

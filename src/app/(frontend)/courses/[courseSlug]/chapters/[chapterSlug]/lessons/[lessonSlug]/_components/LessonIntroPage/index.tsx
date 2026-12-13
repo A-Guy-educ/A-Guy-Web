@@ -21,9 +21,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/ui/web/components/dialog'
+import { readPendingEmailCode } from '@/client/state/localStorage/pendingEmailCode'
 import { trackOnboardingStep } from '@/client/utils/guest-session-beacon'
 import type { OnboardingTrigger } from '@/infra/analytics/guest-session-event-contract'
-import { GoogleLoginButton } from '@/ui/web/auth/GoogleLoginButton'
+import { SignInOptions } from '@/ui/web/auth/SignInOptions'
 import { type GuestTrial, GuestTrialProvider } from '@/ui/web/guest-trial/GuestTrialContext'
 import { useTranslations } from '@/ui/web/providers/I18n'
 import type { LessonLandingContent } from '@/lib/lessons/buildLessonLanding'
@@ -110,11 +111,6 @@ interface LessonIntroPageProps {
    * Start is the Google sign-in itself instead of opening the popup.
    */
   startWithGoogle?: boolean
-  /**
-   * Guest in the email-option test's `email` group (decided server-side): an
-   * "or with an email code" link under the Google Start.
-   */
-  emailOption?: boolean
 }
 
 const EMPTY_LANDING: LessonLandingContent = { visual: null, workedExample: null, practice: [] }
@@ -176,7 +172,6 @@ export function LessonIntroPage({
   landing = EMPTY_LANDING,
   guestTrial = false,
   startWithGoogle = false,
-  emailOption = false,
 }: LessonIntroPageProps) {
   const t = useTranslations('courses')
   const tCommon = useTranslations('common.languageSwitcher')
@@ -307,9 +302,14 @@ export function LessonIntroPage({
     ? { type: 'lesson', id: lessonId }
     : undefined
   // Same returnTo as the popup's Google button, so both groups land back here.
-  // The email-code option uses it too, so both email-test groups land alike.
   const googleSignInStart =
-    startWithGoogle && !user ? { returnTo: pathname, trigger: lessonTrigger, emailOption } : null
+    startWithGoogle && !user ? { returnTo: pathname, trigger: lessonTrigger } : null
+
+  // Popup group, back from the mail app to a reloaded tab with a code on its
+  // way: reopen the popup, whose email form resumes on the code step.
+  useEffect(() => {
+    if (isAnonymous && !startWithGoogle && readPendingEmailCode()) setShowLoginPrompt(true)
+  }, [isAnonymous, startWithGoogle])
 
   const requestStart = (index: number) => {
     if (trial) {
@@ -490,7 +490,11 @@ export function LessonIntroPage({
             </DialogDescription>
           </DialogHeader>
           <div className="mt-4 flex justify-center">
-            <GoogleLoginButton returnTo={pathname} className="w-full" trackAsOnboarding />
+            <SignInOptions
+              returnTo={pathname}
+              onboardingTrigger={lessonTrigger}
+              google={{ className: 'w-full' }}
+            />
           </div>
         </DialogContent>
       </Dialog>

@@ -149,8 +149,6 @@
       "resendIn": "קוד חדש בעוד {seconds} שניות",
       "changeEmail": "שינוי כתובת",
       "orWithEmailCode": "או עם קוד למייל",
-      "dialogTitle": "כניסה עם קוד למייל",
-      "dialogDescription": "נשלח לך קוד בן 6 ספרות למייל. בלי סיסמה.",
       "errors": {
         "invalidEmail": "יש להזין כתובת מייל תקינה",
         "rateLimited": "יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.",
@@ -924,10 +922,10 @@
   },
   "accessControl": {
     "mandatoryTitle": "נדרשת התחברות",
-    "mandatoryDescription": "התחבר עם Google כדי לגשת לתוכן זה.",
+    "mandatoryDescription": "התחבר כדי לגשת לתוכן זה.",
     "gatedWarningTitle": "התצוגה החינמית עומדת להסתיים",
     "gatedLockedTitle": "התחבר כדי להמשיך",
-    "gatedLockedDescription": "התצוגה החינמית הסתיימה. התחבר עם Google כדי להמשיך ללמוד.",
+    "gatedLockedDescription": "התצוגה החינמית הסתיימה. התחבר כדי להמשיך ללמוד.",
     "signInPrompt": "התחבר כדי לפתוח גישה מלאה",
     "warningCountdown": "{{seconds}} שניות נותרו",
     "browseCourses": "עיון בקורסים",
@@ -1495,7 +1493,7 @@
   },
   "studentJoin": {
     "title": "נעים להכיר!",
-    "subtitle": "בוחרים כיתה, מתחברים עם Google ומתחילים ללמוד",
+    "subtitle": "בוחרים כיתה, מתחברים ומתחילים ללמוד",
     "fields": {
       "school": "בית ספר",
       "class": "כיתה",
@@ -1517,6 +1515,7 @@
     },
     "submit": "קדימה",
     "submitting": "רגע...",
+    "signInToFinish": "כדי לסיים את ההצטרפות לכיתה, נכנסים לחשבון",
     "result": {
       "classNotFound": "הכיתה הזאת כבר לא זמינה. בחר כיתה אחרת או פנה למורה.",
       "failed": "משהו השתבש. נסה שוב בעוד רגע."

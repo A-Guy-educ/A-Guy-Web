@@ -1,7 +1,4 @@
-import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { EMAIL_OPTION_HEADER, showsLoginEmailOption } from '@/infra/analytics/email-option-split'
-import { isEmailLoginConfigured } from '@/infra/auth/email-login-config'
 import { sanitizeReturnTo } from '@/infra/auth/oauth_sanitize'
 import { getSharedLoginPolicy } from '@/infra/auth/shared-login/policy.env'
 import { getMeUser } from '@/infra/utils/getMeUser'
@@ -26,16 +23,6 @@ export default async function LoginPage({
   // read it — it would silently reject every sibling and send users home.
   const { returnTo } = await searchParams
   const destination = sanitizeReturnTo(returnTo, getSharedLoginPolicy())
-  // Email-option test: the `google` group doesn't get email here either.
-  // Middleware forwards the group as a header (a first visit's cookie is only
-  // on the response).
-  const emailOptionGroup = (await headers()).get(EMAIL_OPTION_HEADER)
 
-  return (
-    <LoginPageContent
-      returnTo={destination}
-      whatsAppEnabled={isWhatsAppLoginConfigured()}
-      emailCodeEnabled={showsLoginEmailOption(isEmailLoginConfigured(), emailOptionGroup)}
-    />
-  )
+  return <LoginPageContent returnTo={destination} whatsAppEnabled={isWhatsAppLoginConfigured()} />
 }

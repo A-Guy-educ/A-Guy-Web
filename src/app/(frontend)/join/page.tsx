@@ -2,7 +2,7 @@
  * Student Registration Page — /join
  *
  * Students arriving through their school pick school and class (from the
- * Admin-owned `schools` / `classes` collections), sign in with Google, get
+ * Admin-owned `schools` / `classes` collections), sign in (Google or an email code), get
  * added to the class roster and land on the class's course. Not linked from
  * anywhere yet.
  *

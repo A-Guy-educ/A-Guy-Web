@@ -20,13 +20,6 @@ import {
   GUEST_SESSION_MAX_AGE_SECONDS,
   NEW_GUEST_SESSION_HEADER,
 } from './infra/analytics/guest-session-cookie'
-import {
-  EMAIL_OPTION_COOKIE,
-  EMAIL_OPTION_HEADER,
-  type EmailOptionGroup,
-  assignEmailOptionGroup,
-  parseEmailOptionGroup,
-} from './infra/analytics/email-option-split'
 import { buildGuestExperiments } from './infra/analytics/guest-experiments'
 import { signGuestPayload } from './infra/analytics/guest-session-signing'
 import {
@@ -43,7 +36,6 @@ import {
   assignTryFirstExerciseGroup,
   parseTryFirstExerciseGroup,
 } from './infra/analytics/try-first-exercise'
-import { isEmailLoginConfigured } from './infra/auth/email-login-config'
 import { AUTH_COOKIE_NAME } from './infra/auth/shared-login/auth-cookie'
 import { toCookieDomain } from './infra/auth/shared-login/policy'
 import { getSharedLoginPolicy } from './infra/auth/shared-login/policy.env'
@@ -172,7 +164,6 @@ interface GuestTouch {
   /** Split-test groups picked for this browser; null while that test's group is forced. */
   tryFirstExercise: TryFirstExerciseGroup | null
   startButton: StartButtonGroup | null
-  emailOption: EmailOptionGroup | null
 }
 
 type AnonymousTouch = GuestTouch | { kind: 'bot'; category: BotCategory }
@@ -206,7 +197,6 @@ function classifyAnonymousTouch(request: NextRequest, pathname: string): Anonymo
     returningBrowser: request.cookies.get(KNOWN_STUDENT_COOKIE) !== undefined,
     tryFirstExercise: assignTryFirstExerciseGroup(),
     startButton: assignStartButtonGroup(),
-    emailOption: assignEmailOptionGroup(isEmailLoginConfigured()),
   }
 }
 
@@ -238,13 +228,6 @@ function forwardExperimentGroups(
     newGuest
       ? newGuest.startButton
       : parseStartButtonGroup(request.cookies.get(START_BUTTON_COOKIE)?.value),
-  )
-  forwardGroup(
-    requestHeaders,
-    EMAIL_OPTION_HEADER,
-    newGuest
-      ? newGuest.emailOption
-      : parseEmailOptionGroup(request.cookies.get(EMAIL_OPTION_COOKIE)?.value),
   )
 }
 
@@ -342,9 +325,6 @@ function decorateWithGuestCookie(
   }
   if (guest.startButton) {
     target.cookies.set(START_BUTTON_COOKIE, guest.startButton, attrs)
-  }
-  if (guest.emailOption) {
-    target.cookies.set(EMAIL_OPTION_COOKIE, guest.emailOption, attrs)
   }
   return target
 }

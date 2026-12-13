@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 
 import { trackOnboardingStep } from '@/client/utils/guest-session-beacon'
 import { cn } from '@/infra/utils/ui'
-import { GoogleLoginButton } from '@/ui/web/auth/GoogleLoginButton'
+import { SignInOptions } from '@/ui/web/auth/SignInOptions'
 import { useTranslations } from '@/ui/web/providers/I18n'
 
 import { useGuestTrial } from './GuestTrialContext'
@@ -38,10 +38,10 @@ export function GuestTrialLockCard({ className }: { className?: string }) {
         </h2>
         <p className="text-body-sm text-muted-foreground">{t('guestTrialLockDescription')}</p>
       </div>
-      <GoogleLoginButton
+      <SignInOptions
         returnTo={trial.signInReturnTo}
-        className="min-h-[44px] w-full"
-        trackAsOnboarding
+        onboardingTrigger={{ type: 'lesson', id: trial.lessonId }}
+        google={{ className: 'min-h-[44px] w-full' }}
       />
     </div>
   )

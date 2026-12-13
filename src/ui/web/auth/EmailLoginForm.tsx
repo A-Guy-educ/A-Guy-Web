@@ -15,7 +15,10 @@ import { Button } from '@/ui/web/components/button'
 import { Input } from '@/ui/web/components/input'
 import { Label } from '@/ui/web/components/label'
 import { useLocale, useTranslations } from '@/ui/web/providers/I18n'
-import { sendEmailCodeAction, verifyEmailCodeAction } from './login_email-action'
+import {
+  sendEmailCodeAction,
+  verifyEmailCodeAction,
+} from '@/app/(frontend)/login/login_email-action'
 
 const RESEND_COOLDOWN_SECONDS = 30
 /** 16px on phones: iOS zooms the page into any smaller input on focus. */

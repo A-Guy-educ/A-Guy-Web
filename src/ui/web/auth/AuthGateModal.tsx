@@ -10,7 +10,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/ui/web/components/dialog'
-import { GoogleLoginButton } from '@/ui/web/auth/GoogleLoginButton'
+import type { OnboardingTrigger } from '@/infra/analytics/guest-session-event-contract'
+import { SignInOptions } from '@/ui/web/auth/SignInOptions'
 import { useTranslations } from '@/ui/web/providers/I18n'
 
 interface AuthGateModalProps {
@@ -18,9 +19,17 @@ interface AuthGateModalProps {
   title: string
   description: string
   returnTo: string
+  /** The gate's `signupPromptShown` trigger, reused for `emailChosen`. */
+  onboardingTrigger?: OnboardingTrigger
 }
 
-export function AuthGateModal({ isOpen, title, description, returnTo }: AuthGateModalProps) {
+export function AuthGateModal({
+  isOpen,
+  title,
+  description,
+  returnTo,
+  onboardingTrigger,
+}: AuthGateModalProps) {
   const t = useTranslations('accessControl')
 
   const handleBrowseCoursesClick = () => {
@@ -38,7 +47,11 @@ export function AuthGateModal({ isOpen, title, description, returnTo }: AuthGate
           <DialogDescription className="mt-2">{description}</DialogDescription>
         </DialogHeader>
         <div className="mt-4 flex flex-col items-center gap-3">
-          <GoogleLoginButton returnTo={returnTo} className="w-full" trackAsOnboarding />
+          <SignInOptions
+            returnTo={returnTo}
+            onboardingTrigger={onboardingTrigger}
+            google={{ className: 'w-full' }}
+          />
           <Link
             href="/courses"
             onClick={handleBrowseCoursesClick}
