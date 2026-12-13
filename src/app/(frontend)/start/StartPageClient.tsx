@@ -7,8 +7,9 @@
  * which the course page counts down to and the prep plan starts from. A
  * teacher picked on the landing page (`?teacher=<slug>`) opens the card on
  * the class step. It is also every new account's onboarding: sign-up sends
- * them here with `?returnTo=` (e.g. the lesson they were starting), and the
- * card finishes there instead of on the picked course.
+ * them here with `?returnTo=`, and the card finishes there instead of on the
+ * picked course. A class join also passes `?course=` (the class's course), so
+ * the card skips the class question: teacher, then exam date.
  *
  * @fileType component
  * @domain frontend
@@ -52,11 +53,13 @@ interface StartPageClientProps {
   initialTeacherSlug?: string
   /** Where to go when done, in place of the picked course (already sanitized). */
   returnTo?: string
+  /** Course already decided (a class join): the card skips the class question. */
+  presetCourse?: Course
 }
 
 const START_COPY = {
   he: {
-    progress: 'נעים להכיר · {step} מתוך 3',
+    progress: 'נעים להכיר · {step} מתוך {total}',
     teacherQuestion: 'איזה מורה תרצו?',
     courseQuestion: 'באיזו כיתה וברמה לומדים?',
     examQuestion: 'מתי הבחינה הקרובה?',
@@ -74,7 +77,7 @@ const START_COPY = {
     openingCourse: 'פותחים את הקורס…',
   },
   en: {
-    progress: 'Nice to meet you · {step} of 3',
+    progress: 'Nice to meet you · {step} of {total}',
     teacherQuestion: 'Which teacher would you like?',
     courseQuestion: 'Which class and level are you in?',
     examQuestion: "When's your next exam?",
@@ -100,6 +103,7 @@ export function StartPageClient({
   direction,
   initialTeacherSlug,
   returnTo,
+  presetCourse,
 }: StartPageClientProps) {
   const locale = useLocale()
   const copy = locale === 'he' ? START_COPY.he : START_COPY.en
@@ -107,7 +111,10 @@ export function StartPageClient({
   const [step, setStep] = useState<Step>('teacher')
   const [teacherProfiles, setTeacherProfiles] = useState<TeacherProfile[]>([])
   const [teacherSlug, setTeacherSlug] = useState<string | null>(null)
-  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null)
+  const [selectedCourse, setSelectedCourse] = useState<Course | null>(presetCourse ?? null)
+  // With the course already decided, the card is teacher → exam date.
+  const afterTeacher: Step = presetCourse ? 'exam' : 'course'
+  const totalSteps = presetCourse ? 2 : 3
   const [showLoginModal, setShowLoginModal] = useState(false)
   const [teacherFromLanding, setTeacherFromLanding] = useState(false)
   const { user, isLoading: isAuthLoading } = useCurrentUser()
@@ -167,20 +174,20 @@ export function StartPageClient({
         setTeacherSlug(initialTeacherSlug)
         setTeacherFromLanding(true)
         void saveTeacherProfile(initialTeacherSlug)
-        setStep('course')
+        setStep(afterTeacher)
       }
     }
     void load()
     return () => {
       cancelled = true
     }
-  }, [initialTeacherSlug, saveTeacherProfile])
+  }, [initialTeacherSlug, saveTeacherProfile, afterTeacher])
 
   const selectTeacher = (slug: string) => {
     setTeacherSlug(slug)
     if (isAnonymous) trackOnboardingStep('personaSelected')
     void saveTeacherProfile(slug)
-    setStep('course')
+    setStep(afterTeacher)
   }
 
   const finish = (examDate: string | null) => {
@@ -218,7 +225,8 @@ export function StartPageClient({
           profiles={teacherProfiles}
           selectedSlug={teacherSlug}
           onSelect={selectTeacher}
-          onSkip={() => setStep('course')}
+          onSkip={() => setStep(afterTeacher)}
+          totalSteps={totalSteps}
         />
       )}
       {step === 'course' && (
@@ -235,7 +243,12 @@ export function StartPageClient({
         />
       )}
       {step === 'exam' && (
-        <ExamStep copy={copy} onFinish={finish} onBack={() => setStep('course')} />
+        <ExamStep
+          copy={copy}
+          onFinish={finish}
+          onBack={() => setStep(presetCourse ? 'teacher' : 'course')}
+          totalSteps={totalSteps}
+        />
       )}
       {step === 'redirecting' && (
         <div className="pl-onboarding" role="status">
@@ -251,8 +264,12 @@ export function StartPageClient({
   )
 }
 
-function Progress({ copy, step }: { copy: StartCopy; step: 1 | 2 | 3 }) {
-  return <div className="onboarding-progress">{copy.progress.replace('{step}', String(step))}</div>
+function Progress({ copy, step, total }: { copy: StartCopy; step: number; total: number }) {
+  return (
+    <div className="onboarding-progress">
+      {copy.progress.replace('{step}', String(step)).replace('{total}', String(total))}
+    </div>
+  )
 }
 
 function TeacherStep({
@@ -262,6 +279,7 @@ function TeacherStep({
   selectedSlug,
   onSelect,
   onSkip,
+  totalSteps,
 }: {
   copy: StartCopy
   tp: (key: string) => string
@@ -269,6 +287,8 @@ function TeacherStep({
   selectedSlug: string | null
   onSelect: (slug: string) => void
   onSkip: () => void
+  /** 2 when the course is already decided, so there's no class step to skip to. */
+  totalSteps: number
 }) {
   // The demo's three teachers first, in the demo's order; any other profile after.
   const options = useMemo(
@@ -281,13 +301,13 @@ function TeacherStep({
 
   return (
     <section className="pl-onboarding" aria-labelledby="onboarding-title">
-      <Progress copy={copy} step={1} />
+      <Progress copy={copy} step={1} total={totalSteps} />
       <h2 id="onboarding-title">{copy.teacherQuestion}</h2>
       {options.length === 0 ? (
         <>
           <p className="teachers-empty">{copy.noTeachers}</p>
           <button type="button" className="text-button" onClick={onSkip}>
-            {copy.skipTeacher}
+            {totalSteps === 3 ? copy.skipTeacher : copy.continue}
           </button>
         </>
       ) : (
@@ -336,7 +356,7 @@ function CourseStep({
 
   return (
     <section className="pl-onboarding choosing-course" aria-labelledby="onboarding-title">
-      <Progress copy={copy} step={2} />
+      <Progress copy={copy} step={2} total={3} />
       <h2 id="onboarding-title">{copy.courseQuestion}</h2>
       <div className="course-picker-body">
         {groups.length === 0 ? (
@@ -386,18 +406,21 @@ function ExamStep({
   copy,
   onFinish,
   onBack,
+  totalSteps,
 }: {
   copy: StartCopy
   /** The picked date, or null for "no date yet". */
   onFinish: (examDate: string | null) => void
   onBack: () => void
+  /** The exam date is always the last step. */
+  totalSteps: number
 }) {
   const [date, setDate] = useState('')
   const today = formatYmd(startOfDay(new Date()))
 
   return (
     <section className="pl-onboarding" aria-labelledby="onboarding-title">
-      <Progress copy={copy} step={3} />
+      <Progress copy={copy} step={totalSteps} total={totalSteps} />
       <h2 id="onboarding-title">{copy.examQuestion}</h2>
       <p className="onboarding-sub">{copy.examSub}</p>
       <form

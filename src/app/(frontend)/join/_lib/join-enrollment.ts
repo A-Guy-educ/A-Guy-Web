@@ -26,6 +26,18 @@ export const GOOGLE_SIGN_IN_HREF = `/api/oauth/google?returnTo=${encodeURICompon
   JOIN_RESUME_PATH,
 )}`
 
+/**
+ * Onboarding for an account created on its way into the class: the `/start`
+ * card with the class's course already set, so it only asks for the teacher
+ * and the exam date, then opens the course.
+ */
+export function joinOnboardingHref(courseHref: string): string {
+  // `courseHref` is the enroll API's `/courses/<slug>`, its slug already encoded.
+  const slug = /^\/courses\/([^/?#]+)/.exec(courseHref)?.[1]
+  if (!slug) return courseHref
+  return `/start?course=${slug}&returnTo=${encodeURIComponent(courseHref)}`
+}
+
 export interface PendingJoin {
   classId: string
   profile: JoinProfile
