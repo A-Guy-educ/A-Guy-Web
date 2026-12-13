@@ -6,7 +6,9 @@
  * or go straight to the course. The date is saved as that course's exam date,
  * which the course page counts down to and the prep plan starts from. A
  * teacher picked on the landing page (`?teacher=<slug>`) opens the card on
- * the class step.
+ * the class step. It is also every new account's onboarding: sign-up sends
+ * them here with `?returnTo=` (e.g. the lesson they were starting), and the
+ * card finishes there instead of on the picked course.
  *
  * @fileType component
  * @domain frontend
@@ -48,6 +50,8 @@ interface StartPageClientProps {
   isNewUser: boolean
   /** Teacher already picked on the landing page (`/start?teacher=<slug>`). */
   initialTeacherSlug?: string
+  /** Where to go when done, in place of the picked course (already sanitized). */
+  returnTo?: string
 }
 
 const START_COPY = {
@@ -91,7 +95,12 @@ const START_COPY = {
 
 type StartCopy = (typeof START_COPY)['he'] | (typeof START_COPY)['en']
 
-export function StartPageClient({ courses, direction, initialTeacherSlug }: StartPageClientProps) {
+export function StartPageClient({
+  courses,
+  direction,
+  initialTeacherSlug,
+  returnTo,
+}: StartPageClientProps) {
   const locale = useLocale()
   const copy = locale === 'he' ? START_COPY.he : START_COPY.en
   const tp = useTranslations('teacherPersonas')
@@ -185,12 +194,10 @@ export function StartPageClient({ courses, direction, initialTeacherSlug }: Star
       courseId: course.id,
       source: 'start-page',
     })
-    // Signal to the OAuth callback that the wizard already collected
-    // teacher / course — the persona onboarding wrap is redundant.
-    // Server-side readers (the Google OAuth callback) use this cookie to
-    // land the new user directly on their selected course instead of
-    // bouncing them through `/onboarding/persona`, which on mobile can
-    // appear as a second login popup (issue #783).
+    // Signal to sign-up (the Google callback, email/WhatsApp codes) that the
+    // wizard already collected teacher / course / exam date, so a new account
+    // lands directly on its destination instead of being sent through this
+    // card again — which on mobile can appear as a second login popup (#783).
     document.cookie = `start_wizard_completed=1; path=/; max-age=600; SameSite=Lax`
     setStep('redirecting')
 
@@ -199,7 +206,7 @@ export function StartPageClient({ courses, direction, initialTeacherSlug }: Star
       setShowLoginModal(true)
       return
     }
-    window.location.assign(getCourseHref(course))
+    window.location.assign(returnTo ?? getCourseHref(course))
   }
 
   return (
@@ -238,7 +245,7 @@ export function StartPageClient({ courses, direction, initialTeacherSlug }: Star
 
       <OnboardingCompleteLoginModal
         isOpen={showLoginModal}
-        returnTo={selectedCourse ? getCourseHref(selectedCourse) : '/courses'}
+        returnTo={returnTo ?? (selectedCourse ? getCourseHref(selectedCourse) : '/courses')}
       />
     </main>
   )

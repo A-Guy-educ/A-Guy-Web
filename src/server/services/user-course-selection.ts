@@ -43,6 +43,22 @@ export async function getCourseSelection(currentCourse: unknown): Promise<Course
 }
 
 /**
+ * Point the user at a course: the `users.currentCourse` field Admin's
+ * course-state endpoint writes, which `getCourseSelection` reads back and the
+ * browser then adopts on its next signed-in page load.
+ */
+export async function setCurrentCourse(userId: string, courseId: ObjectId): Promise<void> {
+  if (!ObjectId.isValid(userId)) return
+  const db = await getContentDb()
+  await db
+    .collection('users')
+    .updateOne(
+      { _id: new ObjectId(userId) },
+      { $set: { currentCourse: courseId, updatedAt: new Date() } },
+    )
+}
+
+/**
  * True when the user is on any class roster (student or teacher) — the same
  * B2B definition as the dashboard's user segment. Roster ids may be stored as
  * ObjectId or string, hence `idCandidates`.

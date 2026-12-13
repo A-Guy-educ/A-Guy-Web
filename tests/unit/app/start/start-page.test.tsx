@@ -81,7 +81,7 @@ describe('StartPageClient', () => {
     window.localStorage.clear()
   })
 
-  const renderStart = (initialTeacherSlug?: string) =>
+  const renderStart = (initialTeacherSlug?: string, returnTo?: string) =>
     render(
       <I18nProvider locale="he" messages={heMessages}>
         <StartPageClient
@@ -89,6 +89,7 @@ describe('StartPageClient', () => {
           direction="rtl"
           isNewUser
           initialTeacherSlug={initialTeacherSlug}
+          returnTo={returnTo}
         />
       </I18nProvider>,
     )
@@ -167,6 +168,18 @@ describe('StartPageClient', () => {
       fireEvent.click(screen.getByRole('button', { name: 'עדיין אין תאריך' }))
       expect(getExamDates('g8-basic')).toEqual([])
       expect(assign).toHaveBeenCalledWith('/courses/g8-basic')
+    })
+
+    it('as sign-up onboarding, saves everything and returns where the student was going', async () => {
+      const lesson = '/courses/g8-basic/chapters/ch/lessons/l?start=1'
+      renderStart('teacher_focused', lesson)
+      fireEvent.click(await screen.findByRole('button', { name: "כיתה ח' · בסיס" }))
+      fireEvent.click(screen.getByRole('button', { name: 'ממשיכים' }))
+      fireEvent.change(screen.getByLabelText('תאריך הבחינה'), { target: { value: '2099-06-01' } })
+      fireEvent.click(screen.getByRole('button', { name: 'מתחילים' }))
+
+      expect(getExamDates('g8-basic').map((e) => e.date)).toEqual(['2099-06-01'])
+      expect(assign).toHaveBeenCalledWith(lesson)
     })
   })
 

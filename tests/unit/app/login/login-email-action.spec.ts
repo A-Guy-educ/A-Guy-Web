@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   claimGuestSession: vi.fn(),
   createSession: vi.fn(),
   setAuthCookie: vi.fn(),
+  applyLessonSignupDefaults: vi.fn(),
 }))
 
 function cookieStore(initial: Record<string, string>) {
@@ -52,6 +53,9 @@ vi.mock('@/server/services/guest-sessions/guest-session-writer', () => ({
 vi.mock('@/infra/auth/web-auth', () => ({
   createSession: mocks.createSession,
   setAuthCookie: mocks.setAuthCookie,
+}))
+vi.mock('@/server/services/lesson-signup-defaults', () => ({
+  applyLessonSignupDefaults: mocks.applyLessonSignupDefaults,
 }))
 
 import {
@@ -126,11 +130,8 @@ describe('verifyEmailCodeAction', () => {
     expect(mocks.claimGuestSession).toHaveBeenCalledWith(GUEST_ID, USER_ID)
     expect(mocks.recordEmailOutcome).not.toHaveBeenCalled()
     expect(mocks.store.jar.has('guest_session_id')).toBe(false)
-    // Onboarding first, then back to the lesson — where a Google signup lands too.
-    expect(result).toEqual({
-      success: true,
-      destination: `/onboarding/persona?returnTo=${encodeURIComponent(LESSON)}`,
-    })
+    // Signed up from a lesson: no onboarding, straight back in — as a Google signup.
+    expect(result).toEqual({ success: true, destination: LESSON })
   })
 
   it('an existing account marks existing_login and drops the guest cookie', async () => {
@@ -214,15 +215,53 @@ describe('email sign-up matches the Google callback', () => {
     expect(mocks.setAuthCookie).toHaveBeenCalled()
   })
 
-  it('after /start, skips the persona step and lands on the picked course', async () => {
-    mocks.store = cookieStore({ guest_session_id: GUEST_ID, start_wizard_completed: '1' })
+  it("from a lesson: no onboarding, the default teacher and the lesson's course", async () => {
+    mocks.store = cookieStore({ guest_session_id: GUEST_ID, NEXT_LOCALE: 'en' })
+    newAccount()
+    const lesson = `${LESSON}?start=1`
+    const result = await verifyEmailCodeAction({ email: EMAIL, code: '123456', returnTo: lesson })
+
+    expect(result).toEqual({ success: true, destination: lesson })
+    expect(mocks.applyLessonSignupDefaults).toHaveBeenCalledWith({
+      userId: USER_ID,
+      destination: lesson,
+      locale: 'en',
+    })
+  })
+
+  it('elsewhere: onboarding through the /start wizard, then where they were going', async () => {
     newAccount()
     const result = await verifyEmailCodeAction({
       email: EMAIL,
       code: '123456',
       returnTo: '/courses/algebra',
     })
-    expect(result).toEqual({ success: true, destination: '/courses/algebra' })
+    expect(result).toEqual({
+      success: true,
+      destination: `/start?returnTo=${encodeURIComponent('/courses/algebra')}`,
+    })
+  })
+
+  it('an existing account gets no lesson defaults', async () => {
+    mocks.verifyEmailLoginCode.mockResolvedValue({
+      ok: true,
+      user: { _id: USER_ID },
+      isNewUser: false,
+    })
+    await verifyEmailCodeAction({ email: EMAIL, code: '123456', returnTo: LESSON })
+    expect(mocks.applyLessonSignupDefaults).not.toHaveBeenCalled()
+  })
+
+  it('after /start, skips onboarding and lesson defaults: the wizard answers win', async () => {
+    mocks.store = cookieStore({ guest_session_id: GUEST_ID, start_wizard_completed: '1' })
+    newAccount()
+    const result = await verifyEmailCodeAction({
+      email: EMAIL,
+      code: '123456',
+      returnTo: LESSON,
+    })
+    expect(result).toEqual({ success: true, destination: LESSON })
+    expect(mocks.applyLessonSignupDefaults).not.toHaveBeenCalled()
   })
 
   it('/join: returns to the resume URL that finishes the class enrollment', async () => {
@@ -247,7 +286,7 @@ describe('email sign-up matches the Google callback', () => {
     })
     expect(result).toEqual({
       success: true,
-      destination: `/onboarding/persona?returnTo=${encodeURIComponent('/')}`,
+      destination: `/start?returnTo=${encodeURIComponent('/')}`,
     })
   })
 })
