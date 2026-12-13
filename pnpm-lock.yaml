@@ -152,6 +152,11 @@ overrides:
   node-forge@<1.4.1: '>=1.4.1'
   cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
 
+patchedDependencies:
+  next@15.5.28:
+    hash: 31eefbfa591d2218dee84550553f0fd9adf5de6f7ee3f16c134bc3ed29e7b16b
+    path: patches/next@15.5.28.patch
+
 importers:
 
   .:
@@ -209,7 +214,7 @@ importers:
         version: 4.65.0
       '@sentry/nextjs':
         specifier: ^10.75.2
-        version: 10.76.2(@opentelemetry/core@3.0.0(@opentelemetry/api@1.10.0))(@opentelemetry/exporter-trace-otlp-http@0.300.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.11.0(@opentelemetry/api@1.10.0))(next@15.5.28(@babel/core@8.0.1)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react@19.3.1)(webpack@5.104.1(lightningcss@1.33.0))
+        version: 10.76.2(@opentelemetry/core@3.0.0(@opentelemetry/api@1.10.0))(@opentelemetry/exporter-trace-otlp-http@0.300.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.11.0(@opentelemetry/api@1.10.0))(next@15.5.28(patch_hash=31eefbfa591d2218dee84550553f0fd9adf5de6f7ee3f16c134bc3ed29e7b16b)(@babel/core@8.0.1)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react@19.3.1)(webpack@5.104.1(lightningcss@1.33.0))
       '@tiptap/extension-placeholder':
         specifier: ^3.32.0
         version: 3.32.0(@tiptap/extensions@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))
@@ -254,7 +259,7 @@ importers:
         version: 14.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       geist:
         specifier: ^1.8.2
-        version: 1.8.2(next@15.5.28(@babel/core@8.0.1)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))
+        version: 1.8.2(next@15.5.28(patch_hash=31eefbfa591d2218dee84550553f0fd9adf5de6f7ee3f16c134bc3ed29e7b16b)(@babel/core@8.0.1)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))
       genkit:
         specifier: ^1.43.0
         version: 1.43.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.6.1)
@@ -290,10 +295,10 @@ importers:
         version: 6.0.2
       next:
         specifier: 15.5.28
-        version: 15.5.28(@babel/core@8.0.1)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
+        version: 15.5.28(patch_hash=31eefbfa591d2218dee84550553f0fd9adf5de6f7ee3f16c134bc3ed29e7b16b)(@babel/core@8.0.1)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       next-sitemap:
         specifier: ^4.2.3
-        version: 4.2.3(next@15.5.28(@babel/core@8.0.1)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))
+        version: 4.2.3(next@15.5.28(patch_hash=31eefbfa591d2218dee84550553f0fd9adf5de6f7ee3f16c134bc3ed29e7b16b)(@babel/core@8.0.1)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))
       openai:
         specifier: ^7.43.0
         version: 7.43.0(google-auth-library@10.9.1)(undici@6.29.1)(ws@8.23.1)(zod@4.6.7)
@@ -11169,7 +11174,7 @@ snapshots:
     dependencies:
       '@sentry/core': 10.76.2
 
-  '@sentry/nextjs@10.76.2(@opentelemetry/core@3.0.0(@opentelemetry/api@1.10.0))(@opentelemetry/exporter-trace-otlp-http@0.300.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.11.0(@opentelemetry/api@1.10.0))(next@15.5.28(@babel/core@8.0.1)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react@19.3.1)(webpack@5.104.1(lightningcss@1.33.0))':
+  '@sentry/nextjs@10.76.2(@opentelemetry/core@3.0.0(@opentelemetry/api@1.10.0))(@opentelemetry/exporter-trace-otlp-http@0.300.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.11.0(@opentelemetry/api@1.10.0))(next@15.5.28(patch_hash=31eefbfa591d2218dee84550553f0fd9adf5de6f7ee3f16c134bc3ed29e7b16b)(@babel/core@8.0.1)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react@19.3.1)(webpack@5.104.1(lightningcss@1.33.0))':
     dependencies:
       '@opentelemetry/api': 1.9.1
       '@rollup/plugin-commonjs': 28.0.1(rollup@4.64.7)
@@ -11183,7 +11188,7 @@ snapshots:
       '@sentry/server-utils': 10.76.2
       '@sentry/vercel-edge': 10.76.2
       '@sentry/webpack-plugin': 5.4.1(rollup@4.64.7)(webpack@5.104.1(lightningcss@1.33.0))
-      next: 15.5.28(@babel/core@8.0.1)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
+      next: 15.5.28(patch_hash=31eefbfa591d2218dee84550553f0fd9adf5de6f7ee3f16c134bc3ed29e7b16b)(@babel/core@8.0.1)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       rollup: 4.64.7
       stacktrace-parser: 0.1.11
     transitivePeerDependencies:
@@ -13732,9 +13737,9 @@ snapshots:
       - supports-color
     optional: true
 
-  geist@1.8.2(next@15.5.28(@babel/core@8.0.1)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)):
+  geist@1.8.2(next@15.5.28(patch_hash=31eefbfa591d2218dee84550553f0fd9adf5de6f7ee3f16c134bc3ed29e7b16b)(@babel/core@8.0.1)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)):
     dependencies:
-      next: 15.5.28(@babel/core@8.0.1)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
+      next: 15.5.28(patch_hash=31eefbfa591d2218dee84550553f0fd9adf5de6f7ee3f16c134bc3ed29e7b16b)(@babel/core@8.0.1)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
 
   generator-function@2.0.1: {}
 
@@ -15253,15 +15258,15 @@ snapshots:
 
   neo-async@2.6.2: {}
 
-  next-sitemap@4.2.3(next@15.5.28(@babel/core@8.0.1)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)):
+  next-sitemap@4.2.3(next@15.5.28(patch_hash=31eefbfa591d2218dee84550553f0fd9adf5de6f7ee3f16c134bc3ed29e7b16b)(@babel/core@8.0.1)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)):
     dependencies:
       '@corex/deepmerge': 4.0.43
       '@next/env': 13.5.11
       fast-glob: 3.3.3
       minimist: 1.2.8
-      next: 15.5.28(@babel/core@8.0.1)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
+      next: 15.5.28(patch_hash=31eefbfa591d2218dee84550553f0fd9adf5de6f7ee3f16c134bc3ed29e7b16b)(@babel/core@8.0.1)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
 
-  next@15.5.28(@babel/core@8.0.1)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4):
+  next@15.5.28(patch_hash=31eefbfa591d2218dee84550553f0fd9adf5de6f7ee3f16c134bc3ed29e7b16b)(@babel/core@8.0.1)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4):
     dependencies:
       '@next/env': 15.5.28
       '@swc/helpers': 0.5.15
