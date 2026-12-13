@@ -1,5 +1,34 @@
 # Changelog
 
+## v0.75.0 — 2026-12-13
+
+### Features
+- Class joins get the /start card without the course step (#1731)
+- Send new accounts through the /start wizard, and skip onboarding for lesson sign-ups (#1730)
+- Email Start in the lesson sign-in group, and start the lesson after sign-in (#1729)
+- Use the /login email button everywhere sign-up is offered (#1728)
+- Offer email-code sign-in wherever Google sign-up is (#1726)
+- Split-test an email-code sign-in option on lessons (#1724)
+- Add email login with a one-time code (#1723)
+- Link proof rows to the geometry sketch (#1722)
+- Add a number line to the axis question (#1721)
+- Let students mark points on an axis question (#1719)
+- Add a system mode to the equation block (#1718)
+- Add fill-in-the-blanks mode to free-response questions (#1717)
+- Add order of operations and independence levels to algebra (#1716)
+- Rebuild the course page home view from the new spec (#1715)
+- Put the upgrade button where the notebook was (#1708)
+
+### Bug Fixes
+- Survive a reload right after a resumed join succeeds (#1734)
+- Set the wizard-done mark for guests only, and clear it on sign-in (#1733)
+- Keep a resumed join through the first signed-in reload (#1732)
+- Patch next/font for extensionless Google font URLs (#1725)
+- Bump the MongoDB driver to 7.10 for two new advisories (#1720)
+
+### Maintenance
+- Keep local key notes out of CLI Vercel deploys (#1727)
+
 ## v0.74.0 — 2026-12-05
 
 ### Features
