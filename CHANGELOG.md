@@ -5346,6 +5346,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- fix(onboarding): Set the wizard-done mark for guests only, and clear it on sign-in ([#1733](https://github.com/A-Guy-educ/A-Guy-Web/pull/1733)) — @aguyshayb
 - fix(join): Keep a resumed join through the first signed-in reload ([#1732](https://github.com/A-Guy-educ/A-Guy-Web/pull/1732)) — @aguyshayb
 - feat(onboarding): Class joins get the /start card without the course step ([#1731](https://github.com/A-Guy-educ/A-Guy-Web/pull/1731)) — @aguyshayb
 - feat(onboarding): /start wizard for new accounts, none for lesson sign-ups ([#1730](https://github.com/A-Guy-educ/A-Guy-Web/pull/1730)) — @aguyshayb
