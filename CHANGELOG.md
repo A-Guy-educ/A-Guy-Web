@@ -5346,6 +5346,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- feat(auth): Offer email-code sign-in wherever Google sign-up is ([#1726](https://github.com/A-Guy-educ/A-Guy-Web/pull/1726)) — @aguyshayb
 - feat(funnel): Split-test an email-code sign-in option on lessons ([#1724](https://github.com/A-Guy-educ/A-Guy-Web/pull/1724)) — @aguyshayb
 - fix(build): Patch next/font for extensionless Google font URLs ([#1725](https://github.com/A-Guy-educ/A-Guy-Web/pull/1725)) — @aguyshayb
 - feat(auth): Add email login with a one-time code ([#1723](https://github.com/A-Guy-educ/A-Guy-Web/pull/1723)) — @aguyshayb
