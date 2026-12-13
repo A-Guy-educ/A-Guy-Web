@@ -139,6 +139,13 @@ describe('verifyEmailLoginCode', () => {
     expect(mocks.createEmailUser).not.toHaveBeenCalled()
   })
 
+  it('says when a wrong guess used up the code', async () => {
+    mocks.checkLoginCode.mockResolvedValue('exhausted')
+    const result = await verifyEmailLoginCode({ email: EMAIL, code: '000000', ip: IP })
+    expect(result).toEqual({ ok: false, error: 'attemptsExhausted' })
+    expect(mocks.findUserByEmail).not.toHaveBeenCalled()
+  })
+
   it('reports expired codes', async () => {
     mocks.checkLoginCode.mockResolvedValue('expired')
     const result = await verifyEmailLoginCode({ email: EMAIL, code: '123456', ip: IP })

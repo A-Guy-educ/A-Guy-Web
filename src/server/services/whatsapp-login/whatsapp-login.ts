@@ -86,7 +86,7 @@ export async function verifyWhatsAppLoginCode(input: {
   }
 
   const check = await checkLoginCode(phone, code)
-  if (check === 'invalid') return { ok: false, error: 'invalidCode' }
+  if (check === 'invalid' || check === 'exhausted') return { ok: false, error: 'invalidCode' }
   if (check === 'expired') return { ok: false, error: 'expiredCode' }
 
   const existing = await findUserByVerifiedPhone(phone)

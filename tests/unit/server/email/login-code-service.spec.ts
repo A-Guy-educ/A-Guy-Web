@@ -23,11 +23,8 @@ vi.mock('@/infra/utils/logger/logger', () => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
 }))
 
-import {
-  _resetResendClient,
-  isEmailLoginConfigured,
-  sendLoginCodeEmail,
-} from '@/server/email/services/login-code-service'
+import { isEmailLoginConfigured } from '@/infra/auth/email-login-config'
+import { _resetResendClient, sendLoginCodeEmail } from '@/server/email/services/login-code-service'
 
 const OPTIONS = { to: 'dana@example.com', code: '123456', validMinutes: 10 }
 

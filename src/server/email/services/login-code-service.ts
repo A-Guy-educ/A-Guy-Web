@@ -7,7 +7,7 @@
  * Guarantees:
  *  - No-op when `RESEND_API_KEY` is missing (returns `no_adapter`). The login
  *    page only offers email login once `EMAIL_LOGIN_ENABLED=true` too — see
- *    `isEmailLoginConfigured`.
+ *    `isEmailLoginConfigured` (infra/auth/email-login-config.ts).
  *  - Never throws on send failure; the caller turns it into a "couldn't send"
  *    message on the form.
  *  - Never logs the recipient or the code.
@@ -46,14 +46,6 @@ function getResendClient(): Resend | null {
 /** Reset the cached Resend client (testing only). */
 export function _resetResendClient(): void {
   _resendClient = null
-}
-
-/**
- * Opt-in on top of the key: RESEND_API_KEY already exists for receipts, and
- * the sender domain has to be verified before a code can reach anyone.
- */
-export function isEmailLoginConfigured(): boolean {
-  return process.env.EMAIL_LOGIN_ENABLED === 'true' && Boolean(process.env.RESEND_API_KEY)
 }
 
 export async function sendLoginCodeEmail(options: {

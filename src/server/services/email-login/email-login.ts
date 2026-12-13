@@ -47,7 +47,11 @@ type SessionUser = Parameters<typeof createSession>[0]
 
 export type VerifyCodeResult =
   | { ok: true; user: SessionUser; isNewUser: boolean }
-  | { ok: false; error: 'invalidEmail' | 'invalidCode' | 'expiredCode' | 'rateLimited' }
+  | {
+      ok: false
+      /** `attemptsExhausted`: this wrong guess was the code's last — a new code is needed. */
+      error: 'invalidEmail' | 'invalidCode' | 'attemptsExhausted' | 'expiredCode' | 'rateLimited'
+    }
 
 /** Lowercased and trimmed, or null when it is not an address we can mail. */
 function normalizeEmail(raw: string): string | null {
@@ -103,6 +107,7 @@ export async function verifyEmailLoginCode(input: {
 
   const check = await checkLoginCode(email, code)
   if (check === 'invalid') return { ok: false, error: 'invalidCode' }
+  if (check === 'exhausted') return { ok: false, error: 'attemptsExhausted' }
   if (check === 'expired') return { ok: false, error: 'expiredCode' }
 
   // Same address as a Google or password account → that account. The code

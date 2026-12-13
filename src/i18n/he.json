@@ -148,11 +148,15 @@
       "resend": "שלחו קוד חדש",
       "resendIn": "קוד חדש בעוד {seconds} שניות",
       "changeEmail": "שינוי כתובת",
+      "orWithEmailCode": "או עם קוד למייל",
+      "dialogTitle": "כניסה עם קוד למייל",
+      "dialogDescription": "נשלח לך קוד בן 6 ספרות למייל. בלי סיסמה.",
       "errors": {
         "invalidEmail": "יש להזין כתובת מייל תקינה",
         "rateLimited": "יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.",
         "sendFailed": "לא הצלחנו לשלוח את הקוד. בדקו את הכתובת ונסו שוב.",
         "invalidCode": "הקוד שגוי.",
+        "attemptsExhausted": "יותר מדי קודים שגויים. בקשו קוד חדש.",
         "expiredCode": "תוקף הקוד פג. בקשו קוד חדש.",
         "unexpected": "משהו השתבש. נסו שוב."
       }

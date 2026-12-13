@@ -8,7 +8,8 @@
  *   student logs in this time. On a shared computer this also drops a new
  *   student who never signs up — accepted; it is mostly school traffic.
  * - Recorded: the Google callback stamps `onboarding.googleOutcome:
- *   'existing_login'` on the session (from the first stamped outcome on).
+ *   'existing_login'` on the session (from the first stamped outcome on), and
+ *   email-code sign-in stamps `onboarding.emailOutcome: 'existing_login'`.
  * - Estimated, for sessions from before outcomes were recorded: a Google
  *   click on an unclaimed session followed within EXISTING_LOGIN_WINDOW_MS
  *   by a login to an account older than EXISTING_ACCOUNT_MIN_AGE_MS. Checked
@@ -32,6 +33,7 @@ const UNCLAIMED = { claimedByUser: { $exists: false } }
 const KNOWN_EXISTING: Document[] = [
   { returningBrowser: true, ...UNCLAIMED },
   { 'onboarding.googleOutcome': 'existing_login', ...UNCLAIMED },
+  { 'onboarding.emailOutcome': 'existing_login', ...UNCLAIMED },
 ]
 
 export interface GoogleClick {

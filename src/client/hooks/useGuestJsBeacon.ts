@@ -16,36 +16,30 @@
 import { useEffect } from 'react'
 
 import { useCurrentUser } from '@/client/hooks/useCurrentUser'
+import {
+  clearGuestJsConfirmed,
+  readGuestJsConfirmed,
+  writeGuestJsConfirmed,
+} from '@/client/state/sessionStorage/guestJsConfirmed'
 import { confirmGuestJs, reportGuestInteraction } from '@/client/utils/guest-session-beacon'
 
-const CONFIRMED_KEY = 'aguy_guest_js_confirmed'
 const BEACON_DELAY_MS = 1500
-
-function readConfirmed(): boolean {
-  try {
-    return window.sessionStorage.getItem(CONFIRMED_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
-function writeConfirmed(): void {
-  try {
-    window.sessionStorage.setItem(CONFIRMED_KEY, '1')
-  } catch {
-    // Storage blocked — the server write is idempotent, so a repeat is harmless.
-  }
-}
 
 export function useGuestJsBeacon(): void {
   const { user, isLoading } = useCurrentUser()
   const isAnonymous = !user && !isLoading
+  const isSignedIn = Boolean(user)
+
+  // Signing out later opens a new guest session in this tab; it needs its own beacon.
+  useEffect(() => {
+    if (isSignedIn) clearGuestJsConfirmed()
+  }, [isSignedIn])
 
   useEffect(() => {
-    if (!isAnonymous || readConfirmed()) return
+    if (!isAnonymous || readGuestJsConfirmed()) return
     const timer = window.setTimeout(() => {
       void confirmGuestJs().then((recorded) => {
-        if (recorded) writeConfirmed()
+        if (recorded) writeGuestJsConfirmed()
       })
     }, BEACON_DELAY_MS)
     return () => window.clearTimeout(timer)

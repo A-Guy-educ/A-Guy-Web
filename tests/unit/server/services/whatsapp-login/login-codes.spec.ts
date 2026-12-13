@@ -81,9 +81,11 @@ describe('WhatsApp login codes', () => {
       await import('@/server/services/whatsapp-login/login-codes')
     const code = await issueLoginCode(PHONE)
     const wrong = code === '000000' ? '111111' : '000000'
-    for (let i = 0; i < MAX_CODE_ATTEMPTS; i++) {
+    for (let i = 0; i < MAX_CODE_ATTEMPTS - 1; i++) {
       expect(await checkLoginCode(PHONE, wrong)).toBe('invalid')
     }
+    // The last allowed guess says so, so callers can tell the code just died.
+    expect(await checkLoginCode(PHONE, wrong)).toBe('exhausted')
     // Even the right code is refused once the guesses are used up.
     expect(await checkLoginCode(PHONE, code)).toBe('expired')
   })

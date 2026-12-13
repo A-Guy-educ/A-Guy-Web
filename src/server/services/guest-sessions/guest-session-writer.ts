@@ -183,3 +183,27 @@ export async function recordGoogleOutcome(
     logger.warn({ err, sessionId, outcome }, 'guest-sessions: google outcome write failed')
   }
 }
+
+/**
+ * How an email-code sign-in from this guest session ended, when it did not
+ * create an account (new accounts are recorded as `claimedByUser`):
+ * - `existing_login` the code matched an existing account — an existing
+ *                    student, dropped from the funnel like a Google one;
+ * - `failed`         the code couldn't be sent, or its guesses ran out.
+ */
+export const EMAIL_OUTCOMES = ['existing_login', 'failed'] as const
+export type EmailOutcome = (typeof EMAIL_OUTCOMES)[number]
+
+/** Last write wins: a failed send followed by a successful login ends as the login. */
+export function buildEmailOutcomeUpdate(outcome: EmailOutcome, now: Date): Document {
+  return { $set: { 'onboarding.emailOutcome': outcome, 'onboarding.emailOutcomeAt': now } }
+}
+
+export async function recordEmailOutcome(sessionId: string, outcome: EmailOutcome): Promise<void> {
+  try {
+    const col = await guestSessionsCollection()
+    await col.updateOne({ sessionId }, buildEmailOutcomeUpdate(outcome, new Date()))
+  } catch (err) {
+    logger.warn({ err, sessionId, outcome }, 'guest-sessions: email outcome write failed')
+  }
+}

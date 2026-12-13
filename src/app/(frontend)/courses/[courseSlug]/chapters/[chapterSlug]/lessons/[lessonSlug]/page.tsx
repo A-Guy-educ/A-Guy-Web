@@ -4,12 +4,14 @@ import { headers } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
 
 import { getSystemLocale } from '@/i18n/server-locale'
+import { EMAIL_OPTION_HEADER, showsLessonEmailOption } from '@/infra/analytics/email-option-split'
 import { START_BUTTON_HEADER, startsWithGoogleSignIn } from '@/infra/analytics/start-button-split'
 import {
   TRY_FIRST_EXERCISE_HEADER,
   resolveTryFirstExerciseGroup,
 } from '@/infra/analytics/try-first-exercise'
 import { resolveAccessType } from '@/infra/auth/access-types'
+import { isEmailLoginConfigured } from '@/infra/auth/email-login-config'
 import { SystemParams } from '@/infra/config/system-params'
 import { queryCourseBySlugWithFallback } from '@/server/repos/queries/courses'
 import { queryExercisesByLesson } from '@/server/repos/queries/exercises'
@@ -393,6 +395,11 @@ export default async function LessonPage({ params }: LessonPageProps) {
     Boolean(viewer),
     requestHeaders.get(START_BUTTON_HEADER),
   )
+  const emailOption = showsLessonEmailOption(
+    Boolean(viewer),
+    isEmailLoginConfigured(),
+    requestHeaders.get(EMAIL_OPTION_HEADER),
+  )
 
   return (
     <AccessGateProvider
@@ -441,6 +448,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
         landing={buildLessonLanding(exercises)}
         guestTrial={guestTrial}
         startWithGoogle={startWithGoogle}
+        emailOption={emailOption}
       />
     </AccessGateProvider>
   )
