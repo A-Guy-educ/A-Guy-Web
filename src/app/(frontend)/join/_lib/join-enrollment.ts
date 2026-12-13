@@ -75,10 +75,11 @@ export function savePendingJoin(pending: PendingJoin): void {
 }
 
 /**
- * The pending join, left in place until it is settled (`clearPendingJoin`).
- * The first signed-in page load can wipe and reload the page (shared-device
- * storage check); a join still saved is simply resumed again on the reload.
- * Enrolling twice is harmless — the roster update is idempotent.
+ * The pending join, left in place when read. The first signed-in page load can
+ * wipe and reload the page (shared-device storage check) — before or after the
+ * enrollment answered — and a join still saved is simply resumed again on the
+ * reload. Enrolling twice is harmless: the roster update is idempotent. Only a
+ * failed join is cleared (`clearPendingJoin`); a finished one lapses with the tab.
  */
 export function readPendingJoin(): PendingJoin | null {
   try {
@@ -92,7 +93,7 @@ export function readPendingJoin(): PendingJoin | null {
   }
 }
 
-/** Forget the pending join once it enrolled or failed, so it isn't run again. */
+/** Forget a pending join that failed, so a reload doesn't run it again. */
 export function clearPendingJoin(): void {
   try {
     sessionStorage.removeItem(PENDING_JOIN_KEY)
