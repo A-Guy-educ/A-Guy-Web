@@ -4,7 +4,8 @@
  * Student join form: school → class → name and mobile, then "קדימה".
  * Signed-out students sign in (Google, or an email code) and come back here to finish;
  * the class and details are then added to their account and they land on the
- * class's course.
+ * class's course. A brand-new account goes through the `/start` card first,
+ * minus the course question (the class set it).
  *
  * @fileType component
  * @domain classroom
@@ -26,10 +27,12 @@ import {
 import { useEmailLoginEnabled } from '@/ui/web/providers/EmailLoginProvider'
 import { useTranslations } from '@/ui/web/providers/I18n'
 import type { JoinableSchool } from '@/server/services/classroom/class-enrollment'
+import { JOIN_ONBOARD_PARAM } from '@/infra/onboarding/redirect'
 
 import {
   GOOGLE_SIGN_IN_HREF,
   JOIN_RESUME_PATH,
+  joinOnboardingHref,
   RESUME_PARAM,
   requestEnroll,
   savePendingJoin,
@@ -62,14 +65,16 @@ export function StudentJoinForm({ schools }: { schools: JoinableSchool[] }) {
 
   const school = schools.find((s) => s.id === schoolId)
 
-  const join = async (pending: PendingJoin, afterSignIn: boolean) => {
+  const join = async (pending: PendingJoin, afterSignIn: boolean, onboard = false) => {
     setIsBusy(true)
     setProblem(null)
     try {
       const outcome = await requestEnroll(pending)
       // Leaving the page: keep the spinner up until the navigation lands.
       if (outcome.kind === 'enrolled') {
-        window.location.assign(outcome.courseHref)
+        window.location.assign(
+          onboard ? joinOnboardingHref(outcome.courseHref) : outcome.courseHref,
+        )
         return
       }
       if (outcome.kind === 'signInRequired' && !afterSignIn) {
@@ -95,6 +100,8 @@ export function StudentJoinForm({ schools }: { schools: JoinableSchool[] }) {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     if (!params.has(RESUME_PARAM)) return
+    // Sign-up marks a brand-new account, which onboards once enrolled.
+    const onboard = params.has(JOIN_ONBOARD_PARAM)
     window.history.replaceState(null, '', window.location.pathname)
     const pending = takePendingJoin()
     const owner = pending && schools.find((s) => s.classes.some((c) => c.id === pending.classId))
@@ -102,7 +109,7 @@ export function StudentJoinForm({ schools }: { schools: JoinableSchool[] }) {
     setSchoolId(owner.id)
     setClassId(pending.classId)
     setProfile(pending.profile)
-    void join(pending, true)
+    void join(pending, true, onboard)
     // Runs once on mount; `join` and `schools` are stable for this purpose.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

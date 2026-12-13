@@ -81,7 +81,7 @@ describe('StartPageClient', () => {
     window.localStorage.clear()
   })
 
-  const renderStart = (initialTeacherSlug?: string, returnTo?: string) =>
+  const renderStart = (initialTeacherSlug?: string, returnTo?: string, presetCourse?: Course) =>
     render(
       <I18nProvider locale="he" messages={heMessages}>
         <StartPageClient
@@ -90,6 +90,7 @@ describe('StartPageClient', () => {
           isNewUser
           initialTeacherSlug={initialTeacherSlug}
           returnTo={returnTo}
+          presetCourse={presetCourse}
         />
       </I18nProvider>,
     )
@@ -180,6 +181,28 @@ describe('StartPageClient', () => {
 
       expect(getExamDates('g8-basic').map((e) => e.date)).toEqual(['2099-06-01'])
       expect(assign).toHaveBeenCalledWith(lesson)
+    })
+
+    it('with the course already decided (class join): teacher, then exam date, 2 steps', async () => {
+      // A class course that isn't in the picker's list.
+      const classCourse = course('class-7', 'כיתה ז׳ — בית ספר הדר')
+      renderStart(undefined, '/courses/class-7', classCourse)
+      expect(screen.getByText('נעים להכיר · 1 מתוך 2')).toBeTruthy()
+
+      fireEvent.click(await screen.findByRole('button', { name: /הקשוב/ }))
+      expect(screen.queryByRole('heading', { name: 'באיזו כיתה וברמה לומדים?' })).toBeNull()
+      expect(screen.getByRole('heading', { name: 'מתי הבחינה הקרובה?' })).toBeTruthy()
+      expect(screen.getByText('נעים להכיר · 2 מתוך 2')).toBeTruthy()
+
+      // Back goes to the teacher, not to a class question.
+      fireEvent.click(screen.getByRole('button', { name: 'חזרה' }))
+      expect(screen.getByRole('heading', { name: 'איזה מורה תרצו?' })).toBeTruthy()
+      fireEvent.click(screen.getByRole('button', { name: /הקשוב/ }))
+
+      fireEvent.change(screen.getByLabelText('תאריך הבחינה'), { target: { value: '2099-06-01' } })
+      fireEvent.click(screen.getByRole('button', { name: 'מתחילים' }))
+      expect(getExamDates('class-7').map((e) => e.date)).toEqual(['2099-06-01'])
+      expect(assign).toHaveBeenCalledWith('/courses/class-7')
     })
   })
 

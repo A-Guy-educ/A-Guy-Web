@@ -51,9 +51,14 @@ describe('getOnboardingRedirect', () => {
     expect(getOnboardingRedirect(SITE_ROOT)).toBe('/start?returnTo=%2F')
   })
 
-  it('gives a class join the teacher-only step: the class decides the course', () => {
-    expect(getOnboardingRedirect(safe('/join?resume=1'))).toBe(
-      '/onboarding/persona?returnTo=%2Fjoin%3Fresume%3D1',
+  it('flags a class join to onboard after enrolling (the class decides the course)', () => {
+    expect(getOnboardingRedirect(safe('/join?resume=1'))).toBe('/join?resume=1&onboard=1')
+    expect(getOnboardingRedirect(safe('/join'))).toBe('/join?onboard=1')
+  })
+
+  it('does not flag a class join after /start: the wizard already ran', () => {
+    expect(getOnboardingRedirect(safe('/join?resume=1'), { skipPersona: true })).toBe(
+      '/join?resume=1',
     )
   })
 

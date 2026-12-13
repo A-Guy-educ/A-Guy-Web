@@ -273,7 +273,7 @@ describe('email sign-up matches the Google callback', () => {
     })
     expect(result).toEqual({
       success: true,
-      destination: `/onboarding/persona?returnTo=${encodeURIComponent('/join?resume=1')}`,
+      destination: '/join?resume=1&onboard=1',
     })
   })
 

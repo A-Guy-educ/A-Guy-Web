@@ -10,9 +10,16 @@ import { returnToPath, type SafeDestination } from '@/infra/auth/oauth_sanitize'
 
 /** The `/start` wizard: teacher, then class and level, then the next exam's date. */
 const START_WIZARD_PATH = '/start'
-/** The older teacher-only step, kept for class joins (the class decides the course). */
+/** The older teacher-only step. Nothing sends new accounts there any more; old links still work. */
 const ONBOARDING_PERSONA_PATH = '/onboarding/persona'
 const JOIN_PATH = '/join'
+
+/**
+ * Added to a `/join` destination for a new account. The class decides the
+ * course, so the wizard can't run first: /join enrolls the student, then
+ * opens the `/start` card on the class's course (teacher and exam date only).
+ */
+export const JOIN_ONBOARD_PARAM = 'onboard'
 
 /** `path` is `page` itself or below it (`/start`, `/start?x`, `/start/y`), but not `/starter`. */
 function isUnder(path: string, page: string): boolean {
@@ -57,9 +64,9 @@ export const START_WIZARD_COMPLETED_COOKIE = 'start_wizard_completed'
  * - A lesson is returned as is: signing up there gets no onboarding at all, so
  *   the student goes straight into the lesson. Sign-up gives that account
  *   defaults instead (`applyLessonSignupDefaults`).
+ * - A class join (`/join`) is returned with `JOIN_ONBOARD_PARAM`: it onboards
+ *   after enrolling, once the class's course is known.
  * - Otherwise, wraps it in the `/start` wizard, which returns to it when done.
- *   A class join (`/join`) gets the teacher-only step instead: the class
- *   decides the course, so asking for one would contradict it.
  * - A destination already inside onboarding is returned as is.
  *
  * Takes a `SafeDestination` rather than a raw string on purpose. It used to
@@ -82,6 +89,10 @@ export function getOnboardingRedirect(
     return destination
   }
 
-  const onboarding = isUnder(path, JOIN_PATH) ? ONBOARDING_PERSONA_PATH : START_WIZARD_PATH
-  return `${onboarding}?returnTo=${encodeURIComponent(destination)}` as SafeDestination
+  if (destination.startsWith('/') && isUnder(destination, JOIN_PATH)) {
+    const separator = destination.includes('?') ? '&' : '?'
+    return `${destination}${separator}${JOIN_ONBOARD_PARAM}=1` as SafeDestination
+  }
+
+  return `${START_WIZARD_PATH}?returnTo=${encodeURIComponent(destination)}` as SafeDestination
 }
