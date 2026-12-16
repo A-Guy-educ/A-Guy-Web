@@ -12,13 +12,15 @@
  *   - `equalAngles[][]`     →  pairwise `angle_eq`  (via index → angle triple)
  *   - `angles[]` with       →  `perpendicular` + `angle_measure = 90`
  *     `style: 'square'`
+ *   - `angles[]` labelled   →  `angle_measure` (a bare number is the
+ *     with degrees (40°)       angle's name, as in ∠1, not its size)
  *
- * Everything the engine needs beyond the spec — parallels, midpoints,
- * betweenness on explicit lines, and of course the *goal* — comes from
- * `extraGivens` and `goal` fields on the proof problem, alongside the spec.
+ * Everything the engine needs beyond the spec — parallels, midpoints, and
+ * of course the *goals* — comes from the drawing's `proof` field.
  *
- * The point coordinates are also returned so callers can feed them to
- * `computeDerivedGeometryFacts` for coordinate-based `ray_between`.
+ * The point coordinates and drawn segments are also returned so callers can
+ * derive `ray_between` (`computeDerivedGeometryFacts`) and points on lines
+ * (`computeOnLineFacts`).
  */
 import type { GeometrySpecV1 } from '@/infra/contracts/graphics/geometry.v1'
 import type { PlacedPoint } from './sandbox'
@@ -29,8 +31,32 @@ export interface SpecToFactsResult {
   pointNames: readonly PointName[]
   /** Points with x/y for coordinate-based derivation (ray_between, etc). */
   placedPoints: readonly PlacedPoint[]
+  /** Lines and the sides of triangles and rectangles. */
+  segments: readonly Seg[]
   /** Facts derived purely from the spec's declarative elements. */
   facts: readonly Fact[]
+}
+
+const DEGREES_LABEL = /^\s*(\d+(?:\.\d+)?)\s*°\s*$/
+
+/** The size an angle label gives, e.g. 40 for "40°"; null when it is a name. */
+export function labelDegrees(value: string | undefined): number | null {
+  const match = value ? DEGREES_LABEL.exec(value) : null
+  if (!match) return null
+  const degrees = Number(match[1])
+  return degrees > 0 && degrees < 360 ? degrees : null
+}
+
+function polygonSides(points: readonly PointName[]): Seg[] {
+  return points.map((p, i) => [p, points[(i + 1) % points.length]!] as Seg)
+}
+
+function drawnSegments(elements: GeometrySpecV1['elements']): Seg[] {
+  return [
+    ...elements.lines.map((line) => [line.from, line.to] as Seg),
+    ...(elements.triangles ?? []).flatMap((tri) => polygonSides(tri.points)),
+    ...(elements.rectangles ?? []).flatMap((rect) => polygonSides(rect.points)),
+  ]
 }
 
 export function specToFacts(spec: GeometrySpecV1): SpecToFactsResult {
@@ -93,15 +119,19 @@ export function specToFacts(spec: GeometrySpecV1): SpecToFactsResult {
   }
 
   for (const angle of elements.angles) {
-    if (angle.style !== 'square') continue
     const triple: Angle = [angle.ray1, angle.center, angle.ray2]
-    facts.push({ kind: 'angle_measure', angle: triple, degrees: 90 })
-    facts.push({
-      kind: 'perpendicular',
-      a: [angle.center, angle.ray1] as Seg,
-      b: [angle.center, angle.ray2] as Seg,
-    })
+    if (angle.style === 'square') {
+      facts.push({ kind: 'angle_measure', angle: triple, degrees: 90 })
+      facts.push({
+        kind: 'perpendicular',
+        a: [angle.center, angle.ray1] as Seg,
+        b: [angle.center, angle.ray2] as Seg,
+      })
+      continue
+    }
+    const degrees = labelDegrees(angle.label?.value)
+    if (degrees !== null) facts.push({ kind: 'angle_measure', angle: triple, degrees })
   }
 
-  return { pointNames, placedPoints, facts }
+  return { pointNames, placedPoints, segments: drawnSegments(elements), facts }
 }

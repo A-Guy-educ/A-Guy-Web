@@ -1,4 +1,4 @@
-import type { Fact } from '@/lib/geometry-engine/types'
+import type { Fact } from './types'
 
 export function formatFactHe(f: Fact): string {
   switch (f.kind) {
@@ -49,4 +49,14 @@ export function formatFactHe(f: Fact): string {
 
 function formatDegrees(d: number | string): string {
   return `${d}°`
+}
+
+/** What a drawing's proof asks, in one line: its stated givens and its goals. */
+export function formatProofTask(proof: {
+  givens?: readonly Fact[]
+  goals: readonly Fact[]
+}): string {
+  const givens = (proof.givens ?? []).map(formatFactHe).join(', ')
+  const goals = proof.goals.map(formatFactHe).join(', ')
+  return `${givens ? `Given: ${givens} | ` : ''}Prove: ${goals}`
 }

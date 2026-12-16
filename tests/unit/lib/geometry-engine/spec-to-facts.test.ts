@@ -137,3 +137,46 @@ describe('specToFacts', () => {
     expect(result.facts.every((f) => f.kind !== 'perpendicular')).toBe(true)
   })
 })
+
+describe('specToFacts: angle labels and drawn segments', () => {
+  const triangle = (label?: string) =>
+    makeSpec({
+      points: [
+        { name: 'A', x: 0, y: 0 },
+        { name: 'B', x: 10, y: 0 },
+        { name: 'C', x: 5, y: 10 },
+      ],
+      lines: [{ from: 'A', to: 'B', style: 'solid' }],
+      circles: [],
+      angles: [
+        {
+          center: 'A',
+          ray1: 'B',
+          ray2: 'C',
+          ...(label ? { label: { value: label, position: 'inside' } } : {}),
+        },
+      ],
+      triangles: [{ points: ['A', 'B', 'C'] }],
+    })
+
+  it('reads a size in degrees off an angle label', () => {
+    expect(specToFacts(triangle('40°')).facts).toContainEqual<Fact>({
+      kind: 'angle_measure',
+      angle: ['B', 'A', 'C'],
+      degrees: 40,
+    })
+  })
+
+  it.each(['1', 'x', 'α', '40', ''])('treats the label %j as a name, not a size', (label) => {
+    expect(specToFacts(triangle(label)).facts.some((f) => f.kind === 'angle_measure')).toBe(false)
+  })
+
+  it('returns the lines and the sides of triangles as drawn segments', () => {
+    expect(specToFacts(triangle()).segments).toEqual([
+      ['A', 'B'],
+      ['A', 'B'],
+      ['B', 'C'],
+      ['C', 'A'],
+    ])
+  })
+})

@@ -5,7 +5,9 @@
  */
 import { numberLineAnswerKey } from '@/infra/math/numberline/numberline'
 import { formatMarkPoints } from '@/infra/math/points/points_marking'
+import { formatProofTask } from '@/lib/geometry-engine/format-he'
 import {
+  isGeometryProof,
   isMarkPointsBlock,
   isNumberLineBlock,
   type ContentBlock,
@@ -132,6 +134,10 @@ function extractAnswerText(block: ContentBlock): string {
 
   if (isMarkPointsBlock(block)) {
     return `The student marks these points on the coordinate plane: ${formatMarkPoints(block.answer.points)}`
+  }
+
+  if (isGeometryProof(block)) {
+    return `The student writes a two-column proof (claim and reason) from the drawing. ${formatProofTask(block.geometry.proof)}`
   }
 
   return '(answer not extractable for this block type)'
