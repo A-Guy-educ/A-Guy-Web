@@ -5375,6 +5375,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- fix: Show a scroll cue on the course picker and fix open-answer feedback ([#1746](https://github.com/A-Guy-educ/A-Guy-Web/pull/1746)) — @aguyshayb
 - promote: dev -> main (v0.75.0) ([#1736](https://github.com/A-Guy-educ/A-Guy-Web/pull/1736)) — @aguyshayb
 - chore: Release v0.75.0 ([#1735](https://github.com/A-Guy-educ/A-Guy-Web/pull/1735)) — @aguyshayb
 - fix(join): Survive a reload right after a resumed join succeeds ([#1734](https://github.com/A-Guy-educ/A-Guy-Web/pull/1734)) — @aguyshayb
