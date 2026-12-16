@@ -29,6 +29,7 @@ import type { EquationOperation } from '@/infra/math/equation/equation_types'
 import type { PlanePoint } from '@/infra/math/points/points_marking'
 import type { SystemMethod, SystemMove } from '@/infra/math/system/system_types'
 import type { ProofStep } from '@/lib/geometry-engine/proof-problem'
+import type { RejectedStep } from '@/lib/geometry-engine/tutor-brief'
 
 // Axis questions: points to mark on a plane, or a number line to fill in; other axis blocks only draw.
 export { isAxisQuestion, isMarkPointsBlock, isNumberLineBlock } from '@/infra/types/exercise'
@@ -78,8 +79,9 @@ export type UserAnswer =
   // A number line: what is in each box (in line order) and where each number was placed.
   | { type: 'numberLine'; values: string[]; marks: Array<number | null> }
   | { type: 'svg'; selectedHotspotIds: string[] }
-  // A geometry proof: each accepted step, a claim and its reason, in order.
-  | { type: 'geometryProof'; steps: ProofStep[] }
+  // A geometry proof: each accepted step, a claim and its reason, in order,
+  // and the step turned down last (for the AI tutor).
+  | { type: 'geometryProof'; steps: ProofStep[]; rejected?: RejectedStep }
 
 export interface TableCellResult {
   key: string

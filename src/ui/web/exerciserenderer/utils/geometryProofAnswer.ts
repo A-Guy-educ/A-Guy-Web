@@ -1,18 +1,18 @@
 /**
  * Geometry proof answers: the problem a drawing poses, replaying the saved
- * steps, deciding when every goal is proved, and a summary for the AI chat.
+ * steps, deciding when every goal is proved, and what the AI tutor reads.
  */
-import { formatFactHe } from '@/lib/geometry-engine/format-he'
-import { LEMMA_BY_ID } from '@/lib/geometry-engine/lemmas/index'
 import {
-  GIVEN_REASON,
   buildProofProblem,
   isProofComplete,
+  readSavedClaim,
   replayProof,
   type ProofProblem,
   type ReplayedProof,
 } from '@/lib/geometry-engine/proof-problem'
-import type { GeometryProofBlock, UserAnswer } from '../types'
+import { describeProofForTutor, type RejectedStep } from '@/lib/geometry-engine/tutor-brief'
+import { isGeometryProof, type GeometryProofBlock, type UserAnswer } from '../types'
+import { readExerciseState } from './exerciseStateStorage'
 
 // One problem per drawing: the derived facts are worth computing once.
 const problems = new WeakMap<GeometryProofBlock['geometry'], ProofProblem>()
@@ -39,21 +39,57 @@ export function isGeometryProofSolved(question: GeometryProofBlock, answer: User
   return isProofComplete(proofProblemOf(question), replayProofAnswer(question, answer).state)
 }
 
-/** The reason as the student sees it: the theorem's name, or "given". */
-export function reasonLabel(reason: string, givenLabel: string): string {
-  return reason === GIVEN_REASON ? givenLabel : (LEMMA_BY_ID[reason]?.nameHe ?? reason)
+/**
+ * The step turned down last, as saved with the answer. Null when there is
+ * none or it doesn't read as a claim about this drawing.
+ */
+export function readRejectedStep(
+  question: GeometryProofBlock,
+  answer: UserAnswer,
+): RejectedStep | null {
+  if (answer.type !== 'geometryProof' || !answer.rejected) return null
+  const { claim, reason } = answer.rejected as { claim?: unknown; reason?: unknown }
+  const read = readSavedClaim(proofProblemOf(question), claim)
+  if (!read || (reason !== null && typeof reason !== 'string')) return null
+  return { claim: read, reason }
 }
 
-/** Each step as "claim (reason)", and whether every goal is proved. */
-export function formatGeometryProofAnswer(
+// Planning the path to a goal takes up to a few hundred ms: brief each proof state once.
+const briefs = new WeakMap<GeometryProofBlock['geometry'], Map<string, string>>()
+const BRIEFS_PER_PROOF = 20
+
+/** The proof in progress as the AI tutor reads it. */
+export function geometryProofTutorContext(
   question: GeometryProofBlock,
   answer: UserAnswer,
 ): string {
-  const { steps, state } = replayProofAnswer(question, answer)
-  const lines = steps.map(
-    (step) => `${formatFactHe(step.claim)} (${reasonLabel(step.reason, 'נתון')})`,
-  )
-  const count = `${steps.length} ${steps.length === 1 ? 'step' : 'steps'}`
-  const solved = isProofComplete(proofProblemOf(question), state) ? ', proved' : ''
-  return `${count}${lines.length ? `: ${lines.join('; ')}` : ''}${solved}`
+  const proof = replayProofAnswer(question, answer)
+  const rejected = readRejectedStep(question, answer)
+  const key = JSON.stringify([proof.steps, rejected])
+  const cache = briefs.get(question.geometry) ?? new Map<string, string>()
+  briefs.set(question.geometry, cache)
+  const known = cache.get(key)
+  if (known) return known
+  const brief = describeProofForTutor(question.geometry, proofProblemOf(question), proof, rejected)
+  if (cache.size >= BRIEFS_PER_PROOF) cache.delete(cache.keys().next().value!)
+  cache.set(key, brief)
+  return brief
+}
+
+const NO_STEPS: UserAnswer = { type: 'geometryProof', steps: [] }
+
+/**
+ * The tutor's view of every geometry proof among these blocks, from the
+ * answers saved for the exercise. Null when the blocks hold no proof.
+ */
+export function geometryProofWorkContext(
+  exerciseId: string,
+  blocks: ReadonlyArray<{ type: string }>,
+): string | null {
+  const proofs = blocks.filter(isGeometryProof)
+  if (proofs.length === 0) return null
+  const answers = readExerciseState(exerciseId)?.answers ?? {}
+  return proofs
+    .map((block) => geometryProofTutorContext(block, answers[block.id] ?? NO_STEPS))
+    .join('\n\n')
 }

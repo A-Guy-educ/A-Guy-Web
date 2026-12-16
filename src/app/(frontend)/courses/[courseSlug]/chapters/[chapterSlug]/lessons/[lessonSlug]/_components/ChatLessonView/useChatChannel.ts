@@ -37,6 +37,12 @@ interface UseChatChannelArgs {
    * like. Null when no section is active (start card / lesson-complete).
    */
   currentExerciseContext: string | null
+  /**
+   * The student's work in the section (a geometry proof's steps and the
+   * engine's analysis), read when a message is sent and added after the
+   * section context: unlike the blocks, it changes as the student answers.
+   */
+  liveExerciseContext?: () => string | null
   /** Called to add a new entry to the shared stream. */
   append: (entry: StreamEntry) => void
   /** Called to swap an entry in place by key — used for pending → assistant. */
@@ -51,6 +57,7 @@ export function useChatChannel({
   lessonId,
   currentExerciseId,
   currentExerciseContext,
+  liveExerciseContext,
   append,
   replace,
   acknowledgment,
@@ -93,7 +100,9 @@ export function useChatChannel({
       const pendingKey = nextKey('p')
       append({ key: pendingKey, kind: 'chat-pending' })
 
-      const wrappedMessage = buildPromptWithExerciseContext(message, currentExerciseContext)
+      const context =
+        [currentExerciseContext, liveExerciseContext?.()].filter(Boolean).join('\n\n') || null
+      const wrappedMessage = buildPromptWithExerciseContext(message, context)
 
       // Assistant entry key is minted on first chunk arrival; subsequent
       // chunks reuse it so the same bubble grows in place rather than
@@ -236,6 +245,7 @@ export function useChatChannel({
       currentExerciseContext,
       currentExerciseId,
       errorMessage,
+      liveExerciseContext,
       lessonId,
       quotaExceededMessage,
       replace,

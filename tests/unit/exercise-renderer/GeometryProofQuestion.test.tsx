@@ -101,12 +101,17 @@ describe('GeometryProofQuestion', () => {
     expect(onChange).toHaveBeenCalledWith({ type: 'geometryProof', steps: [ISOSCELES_PROOF[0]] })
   })
 
-  it('turns down a step that does not follow yet, and counts a wrong attempt', () => {
+  it('turns down a step that does not follow yet, keeps it for the tutor, and counts a wrong attempt', () => {
     const { onChange, onWrongStep } = renderProof()
     fireEvent.click(screen.getByRole('button', { name: 'Chosen for you' }))
     typeClaim('GE', 'GF')
     fireEvent.click(addButton())
-    expect(onChange).not.toHaveBeenCalled()
+    // No step added; the step turned down is saved with the answer, with no reason in easy mode.
+    expect(onChange).toHaveBeenCalledWith({
+      type: 'geometryProof',
+      steps: [],
+      rejected: { claim: { kind: 'segment_eq', a: ['G', 'E'], b: ['G', 'F'] }, reason: null },
+    })
     expect(onWrongStep).toHaveBeenCalledTimes(1)
     expect(screen.getByRole('status').textContent).toContain(
       enMessages.courses.geometryProof.notJustified,

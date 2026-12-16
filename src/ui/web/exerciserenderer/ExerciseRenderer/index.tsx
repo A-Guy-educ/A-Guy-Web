@@ -82,7 +82,7 @@ import { readExerciseState, writeExerciseState } from '../utils/exerciseStateSto
 import { isClientGradedSubmission, reportQuestionAttempt } from '../utils/questionAttemptReporter'
 import { formatEquationAnswer } from '../utils/equationAnswer'
 import { formatAlgebraAnswer } from '../utils/algebraAnswer'
-import { formatGeometryProofAnswer } from '../utils/geometryProofAnswer'
+import { geometryProofTutorContext } from '../utils/geometryProofAnswer'
 import { formatBlanksAnswer } from '../utils/blanksAnswer'
 import { formatSystemAnswer } from '../utils/systemAnswer'
 import { formatMarkedPoints } from '../utils/pointsAnswer'
@@ -134,7 +134,7 @@ function formatStudentAnswer(question: QuestionBlock, answer: UserAnswer): strin
     return formatNumberLineAnswer(question, answer)
   }
   if (answer.type === 'geometryProof' && isGeometryProof(question)) {
-    return formatGeometryProofAnswer(question, answer)
+    return geometryProofTutorContext(question, answer)
   }
   return ''
 }
@@ -230,6 +230,15 @@ export function ExerciseRenderer({
       lessonId,
       exerciseId,
       locale: locale ?? undefined,
+      // A geometry proof's steps and the engine's analysis, so a hint fits where the student is.
+      describeWork: (questionId) => {
+        const question = questionBlocks.find((q) => q.id === questionId)
+        if (!question || !isGeometryProof(question)) return undefined
+        return geometryProofTutorContext(
+          question,
+          answers[questionId] ?? getInitialAnswer(question),
+        )
+      },
     })
 
   // One independence level per student for dynamic equations and systems, and

@@ -17,6 +17,7 @@ import {
   patchExerciseStateBlockMeta,
 } from '@/ui/web/exerciserenderer/utils/exerciseStateStorage'
 import { reportQuestionAttempt } from '@/ui/web/exerciserenderer/utils/questionAttemptReporter'
+import { geometryProofWorkContext } from '@/ui/web/exerciserenderer/utils/geometryProofAnswer'
 import { logger } from '@/infra/utils/logger'
 import { useGuestTrial } from '@/ui/web/guest-trial/GuestTrialContext'
 import { GuestTrialLockCard } from '@/ui/web/guest-trial/GuestTrialLockCard'
@@ -331,10 +332,20 @@ function ActiveChat({
     )
   }, [currentStep, mediaMap])
 
+  // The student's work in the section (a geometry proof's steps), read when a message is sent.
+  const liveExerciseContext = useCallback(
+    () =>
+      currentStep
+        ? geometryProofWorkContext(currentStep.exercise.id, currentStep.group.blocks)
+        : null,
+    [currentStep],
+  )
+
   const chat = useChatChannel({
     lessonId,
     currentExerciseId: currentExercise?.id ?? null,
     currentExerciseContext,
+    liveExerciseContext,
     append,
     replace,
     acknowledgment: t('chatViewAcknowledgment'),

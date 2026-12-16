@@ -13,7 +13,10 @@
  * because its payload is Gemini-derived narration of a user-uploaded image
  * — an adversarial input surface. This module's payload comes from
  * `formatExerciseContextMessage` over admin-authored exercise blocks, which
- * are trusted content. No escape pass is applied here; if that trust
+ * are trusted content. The chat view also adds a geometry proof in progress
+ * (`geometryProofWorkContext`); the student's part of it is claims that may
+ * only name the drawing's points (`readSavedClaim`), engine symbols and
+ * theorem names, so no free text reaches it. No escape pass is applied here; if that trust
  * boundary ever changes (e.g. student-authored exercises), add an escape
  * pass before wrapping so a literal `</exercise-context>` in the payload
  * can't truncate the non-greedy strip on reload.

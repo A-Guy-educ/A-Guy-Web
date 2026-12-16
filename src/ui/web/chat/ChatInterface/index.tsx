@@ -432,28 +432,35 @@ export function ChatInterface({
   //      with the generic hint/guiding/solution prompt.
   const exerciseHelpRef = useRef<(e: Event) => void>(() => {})
   exerciseHelpRef.current = (e: Event) => {
-    const { type, questionContent, backendContent, previousContent } = (e as CustomEvent)
-      .detail as {
+    const { type, questionContent, backendContent, previousContent, studentWork } = (
+      e as CustomEvent
+    ).detail as {
       type: 'hint' | 'guiding' | 'solution'
       questionContent?: string
       backendContent?: string
       previousContent?: string
       exerciseId?: string
       lessonId?: string
+      studentWork?: string
     }
     onChatInteraction?.()
+    // Help that fits where the student is: their work so far follows the request.
+    const sendHelp = (prompt: string) =>
+      sendVisibleHelp(
+        studentWork ? `${prompt}\n\nThe student's work so far:\n${studentWork}` : prompt,
+      )
 
     if (previousContent) {
       if (type === 'hint') {
-        sendVisibleHelp(
+        sendHelp(
           `The student is working on this exercise question: "${questionContent}". They already received this hint, but it wasn't enough: "${previousContent}". Provide a different, more specific hint that pushes them further — do not repeat the previous hint, and still do not give away the answer.`,
         )
       } else if (type === 'guiding') {
-        sendVisibleHelp(
+        sendHelp(
           `The student is working on this exercise question: "${questionContent}". They already received this guiding question, but need more direction: "${previousContent}". Ask a different, more pointed guiding question that builds on it without giving the answer.`,
         )
       } else {
-        sendVisibleHelp(
+        sendHelp(
           `The student is working on this exercise question: "${questionContent}". They already saw this full solution but still need help understanding it: "${previousContent}". Walk them through it step by step, explaining the reasoning for each step clearly.`,
         )
       }
@@ -464,15 +471,15 @@ export function ChatInterface({
       // muted `math-long` background in the chat bubble.
       addAssistantMessage(formatAuthoredChatContent(backendContent))
     } else if (type === 'hint') {
-      sendVisibleHelp(
+      sendHelp(
         `The student needs a hint for this exercise question: "${questionContent}". Provide a short, helpful hint that nudges them in the right direction without giving away the answer.`,
       )
     } else if (type === 'guiding') {
-      sendVisibleHelp(
+      sendHelp(
         `The student needs a guiding question for this exercise question: "${questionContent}". Ask them a thought-provoking guiding question that helps them think about the problem without giving the answer.`,
       )
     } else if (type === 'solution') {
-      sendVisibleHelp(
+      sendHelp(
         `The student is requesting the full solution for this exercise question: "${questionContent}". Provide a clear, step-by-step solution.`,
       )
     }
