@@ -4,6 +4,7 @@
  */
 
 import {
+  isGeometryProof,
   isMarkPointsBlock,
   isNumberLineBlock,
   type QuestionBlock,
@@ -23,6 +24,7 @@ import type { QuestionAttemptContext } from './questionAttemptReporter'
 import { isAlgebraSolved, readAlgebraSteps } from './algebraAnswer'
 import { checkBlankAnswer } from './blanksAnswer'
 import { isEquationSolved } from './equationAnswer'
+import { isGeometryProofSolved, replayProofAnswer } from './geometryProofAnswer'
 import { checkNumberLineAnswer } from './numberLineAnswer'
 import { checkMarkedPoints } from './pointsAnswer'
 import { isSystemSolved, readSystemAnswer } from './systemAnswer'
@@ -158,6 +160,17 @@ export async function checkQuestionAnswer(
         return { isCorrect: false, message: messages.invalidAnswerType }
       }
       return checkMarkedPoints(question, answer, messages.selectAnAnswer)
+
+    case 'question_geometry': {
+      // Interactive mode grades each step as it is added; this path serves batch "check all".
+      if (answer.type !== 'geometryProof') {
+        return { isCorrect: false, message: messages.invalidAnswerType }
+      }
+      if (replayProofAnswer(question, answer).steps.length === 0) {
+        return { isCorrect: false, message: messages.selectAnAnswer }
+      }
+      return { isCorrect: isGeometryProofSolved(question, answer) }
+    }
   }
 }
 
@@ -170,6 +183,7 @@ export function isAutoGradedAnswer(question: QuestionBlock, answer: UserAnswer):
     return answer.type === 'equation' && isEquationSolved(question, answer)
   }
   if (question.type === 'question_algebra') return isAlgebraSolved(question, answer)
+  if (isGeometryProof(question)) return isGeometryProofSolved(question, answer)
   return (
     question.type === 'question_select' && answer.type === 'true_false' && answer.value !== null
   )
@@ -342,5 +356,7 @@ export function getInitialAnswer(question: QuestionBlock): UserAnswer {
         }
       }
       return { type: 'points', points: question.answer.points.map(() => null) }
+    case 'question_geometry':
+      return { type: 'geometryProof', steps: [] }
   }
 }

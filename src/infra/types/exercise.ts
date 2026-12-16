@@ -12,6 +12,7 @@
 import type { AxisSpecV1 } from '@/infra/contracts/graphics/axis.v1'
 import type { NumberLineSpecV1 } from '@/infra/contracts/graphics/numberLine.v1'
 import type { GeometrySpecV1 } from '@/infra/contracts/graphics/geometry.v1'
+import type { GeometryProofV1 } from '@/infra/contracts/graphics/geometry-proof.v1'
 import type { AlgebraTechnique } from '@/infra/math/algebra/algebra_types'
 import type { FillBlank } from '@/infra/math/blanks/blanks_match'
 import type { IndependenceLevel } from '@/infra/math/equation/equation_independence'
@@ -477,6 +478,20 @@ export function isNumberLineBlock(block: { type: string }): block is NumberLineB
 /** An axis block the student answers, rather than a picture. */
 export const isAxisQuestion = (block: { type: string }): boolean =>
   isMarkPointsBlock(block) || isNumberLineBlock(block)
+
+/** A geometry drawing with goals: the student proves them step by step. */
+export type GeometryProofBlock = QuestionGeometryBlock & {
+  geometry: GeometrySpecV1 & { proof: GeometryProofV1 }
+}
+
+export function isGeometryProof(block: { type: string }): block is GeometryProofBlock {
+  const goals = (block as { geometry?: { proof?: { goals?: unknown } } }).geometry?.proof?.goals
+  return block.type === 'question_geometry' && Array.isArray(goals) && goals.length > 0
+}
+
+/** A drawing the student answers on (an axis, a geometry proof), rather than a picture. */
+export const isDrawingQuestion = (block: { type: string }): boolean =>
+  isAxisQuestion(block) || isGeometryProof(block)
 
 // ---------------------------------
 // Multi-Axis Graph Item (single graph within multi-axis block)
