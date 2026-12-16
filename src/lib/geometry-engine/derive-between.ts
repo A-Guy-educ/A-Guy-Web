@@ -46,6 +46,31 @@ function pointsAlong(
     .sort((a, b) => a.t - b.t)
 }
 
+/**
+ * Each drawn line with the points on it, in order along it (["A", "E", "B"]
+ * for E drawn on AB). A line drawn twice (a line and a triangle's side) is
+ * listed once.
+ */
+export function drawnLineOrders(
+  points: readonly PlacedPoint[],
+  segments: readonly Seg[],
+): PointName[][] {
+  const byName = new Map(points.map((p) => [p.name, p]))
+  const seen = new Set<string>()
+  const lines: PointName[][] = []
+  for (const [fromName, toName] of segments) {
+    const from = byName.get(fromName)
+    const to = byName.get(toName)
+    if (!from || !to) continue
+    const names = pointsAlong(from, to, points).map((p) => p.name)
+    const key = [...names].sort().join(',')
+    if (names.length < 2 || seen.has(key)) continue
+    seen.add(key)
+    lines.push(names)
+  }
+  return lines
+}
+
 export function computeOnLineFacts(
   points: readonly PlacedPoint[],
   segments: readonly Seg[],

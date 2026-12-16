@@ -10,10 +10,12 @@
 import type { GeometrySpecV1 } from '@/infra/contracts/graphics/geometry.v1'
 import {
   GeometryProofFactSchema,
+  geometryProofFactPoints,
+  type GeometryProofFact,
   type GeometryProofV1,
 } from '@/infra/contracts/graphics/geometry-proof.v1'
 import { factKey } from './canonical'
-import { computeOnLineFacts } from './derive-between'
+import { computeOnLineFacts, drawnLineOrders } from './derive-between'
 import { computeDerivedGeometryFacts } from './derive-facts'
 import { ALL_LEMMAS } from './lemmas/index'
 import { specToFacts } from './spec-to-facts'
@@ -43,6 +45,8 @@ export type GeometryProofSpec = GeometrySpecV1 & { proof: GeometryProofV1 }
 
 export interface ProofProblem {
   pointNames: readonly PointName[]
+  /** Each drawn line with the points on it, in order (see `drawnLineOrders`). */
+  lines: readonly (readonly PointName[])[]
   initialState: ProofState
   /** The givens to list: the author's and the drawing's marks, without points on lines and the like. */
   shownGivens: readonly Fact[]
@@ -78,6 +82,7 @@ export function buildProofProblem(spec: GeometryProofSpec): ProofProblem {
   ]
   return {
     pointNames: drawing.pointNames,
+    lines: drawnLineOrders(drawing.placedPoints, drawing.segments),
     initialState: initState([...drawing.facts, ...authored, ...derived]),
     shownGivens: uniqueFacts([...authored, ...drawing.facts]).filter(
       (fact) => !STRUCTURAL_KINDS.has(fact.kind),
@@ -138,13 +143,24 @@ export function checkStep(
     : { ok: false, why: 'not_justified', failure: result }
 }
 
-function isProofStep(value: unknown): value is ProofStep {
+/**
+ * A claim read back from storage: a well-formed fact naming only the
+ * drawing's points. Anything else (a malformed or tampered answer) is null,
+ * so only drawing letters, symbols and theorem names ever reach the tutor.
+ */
+export function readSavedClaim(problem: ProofProblem, value: unknown): Fact | null {
+  const parsed = GeometryProofFactSchema.safeParse(value)
+  if (!parsed.success) return null
+  const names = new Set(problem.pointNames)
+  const claim: GeometryProofFact = parsed.data
+  return geometryProofFactPoints(claim).every((name) => names.has(name)) ? claim : null
+}
+
+function readSavedStep(problem: ProofProblem, value: unknown): ProofStep | null {
   const step = value as { claim?: unknown; reason?: unknown } | null
-  return (
-    !!step &&
-    typeof step.reason === 'string' &&
-    GeometryProofFactSchema.safeParse(step.claim).success
-  )
+  if (!step || typeof step.reason !== 'string') return null
+  const claim = readSavedClaim(problem, step.claim)
+  return claim ? { claim, reason: step.reason } : null
 }
 
 export interface ReplayedProof {
@@ -157,8 +173,9 @@ export interface ReplayedProof {
 export function replayProof(problem: ProofProblem, saved: readonly unknown[]): ReplayedProof {
   let state = problem.initialState
   const steps: ProofStep[] = []
-  for (const step of saved) {
-    if (!isProofStep(step)) break
+  for (const value of saved) {
+    const step = readSavedStep(problem, value)
+    if (!step) break
     const outcome = checkStep(problem, state, step.claim, step.reason)
     if (!outcome.ok) break
     state = outcome.state

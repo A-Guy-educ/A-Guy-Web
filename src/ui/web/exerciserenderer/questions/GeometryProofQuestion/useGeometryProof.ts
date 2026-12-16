@@ -32,11 +32,21 @@ export function useGeometryProof(
   const [mode, setMode] = useState<ProofMode>(problem.startMode)
   const [rejection, setRejection] = useState<ProofRejection | null>(null)
 
-  /** Adds the step when it holds; returns whether it did. `reason` is ignored in easy mode. */
+  /**
+   * Adds the step when it holds; returns whether it did. `reason` is ignored
+   * in easy mode. A step turned down is kept with the answer so the AI tutor
+   * can see what the student just tried.
+   */
   const addStep = (claim: Fact, reason: string | null): boolean => {
-    const outcome = checkStep(problem, state, claim, mode === 'easy' ? null : reason)
+    const stepReason = mode === 'easy' ? null : reason
+    const outcome = checkStep(problem, state, claim, stepReason)
     if (!outcome.ok) {
       setRejection({ ...outcome, claim })
+      onChange({
+        type: 'geometryProof',
+        steps: [...steps],
+        rejected: { claim, reason: stepReason },
+      })
       if (WRONG_ATTEMPTS.has(outcome.why)) onWrongStep?.()
       return false
     }
