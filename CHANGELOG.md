@@ -5375,6 +5375,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- feat(exercises): Let students prove geometry goals step by step ([#1748](https://github.com/A-Guy-educ/A-Guy-Web/pull/1748)) — @aguyshayb
 - chore: Drop the local key-file entries from .vercelignore ([#1747](https://github.com/A-Guy-educ/A-Guy-Web/pull/1747)) — @aguyshayb
 - fix: Show a scroll cue on the course picker and fix open-answer feedback ([#1746](https://github.com/A-Guy-educ/A-Guy-Web/pull/1746)) — @aguyshayb
 - promote: dev -> main (v0.75.0) ([#1736](https://github.com/A-Guy-educ/A-Guy-Web/pull/1736)) — @aguyshayb
