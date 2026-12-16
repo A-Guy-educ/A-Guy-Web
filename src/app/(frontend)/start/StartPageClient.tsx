@@ -14,7 +14,8 @@
  * @fileType component
  * @domain frontend
  */
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { ChevronDown } from 'lucide-react'
 
 import { useCurrentUser } from '@/client/hooks/useCurrentUser'
 import { addExamDate, getExamDates } from '@/client/state/localStorage/examDates'
@@ -33,6 +34,7 @@ import {
 import { useLocale, useTranslations } from '@/ui/web/providers/I18n'
 
 import { groupCourses } from './groupCourses'
+import { useMoreBelow } from './useMoreBelow'
 
 import '@/ui/web/privateLesson/private-lesson.css'
 import '@/ui/web/privateLesson/private-lesson-exam.css'
@@ -69,6 +71,7 @@ const START_COPY = {
     examStart: 'מתחילים',
     noExamDate: 'עדיין אין תאריך',
     courseListLabel: 'מסלולי הלימוד',
+    moreCourses: 'יש עוד למטה',
     continue: 'ממשיכים',
     back: 'חזרה',
     footnote: 'אפשר לשנות את הבחירות בהמשך.',
@@ -87,6 +90,7 @@ const START_COPY = {
     examStart: "Let's start",
     noExamDate: 'No date yet',
     courseListLabel: 'Study tracks',
+    moreCourses: 'More below',
     continue: 'Continue',
     back: 'Back',
     footnote: 'You can change these choices later.',
@@ -356,40 +360,58 @@ function CourseStep({
   onBack: () => void
 }) {
   const groups = useMemo(() => groupCourses(courses), [courses])
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const moreBelow = useMoreBelow(bodyRef)
+
+  const scrollDown = () => {
+    const body = bodyRef.current
+    body?.scrollBy({ top: body.clientHeight * 0.7, behavior: 'smooth' })
+  }
 
   return (
     <section className="pl-onboarding choosing-course" aria-labelledby="onboarding-title">
       <Progress copy={copy} step={2} total={3} />
       <h2 id="onboarding-title">{copy.courseQuestion}</h2>
-      <div className="course-picker-body">
-        {groups.length === 0 ? (
-          <p className="teachers-empty">{copy.noCourses}</p>
-        ) : (
-          <div className="course-choice-list" aria-label={copy.courseListLabel}>
-            {groups.map((group) => (
-              <section key={group.label} className="course-choice-group">
-                <h3>{group.label}</h3>
-                <div
-                  className="course-track-options"
-                  role="group"
-                  aria-label={group.label}
-                  style={{ '--tracks': group.tracks.length } as CSSProperties}
-                >
-                  {group.tracks.map(({ course, title }) => (
-                    <button
-                      key={course.id}
-                      type="button"
-                      className="course-track"
-                      aria-pressed={selected?.id === course.id}
-                      aria-label={group.tracks.length > 1 ? `${group.label} · ${title}` : title}
-                      onClick={() => onSelect(course)}
-                    >
-                      <strong>{title}</strong>
-                    </button>
-                  ))}
-                </div>
-              </section>
-            ))}
+      <div className="course-picker-scroll">
+        <div ref={bodyRef} className="course-picker-body">
+          {groups.length === 0 ? (
+            <p className="teachers-empty">{copy.noCourses}</p>
+          ) : (
+            <div className="course-choice-list" aria-label={copy.courseListLabel}>
+              {groups.map((group) => (
+                <section key={group.label} className="course-choice-group">
+                  <h3>{group.label}</h3>
+                  <div
+                    className="course-track-options"
+                    role="group"
+                    aria-label={group.label}
+                    style={{ '--tracks': group.tracks.length } as CSSProperties}
+                  >
+                    {group.tracks.map(({ course, title }) => (
+                      <button
+                        key={course.id}
+                        type="button"
+                        className="course-track"
+                        aria-pressed={selected?.id === course.id}
+                        aria-label={group.tracks.length > 1 ? `${group.label} · ${title}` : title}
+                        onClick={() => onSelect(course)}
+                      >
+                        <strong>{title}</strong>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
+          )}
+        </div>
+        {/* Tablets show no scrollbar until a scroll starts, so say there's more. */}
+        {moreBelow && (
+          <div className="course-more-cue">
+            <button type="button" onClick={scrollDown}>
+              {copy.moreCourses}
+              <ChevronDown aria-hidden="true" />
+            </button>
           </div>
         )}
       </div>
