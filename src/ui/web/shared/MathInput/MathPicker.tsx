@@ -389,7 +389,8 @@ function PointEditor({ onInsert }: { onInsert: (latex: string) => void }) {
     <div className="flex flex-col gap-content-gap-xs">
       <div className="flex flex-col gap-1.5">
         {rows.map((row, i) => (
-          <div key={i} className="flex items-end gap-1">
+          // A point reads (x, y) left to right, even inside the RTL picker.
+          <div key={i} dir="ltr" className="flex items-end gap-1">
             {(['x', 'y'] as const).map((field) => (
               <label
                 key={field}
