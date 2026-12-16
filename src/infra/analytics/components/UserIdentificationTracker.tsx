@@ -2,6 +2,7 @@
 
 import { detectBrowserLocale } from '@/i18n/config'
 import { SYSTEM_EVENTS, systemEventBus } from '@/infra/system-events'
+import { isWhatsAppPlaceholderEmail } from '@/infra/whatsapp/phone'
 import { useEffect } from 'react'
 import { alias, identify } from '../core/tracker'
 import { getOrCreateAnonymousId } from '../utils/anonymous-id'
@@ -10,7 +11,7 @@ import {
   shouldRefreshUserProperties,
   updateCachedUserProperties,
 } from '../utils/user-properties-cache'
-import { readCourseIdFromCookie, syncCurrentCourse } from '../utils/currentCourseSync'
+import { syncCurrentCourse } from '../utils/currentCourseSync'
 
 /**
  * Tracks user_resolved event when user is logged in
@@ -70,7 +71,7 @@ export function UserIdentificationTracker() {
               }
 
               // Add user email (using Mixpanel reserved property)
-              if (user.email) {
+              if (user.email && !isWhatsAppPlaceholderEmail(user.email)) {
                 userProperties.$email = user.email
               }
 
@@ -140,15 +141,12 @@ export function UserIdentificationTracker() {
                 is_anonymous: false,
               })
 
-              // Sync currentCourse + lastLoginAt to Admin. Only send the
-              // localStorage courseId when the server does not already have
-              // one — an existing server value is likely fresher (e.g. a
-              // pick made on another device) and must not be clobbered by
-              // stale local state. Refresh-only calls (no courseId) still
-              // stamp lastLoginAt server-side.
-              const localCourseId = readCourseIdFromCookie()
-              const serverHasCourse = Boolean(user.currentCourse)
-              syncCurrentCourse(serverHasCourse ? null : localCourseId)
+              // Heartbeat only (stamps lastLoginAt). Course reconciliation
+              // between browser and server lives in
+              // `useUserStorageOwnership`, which runs after the shared-device
+              // ownership check — sending the cookie course from here could
+              // copy the previous student's course onto this user.
+              syncCurrentCourse(null)
 
               sessionStorage.setItem('analytics_tracked_user_id', user.id)
             }

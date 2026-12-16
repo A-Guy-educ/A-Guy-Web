@@ -15,6 +15,9 @@ import type { Document, ObjectId } from 'mongodb'
 
 import { getContentDb, objectIdFromString, relationId, serializeDoc } from '@/infra/db/content-db'
 import type { User } from '@/infra/types/content'
+import { TIER_LLM_TOKEN_CAP_MONTHLY } from '@/lib/tiers'
+import { reconcileUserLlmLimit } from '@/lib/tiers/llm-cost-cap'
+import { whatsAppPlaceholderEmail } from '@/infra/whatsapp/phone'
 import { encrypt, generateSecret } from './oauth_crypto'
 import {
   AUTH_COOKIE_MAX_AGE_SECONDS,
@@ -51,6 +54,37 @@ type AuthUser = User & { collection: 'users' }
 
 async function users() {
   return (await getContentDb()).collection<UserDoc>('users')
+}
+
+/**
+ * Resolve the default tenant's `_id` so new users created via raw Mongo inserts
+ * (both password and Google signup bypass Payload's `defaultValue` on the
+ * tenant field) still land in the right tenant. Without this, downstream
+ * tenant-scoped queries (checkout, dashboard, access-code redemption) treat
+ * the user as orphaned.
+ *
+ * Falls back to `'AGuy'` when `DEFAULT_TENANT_SLUG` is unset — matches
+ * `server/web-api/progress.ts` and `server/services/upload-sessions.ts`.
+ * Returns `null` (not throws) when the tenant row doesn't exist so signup
+ * stays available in environments without a seeded tenant (local, tests).
+ */
+let defaultTenantIdPromise: Promise<ObjectId | null> | null = null
+async function resolveDefaultTenantId(): Promise<ObjectId | null> {
+  if (!defaultTenantIdPromise) {
+    defaultTenantIdPromise = (async () => {
+      const slug = process.env.DEFAULT_TENANT_SLUG || 'AGuy'
+      const tenant = await (
+        await getContentDb()
+      )
+        .collection('tenants')
+        .findOne({ slug }, { projection: { _id: 1 } })
+      return tenant?._id ?? null
+    })().catch(() => {
+      defaultTenantIdPromise = null
+      return null
+    })
+  }
+  return defaultTenantIdPromise
 }
 
 function secretKey() {
@@ -148,7 +182,32 @@ export async function getSessionFromToken(token?: string | null) {
         },
       },
     } as Document)
-    return user ? { token, user: cleanUser(user) } : null
+    if (!user) return null
+    // Fire-and-forget: keep `users.llmTokensLimit` and `llmTokensDailyLimit`
+    // in sync with the user's current tier. No-ops when the kill switch is
+    // off or the stored limits already have a value; costs a single Mongo
+    // updateOne only on first-time seeding. See TIERS.md "Web implementation".
+    //
+    // `llmTokensDailyLimit` must preserve the three possible stored states
+    // separately — `undefined` (legacy user, needs seeding), `null` (admin
+    // deliberately set no-cap for this user), and `number` (admin override).
+    // The reconciler's predicate is `=== undefined`, so flattening `null` to
+    // `undefined` here would re-seed over an admin's deliberate null on every
+    // authenticated request.
+    void reconcileUserLlmLimit({
+      userId: payload.id,
+      user: {
+        currentTier: typeof user.currentTier === 'string' ? user.currentTier : null,
+        llmTokensLimit: typeof user.llmTokensLimit === 'number' ? user.llmTokensLimit : null,
+        llmTokensDailyLimit:
+          typeof user.llmTokensDailyLimit === 'number'
+            ? user.llmTokensDailyLimit
+            : user.llmTokensDailyLimit === null
+              ? null
+              : undefined,
+      },
+    })
+    return { token, user: cleanUser(user) }
   } catch {
     return null
   }
@@ -218,6 +277,7 @@ export async function createPasswordUser(input: { name: string; email: string; p
   const password = await hashPassword(input.password)
   const now = new Date()
   const collection = await users()
+  const tenantId = await resolveDefaultTenantId()
   let insertedId: ObjectId
   try {
     const result = await collection.insertOne({
@@ -229,6 +289,17 @@ export async function createPasswordUser(input: { name: string; email: string; p
       hash: password.hash,
       salt: password.salt,
       sessions: [],
+      // Explicit free-tier LLM token cap on signup. Admin's Payload
+      // `defaultValue` doesn't fire here because this path uses raw Mongo
+      // `insertOne` (not the Payload REST layer), so without this line new
+      // signups would land with `llmTokensLimit: undefined` and only get
+      // seeded on their first authed call (via reconcileUserLlmLimit).
+      llmTokensLimit: TIER_LLM_TOKEN_CAP_MONTHLY.free,
+      // Same rationale as llmTokensLimit — Payload's defaultValue on the
+      // tenant field doesn't fire for raw inserts, which left new users
+      // orphaned from the default tenant and broke tenant-scoped flows
+      // downstream (checkout, dashboard).
+      ...(tenantId ? { tenant: tenantId } : {}),
       createdAt: now,
       updatedAt: now,
     })
@@ -283,6 +354,7 @@ export async function createGoogleUser(
   const secret = generateSecret()
   const password = await hashPassword(secret)
   const now = new Date()
+  const tenantId = await resolveDefaultTenantId()
   const result = await (
     await users()
   ).insertOne({
@@ -294,6 +366,13 @@ export async function createGoogleUser(
     googleProfile: { name: google.name, picture: google.picture },
     registrationMethod: 'google',
     registeredAt: now,
+    // See createPasswordUser for the rationale — raw Mongo insert bypasses
+    // Payload's `defaultValue`, so seed the free-tier cap and default tenant
+    // explicitly. Without `tenant`, Google signups land orphaned from the
+    // default tenant and downstream tenant-scoped flows (checkout, dashboard)
+    // misroute them.
+    llmTokensLimit: TIER_LLM_TOKEN_CAP_MONTHLY.free,
+    ...(tenantId ? { tenant: tenantId } : {}),
     ...(attribution
       ? {
           signupSource: attribution.signupSource,
@@ -310,6 +389,138 @@ export async function createGoogleUser(
     updatedAt: now,
   })
   return (await users()).findOne({ _id: result.insertedId })
+}
+
+let verifiedPhoneIndexEnsured: Promise<void> | null = null
+
+/**
+ * Unique on `verifiedPhone` so two concurrent first logins from the same
+ * number cannot create two accounts. Partial, because most users have none.
+ */
+async function ensureVerifiedPhoneIndex(): Promise<void> {
+  if (!verifiedPhoneIndexEnsured) {
+    verifiedPhoneIndexEnsured = (await users())
+      .createIndex(
+        { verifiedPhone: 1 },
+        {
+          unique: true,
+          name: 'users_verified_phone_unique',
+          partialFilterExpression: { verifiedPhone: { $type: 'string' } },
+        },
+      )
+      .then(() => undefined)
+      .catch((error: unknown) => {
+        verifiedPhoneIndexEnsured = null
+        throw error
+      })
+  }
+  return verifiedPhoneIndexEnsured
+}
+
+/**
+ * Look up by the phone number a WhatsApp code was delivered to. Deliberately
+ * not the `/join` form's `phone`, which nobody verified — matching on it
+ * would hand an account to whoever owns a number someone typed in.
+ */
+export async function findUserByVerifiedPhone(phone: string) {
+  return (await users()).findOne({ verifiedPhone: phone })
+}
+
+/** `phone` must already be verified (a code sent to it was entered). */
+export async function createWhatsAppUser(
+  phone: string,
+  attribution?: GoogleUserAttribution,
+): Promise<{ user: UserDoc; created: boolean }> {
+  await ensureVerifiedPhoneIndex()
+  const now = new Date()
+  const tenantId = await resolveDefaultTenantId()
+  const collection = await users()
+  try {
+    const result = await collection.insertOne({
+      email: whatsAppPlaceholderEmail(phone),
+      name: '',
+      role: 'student',
+      verifiedPhone: phone,
+      registrationMethod: 'whatsapp',
+      registeredAt: now,
+      // See createPasswordUser: raw inserts skip Payload's defaultValue.
+      llmTokensLimit: TIER_LLM_TOKEN_CAP_MONTHLY.free,
+      ...(tenantId ? { tenant: tenantId } : {}),
+      ...(attribution
+        ? {
+            signupSource: attribution.signupSource,
+            utmSource: attribution.utmSource,
+            utmMedium: attribution.utmMedium,
+            utmCampaign: attribution.utmCampaign,
+          }
+        : {}),
+      sessions: [],
+      createdAt: now,
+      updatedAt: now,
+    })
+    const user = await collection.findOne({ _id: result.insertedId })
+    if (!user) throw new Error('Created user was not found')
+    return { user, created: true }
+  } catch (error) {
+    // Lost the race to a parallel first login from the same number.
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 11000) {
+      const existing = await findUserByVerifiedPhone(phone)
+      if (existing) return { user: existing, created: false }
+    }
+    throw error
+  }
+}
+
+/** `email` must already be verified (a code sent to it was entered). */
+export async function createEmailUser(
+  input: { email: string; name: string },
+  attribution?: GoogleUserAttribution,
+): Promise<{ user: UserDoc; created: boolean }> {
+  const now = new Date()
+  const tenantId = await resolveDefaultTenantId()
+  const collection = await users()
+  try {
+    const result = await collection.insertOne({
+      email: input.email,
+      name: input.name,
+      role: 'student',
+      verifiedEmail: input.email,
+      registrationMethod: 'email',
+      registeredAt: now,
+      // See createPasswordUser: raw inserts skip Payload's defaultValue.
+      llmTokensLimit: TIER_LLM_TOKEN_CAP_MONTHLY.free,
+      ...(tenantId ? { tenant: tenantId } : {}),
+      ...(attribution
+        ? {
+            signupSource: attribution.signupSource,
+            utmSource: attribution.utmSource,
+            utmMedium: attribution.utmMedium,
+            utmCampaign: attribution.utmCampaign,
+          }
+        : {}),
+      sessions: [],
+      createdAt: now,
+      updatedAt: now,
+    })
+    const user = await collection.findOne({ _id: result.insertedId })
+    if (!user) throw new Error('Created user was not found')
+    return { user, created: true }
+  } catch (error) {
+    // Lost the race to another signup with the same address.
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 11000) {
+      const existing = await findUserByEmail(input.email)
+      if (existing) return { user: existing, created: false }
+    }
+    throw error
+  }
+}
+
+/** Record that whoever owns `user` just proved they can read mail at `email`. */
+export async function markEmailVerified(user: UserDoc, email: string): Promise<void> {
+  if (user.verifiedEmail === email) return
+  await (
+    await users()
+  ).updateOne({ _id: user._id }, { $set: { verifiedEmail: email, updatedAt: new Date() } })
 }
 
 export function setAuthCookie(

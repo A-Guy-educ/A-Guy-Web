@@ -6,9 +6,20 @@ import type { LessonMode } from '@/infra/types/lesson-view'
 import { cn } from '@/infra/utils/ui'
 import { useLocale, useTranslations } from '@/ui/web/providers/I18n'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, BookOpen, Check, Menu, Volume2, VolumeX } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Check,
+  Menu,
+  RotateCcw,
+  Share2,
+  Volume2,
+  VolumeX,
+} from 'lucide-react'
 import { useEffect, useState } from 'react'
-import type { LessonMenuMute } from './LessonMenuContext'
+import { toast } from 'sonner'
+import type { LessonMenuMute, LessonMenuRestart } from './LessonMenuContext'
 
 /**
  * Floating menu button + dropdown that replaces the old exercise chrome
@@ -46,9 +57,15 @@ interface LessonMenuProps {
   /** Optional TTS mute toggle rendered as a menu item. Chat view wires
    *  this from `useBrowserTTS`; other view modes omit it. */
   mute?: LessonMenuMute
+  /** Optional restart action rendered as a menu item. Chat view uses this
+   *  so its "start over" affordance can live in the menu instead of the
+   *  top-level floating slot. */
+  restart?: LessonMenuRestart
+  /** Hide the dropdown's back entry — see `LessonMenuConfig.hideBack`. */
+  hideBack?: boolean
   /**
    * Back-button semantics. `'lesson'` promises a course destination (label =
-   * "back to course", push straight to `backUrl`). `'standalone'` (the default
+   * "back to home page", push straight to `backUrl`). `'standalone'` (the default
    * when neither this prop nor `tabs` is set) uses browser history and a
    * neutral "back" label. When `tabs.length > 0` (DualModeLessonView publishes
    * tabs via LessonMenuProvider), lesson semantics apply automatically so this
@@ -56,6 +73,11 @@ interface LessonMenuProps {
    * (LessonIntroPage's empty-workspace branches).
    */
   variant?: 'lesson' | 'standalone'
+  /**
+   * `'floating'` (default) pins the menu + back pills to the viewport's start
+   * corner. `'inline'` renders them in normal flow, for a view's own top bar.
+   */
+  placement?: 'floating' | 'inline'
 }
 
 const PANEL_ID = 'lesson-menu-panel'
@@ -67,7 +89,10 @@ export function LessonMenu({
   onSelectMode,
   backUrl,
   mute,
+  restart,
+  hideBack = false,
   variant,
+  placement = 'floating',
 }: LessonMenuProps) {
   const t = useTranslations('courses')
   const locale = useLocale()
@@ -89,7 +114,7 @@ export function LessonMenu({
   // via LessonMenuProvider) or explicitly opts in via `variant="lesson"`
   // (LessonIntroPage's empty-workspace branches, which render lesson chrome
   // without a tab picker). Lesson surfaces get the direct-to-course push and
-  // the "back to course" label. Ask (no tabs, no variant) keeps the previous
+  // the "back to home page" label. Ask (no tabs, no variant) keeps the previous
   // router.back() escape and a neutral "Back" label.
   const onLessonSurface = variant === 'lesson' || tabs.length > 0
 
@@ -108,34 +133,69 @@ export function LessonMenu({
     }
   }
 
+  // Shares the current lesson URL (strips query params so the recipient lands on the
+  // lesson intro, not whichever tab/exercise the sharer happens to be viewing).
+  const handleShare = async () => {
+    setOpen(false)
+    if (typeof window === 'undefined') return
+    const shareUrl = `${window.location.origin}${window.location.pathname}`
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: lessonTitle, url: shareUrl })
+        return
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') return
+      }
+    }
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(shareUrl)
+      toast.success(t('linkCopied'))
+    }
+  }
+
   const BackIcon = rtl ? ArrowRight : ArrowLeft
+  const inline = placement === 'inline'
+  const pillClassName = cn(
+    'flex items-center justify-center rounded-full border border-border text-foreground hover:bg-muted transition-colors',
+    inline ? 'h-8 w-8 bg-card' : 'h-9 w-9 bg-card/95 backdrop-blur shadow-elevation-2',
+  )
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-label={t('lessonViewMode')}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        // Only advertise the panel when it's actually in the DOM
-        // (`AnimatePresence` unmounts it on close). A dangling
-        // `aria-controls` reference confuses some AT vendors.
-        aria-controls={open ? PANEL_ID : undefined}
-        style={{ top: 'calc(0.5rem + env(safe-area-inset-top))' }}
-        className={cn(
-          // Sits at logical `start` (top-left LTR, top-right RTL) so it
-          // doesn't collide with MobileChatPanel's close-X, which is at
-          // `end` for both directions. Hamburger-only per spec — the
-          // lesson title lives inside the dropdown instead.
-          'fixed start-3 z-[400] flex items-center justify-center',
-          'h-9 w-9 rounded-full',
-          'bg-card/95 backdrop-blur border border-border shadow-elevation-2',
-          'text-foreground hover:bg-muted transition-colors',
-        )}
+      {/* Floating chrome: menu + back buttons at logical `start` (top-left
+          LTR, top-right RTL) so they don't collide with MobileChatPanel's
+          close-X on the opposite edge. The lesson title lives inside the
+          dropdown header; chat view shows it in a dedicated cycling pill.
+          Inline placement drops the same pair into a view's top bar. */}
+      <div
+        style={inline ? undefined : { top: 'calc(0.5rem + env(safe-area-inset-top))' }}
+        className={cn('flex shrink-0 items-center gap-1.5', !inline && 'fixed start-3 z-[400]')}
       >
-        <Menu className="w-4 h-4 text-primary" />
-      </button>
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-label={t('lessonViewMode')}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          // Only advertise the panel when it's actually in the DOM
+          // (`AnimatePresence` unmounts it on close). A dangling
+          // `aria-controls` reference confuses some AT vendors.
+          aria-controls={open ? PANEL_ID : undefined}
+          className={pillClassName}
+        >
+          <Menu className="w-4 h-4 text-primary" />
+        </button>
+        {!hideBack && (
+          <button
+            type="button"
+            onClick={handleBack}
+            aria-label={onLessonSurface ? t('backToCourse') : t('back')}
+            className={pillClassName}
+          >
+            <BackIcon className="w-4 h-4 text-primary" />
+          </button>
+        )}
+      </div>
 
       <AnimatePresence>
         {open && (
@@ -164,7 +224,9 @@ export function LessonMenu({
                 'flex flex-col gap-3',
               )}
             >
-              {/* Lesson name section */}
+              {/* Lesson name section — the dropdown is the one place the
+                  title shows up for all view modes. (Chat view also surfaces
+                  it in a cycling pill, but the pill is chat-only.) */}
               <div className="pb-2 border-b border-border">
                 <div className="flex items-center gap-content-gap-xs text-body-2xs font-bold text-muted-foreground uppercase tracking-wider mb-1">
                   <BookOpen className="w-3.5 h-3.5 text-primary" />
@@ -233,11 +295,35 @@ export function LessonMenu({
                 </button>
               )}
 
-              {/* Back navigation */}
+              {/* Restart this view — chat view uses this slot so its
+                  reset action lives in the menu instead of the top-level
+                  floating button (freed up for back-to-course). */}
+              {restart && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    restart.onReset()
+                    setOpen(false)
+                  }}
+                  className={cn(
+                    'flex items-center justify-between rounded-lg px-3 py-2',
+                    'text-body-sm font-medium bg-muted text-foreground hover:bg-muted/70',
+                    'transition-colors',
+                  )}
+                >
+                  <span className="flex items-center gap-content-gap-xs">
+                    <RotateCcw className="w-4 h-4 text-primary" />
+                    {restart.label}
+                  </span>
+                </button>
+              )}
+
+              {/* Share lesson */}
               <button
                 type="button"
                 role="menuitem"
-                onClick={handleBack}
+                onClick={handleShare}
                 className={cn(
                   'flex items-center justify-between rounded-lg px-3 py-2',
                   'text-body-sm font-medium bg-muted text-foreground hover:bg-muted/70',
@@ -245,10 +331,14 @@ export function LessonMenu({
                 )}
               >
                 <span className="flex items-center gap-content-gap-xs">
-                  <BackIcon className="w-4 h-4 text-primary" />
-                  {onLessonSurface ? t('backToCourse') : t('back')}
+                  <Share2 className="w-4 h-4 text-primary" />
+                  {t('shareLesson')}
                 </span>
               </button>
+
+              {/* Back navigation lives in the floating pill alongside the
+                  menu button — see the fixed chrome above — so the dropdown
+                  itself no longer duplicates a back entry. */}
             </motion.div>
           </>
         )}

@@ -21,13 +21,18 @@ import type {
   QuestionSelectMcqBlock,
   QuestionFreeResponseBlock,
   QuestionTableBlock,
+  QuestionProofBlock,
   QuestionMatchingBlock,
+  QuestionEquationBlock,
+  QuestionAlgebraBlock,
   SvgBlock,
   MediaBlock,
   UserAnswer,
   CheckResult,
 } from '../types'
+import { isAxisQuestion, isMarkPointsBlock, isNumberLineBlock } from '../types'
 import type { GeometrySpecV1, AxisSpecV1 } from '@/infra/contracts'
+import type { NumberLineSpecV1 } from '@/infra/contracts/graphics/numberLine.v1'
 import type { DisplaySize } from '../blocks/AxisRenderer'
 import { FadeIn } from '@/ui/web/components/motion'
 import { Confetti } from '@/ui/web/components/confetti'
@@ -38,6 +43,7 @@ import { RichTextRenderer } from '../blocks/RichTextRenderer'
 import { SvgRenderer } from '../blocks/SvgRenderer'
 import { GeometryRenderer } from '../blocks/GeometryRenderer'
 import { AxisRenderer } from '../blocks/AxisRenderer'
+import { NumberLineView } from '../blocks/NumberLineRenderer'
 import { GraphWithPrompt } from '../blocks/GraphWithPrompt'
 import { QuestionWithAttachment } from '../blocks/QuestionWithAttachment'
 import { renderQuestionAttachment } from '../blocks/renderQuestionAttachment'
@@ -45,23 +51,39 @@ import { LatexBlockRenderer } from '../blocks/LatexBlockRenderer'
 import { MultiAxisRenderer } from '../blocks/MultiAxisRenderer'
 import { TrueFalseQuestion } from '../questions/TrueFalseQuestion'
 import { McqQuestion } from '../questions/McqQuestion'
+import { FillBlanksQuestion } from '../questions/FillBlanksQuestion'
 import { FreeResponseQuestion } from '../questions/FreeResponseQuestion'
 import { TableQuestion } from '../questions/TableQuestion'
+import { ProofQuestion } from '../questions/ProofQuestion'
 import { MatchingQuestion } from '../questions/MatchingQuestion'
+import { EquationQuestion } from '../questions/EquationQuestion'
+import { AlgebraQuestion } from '../questions/AlgebraQuestion'
+import { AxisPointsQuestion } from '../questions/AxisPointsQuestion'
+import { NumberLineQuestion } from '../questions/NumberLineQuestion'
 import { QuestionCard } from '../components/QuestionCard'
 import { HelpSystem } from '../components/HelpSystem'
 import { useHelpSystem } from '../hooks/useHelpSystem'
 import {
   checkQuestionAnswer,
   getInitialAnswer,
+  isAutoGradedAnswer,
   checkSvgAnswer,
   getInitialSvgAnswer,
   type AnswerErrorMessages,
 } from '../utils/answerChecking'
+import { readExerciseState, writeExerciseState } from '../utils/exerciseStateStorage'
+import { isClientGradedSubmission, reportQuestionAttempt } from '../utils/questionAttemptReporter'
+import { formatEquationAnswer } from '../utils/equationAnswer'
+import { formatAlgebraAnswer } from '../utils/algebraAnswer'
+import { formatBlanksAnswer } from '../utils/blanksAnswer'
+import { formatSystemAnswer } from '../utils/systemAnswer'
+import { formatMarkedPoints } from '../utils/pointsAnswer'
+import { formatNumberLineAnswer } from '../utils/numberLineAnswer'
 import { MediaMapProvider } from '../context/MediaMapContext'
 import { VideoPlayer } from '../components/VideoPlayer'
 import { getMediaUrl } from '@/infra/utils/getMediaUrl'
 import { computeQuestionLabels } from '@/lib/exercises/computeSectionLabels'
+import { useIndependenceLevel } from '@/client/hooks/useIndependenceLevel'
 
 /**
  * Format student's answer as readable text for AI context
@@ -77,6 +99,9 @@ function formatStudentAnswer(question: QuestionBlock, answer: UserAnswer): strin
   if (answer.type === 'free_response') {
     return answer.value
   }
+  if (answer.type === 'blanks') {
+    return formatBlanksAnswer(answer)
+  }
   if (answer.type === 'table') {
     return Object.entries(answer.cellValues)
       .map(([key, val]) => `[${key}]: ${val}`)
@@ -84,6 +109,21 @@ function formatStudentAnswer(question: QuestionBlock, answer: UserAnswer): strin
   }
   if (answer.type === 'matching') {
     return answer.connections.map((c) => `${c.leftId} → ${c.rightId}`).join(', ')
+  }
+  if (answer.type === 'equation' && question.type === 'question_equation') {
+    return formatEquationAnswer(question, answer)
+  }
+  if (answer.type === 'algebra' && question.type === 'question_algebra') {
+    return formatAlgebraAnswer(question, answer)
+  }
+  if (answer.type === 'system' && question.type === 'question_equation') {
+    return formatSystemAnswer(question, answer)
+  }
+  if (answer.type === 'points' && isMarkPointsBlock(question)) {
+    return formatMarkedPoints(question, answer)
+  }
+  if (answer.type === 'numberLine' && isNumberLineBlock(question)) {
+    return formatNumberLineAnswer(question, answer)
   }
   return ''
 }
@@ -95,7 +135,7 @@ const EMPTY_MEDIA_MAP = {} as const
 
 export function ExerciseRenderer({
   groups,
-  mode: _mode = 'student',
+  mode = 'student',
   showCheckAnswer = true,
   className = '',
   mediaMap = EMPTY_MEDIA_MAP,
@@ -111,6 +151,9 @@ export function ExerciseRenderer({
   questionCardVariant = 'card',
   showNotebook = false,
   questionLabelsOverride,
+  hideHelpSystem = false,
+  highlightQuestionLabels = false,
+  attachmentAfterPrompt = false,
 }: ExerciseRendererProps) {
   const t = useTranslations('courses')
   const locale = useLocale()
@@ -160,7 +203,11 @@ export function ExerciseRenderer({
           block.type === 'question_select' ||
           block.type === 'question_free_response' ||
           block.type === 'question_table' ||
-          block.type === 'question_matching',
+          block.type === 'question_proof' ||
+          block.type === 'question_matching' ||
+          block.type === 'question_equation' ||
+          block.type === 'question_algebra' ||
+          isAxisQuestion(block),
       ) as QuestionBlock[],
     [flatBlocks],
   )
@@ -174,52 +221,64 @@ export function ExerciseRenderer({
       locale: locale ?? undefined,
     })
 
-  // localStorage key for persisting answers per exercise
-  const storageKey = exerciseId ? `a-guy:answers:${exerciseId}` : ''
+  // One independence level per student for dynamic equations and systems, and
+  // one for algebra. A debug preview keeps it inside each question instead.
+  const hasDynamicEquation = questionBlocks.some(
+    (block) =>
+      block.type === 'question_equation' && (block.mode === 'dynamic' || block.mode === 'system'),
+  )
+  const hasAlgebra = questionBlocks.some((block) => block.type === 'question_algebra')
+  const equationLevel = useIndependenceLevel('equation', hasDynamicEquation && mode !== 'debug')
+  const algebraLevel = useIndependenceLevel('algebra', hasAlgebra && mode !== 'debug')
+
+  // Teacher-dashboard capture. Free-response verdicts are recorded by the
+  // validate-answer endpoint (via attemptContext); everything graded here in
+  // the browser is reported through recordClientVerdict.
+  const attemptContext = useMemo(() => ({ lessonId, exerciseId }), [lessonId, exerciseId])
+  const recordClientVerdict = useCallback(
+    (question: QuestionBlock, answer: UserAnswer, result: CheckResult) => {
+      if (!isClientGradedSubmission(question, answer)) return
+      reportQuestionAttempt(attemptContext, question.id, result.isCorrect ? 'correct' : 'wrong')
+    },
+    [attemptContext],
+  )
+
+  // Hydrate the full working-state bundle (answers + outcome visuals + svg)
+  // once at mount so a return visit shows typed text, picked options AND the
+  // green/red/locked "solved" look. See exerciseStateStorage for schema and
+  // legacy fallback. Keyed by exerciseId; cross-view (interactive tab and
+  // chat tab share the same cache).
+  const hydratedState = useMemo(
+    () => (exerciseId ? readExerciseState(exerciseId) : null),
+    [exerciseId],
+  )
 
   const [answers, setAnswers] = useState<Record<string, UserAnswer>>(() => {
-    // Try to restore saved answers from localStorage
-    if (storageKey && typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem(storageKey)
-        if (saved) {
-          const parsed = JSON.parse(saved) as Record<string, UserAnswer>
-          // Merge saved answers with initial answers (in case new questions were added)
-          const initial: Record<string, UserAnswer> = {}
-          questionBlocks.forEach((q) => {
-            initial[q.id] = parsed[q.id] ?? getInitialAnswer(q)
-          })
-          return initial
-        }
-      } catch {
-        // Corrupted data — fall through to default
-      }
-    }
     const initial: Record<string, UserAnswer> = {}
     questionBlocks.forEach((q) => {
-      initial[q.id] = getInitialAnswer(q)
+      initial[q.id] = hydratedState?.answers[q.id] ?? getInitialAnswer(q)
     })
     return initial
   })
 
-  // Persist answers to localStorage on every change
-  const persistAnswers = useCallback(
-    (updated: Record<string, UserAnswer>) => {
-      if (!storageKey || typeof window === 'undefined') return
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(updated))
-      } catch {
-        // Storage full or unavailable — silent
-      }
-    },
-    [storageKey],
+  const [checkResults, setCheckResults] = useState<Record<string, CheckResult>>(
+    () => hydratedState?.checkResults ?? {},
   )
-
-  const [checkResults, setCheckResults] = useState<Record<string, CheckResult>>({})
-  const [hasChecked, setHasChecked] = useState<Record<string, boolean>>({})
+  const [hasChecked, setHasChecked] = useState<Record<string, boolean>>(
+    () => hydratedState?.hasChecked ?? {},
+  )
   const [isChecking, setIsChecking] = useState<Record<string, boolean>>({})
   const [isBatchChecking, setIsBatchChecking] = useState(false)
-  const chatTriggeredRef = useRef<Set<string>>(new Set())
+  // Pre-seed the "AI explain" guard with the questions that already had a
+  // wrong-answer submit saved, so re-mounting doesn't fire the chat trigger
+  // again for an incorrect answer the student already got feedback on.
+  const chatTriggeredRef = useRef<Set<string>>(
+    new Set(
+      Object.entries(hydratedState?.checkResults ?? {})
+        .filter(([, r]) => !r.isCorrect)
+        .map(([id]) => id),
+    ),
+  )
 
   // Aggregate correctness tracking
   const totalQuestions = questionBlocks.length
@@ -243,9 +302,31 @@ export function ExerciseRenderer({
     }
   }, [allQuestionsCorrect])
 
-  // SVG hotspot state (interactive SVGs are separate from QuestionBlock flow)
-  const [svgAnswers, setSvgAnswers] = useState<Record<string, UserAnswer>>({})
-  const [svgCheckResults, setSvgCheckResults] = useState<Record<string, CheckResult>>({})
+  // SVG hotspot state (interactive SVGs are separate from QuestionBlock flow).
+  // Hydrated from the same bundle so a return visit keeps selected hotspots
+  // AND the correct/incorrect border styling.
+  const [svgAnswers, setSvgAnswers] = useState<Record<string, UserAnswer>>(
+    () => hydratedState?.svgAnswers ?? {},
+  )
+  const [svgCheckResults, setSvgCheckResults] = useState<Record<string, CheckResult>>(
+    () => hydratedState?.svgCheckResults ?? {},
+  )
+
+  // Persist the full working-state bundle on every change. Writes happen
+  // after render (post-effect) — fine because localStorage is sync and the
+  // bundle is small. One effect handles all five state slices so we don't
+  // tear the bundle (writing answers at version N but checkResults at N-1
+  // during a batch update).
+  useEffect(() => {
+    if (!exerciseId) return
+    writeExerciseState(exerciseId, {
+      answers,
+      checkResults,
+      hasChecked,
+      svgAnswers,
+      svgCheckResults,
+    })
+  }, [exerciseId, answers, checkResults, hasChecked, svgAnswers, svgCheckResults])
 
   const handleSvgHotspotToggle = (blockId: string, hotspotId: string) => {
     setSvgAnswers((prev) => {
@@ -266,11 +347,7 @@ export function ExerciseRenderer({
   }
 
   const handleAnswerChange = async (questionId: string, answer: UserAnswer) => {
-    setAnswers((prev) => {
-      const updated = { ...prev, [questionId]: answer }
-      persistAnswers(updated)
-      return updated
-    })
+    setAnswers((prev) => ({ ...prev, [questionId]: answer }))
 
     // In batch check mode nothing is graded until the student clicks
     // "Check all" — we just store the answer and let batchCheck handle it.
@@ -278,14 +355,11 @@ export function ExerciseRenderer({
       return
     }
 
-    // For true/false questions, check immediately on selection
+    // True/false questions and solved equation / algebra blocks are checked immediately
     const question = questionBlocks.find((q) => q.id === questionId)
-    if (
-      question?.type === 'question_select' &&
-      answer.type === 'true_false' &&
-      answer.value !== null
-    ) {
-      const result = await checkQuestionAnswer(question, answer, errorMessages)
+    if (question && isAutoGradedAnswer(question, answer)) {
+      const result = await checkQuestionAnswer(question, answer, errorMessages, attemptContext)
+      recordClientVerdict(question, answer, result)
       setCheckResults((prev) => ({ ...prev, [questionId]: result }))
       setHasChecked((prev) => ({ ...prev, [questionId]: true }))
       if (!result.isCorrect && !chatTriggeredRef.current.has(questionId)) {
@@ -325,7 +399,8 @@ export function ExerciseRenderer({
 
       setIsChecking((prev) => ({ ...prev, [questionId]: true }))
       try {
-        const result = await checkQuestionAnswer(question, ans, errorMessages)
+        const result = await checkQuestionAnswer(question, ans, errorMessages, attemptContext)
+        recordClientVerdict(question, ans, result)
         setCheckResults((prev) => ({ ...prev, [questionId]: result }))
         setHasChecked((prev) => ({ ...prev, [questionId]: true }))
         if (!result.isCorrect && !chatTriggeredRef.current.has(questionId)) {
@@ -343,7 +418,7 @@ export function ExerciseRenderer({
         setIsChecking((prev) => ({ ...prev, [questionId]: false }))
       }
     },
-    [questionBlocks, errorMessages],
+    [questionBlocks, errorMessages, attemptContext, recordClientVerdict],
   )
 
   const handleCheckAnswer = useCallback(
@@ -360,17 +435,14 @@ export function ExerciseRenderer({
    */
   const handleAutoCheckMcq = useCallback(
     async (questionId: string, ans: UserAnswer) => {
-      setAnswers((prev) => {
-        const updated = { ...prev, [questionId]: ans }
-        persistAnswers(updated)
-        return updated
-      })
+      setAnswers((prev) => ({ ...prev, [questionId]: ans }))
       await runCheckWithAnswer(questionId, ans)
     },
-    [runCheckWithAnswer, persistAnswers],
+    [runCheckWithAnswer],
   )
 
   const handleTableCheckResult = (questionId: string, isCorrect: boolean) => {
+    reportQuestionAttempt(attemptContext, questionId, isCorrect ? 'correct' : 'wrong')
     setCheckResults((prev) => ({ ...prev, [questionId]: { isCorrect } }))
     setHasChecked((prev) => ({ ...prev, [questionId]: true }))
     if (!isCorrect && !chatTriggeredRef.current.has(questionId)) {
@@ -395,7 +467,8 @@ export function ExerciseRenderer({
       const newHasChecked: Record<string, boolean> = {}
       for (const question of questionBlocks) {
         const answer = answers[question.id] ?? getInitialAnswer(question)
-        const result = await checkQuestionAnswer(question, answer, errorMessages)
+        const result = await checkQuestionAnswer(question, answer, errorMessages, attemptContext)
+        recordClientVerdict(question, answer, result)
         newResults[question.id] = result
         newHasChecked[question.id] = true
         if (!result.isCorrect && !chatTriggeredRef.current.has(question.id)) {
@@ -451,6 +524,11 @@ export function ExerciseRenderer({
       layout?: string
       prompt?: unknown
     }
+    // With attachmentAfterPrompt (chat view on mobile) a side-by-side sketch is
+    // too narrow to read, so stack it below its prompt text instead.
+    const graphLayout: 'textAbove' | 'textBelow' | 'textLeft' | 'textRight' = attachmentAfterPrompt
+      ? 'textAbove'
+      : (b.layout as 'textAbove' | 'textBelow' | 'textLeft' | 'textRight') || 'textRight'
     if (b.type === ('question_geometry' as string)) {
       const geometryBlock = b as ContentBlock & {
         geometry?: GeometrySpecV1
@@ -461,9 +539,7 @@ export function ExerciseRenderer({
           <GraphWithPrompt
             key={b.id}
             blockId={b.id}
-            layout={
-              (b.layout as 'textAbove' | 'textBelow' | 'textLeft' | 'textRight') || 'textRight'
-            }
+            layout={graphLayout}
             prompt={b.prompt as import('@/infra/types/exercise').InlineRichText | undefined}
           >
             <GeometryRenderer
@@ -476,19 +552,33 @@ export function ExerciseRenderer({
         nextIndex: questionIndex,
       }
     }
-    if (b.type === ('question_axis' as string)) {
+    // Axis blocks only draw, unless the student answers on them (a question).
+    if (b.type === ('question_axis' as string) && !isAxisQuestion(b)) {
       const axisBlock = b as ContentBlock & {
-        axis?: AxisSpecV1
+        axis?: AxisSpecV1 | NumberLineSpecV1
         displaySize?: DisplaySize
+      }
+      if (axisBlock.axis?.kind === 'numberLine') {
+        return {
+          node: (
+            <GraphWithPrompt
+              key={b.id}
+              blockId={b.id}
+              layout={b.layout === 'textBelow' ? 'textBelow' : 'textAbove'}
+              prompt={b.prompt as import('@/infra/types/exercise').InlineRichText | undefined}
+            >
+              <NumberLineView spec={axisBlock.axis} />
+            </GraphWithPrompt>
+          ),
+          nextIndex: questionIndex,
+        }
       }
       return {
         node: (
           <GraphWithPrompt
             key={b.id}
             blockId={b.id}
-            layout={
-              (b.layout as 'textAbove' | 'textBelow' | 'textLeft' | 'textRight') || 'textRight'
-            }
+            layout={graphLayout}
             prompt={b.prompt as import('@/infra/types/exercise').InlineRichText | undefined}
           >
             <AxisRenderer
@@ -688,13 +778,17 @@ export function ExerciseRenderer({
       }
     }
 
-    // NOTE: We count question_table as a question so it gets its own section letter.
+    // NOTE: We count question_table / question_proof as questions so they get their own section letter.
     // Rich text / latex blocks must NOT increment the counter.
     const nextIndex =
       block.type === 'question_select' ||
       block.type === 'question_free_response' ||
       block.type === 'question_table' ||
-      block.type === 'question_matching'
+      block.type === 'question_proof' ||
+      block.type === 'question_matching' ||
+      block.type === 'question_equation' ||
+      block.type === 'question_algebra' ||
+      isAxisQuestion(block)
         ? questionIndex + 1
         : questionIndex
 
@@ -713,8 +807,9 @@ export function ExerciseRenderer({
     const checked = hasChecked[question.id] || false
     const disabled = checked && checkResult?.isCorrect
 
-    // True/False, single-select MCQ, and Table questions don't use the generic
-    // check button — TF + single-select MCQ auto-check on click (see
+    // True/False, single-select MCQ, Table, Equation and Algebra questions don't
+    // use the generic check button — TF + single-select MCQ auto-check on click
+    // and a solved equation or algebra block auto-checks on its last step (see
     // handleAnswerChange + handleAutoCheckMcq). In batch check mode the
     // per-question check button is always hidden — grading happens through
     // the single "Check all" button instead.
@@ -727,30 +822,49 @@ export function ExerciseRenderer({
       !batchCheckMode &&
       !(question.type === 'question_select' && question.variant === 'true_false') &&
       !isSingleSelectMcq &&
-      question.type !== 'question_table'
+      question.type !== 'question_table' &&
+      question.type !== 'question_proof' &&
+      question.type !== 'question_equation' &&
+      question.type !== 'question_algebra'
 
     // Help system for this question (always shown — AI fallback when no backend content).
     // In batch check mode the help system is hidden: the student should
-    // attempt the test without hints/solutions.
-    const helpSystemNode = batchCheckMode ? null : (
-      <HelpSystem
-        question={question}
-        helpUsage={
-          helpUsage[question.id] ?? {
-            hintShown: false,
-            guidingUsed: false,
-            solutionUnlocked: false,
+    // attempt the test without hints/solutions. In chat-view mode the caller
+    // (ExerciseSectionBubble) renders its own QuickActionChips outside the
+    // renderer, so we hide the inline HelpSystem to avoid duplicate hint UX.
+    const helpSystemNode =
+      batchCheckMode || hideHelpSystem ? null : (
+        <HelpSystem
+          question={question}
+          helpUsage={
+            helpUsage[question.id] ?? {
+              hintShown: false,
+              hintAiAsked: false,
+              guidingUsed: false,
+              guidingAiAsked: false,
+              solutionUnlocked: false,
+              solutionShown: false,
+              solutionAiAsked: false,
+            }
           }
-        }
-        activeHelp={activeHelp[question.id] ?? null}
-        onHintClick={() => handleHintClick(question.id)}
-        onGuidingClick={() => handleGuidingClick(question.id)}
-        onSolutionClick={() => handleSolutionClick(question.id)}
-        hintLabel={t('helpHint')}
-        guidingLabel={t('helpGuidingQuestion')}
-        solutionLabel={t('helpSolution')}
-      />
-    )
+          activeHelp={activeHelp[question.id] ?? null}
+          onHintClick={() => handleHintClick(question.id)}
+          onGuidingClick={() => handleGuidingClick(question.id)}
+          onSolutionClick={() => handleSolutionClick(question.id)}
+          hintLabel={t('helpHint')}
+          guidingLabel={t('helpGuidingQuestion')}
+          solutionLabel={t('helpSolution')}
+        />
+      )
+
+    const attachment = (question as QuestionBlock & { attachment?: QuestionAttachment }).attachment
+    // Proofs place their diagram beside the table themselves (see ProofQuestion),
+    // so they skip both the after-prompt slot and the card-level wrapper.
+    const ownsAttachmentLayout = question.type === 'question_proof'
+    const afterPrompt =
+      attachment && attachmentAfterPrompt && !ownsAttachmentLayout
+        ? renderQuestionAttachment(question.id, attachment)
+        : undefined
 
     const cardNode = (
       <QuestionCard
@@ -765,6 +879,7 @@ export function ExerciseRenderer({
         correctText={t('correct')}
         incorrectText={t('incorrect')}
         questionLabel={questionLabel}
+        questionLabelHighlighted={highlightQuestionLabels}
         dir={dir}
         helpSystem={helpSystemNode}
         // Per-block notebook requires two opt-ins:
@@ -775,11 +890,14 @@ export function ExerciseRenderer({
         //      admin toggled it on for this specific block (Admin
         //      repo PR #409).
         // Geometry / axis / multi-axis never wrap in QuestionCard so
-        // they can't opt in even if the field is set. Interactive-SVG
+        // they can't opt in even if the field is set; an axis the student
+        // answers on (points, a number line) does, but has no such field. Interactive-SVG
         // hotspots use the earlier QuestionCard branch and don't
         // read the field either.
         notebookContextTitle={
-          showNotebook && question.showNotebook === true ? questionLabel : undefined
+          showNotebook && (question as { showNotebook?: boolean }).showNotebook === true
+            ? questionLabel
+            : undefined
         }
         animationDelay={nextIndex * 0.08}
         variant={questionCardVariant}
@@ -787,6 +905,7 @@ export function ExerciseRenderer({
         {/* Render appropriate question component based on type */}
         {question.type === 'question_select' && question.variant === 'true_false' && (
           <TrueFalseQuestion
+            afterPrompt={afterPrompt}
             question={question as QuestionSelectTrueFalseBlock}
             answer={answer}
             onChange={(ans) => handleAnswerChange(question.id, ans)}
@@ -796,6 +915,7 @@ export function ExerciseRenderer({
         )}
         {question.type === 'question_select' && question.variant === 'mcq' && (
           <McqQuestion
+            afterPrompt={afterPrompt}
             question={question as QuestionSelectMcqBlock}
             answer={answer}
             onChange={(ans) => handleAnswerChange(question.id, ans)}
@@ -807,8 +927,20 @@ export function ExerciseRenderer({
             }
           />
         )}
-        {question.type === 'question_free_response' && (
+        {question.type === 'question_free_response' && question.answer.blanks && (
+          <FillBlanksQuestion
+            afterPrompt={afterPrompt}
+            question={question as QuestionFreeResponseBlock}
+            answer={answer}
+            onChange={(ans) => handleAnswerChange(question.id, ans)}
+            disabled={!!disabled}
+            checkResult={checkResult}
+            t={t}
+          />
+        )}
+        {question.type === 'question_free_response' && !question.answer.blanks && (
           <FreeResponseQuestion
+            afterPrompt={afterPrompt}
             question={question as QuestionFreeResponseBlock}
             answer={answer}
             onChange={(ans) => handleAnswerChange(question.id, ans)}
@@ -819,6 +951,7 @@ export function ExerciseRenderer({
         )}
         {question.type === 'question_table' && (
           <TableQuestion
+            afterPrompt={afterPrompt}
             question={question as QuestionTableBlock}
             answer={answer}
             onChange={(ans) => handleAnswerChange(question.id, ans)}
@@ -829,9 +962,75 @@ export function ExerciseRenderer({
             t={t}
           />
         )}
+        {question.type === 'question_proof' && (
+          <ProofQuestion
+            question={question as QuestionProofBlock}
+            attachment={attachment}
+            answer={answer}
+            onChange={(ans) => handleAnswerChange(question.id, ans)}
+            checked={checked}
+            allCorrect={!!disabled}
+            onCheckResult={(correct) => handleTableCheckResult(question.id, correct)}
+            t={t}
+          />
+        )}
         {question.type === 'question_matching' && (
           <MatchingQuestion
+            afterPrompt={afterPrompt}
             question={question as QuestionMatchingBlock}
+            answer={answer}
+            onChange={(ans) => handleAnswerChange(question.id, ans)}
+            disabled={!!disabled}
+            checkResult={checkResult}
+            t={t}
+          />
+        )}
+        {question.type === 'question_equation' && (
+          <EquationQuestion
+            question={question as QuestionEquationBlock}
+            answer={answer}
+            onChange={(ans) => handleAnswerChange(question.id, ans)}
+            onWrongChoice={
+              batchCheckMode
+                ? undefined
+                : () => reportQuestionAttempt(attemptContext, question.id, 'wrong')
+            }
+            // Outside batch mode "start over" clears the verdict, so it stays available.
+            disabled={batchCheckMode && !!disabled}
+            t={t}
+            independenceLevel={equationLevel.level}
+            onIndependenceLevelChange={equationLevel.setLevel}
+          />
+        )}
+        {question.type === 'question_algebra' && (
+          <AlgebraQuestion
+            question={question as QuestionAlgebraBlock}
+            answer={answer}
+            onChange={(ans) => handleAnswerChange(question.id, ans)}
+            onWrongChoice={
+              batchCheckMode
+                ? undefined
+                : () => reportQuestionAttempt(attemptContext, question.id, 'wrong')
+            }
+            disabled={batchCheckMode && !!disabled}
+            t={t}
+            independenceLevel={algebraLevel.level}
+            onIndependenceLevelChange={algebraLevel.setLevel}
+          />
+        )}
+        {isNumberLineBlock(question) && (
+          <NumberLineQuestion
+            question={question}
+            answer={answer}
+            onChange={(ans) => handleAnswerChange(question.id, ans)}
+            disabled={!!disabled}
+            checkResult={checkResult}
+            t={t}
+          />
+        )}
+        {isMarkPointsBlock(question) && (
+          <AxisPointsQuestion
+            question={question}
             answer={answer}
             onChange={(ans) => handleAnswerChange(question.id, ans)}
             disabled={!!disabled}
@@ -842,17 +1041,17 @@ export function ExerciseRenderer({
       </QuestionCard>
     )
 
-    const attachment = (question as QuestionBlock & { attachment?: QuestionAttachment }).attachment
-    const node = attachment ? (
-      <QuestionWithAttachment
-        key={question.id}
-        layout={attachment.layout}
-        question={cardNode}
-        attachment={renderQuestionAttachment(question.id, attachment)}
-      />
-    ) : (
-      cardNode
-    )
+    const node =
+      attachment && !attachmentAfterPrompt && !ownsAttachmentLayout ? (
+        <QuestionWithAttachment
+          key={question.id}
+          layout={attachment.layout}
+          question={cardNode}
+          attachment={renderQuestionAttachment(question.id, attachment)}
+        />
+      ) : (
+        cardNode
+      )
 
     return { node, nextIndex }
   }

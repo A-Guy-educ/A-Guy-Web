@@ -12,13 +12,33 @@
  * Supports URL deep-linking via ?file=N query parameter (1-indexed).
  */
 
-import React, { useState, useCallback, useEffect } from 'react'
+import React, { useState, useCallback, useEffect, useRef } from 'react'
 import type { FormulaSheet, Media } from '@/infra/types/content'
 import { ChatInterface } from '@/ui/web/chat'
+import { AnswersFilePanel } from '@/ui/web/chat-tools/AnswersFilePanel'
 import { Media as MediaComponent } from '@/ui/web/media'
 import { ExerciseWorkspace } from '@/app/(frontend)/courses/[courseSlug]/chapters/[chapterSlug]/lessons/[lessonSlug]/exercises/[exerciseSlug]/_components/ExerciseWorkspace'
+import { useMediaQuery } from '@/client/hooks/useMediaQuery'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn } from '@/infra/utils/ui'
+import { InlineLessonMenu, LessonViewerBar } from '@/ui/web/lesson-menu'
+import { MediaSheetPreview } from './MediaSheetPreview'
+import { FloatingNotebook } from '@/ui/web/notebook/FloatingNotebook'
+import { capturePdfPageImage, readPdfCurrentPage } from '@/ui/web/media/PDFMedia/pdfViewerBridge'
+import { useCurrentUser } from '@/client/hooks/useCurrentUser'
+import { LessonNotebookPane } from '@/ui/web/notebook/LessonNotebookPane'
+
+function isImageFile(file: Media): boolean {
+  return file.mediaType === 'image' || Boolean(file.mimeType?.startsWith('image/'))
+}
+
+function isPdfFile(file: Media): boolean {
+  return (
+    file.mediaType === 'pdf' ||
+    file.mimeType === 'application/pdf' ||
+    /\.pdf$/i.test(file.filename ?? '')
+  )
+}
 
 interface MediaTabContentProps {
   lessonTitle: string
@@ -27,9 +47,12 @@ interface MediaTabContentProps {
   validFiles: Media[]
   courseSlug: string
   headerSlot?: React.ReactNode
-  showChat?: boolean
   chatLessonId?: string
   formulaSheet?: FormulaSheet | null
+  /** The lesson's own formulas text; the chat's formulas tool shows it when there is no sheet. */
+  formulas?: string | null
+  /** Markdown answer key for the files; without it the answers tool keeps its coming-soon placeholder. */
+  answersFile?: Media | null
 }
 
 export function MediaTabContent({
@@ -39,13 +62,21 @@ export function MediaTabContent({
   validFiles,
   courseSlug,
   headerSlot,
-  showChat,
   chatLessonId,
   formulaSheet,
+  formulas,
+  answersFile,
 }: MediaTabContentProps) {
+  const isDesktop = useMediaQuery('(min-width: 1024px)')
+  // Notebook is for tablet/desktop only — too cramped on phones
+  const isTabletUp = useMediaQuery('(min-width: 768px)')
   const [currentFileIndex, setCurrentFileIndex] = useState(0)
   const [touchStart, setTouchStart] = useState<number | null>(null)
   const [touchEnd, setTouchEnd] = useState<number | null>(null)
+  const primaryAreaRef = useRef<HTMLDivElement>(null)
+  // Signed-in students get the saved lesson notebook; guests keep the
+  // unsaved floating scratchpad, since there is no account to save to.
+  const { user, isLoading: isUserLoading } = useCurrentUser()
 
   // Deep-link detection: read ?file=N from URL on mount
   useEffect(() => {
@@ -113,91 +144,191 @@ export function MediaTabContent({
 
   const currentFile = validFiles[currentFileIndex]
 
+  // Floating notebook ✓ check: dispatch the same `ask-action` event the
+  // Ask page uses, so ChatInterface's existing listener routes it through
+  // the tutor via `sendContextualHelpWithMedia`. For PDFs we peek at the
+  // nested PDF.js iframe inside the Media renderer to grab the current
+  // page as an image — matches the Ask PDF workspace flow. For images
+  // (and other media types) we just pass the mediaId and let the generic
+  // check prompt handle it.
+  const handleNotebookCheck = useCallback(
+    (imageData: string) => {
+      if (!currentFile) return
+      const title = currentFile.filename ?? ''
+      const mediaId = currentFile.id
+      const isPdf = isPdfFile(currentFile)
+
+      let pdfPageImage: string | undefined
+      let pdfPageNumber: number | undefined
+      if (isPdf) {
+        const iframe = primaryAreaRef.current?.querySelector('iframe') ?? null
+        if (iframe) {
+          pdfPageNumber = readPdfCurrentPage(iframe) ?? 1
+          pdfPageImage = capturePdfPageImage(iframe, pdfPageNumber) ?? undefined
+        }
+      }
+
+      window.dispatchEvent(
+        new CustomEvent('ask-action', {
+          detail: {
+            type: 'check',
+            title,
+            imageData,
+            mediaId,
+            pdfPageImage,
+            pdfPageNumber,
+          },
+        }),
+      )
+    },
+    [currentFile],
+  )
+
+  const material = (
+    <>
+      <div className="flex-1 overflow-y-auto min-h-0">
+        {/* Sideways phone: no frame around the file — the page fills the screen. */}
+        <div
+          className="w-full h-full p-card-padding-sm md:p-card-padding landscape-fullscreen:p-0 flex flex-col gap-content-gap"
+          onTouchStart={onTouchStart}
+          onTouchMove={onTouchMove}
+          onTouchEnd={onTouchEnd}
+        >
+          {currentFile && (
+            <div className="w-full flex-1 min-h-0">
+              <div className="border rounded-lg overflow-hidden bg-card shadow-card landscape-fullscreen:rounded-none landscape-fullscreen:border-0 landscape-fullscreen:shadow-none h-full flex flex-col">
+                {hasMultipleFiles && (
+                  <div className="flex items-center justify-center gap-content-gap-xs py-2 px-4 bg-muted/50 border-b border-border/50 text-body-sm text-muted-foreground shrink-0 landscape-fullscreen:hidden">
+                    <span>
+                      {currentFileIndex + 1} / {validFiles.length}
+                    </span>
+                  </div>
+                )}
+                <div className="flex-1 min-h-0">
+                  <MediaComponent
+                    resource={currentFile}
+                    className="w-full h-full max-w-full"
+                    htmlElement={null}
+                    lessonId={lessonId}
+                    courseId={courseSlug}
+                    landscapeFullscreen
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Kept on a sideways phone, only slimmer: swipes inside the PDF iframe
+          never reach this page, so it is the only way to the next file. */}
+      {hasMultipleFiles && (
+        <div className="shrink-0 border-t border-border bg-card/80 backdrop-blur-xl px-6 py-3 landscape-fullscreen:py-1">
+          <div className="max-w-3xl mx-auto flex items-center justify-between">
+            <button
+              onClick={handleFilePrev}
+              disabled={!canGoPrev}
+              aria-label="Previous file"
+              className={cn(
+                'w-10 h-10 rounded-full flex items-center justify-center transition-all duration-normal cursor-pointer',
+                !canGoPrev
+                  ? 'text-muted-foreground/40'
+                  : 'bg-muted text-foreground hover:bg-muted/80',
+              )}
+            >
+              <ChevronRight className="w-5 h-5 rtl:rotate-0 ltr:rotate-180" />
+            </button>
+            <span className="text-body-xs text-muted-foreground">
+              {currentFileIndex + 1} / {validFiles.length}
+            </span>
+            <button
+              onClick={handleFileNext}
+              disabled={!canGoNext}
+              aria-label="Next file"
+              className={cn(
+                'w-10 h-10 rounded-full flex items-center justify-center transition-all duration-normal cursor-pointer',
+                !canGoNext
+                  ? 'text-muted-foreground/40'
+                  : 'bg-muted text-foreground hover:bg-muted/80',
+              )}
+            >
+              <ChevronLeft className="w-5 h-5 rtl:rotate-0 ltr:rotate-180" />
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  )
+
+  const sheetKind = !currentFile
+    ? null
+    : isPdfFile(currentFile)
+      ? 'pdf'
+      : isImageFile(currentFile)
+        ? 'image'
+        : null
+  // Desktop puts the lesson menu in the material's top bar; mobile keeps
+  // the floating pills (ExerciseWorkspace decides which one renders).
+  const menu = isDesktop ? <InlineLessonMenu lessonTitle={lessonTitle} backUrl={backUrl} /> : null
+
   return (
     <ExerciseWorkspace
       exerciseTitle={lessonTitle}
       backUrl={backUrl}
+      menuPlacement="inline"
+      landscapeFullscreen
+      chatTools={{
+        formulaSheet,
+        formulas,
+        answers: answersFile ? <AnswersFilePanel file={answersFile} /> : undefined,
+        sheetPreview:
+          currentFile && sheetKind ? (
+            <MediaSheetPreview
+              key={currentFile.id}
+              file={currentFile}
+              kind={sheetKind}
+              containerRef={primaryAreaRef}
+            />
+          ) : undefined,
+      }}
       primaryContent={
-        <div className="flex h-full flex-col min-h-0">
+        <div ref={primaryAreaRef} className="relative flex h-full flex-col min-h-0">
           {headerSlot}
-          <div className="flex-1 overflow-y-auto min-h-0">
-            <div
-              className="w-full p-card-padding-sm md:p-card-padding flex flex-col gap-content-gap"
-              onTouchStart={onTouchStart}
-              onTouchMove={onTouchMove}
-              onTouchEnd={onTouchEnd}
+          {user ? (
+            <LessonNotebookPane
+              scope={{ kind: 'lesson', lessonId }}
+              headerLeading={menu}
+              cutSource={
+                currentFile && isPdfFile(currentFile)
+                  ? {
+                      kind: 'pdf',
+                      mediaId: currentFile.id,
+                      label: currentFile.filename ?? lessonTitle,
+                    }
+                  : null
+              }
             >
-              {currentFile && (
-                <div className="w-full h-[calc(100vh-120px)]">
-                  <div className="border rounded-lg overflow-hidden bg-card shadow-card h-full flex flex-col">
-                    {hasMultipleFiles && (
-                      <div className="flex items-center justify-center gap-2 py-2 px-4 bg-muted/50 border-b border-border/50 text-body-sm text-muted-foreground shrink-0">
-                        <span>
-                          {currentFileIndex + 1} / {validFiles.length}
-                        </span>
-                      </div>
-                    )}
-                    <div className="flex-1 min-h-0">
-                      <MediaComponent
-                        resource={currentFile}
-                        className="w-full h-full max-w-full"
-                        htmlElement={null}
-                        lessonId={lessonId}
-                        courseId={courseSlug}
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {hasMultipleFiles && (
-            <div className="shrink-0 border-t border-border bg-card/80 backdrop-blur-xl px-6 py-3">
-              <div className="max-w-3xl mx-auto flex items-center justify-between">
-                <button
-                  onClick={handleFilePrev}
-                  disabled={!canGoPrev}
-                  aria-label="Previous file"
-                  className={cn(
-                    'w-10 h-10 rounded-full flex items-center justify-center transition-all duration-normal cursor-pointer',
-                    !canGoPrev
-                      ? 'text-muted-foreground/40'
-                      : 'bg-muted text-foreground hover:bg-muted/80',
-                  )}
-                >
-                  <ChevronRight className="w-5 h-5 rtl:rotate-0 ltr:rotate-180" />
-                </button>
-                <span className="text-body-xs text-muted-foreground">
-                  {currentFileIndex + 1} / {validFiles.length}
-                </span>
-                <button
-                  onClick={handleFileNext}
-                  disabled={!canGoNext}
-                  aria-label="Next file"
-                  className={cn(
-                    'w-10 h-10 rounded-full flex items-center justify-center transition-all duration-normal cursor-pointer',
-                    !canGoNext
-                      ? 'text-muted-foreground/40'
-                      : 'bg-muted text-foreground hover:bg-muted/80',
-                  )}
-                >
-                  <ChevronLeft className="w-5 h-5 rtl:rotate-0 ltr:rotate-180" />
-                </button>
-              </div>
+              {material}
+            </LessonNotebookPane>
+          ) : (
+            <>
+              {menu && <LessonViewerBar>{menu}</LessonViewerBar>}
+              {material}
+            </>
+          )}
+          {!user && !isUserLoading && isTabletUp && (
+            <div className="contents landscape-fullscreen:hidden">
+              <FloatingNotebook containerRef={primaryAreaRef} onCheck={handleNotebookCheck} />
             </div>
           )}
         </div>
       }
       chatContent={
-        showChat ? (
-          <ChatInterface
-            lessonId={chatLessonId ?? lessonId}
-            translationNamespace="courses"
-            showMathTools={true}
-            formulaSheet={formulaSheet}
-          />
-        ) : null
+        <ChatInterface
+          lessonId={chatLessonId ?? lessonId}
+          translationNamespace="courses"
+          showMathTools={true}
+        />
       }
     />
   )

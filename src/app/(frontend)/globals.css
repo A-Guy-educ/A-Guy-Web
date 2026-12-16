@@ -1,6 +1,21 @@
 @import 'tailwindcss';
 @config "../../../tailwind.config.mjs";
 @import 'katex/dist/katex.min.css';
+@import './accents.css';
+@import './newclass-tokens.css';
+@import './privatelesson-tokens.css';
+
+/* A phone held sideways, inside a lesson view that opts in
+   (`data-landscape-fullscreen` on ExerciseWorkspace): the chrome steps aside
+   so the material fills the screen. Same query as PHONE_LANDSCAPE_MEDIA in
+   src/ui/web/media/PDFMedia/pdfViewerBridge.ts. */
+@custom-variant landscape-fullscreen {
+  @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+    [data-landscape-fullscreen] & {
+      @slot;
+    }
+  }
+}
 
 @layer base {
   h1,
@@ -30,6 +45,9 @@
     --primary: 353 73% 29%; /* #91262C */
     --primary-soft: 0 45% 98%; /* #fdf2f2 - light wash for hover states */
     --primary-foreground: 0 0% 100%;
+    /* Primary as text on a surface (math, question badges, hint chips).
+       Accent presets in accents.css override it alongside --primary. */
+    --primary-text: 345 60% 30%;
 
     /* Secondary: muted sage green (accent) */
     --secondary: 113 12% 41%; /* #5D725B */
@@ -116,12 +134,27 @@
     --tab-exams: 330 81% 60%; /* Pink — Matching */
     --tab-ask: 142 71% 45%; /* Green — Free Response */
 
+    /* Activity colors — one per kind of activity wherever it appears (course
+       page, stats, study). Fixed: the chosen system color never changes them. */
+    --activity-learn: 211 52% 47%; /* #3975B5 */
+    --activity-practice: 164 58% 33%; /* #23836A */
+    --activity-exam: 33 64% 39%; /* #A46A24 */
+    --activity-homework: 272 29% 49%; /* #8059A2 */
+
     /* Notebook pen inks — the Ask-page canvas (`AskDrawingCanvas`) reads
        these at runtime via `getComputedStyle` so drawings re-tint with
        dark mode / brand themes instead of shipping hardcoded hex. */
     --pen-ink-1: 222 47% 11%; /* near-black */
     --pen-ink-2: 0 72% 45%; /* red */
     --pen-ink-3: 217 85% 45%; /* blue */
+    --pen-ink-4: 142 71% 35%; /* green */
+
+    /* Lesson notebook inks. Same as the pen inks on light paper; the dark
+       block swaps them for colours that read on the dark page. */
+    --notebook-ink-1: var(--pen-ink-1);
+    --notebook-ink-2: var(--pen-ink-2);
+    --notebook-ink-3: var(--pen-ink-3);
+    --notebook-ink-4: var(--pen-ink-4);
   }
 
   [data-theme='dark'] {
@@ -140,6 +173,9 @@
     --primary: 353 73% 56%;
     --primary-soft: 353 73% 15%;
     --primary-foreground: 0 0% 100%;
+    /* Saturated red blurs on charcoal (thin KaTeX glyphs especially), so text
+       uses a lighter rose of the same hue: 6.6:1 on --card. */
+    --primary-text: 345 60% 70%;
 
     /* Secondary: medium warm gray */
     --secondary: 30 8% 16%;
@@ -227,11 +263,25 @@
     --tab-exams: 330 81% 68%; /* Pink — Matching */
     --tab-ask: 142 71% 55%; /* Green — Free Response */
 
+    /* Activity colors - lifted for dark backgrounds */
+    --activity-learn: 211 60% 64%;
+    --activity-practice: 164 45% 50%;
+    --activity-exam: 33 65% 58%;
+    --activity-homework: 272 40% 70%;
+
     /* Notebook pen inks — brighter lifts so strokes on white paper stay
        legible on dark surfaces. Kept in sync with the light block above. */
     --pen-ink-1: 222 47% 15%;
     --pen-ink-2: 0 72% 55%;
     --pen-ink-3: 217 85% 55%;
+    --pen-ink-4: 142 71% 45%;
+
+    /* Lesson notebook inks on the dark page: black becomes white and the
+       colours match the brightened accents above. */
+    --notebook-ink-1: 0 0% 96%; /* white */
+    --notebook-ink-2: 0 72% 62%; /* red */
+    --notebook-ink-3: 217 91% 68%; /* blue */
+    --notebook-ink-4: 142 71% 55%; /* green */
   }
 }
 
@@ -461,7 +511,24 @@ html[data-theme='light'] {
   /* KaTeX math rendering */
   .katex {
     @apply text-foreground;
-    font-size: 1.1em;
+    /* Inline math is intentionally bigger than surrounding prose — KaTeX
+       glyphs otherwise render visually smaller than their CSS size would
+       suggest (baseline shift, thinner stroke). All math (short, long,
+       function definitions, block) renders at this one size so lines don't
+       drop on mobile when a stacked expression (fraction, function def)
+       appears inline. */
+    font-size: 1.35em;
+  }
+
+  .math-long .katex {
+    font-size: 1.35em;
+  }
+
+  /* Set by fitWrappedMath on an expression that broke onto a second line. Applied
+     to the wrapper so the .katex em sizes above scale with it. */
+  .math-short[data-math-fit],
+  .math-long[data-math-fit] {
+    font-size: 0.75em;
   }
 
   .katex-display {
@@ -510,6 +577,53 @@ math-field:focus-within {
   outline-offset: 2px;
 }
 
+/* Mixed-mode math input (TipTap-based): the ProseMirror contenteditable is
+   the typing surface. Strip default styling so it blends into existing pill
+   / textbox containers at each call site. */
+.mixed-math-input {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.mixed-math-input .ProseMirror {
+  flex: 1;
+  min-width: 0;
+  min-height: 1.5em;
+  outline: none;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.mixed-math-input .ProseMirror p {
+  margin: 0;
+}
+
+/* Placeholder: TipTap's placeholder extension emits data-placeholder on
+   empty paragraphs. */
+.mixed-math-input .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: hsl(var(--muted-foreground));
+  float: inline-start;
+  height: 0;
+  pointer-events: none;
+}
+
+/* Inline math chip visuals. The KaTeX inside uses katex.css loaded globally. */
+.math-chip .katex {
+  font-size: 1em;
+}
+
+.math-chip-editor math-field {
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  padding: 0.25rem 0.5rem;
+  background: hsl(var(--background));
+  min-height: 2rem;
+  min-width: 160px;
+}
+
 /* Exercise View Animations */
 @keyframes slideUp {
   from {
@@ -549,6 +663,20 @@ math-field:focus-within {
   display: none;
 }
 
+/* Author-drawn diagrams (sketch SVGs, JSXGraph boards) are drawn for a white
+   page. The element also carries data-theme="light" so currentColor and CSS
+   vars inside resolve to light values; in dark mode the whole drawing is then
+   flipped: invert(0.9) lands white on ~#1a1a1a (the dark card) and black on
+   ~#e6e6e6, and hue-rotate(180deg) turns the inverted hues back, so an
+   author's red stays red. */
+.diagram-invert {
+  background-image: none; /* drop the [data-theme='light'] page glow */
+}
+
+[data-theme='dark'] .diagram-invert {
+  filter: invert(0.9) hue-rotate(180deg);
+}
+
 /* RTL/LTR Isolation for Math - must be flat selectors */
 .math-inline {
   direction: ltr;
@@ -567,7 +695,7 @@ math-field:focus-within {
 }
 
 /* KaTeX math expression styling in chat.
-   Short atoms ("AB", "x", "\pi") render inline in wine-red so they read as
+   Short atoms ("AB", "x", "\pi") render inline in the accent text color so they read as
    part of the sentence. Longer expressions break onto their own line with a
    soft blue tint so equations stand out at a glance. Classification happens
    in rehype-math-wrapper.ts, which always uses a <span> wrapper for inline
@@ -575,7 +703,7 @@ math-field:focus-within {
    `display:block` here via `.math-long` when the visual promotion is wanted. */
 .chat-message-content .math-short .katex {
   @apply bg-transparent p-0 m-0 rounded-none inline-block;
-  color: hsl(var(--text-wine-red));
+  color: hsl(var(--primary-text));
   font-size: 1em;
 }
 
@@ -613,16 +741,11 @@ math-field:focus-within {
 
 .chat-message-content .chat-table .math-short .katex,
 .chat-message-content .chat-table .math-long .katex {
-  @apply bg-transparent p-0 m-0 rounded-none text-primary;
+  @apply bg-transparent p-0 m-0 rounded-none text-primary-text;
   font-size: 1em;
 }
 
-[data-theme='dark'] .chat-message-content .chat-table .math-short .katex,
-[data-theme='dark'] .chat-message-content .chat-table .math-long .katex {
-  @apply bg-transparent text-primary;
-}
-
-/* Exercise math: every algebraic expression renders in wine-red so students
+/* Exercise math: every algebraic expression renders in the accent text color so students
    can pick out variables/equations at a glance. Applies to both inline atoms
    (`.math-short`) and block equations (`.math-long`) — no soft-blue block
    treatment here (unlike chat) because the boss wanted a uniform tint across
@@ -630,28 +753,7 @@ math-field:focus-within {
    viewer (used in the lesson worksheet path) keeps its neutral math color. */
 .rich-text-content:not(.latex-document) .math-short .katex,
 .rich-text-content:not(.latex-document) .math-long .katex {
-  color: hsl(var(--text-wine-red));
-}
-
-/* Fractions and powers stack vertically and read best at a slightly larger
-   size. `.math-tall` is added by rehype-math-wrapper when the TeX source
-   contains \frac, \binom, or a `^` superscript. It's applied on the same
-   wrapper span as `.math-short` / `.math-long`, so we compound the selectors
-   to outrank the chat-scoped rules above that pin `.math-short` to 1em. */
-.math-short.math-tall .katex,
-.math-long.math-tall .katex,
-.chat-message-content .math-short.math-tall .katex,
-.chat-message-content .math-long.math-tall .katex {
-  font-size: 1.2em;
-}
-
-/* Cell layout in chat tables is deliberately pinned to 1em (see lines above);
-   the .math-tall bump would tie-break on specificity and win by cascade order,
-   producing uneven row heights when a table mixes plain text with \frac / ^
-   cells. Add an explicit reset for tall math inside chat tables. */
-.chat-message-content .chat-table .math-short.math-tall .katex,
-.chat-message-content .chat-table .math-long.math-tall .katex {
-  font-size: 1em;
+  color: hsl(var(--primary-text));
 }
 
 /* Chat callouts — paragraphs tagged by remarkChatCallouts and rendered via
@@ -842,6 +944,9 @@ math-field:focus-within {
 .aguy-text-size-medium {
   font-size: 1em;
 }
+.aguy-text-size-normal {
+  font-size: 1em;
+}
 .aguy-text-size-large {
   font-size: 1.25em;
 }
@@ -850,6 +955,19 @@ math-field:focus-within {
 }
 .aguy-text-size-xxlarge {
   font-size: 2em;
+}
+
+/* Whole-line alignment for ::text-align-right{} markdown syntax.
+   display:block covers the <span> fallback used where a <div> can't sit inside a <p>. */
+.aguy-text-align-right {
+  display: block;
+  text-align: right;
+  direction: rtl;
+  unicode-bidi: isolate;
+}
+/* An empty ::text-align-right{} is a blank line in the Admin editor, so keep its height. */
+.aguy-text-align-right:empty::before {
+  content: '\200b';
 }
 
 /* Landing page: hide chrome for immersive experience */

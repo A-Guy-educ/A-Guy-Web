@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from 'react'
 import { useAccessGate } from '@/client/hooks/useAccessGate'
+import { trackOnboardingStep } from '@/client/utils/guest-session-beacon'
+import type { OnboardingTrigger } from '@/infra/analytics/guest-session-event-contract'
 import { SYSTEM_EVENTS, systemEventBus } from '@/infra/system-events'
 import type { AccessType } from '@/server/constants/access-types'
 import {
@@ -12,7 +14,7 @@ import {
   DialogTitle,
 } from '@/ui/web/components/dialog'
 import { Button } from '@/ui/web/components/button'
-import { GoogleLoginButton } from '@/ui/web/auth/GoogleLoginButton'
+import { SignInOptions } from '@/ui/web/auth/SignInOptions'
 import { useTranslations } from '@/ui/web/providers/I18n'
 import { usePathname } from 'next/navigation'
 
@@ -29,6 +31,19 @@ interface AccessGateProviderProps {
   requiresEntitlement?: boolean
   /** Server-determined: whether user is logged in */
   isAuthenticated?: boolean
+  /**
+   * When true, anonymous visitors can see the children without a mandatory /
+   * gated modal blocking them (good for SEO-indexable preview pages like the
+   * lesson intro — the real sign-in prompt kicks in at the Start button).
+   * Paid-content gating is unaffected: paid courses still render whatever the
+   * server returned (usually an empty shell).
+   */
+  allowAnonymousPreview?: boolean
+  /**
+   * Content that put the sign-up prompt in front of the visitor. Recorded on
+   * the guest-session doc so the dashboard can tie landings to onboarding.
+   */
+  onboardingTrigger?: OnboardingTrigger
   children: React.ReactNode
 }
 
@@ -39,17 +54,27 @@ export function AccessGateProvider({
   gatedWarningMs,
   requiresEntitlement,
   isAuthenticated,
+  allowAnonymousPreview = false,
+  onboardingTrigger,
   children,
 }: AccessGateProviderProps) {
   const t = useTranslations('accessControl')
   const pathname = usePathname()
   const {
-    showMandatoryModal,
-    showGatedModal,
-    showWarningModal,
+    showMandatoryModal: showMandatoryModalRaw,
+    showGatedModal: showGatedModalRaw,
+    showWarningModal: showWarningModalRaw,
     warningSecondsLeft,
     dismissWarning,
   } = useAccessGate({ accessType, courseSlug, gatedDelayMs, gatedWarningMs })
+
+  // When the caller opts into anonymous preview (e.g. public lesson intro),
+  // suppress the mandatory / gated / warning modals so the page is actually
+  // viewable without logging in. Paid gating still fires because it reflects a
+  // server-side entitlement check, not an anonymous-visit heuristic.
+  const showMandatoryModal = allowAnonymousPreview ? false : showMandatoryModalRaw
+  const showGatedModal = allowAnonymousPreview ? false : showGatedModalRaw
+  const showWarningModal = allowAnonymousPreview ? false : showWarningModalRaw
 
   const showPaidModal = accessType === 'paid' && requiresEntitlement === true
   const isBlocked = showMandatoryModal || showGatedModal || showPaidModal
@@ -84,13 +109,27 @@ export function AccessGateProvider({
           course_slug: courseSlug,
         })
       }
+
+      // Guest funnel: any modal offering Google sign-up to an anonymous visitor.
+      if (triggerType !== 'paid' || !isAuthenticated) {
+        trackOnboardingStep('signupPromptShown', onboardingTrigger)
+      }
     }
 
     // Reset when all modals close so it fires again on next appearance
     if (!triggerType) {
       hasFiredRef.current = null
     }
-  }, [showPaidModal, showMandatoryModal, showGatedModal, showWarningModal, courseSlug, pathname])
+  }, [
+    showPaidModal,
+    showMandatoryModal,
+    showGatedModal,
+    showWarningModal,
+    courseSlug,
+    pathname,
+    isAuthenticated,
+    onboardingTrigger,
+  ])
 
   return (
     <>
@@ -115,7 +154,7 @@ export function AccessGateProvider({
             </DialogDescription>
           </DialogHeader>
           <div className="mt-4 flex justify-center">
-            <GoogleLoginButton returnTo={pathname} className="w-full" />
+            <SignInOptions returnTo={pathname} onboardingTrigger={onboardingTrigger} />
           </div>
         </DialogContent>
       </Dialog>
@@ -126,6 +165,7 @@ export function AccessGateProvider({
         title={t('mandatoryTitle')}
         description={t('mandatoryDescription')}
         returnTo={pathname}
+        onboardingTrigger={onboardingTrigger}
       />
 
       {/* Non-dismissible gated lock modal (after timer expires) */}
@@ -134,11 +174,17 @@ export function AccessGateProvider({
         title={t('gatedLockedTitle')}
         description={t('gatedLockedDescription')}
         returnTo={pathname}
+        onboardingTrigger={onboardingTrigger}
       />
 
       {/* Paid content modal */}
       {showPaidModal && (
-        <PaidContentModal isAuthenticated={isAuthenticated} pathname={pathname} t={t} />
+        <PaidContentModal
+          isAuthenticated={isAuthenticated}
+          pathname={pathname}
+          onboardingTrigger={onboardingTrigger}
+          t={t}
+        />
       )}
 
       {isBlocked ? (
@@ -167,10 +213,12 @@ export function AccessGateProvider({
 function PaidContentModal({
   isAuthenticated,
   pathname,
+  onboardingTrigger,
   t,
 }: {
   isAuthenticated?: boolean
   pathname: string
+  onboardingTrigger?: OnboardingTrigger
   t: (key: string) => string
 }) {
   return (
@@ -184,7 +232,7 @@ function PaidContentModal({
         </DialogHeader>
         <div className="mt-4 flex flex-col items-center gap-content-gap">
           {!isAuthenticated ? (
-            <GoogleLoginButton returnTo={pathname} className="w-full" />
+            <SignInOptions returnTo={pathname} onboardingTrigger={onboardingTrigger} />
           ) : (
             <Button onClick={() => (window.location.href = '/products')} className="w-full">
               {t('goToStore')}

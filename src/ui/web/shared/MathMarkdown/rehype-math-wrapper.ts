@@ -51,7 +51,6 @@ export function rehypeMathWrapper() {
       if (!isBlockMath && !isInlineMath) return
 
       const source = extractLatexSource(node)
-      const tallClass = hasFractionOrPower(source) ? ['math-tall'] : []
 
       if (isBlockMath) {
         parent.children[index] = {
@@ -59,15 +58,7 @@ export function rehypeMathWrapper() {
           tagName: 'div',
           properties: {
             dir: 'ltr',
-            className: [
-              'isolate',
-              'block',
-              'text-center',
-              'mt-3',
-              'mb-3',
-              'math-long',
-              ...tallClass,
-            ],
+            className: ['isolate', 'block', 'text-center', 'mt-3', 'mb-3', 'math-long'],
           },
           children: [node],
         }
@@ -75,31 +66,24 @@ export function rehypeMathWrapper() {
       }
 
       // Inline math: always a <span> so we stay valid inside a <p>.
-      // The math-short / math-long class drives the visual treatment in CSS.
-      const lengthClass = classifyShort(source) ? 'math-short' : 'math-long'
+      // Promote to the bigger `math-long` size (own row + highlight bg) when
+      // the source is either a function definition OR contains vertically-
+      // stacked structure (fractions, binomials, aligned environments) that
+      // reads cramped at inline height. Simple inline equations like
+      // `$2x+3=5$` still stay at reading size via `math-short`.
+      const lengthClass = shouldPromoteInlineMath(source) ? 'math-long' : 'math-short'
 
       parent.children[index] = {
         type: 'element',
         tagName: 'span',
         properties: {
           dir: 'ltr',
-          className: ['isolate', 'inline-block', 'align-middle', lengthClass, ...tallClass],
+          className: ['isolate', 'inline-block', 'align-middle', lengthClass],
         },
         children: [node],
       }
     })
   }
-}
-
-/**
- * True when the TeX source contains a fraction-like macro or a superscript.
- * These typographic constructs stack vertically and read best at a slightly
- * larger size — CSS bumps `.math-tall` by 20% via globals.css.
- */
-function hasFractionOrPower(source: string): boolean {
-  if (!source) return false
-  if (/\^/.test(source)) return true
-  return /\\(?:d|t)?frac\b|\\(?:d|t)?binom\b/.test(source)
 }
 
 function getClassName(node: Element): string {
@@ -133,14 +117,25 @@ function extractLatexSource(root: Element): string {
 }
 
 /**
- * Short = a bare letter / pair / single macro like "x", "AB", "\pi", "\alpha".
- * We collapse each `\command` sequence to a single placeholder character before
- * measuring length so `\alpha` counts as 1, not 6.
+ * Decide whether inline math (`$...$`) should render in the bigger
+ * `math-long` style (own row + highlighted background) rather than inline
+ * reading-size `math-short`.
+ *
+ * We promote in two cases:
+ *   1. Function definitions `name(args) = ...` — the right-hand side is a
+ *      distinct piece of structure students benefit from seeing clearly.
+ *   2. Expressions containing vertically-stacked LaTeX constructs
+ *      (`\frac`, `\dfrac`, `\tfrac`, `\binom`, `\begin{...}`) — these always
+ *      take more than one baseline of height and feel cramped inline.
+ *
+ * Simple inline equations like `$2x+3=5$` or atoms like `$x$` deliberately
+ * stay inline so they don't dwarf the surrounding prose.
+ *
+ * Mirrors shouldPromoteInlineMath in renderAdminHtmlWithMath.ts — keep them in sync.
  */
-function classifyShort(source: string): boolean {
-  if (source.length === 0) return false
-  const normalised = source.replace(/\\[a-zA-Z]+/g, 'x')
-  if (normalised.length > 3) return false
-  if (/[=+/^_<>]/.test(normalised)) return false
-  return true
+function shouldPromoteInlineMath(source: string): boolean {
+  const value = source.trim()
+  if (value.length === 0) return false
+  if (/^[A-Za-z]+\s*\([A-Za-z0-9, ]*\)\s*=/.test(value)) return true
+  return /\\(?:d|t)?frac\b|\\binom\b|\\begin\{/.test(value)
 }

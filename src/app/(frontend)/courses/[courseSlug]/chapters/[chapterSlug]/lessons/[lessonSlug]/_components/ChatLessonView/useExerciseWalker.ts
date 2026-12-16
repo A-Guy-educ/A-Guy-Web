@@ -17,51 +17,25 @@
 'use client'
 
 import type { Exercise } from '@/infra/types/content'
-import type { ContentBlock, ExerciseBlockGroup } from '@/infra/types/exercise'
+import { isAxisQuestion, type ContentBlock, type ExerciseBlockGroup } from '@/infra/types/exercise'
 import { getExerciseBlockGroups } from '@/lib/exercises/getExerciseBlocks'
 import { computeQuestionLabels, computeSectionLabels } from '@/lib/exercises/computeSectionLabels'
+import { isAnswerRequired } from '@/lib/exercises/sectionOutcome'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { isSectionEligibleForReview } from './reviewEligibility'
 import type { StreamEntry } from './types'
 
 /**
- * Block types that always require the student to submit an answer. These
- * stay in their own section walker step so their answer UI renders.
- * Non-interactive display blocks (rich_text, static svg, latex, html,
- * media, display-only axis/geometry graphs) fall into "given data" and
- * move into the intro card.
+ * localStorage namespace used for Task-5 review-mode submissions. Child
+ * bubbles honor it as `exerciseId`, so a review re-attempt writes to
+ * `a-guy:exercise-state:v1:review-<original>` without touching the first
+ * pass's answers, retry state, or submission history.
  */
-const ALWAYS_ANSWER_REQUIRED_BLOCK_TYPES = new Set([
-  'question_select',
-  'question_free_response',
-  'question_table',
-  'question_matching',
-])
+const REVIEW_STORAGE_PREFIX = 'review-'
 
-/**
- * `svg` is a display type by default, but SVGBlock supports interactive
- * hotspots (`interactive: true` with a non-empty `hotspots` array + a
- * `correctHotspotIds` grading rule — see SvgBlock in `types.ts`). When
- * that's the case ExerciseRenderer renders it inside a graded
- * QuestionCard, so we must treat it as answer-required. Static SVG
- * figures (no `interactive` flag) stay in given data.
- */
-function isInteractiveSvg(block: { type: string; [key: string]: unknown }): boolean {
-  if (block.type !== 'svg') return false
-  const interactive = (block as { interactive?: boolean }).interactive === true
-  const hotspots = (block as { hotspots?: unknown[] }).hotspots
-  return interactive && Array.isArray(hotspots) && hotspots.length > 0
-}
-
-/**
- * Whether a block needs an answer input. Shared by the walker (to decide
- * which groups keep a walker step) and by ChatLessonRunnerView (to
- * derive the pill's given-data set). Kept in one place so the pill and
- * the intro card never drift apart on a future block-type addition.
- */
-export function isAnswerRequired(block: { type: string; [key: string]: unknown }): boolean {
-  if (ALWAYS_ANSWER_REQUIRED_BLOCK_TYPES.has(block.type)) return true
-  return isInteractiveSvg(block)
-}
+// Re-exported so existing chat-view imports keep working; the rule lives in lib
+// so the server-side teacher progress can share it.
+export { isAnswerRequired }
 
 /**
  * Pull the exercise's top-level (pre-section) non-answer-required blocks.
@@ -91,10 +65,17 @@ const QUESTION_BLOCK_TYPES = new Set([
   'question_select',
   'question_free_response',
   'question_table',
+  'question_proof',
   'question_matching',
+  'question_equation',
+  'question_algebra',
   'question_geometry',
-  'question_axis',
 ])
+
+/** A block the section's question count includes; an axis only when the student answers on it. */
+export function isWalkerQuestion(block: ContentBlock): boolean {
+  return QUESTION_BLOCK_TYPES.has(block.type as string) || isAxisQuestion(block)
+}
 
 interface WalkerStep {
   exerciseIndex: number
@@ -163,9 +144,7 @@ function flattenSteps(exercises: Exercise[], isHebrew: boolean): WalkerStep[] {
     const groupsInExercise = groups.length
     if (groupsInExercise === 0) return
     groups.forEach((group, groupIndex) => {
-      const questionCount = group.blocks.filter((b) =>
-        QUESTION_BLOCK_TYPES.has(b.type as string),
-      ).length
+      const questionCount = group.blocks.filter(isWalkerQuestion).length
       out.push({
         exerciseIndex,
         ordinal: exerciseIndex + 1,
@@ -187,13 +166,89 @@ interface UseExerciseWalkerArgs {
   append: (entry: StreamEntry) => void
   /** Locale flag for the section label alphabet — Hebrew (`א/ב/ג`) vs Latin (`a/b/c`). */
   isHebrew: boolean
+  /**
+   * Walker step to resume from on seed. When set, the seed effect emits every
+   * intro+section from 0 through this index so the stream picks up at the
+   * student's saved section. Null / out-of-range values fall back to 0 (fresh
+   * start) — important when a lesson's exercises change between visits and the
+   * saved cursor no longer points at a real step.
+   */
+  initialStepCursor?: number | null
+  /**
+   * Exercise to open at from the page's `?block=N` link (e.g. back from
+   * sign-in after a guest trial). Seeds like a resume up to that exercise's
+   * first section. A saved cursor further on wins, so reloading the linked
+   * URL never moves the student backwards; an index past the last exercise
+   * is ignored.
+   */
+  linkedExerciseIndex?: number | null
+  /**
+   * When `exercises` has already been clamped by a tier gate, pass the
+   * original un-clamped count so the terminal bubble can announce how many
+   * exercises are gated behind an upgrade. Null / undefined / equal-to-length
+   * means "no clamping" and the walker emits the normal `lesson-complete`
+   * terminator instead of `tier-lock`.
+   */
+  totalExercisesBeforeTierCap?: number | null
+  /**
+   * False skips the end-of-walk review offer and fires the terminator
+   * straight away. A guest trial ends on its sign-in card, not on "we're
+   * done — want to retry?" after exercise 1.
+   */
+  offerReview?: boolean
 }
 
-export function useExerciseWalker({ exercises, append, isHebrew }: UseExerciseWalkerArgs) {
+export function useExerciseWalker({
+  exercises,
+  append,
+  isHebrew,
+  initialStepCursor,
+  linkedExerciseIndex,
+  totalExercisesBeforeTierCap,
+  offerReview = true,
+}: UseExerciseWalkerArgs) {
   const steps = useMemo(() => flattenSteps(exercises, isHebrew), [exercises, isHebrew])
-  const [stepCursor, setStepCursor] = useState(0)
+  const savedCursor =
+    typeof initialStepCursor === 'number' &&
+    initialStepCursor >= 0 &&
+    initialStepCursor < steps.length
+      ? initialStepCursor
+      : 0
+  const linkedCursor =
+    typeof linkedExerciseIndex === 'number'
+      ? steps.findIndex((s) => s.exerciseIndex >= linkedExerciseIndex)
+      : -1
+  const resumeCursor = Math.max(savedCursor, linkedCursor)
+  const [stepCursor, setStepCursor] = useState(resumeCursor)
   const [isComplete, setIsComplete] = useState(false)
   const seededRef = useRef(false)
+
+  // Task-5 review-mode state. `reviewSteps` is the eligibility-filtered
+  // slice of `steps` emitted after the student taps "yes" on the review
+  // offer; `reviewCursor` is 0-based into THAT slice (independent of
+  // `stepCursor`, which stays frozen at the normal-mode last position).
+  const [mode, setMode] = useState<'normal' | 'review'>('normal')
+  const [reviewSteps, setReviewSteps] = useState<WalkerStep[]>([])
+  const [reviewCursor, setReviewCursor] = useState(0)
+  // Latches true the first time startReview fires. The lesson-summary card
+  // (Task 9) uses this to decide whether to offer another review pass —
+  // after the student has already been through review mode once, offering
+  // it a second time from the summary card would just loop.
+  const [hasReviewed, setHasReviewed] = useState(false)
+
+  // How many exercises were trimmed off the end by the caller's tier gate.
+  // Positive → terminal entry is `tier-lock`; otherwise `lesson-complete`.
+  const lockedExerciseCount =
+    typeof totalExercisesBeforeTierCap === 'number'
+      ? Math.max(0, totalExercisesBeforeTierCap - exercises.length)
+      : 0
+  const makeTerminalEntry = useCallback(
+    (): StreamEntry =>
+      lockedExerciseCount > 0
+        ? { key: 'tier-lock', kind: 'tier-lock', lockedCount: lockedExerciseCount }
+        : { key: 'lesson-complete', kind: 'lesson-complete' },
+    [lockedExerciseCount],
+  )
 
   const emitStep = useCallback(
     (idx: number) => {
@@ -226,32 +281,196 @@ export function useExerciseWalker({ exercises, append, isHebrew }: UseExerciseWa
     [append, steps],
   )
 
-  // Seed the first step once, guarded so React 18 strict-mode double
-  // invocation doesn't re-emit.
+  /**
+   * Review-mode emitter. Mirrors `emitStep` but:
+   *   - Keys are prefixed `review-intro-` / `review-sec-` so the same section
+   *     can appear twice in the stream (once from the original pass, once in
+   *     review) without React key collisions.
+   *   - Sets `storageIdOverride` so child bubbles write to the review
+   *     localStorage namespace instead of overwriting the original attempt.
+   */
+  const emitReviewStep = useCallback(
+    (idx: number, slice: WalkerStep[]) => {
+      const step = slice[idx]
+      if (!step) return
+      const storageIdOverride = `${REVIEW_STORAGE_PREFIX}${step.exercise.id}`
+      if (step.groupIndex === 0) {
+        const givenDataBlocks = extractGivenDataBlocks(step.exercise)
+        append({
+          key: `review-intro-${step.exercise.id}`,
+          kind: 'exercise-intro',
+          exerciseIndex: step.exerciseIndex,
+          ordinal: step.ordinal,
+          title: step.exercise.title ?? undefined,
+          givenDataBlocks: givenDataBlocks.length > 0 ? givenDataBlocks : undefined,
+        })
+      }
+      append({
+        key: `review-sec-${step.exercise.id}-${step.groupIndex}`,
+        kind: 'exercise-section',
+        exerciseIndex: step.exerciseIndex,
+        ordinal: step.ordinal,
+        exercise: step.exercise,
+        group: step.group,
+        questionCount: step.questionCount,
+        sectionLabel: step.sectionLabel,
+        questionLabels: step.questionLabels,
+        storageIdOverride,
+      })
+    },
+    [append],
+  )
+
+  // Seed the walker once, guarded so React 18 strict-mode double invocation
+  // doesn't re-emit. When resuming from a saved cursor we replay every intro
+  // and section from 0 up to (and including) that cursor so the stream mirrors
+  // what the student saw before leaving.
   useEffect(() => {
     if (seededRef.current) return
     seededRef.current = true
     if (steps.length === 0) {
       setIsComplete(true)
-      append({ key: 'lesson-complete', kind: 'lesson-complete' })
+      append(makeTerminalEntry())
       return
     }
-    emitStep(0)
-  }, [append, emitStep, steps.length])
+    for (let i = 0; i <= resumeCursor; i++) emitStep(i)
+  }, [append, emitStep, resumeCursor, steps.length, makeTerminalEntry])
 
   const advance = useCallback(() => {
     if (isComplete) return
+    if (mode === 'review') {
+      const next = reviewCursor + 1
+      if (next >= reviewSteps.length) {
+        setIsComplete(true)
+        append(makeTerminalEntry())
+        return
+      }
+      setReviewCursor(next)
+      emitReviewStep(next, reviewSteps)
+      return
+    }
     const next = stepCursor + 1
     if (next >= steps.length) {
+      // End of normal walk — if any section needs review, defer the terminator
+      // and let the student choose; otherwise fire the terminator as before.
+      const eligible = steps.filter((s) => isSectionEligibleForReview(s.exercise, s.group))
+      if (offerReview && eligible.length > 0) {
+        append({ key: 'review-offer', kind: 'review-offer' })
+        return
+      }
       setIsComplete(true)
-      append({ key: 'lesson-complete', kind: 'lesson-complete' })
+      append(makeTerminalEntry())
       return
     }
     setStepCursor(next)
     emitStep(next)
-  }, [append, emitStep, isComplete, stepCursor, steps.length])
+  }, [
+    append,
+    emitStep,
+    emitReviewStep,
+    isComplete,
+    makeTerminalEntry,
+    mode,
+    offerReview,
+    reviewCursor,
+    reviewSteps,
+    stepCursor,
+    steps,
+  ])
 
-  const currentStep = steps[stepCursor] ?? null
+  /**
+   * Enter Task-5 review mode. Collects eligible-review sections from the full
+   * step list (sections where the student answered wrong, used a hint, or had
+   * AI validation skipped), flips the cursor into a dedicated review-cursor,
+   * and emits the first review step. No-op when nothing is eligible — the
+   * runner shouldn't offer the button in that case, but guarding here keeps
+   * a stray tap safe.
+   */
+  const startReview = useCallback(() => {
+    const eligible = steps.filter((s) => isSectionEligibleForReview(s.exercise, s.group))
+    if (eligible.length === 0) return
+    // Allowed from BOTH mid-stream (review-offer card after the final section)
+    // AND post-complete (summary card after the lesson wrapped). The latter
+    // was broken when this guarded on `isComplete` — the summary card is
+    // emitted AFTER the lesson-complete terminator, so by the time the
+    // student taps "לחזור ל-N סעיפים" we're already complete and the
+    // early-return killed the handoff. Flipping isComplete back here is
+    // deliberate: the walker re-enters the lesson for a review pass and
+    // will fire its terminator again on the review slice's end.
+    setIsComplete(false)
+    setHasReviewed(true)
+    setMode('review')
+    setReviewSteps(eligible)
+    setReviewCursor(0)
+    emitReviewStep(0, eligible)
+  }, [emitReviewStep, steps])
+
+  /**
+   * "סיום" path from the review offer card — skip the review and fire the
+   * terminator immediately. Also used by the runner to short-circuit a
+   * walker that's parked on `review-offer`.
+   */
+  const completeLesson = useCallback(() => {
+    if (isComplete) return
+    setIsComplete(true)
+    append(makeTerminalEntry())
+  }, [append, isComplete, makeTerminalEntry])
+
+  /**
+   * Skip every remaining step of the current exercise and land on the first
+   * step of the next exercise. If there is no next exercise, terminate the
+   * lesson (same terminator as a natural `advance` past the end). No chat
+   * roundtrip — this is a pure walker jump; skipped sections stay in the
+   * stream above the student exactly as the "skip section" button leaves
+   * previously-visited sections. Prior answers are preserved by virtue of
+   * the walker never removing or rewriting past stream entries.
+   *
+   * Also emits a `skipped-marker` entry between the current (last answered)
+   * section and the next exercise's intro so the walker's jump isn't silent —
+   * the spec explicitly asks skipped sections to be "marked as skipped"
+   * without reopening them.
+   */
+  const advanceToNextExercise = useCallback(() => {
+    if (isComplete) return
+    const current = steps[stepCursor]
+    if (!current) return
+    const target = steps.findIndex(
+      (s, i) => i > stepCursor && s.exerciseIndex > current.exerciseIndex,
+    )
+    // Marker key is unique per invocation so a second skip later in the
+    // lesson doesn't collide with the first one. Fires before the terminator
+    // / next step so it visually sits between the two.
+    const markerKey = `skip-${current.exercise.id}-${current.groupIndex}-${Date.now()}`
+    append({ key: markerKey, kind: 'skipped-marker' })
+    if (target === -1) {
+      // Last exercise — same end-of-lesson handling as normal `advance`: if
+      // ANY earlier section qualifies for review (Task 5), defer the
+      // terminator and emit the offer card instead. Previously this path
+      // bypassed the check, so a student who skipped the last exercise
+      // never got the review prompt even after missing stuff earlier.
+      const eligible = steps.filter((s) => isSectionEligibleForReview(s.exercise, s.group))
+      if (offerReview && eligible.length > 0) {
+        append({ key: 'review-offer', kind: 'review-offer' })
+        return
+      }
+      setIsComplete(true)
+      append(makeTerminalEntry())
+      return
+    }
+    setStepCursor(target)
+    emitStep(target)
+  }, [append, emitStep, isComplete, offerReview, steps, stepCursor, makeTerminalEntry])
+
+  // The visible "current step" depends on mode: normal mode reads the main
+  // cursor, review mode reads the filtered slice.
+  const currentStep =
+    mode === 'review' ? (reviewSteps[reviewCursor] ?? null) : (steps[stepCursor] ?? null)
+  // Stream key of the currently-active bubble. Review steps are keyed with
+  // the `review-sec-` prefix so the student's second attempt doesn't collide
+  // with the original section's bubble (which stays visible in scrollback).
+  const currentStepKey = currentStep
+    ? `${mode === 'review' ? 'review-sec-' : 'sec-'}${currentStep.exercise.id}-${currentStep.groupIndex}`
+    : null
 
   // Total distinct exercises drives the "Exercise X/Y" label in the progress
   // footer. Derived here so the progress component doesn't have to hold onto
@@ -260,6 +479,8 @@ export function useExerciseWalker({ exercises, append, isHebrew }: UseExerciseWa
 
   return {
     currentStep,
+    /** Stream key of the current step — matches the entry.key the walker emitted. */
+    currentStepKey,
     /** 0-based cursor into the flattened step list — drives the progress bar. */
     stepCursor,
     totalSteps: steps.length,
@@ -272,6 +493,13 @@ export function useExerciseWalker({ exercises, append, isHebrew }: UseExerciseWa
     /** Total sections in the current exercise. */
     currentExerciseSections: currentStep?.groupsInExercise ?? 0,
     isComplete,
+    /** True while the walker is iterating the Task-5 review slice. */
+    isReviewing: mode === 'review',
+    /** Latches true once startReview has been called at least once. */
+    hasReviewed,
     advance,
+    advanceToNextExercise,
+    startReview,
+    completeLesson,
   }
 }

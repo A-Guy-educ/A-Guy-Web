@@ -5,6 +5,7 @@ export const CHAT_ERROR_CODES = [
   'token_limit_exceeded',
   'conversation_busy',
   'provider_error',
+  'attachment_unavailable',
   'invalid_request',
   'internal_error',
 ] as const
@@ -21,6 +22,13 @@ export type ChatErrorBody = {
   resetAt?: string | null
   used?: number
   limit?: number | null
+  /**
+   * Which LLM token window tripped on a `token_limit_exceeded` error. Lets the
+   * client swap the quota-exhausted copy ("you hit your daily / monthly limit")
+   * instead of showing a generic "limit reached" line. Null / absent for other
+   * error codes.
+   */
+  exceededWindow?: 'daily' | 'monthly' | null
   traceId?: string
 }
 
@@ -31,6 +39,7 @@ const CHAT_ERROR_STATUS: Record<ChatErrorCode, number> = {
   token_limit_exceeded: 429,
   conversation_busy: 409,
   provider_error: 502,
+  attachment_unavailable: 503,
   invalid_request: 400,
   internal_error: 500,
 }
@@ -42,6 +51,7 @@ const DEFAULT_MESSAGES: Record<ChatErrorCode, string> = {
   token_limit_exceeded: 'Chat token limit reached.',
   conversation_busy: 'Another message is still being processed.',
   provider_error: 'The tutor is temporarily unavailable.',
+  attachment_unavailable: 'The lesson file could not be loaded. Please try again.',
   invalid_request: 'Invalid request',
   internal_error: 'Chat failed',
 }
@@ -66,6 +76,7 @@ export function chatError(
       ...(details.resetAt !== undefined ? { resetAt: details.resetAt } : {}),
       ...(details.used !== undefined ? { used: details.used } : {}),
       ...(details.limit !== undefined ? { limit: details.limit } : {}),
+      ...(details.exceededWindow !== undefined ? { exceededWindow: details.exceededWindow } : {}),
       ...(details.traceId ? { traceId: details.traceId } : {}),
     },
   }

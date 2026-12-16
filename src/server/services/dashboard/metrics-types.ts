@@ -11,6 +11,44 @@ export type Period = 'day' | 'week' | 'month' | 'year'
 export const VALID_PERIODS: readonly Period[] = ['day', 'week', 'month', 'year']
 
 /**
+ * Dashboard cohort. B2B = on any `classes` roster (or onboarded via /join);
+ * other = school-driven but off-roster (institutional email, Google
+ * Classroom / /join arrival); B2C = everyone else. Derived per request —
+ * there is no stored segment field on users. Rules: segment-classifier.ts.
+ */
+export type UserSegment = 'all' | 'b2c' | 'b2b' | 'other'
+
+export const VALID_SEGMENTS: readonly UserSegment[] = ['all', 'b2c', 'b2b', 'other']
+
+export interface B2bSchoolMetrics {
+  schoolId: string
+  schoolName: string
+  classes: number
+  students: number
+  activeStudentsInPeriod: number
+}
+
+/**
+ * School roll-up returned with `segment=b2b`. Admins are excluded from every
+ * count, like the rest of the dashboard. "Active" uses the same definition as
+ * `userMetrics.returningUsers`: user-stats `lastActiveDate` on/after
+ * periodStart. There is no `joinedInPeriod` — class rosters store bare user
+ * ids with no join timestamp.
+ */
+export interface B2bMetrics {
+  /** Schools referenced by at least one class. */
+  schools: number
+  classes: number
+  /** Distinct users in any `classes.students`. */
+  students: number
+  /** Distinct users in any `classes.teachers`. */
+  teachers: number
+  activeStudentsInPeriod: number
+  /** Sorted desc by students, top 20. */
+  perSchool: B2bSchoolMetrics[]
+}
+
+/**
  * Registration attribution counts for the selected `period`. Only Google OAuth
  * signups carry a `signupSource` — that's the only signup path we attribute.
  * `unknown` therefore covers three cases: users registered before the
@@ -27,6 +65,14 @@ export interface SignupSourceBreakdown {
   other: number
   unknown: number
 }
+
+export const SIGNUP_SOURCE_KEYS: readonly (keyof SignupSourceBreakdown)[] = [
+  'google',
+  'guykoren',
+  'direct',
+  'other',
+  'unknown',
+]
 
 export interface UserMetrics {
   activeUsersToday: number
@@ -46,6 +92,13 @@ export interface UserMetrics {
   guestSessionsLastMonth: number
   guestToRegisteredCount: number
   guestToRegisteredPercentage: number
+  /** Guest sessions created on/after `periodStart` (the Users-tab period). */
+  guestSessionsInPeriod: number
+  /**
+   * Of `guestSessionsInPeriod`, how many were claimed by a non-admin signup.
+   * Cohort-based, so guestConvertedInPeriod ≤ guestSessionsInPeriod.
+   */
+  guestConvertedInPeriod: number
   returnedOnceCount: number
   returnedOncePercentage: number
   returnedMultipleCount: number
@@ -138,13 +191,59 @@ export interface TopProduct {
   agorot: number
 }
 
+/** `succeeded` includes refunded rows — the payment did go through. */
+export interface PaymentOutcomeCounts {
+  succeeded: number
+  failed: number
+}
+
+/** Failed transactions grouped by (provider, code). */
+export interface FailureReason {
+  provider: string
+  code: string
+  count: number
+  agorot: number
+}
+
+export interface RevenueSegments {
+  b2c: {
+    /** Distinct users with a succeeded transaction in the period. */
+    payers: number
+    /** Succeeded ILS total in the period (all users, = totalRevenueAgorot.ILS). */
+    revenueAgorot: number
+  }
+  /** Estimate — no school subscriptions exist yet. Current roster, not period-bound. */
+  b2b: {
+    /** Distinct non-admin users in any `classes.students`. */
+    students: number
+    seatPriceAgorot: number
+    estimatedRevenueAgorot: number
+  }
+}
+
+/**
+ * Period-filtered, admins excluded, restricted to the picked segment's users.
+ * `pending` rows (abandoned checkouts) are excluded from every count.
+ */
 export interface RevenueMetrics {
   totalRevenueAgorot: CurrencyRevenue
   refundedAgorot: number
   failedAgorot: number
+  /** succeeded + refunded + failed. */
   transactionCount: number
+  /** (succeeded + refunded) ÷ transactionCount × 100, 1 decimal. */
   successRate: number
+  /** Grouped by product, falling back to tierSlug ("Subscription — <tier>"). */
   topProducts: TopProduct[]
+  /** Split by `isRenewal === true`. */
+  payments: {
+    firstPurchase: PaymentOutcomeCounts
+    renewal: PaymentOutcomeCounts
+  }
+  /** Sorted desc by count, top 10. */
+  failureReasons: FailureReason[]
+  /** B2C payers vs. B2B seat estimate. Only on `segment=all`; a picked segment omits it. */
+  segments?: RevenueSegments
 }
 
 export interface TopLessonByTokens {
@@ -172,12 +271,28 @@ export interface TokenMetrics {
 
 export interface DashboardMetricsResponse {
   period: Period
+  /**
+   * Cohort every user-based block was computed over. Anonymous guest sessions
+   * can't be classified, so they appear in every segment; contentCounts and
+   * the lesson-stats widgets have no user and stay platform-wide.
+   */
+  segment: UserSegment
   userMetrics: UserMetrics
   monthlySignups: MonthlySignup[]
   contentCounts: ContentCounts
   engagement: EngagementMetrics
   revenueMetrics: RevenueMetrics
   tokenMetrics: TokenMetrics
+  /**
+   * Landing attribution, onboarding funnel and bot share for anonymous
+   * visitors. Shape lives with the service in `./guest-insights-types.ts`.
+   */
+  guestInsights: import('./guest-insights-types').GuestInsights
+  /**
+   * Visitor → signup → first week → paywall → pricing → checkout → paid, for
+   * the period. Shape and step definitions in `./funnel-types.ts`.
+   */
+  funnel: import('./funnel-types').FunnelMetrics
   /**
    * Optional Product Health tab payload. Gated behind
    * `PRODUCT_HEALTH_ENABLED`; the field is omitted (undefined) when off so
@@ -186,4 +301,6 @@ export interface DashboardMetricsResponse {
    * `src/server/services/dashboard/product-health/types.ts`.
    */
   productHealth?: import('./product-health/types').ProductHealthPayload
+  /** School roll-up; present only when `segment` is `b2b`. */
+  b2bMetrics?: B2bMetrics
 }

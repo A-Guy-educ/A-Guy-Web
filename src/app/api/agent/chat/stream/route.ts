@@ -40,6 +40,11 @@ export async function POST(request: NextRequest) {
       mediaIds: body.mediaIds,
       chatAssetIds: body.chatAssetIds,
     })
+    // Never answer without a file the student is asking about; the client
+    // offers a retry and nothing is written to the conversation.
+    if (resources.missingAttachments.length > 0) {
+      return tutorChatErrorResponse('attachment_unavailable', { traceId })
+    }
     const turnId = body.turnId || randomUUID()
     const orchestrator = createTutorChatOrchestrator()
     const stream = new ReadableStream<Uint8Array>({

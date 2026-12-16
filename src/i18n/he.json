@@ -1,96 +1,4 @@
 {
-  "landingPage": {
-    "hero": {
-      "headline": "העולם משתנה מהר יותר מכל תוכנית למידה",
-      "subheadline": "לכן גם הלמידה צריכה להיות מותאמת",
-      "brand": "הכירו את Aguy",
-      "role": "מורה פרטי AI למתמטיקה לתלמידי יסודי, תיכון והכנה לבגרות",
-      "pitch": "ללמוד נושא מאפס בשיטה פדגוגית ייחודית, תרגול מותאם אישית, בחינות סימולציה וגם אפשרות לעזרה בשיעורי בית.",
-      "trialCta": "להתחיל ללמוד",
-      "trialCtaNote": "(ללא עלות)",
-      "loginCta": "כבר רשומים? כניסה למערכת"
-    },
-    "value": {
-      "title": "למידה יעילה שחוסכת זמן וכסף",
-      "paragraph1Prefix": "לקחנו עשרות אלפי שעות של ניסיון, מאות אלפי תרגילים מקוריים ואלפי מערכי שיעור — ",
-      "paragraph1Bold": "ויצרנו מורה מקצועי וסבלני.",
-      "paragraph2": "כל הלמידה מתבססת על פדגוגיה ייחודית, המקנה הרגלי למידה, יוצרת הבנה עמוקה של החומר ומפתחת יכולת ללמידה עצמאית."
-    },
-    "comparison": {
-      "title": "כל מה שטוב במורה פרטי. רק טוב יותר.",
-      "description": "לקחנו יחס אישי, הבנת קשיים והכוונה צמודה, והפכנו אותם לטכנולוגיה חכמה ונגישה.",
-      "aguy": "מערכת Aguy",
-      "tutor": "מורה פרטי רגיל",
-      "rows": {
-        "personal": {
-          "label": "לימוד מותאם אישית",
-          "aguy": "אבחון, בקרה ומשוב דינמי לאורך כל הדרך.",
-          "tutor": "קיים בעיקר בזמן השיעור הפרטי."
-        },
-        "plan": {
-          "label": "תוכנית למידה",
-          "aguy": "מובנית וממוקדת לפי תוכנית משרד החינוך.",
-          "tutor": "ידנית, בדרך כלל סביב השעה השבועית."
-        },
-        "experience": {
-          "label": "מקצועיות וניסיון",
-          "aguy": "מבוסס על 20+ שנות ניסיון הוראה.",
-          "tutor": "תלוי מאוד במורה שמוצאים."
-        },
-        "emotional": {
-          "label": "מענה רגשי",
-          "aguy": "המערכת מזהה תסכול ומעודדת בזמן אמת.",
-          "tutor": "יכול להיות מצוין, אבל תלוי בכימיה ובזמינות."
-        },
-        "cost": {
-          "label": "עלות כספית",
-          "aguy": "משתלם בהרבה משיעור פרטי בודד.",
-          "tutor": "מאות שקלים לכל שעה."
-        },
-        "availability": {
-          "label": "זמינות לשאלות",
-          "aguy": "זמינות מלאה 24/7 בדיוק כשנתקעים.",
-          "tutor": "בדרך כלל רק בזמן שנקבע מראש."
-        }
-      }
-    },
-    "features": {
-      "title": "מה המערכת כוללת?",
-      "items": {
-        "lessons": {
-          "title": "1,000 שיעורי לימוד",
-          "description": "ללמוד כל נושא מאפס בזמן קצר."
-        },
-        "exercises": {
-          "title": "500 שיעורי תרגול",
-          "description": "תרגילים מקוריים לכל הרמות. מבסיס ועד אתגר."
-        },
-        "exams": {
-          "title": "500 בחינות",
-          "description": "סימולציות למהלך השנה ולבחינות הבגרות."
-        },
-        "teacher": {
-          "title": "מורה למתמטיקה",
-          "description": "לשאול שאלות ולקבל בדיקה מיידית של התשובה."
-        },
-        "plan": {
-          "title": "תוכנית לימוד",
-          "description": "בניית תוכנית ממוקדת לקראת בחינה."
-        },
-        "emotional": {
-          "title": "פיצ'רים מיוחדים",
-          "description": "כלים נוספים שמלווים את הלמידה."
-        }
-      }
-    },
-    "cta": {
-      "title": "כל אחד יכול ללמוד מתמטיקה לבד.",
-      "description": "זה הזמן להתחיל עם מערכת שמלווה, מסבירה ומעודדת בכל שלב.",
-      "trial": "להתחיל ללמוד",
-      "trialNote": "(ללא עלות)",
-      "loginCta": "כבר רשומים? לחצו כאן להתחברות"
-    }
-  },
   "landing": {
     "hero": {
       "badge": "המורה הדיגיטלי שלך למתמטיקה",
@@ -162,8 +70,26 @@
       "logout": "התנתק",
       "loggingOut": "מתנתק...",
       "login": "התחבר",
-      "signup": "הירשם",
-      "myAccount": "החשבון שלי"
+      "myAccount": "החשבון שלי",
+      "home": "מסך הבית",
+      "myPlan": "המסלול שלי",
+      "upgrade": "שדרוג מנוי",
+      "nextExam": "הבחינה הקרובה",
+      "setExam": "הגדרת בחינה",
+      "examToday": "הבחינה היום",
+      "examTomorrow": "מחר הבחינה",
+      "examInDays": "בעוד {days} ימים",
+      "openAccountMenu": "פתיחת תפריט המשתמש",
+      "mySubscription": "המנוי שלי",
+      "budgetUsed": "תקציב שנוצל",
+      "moreOptions": "לעוד אפשרויות ושיעורים",
+      "myLearning": "הלמידה שלי",
+      "myProgress": "ההתקדמות שלי",
+      "courseShop": "חנות קורסים",
+      "personalDetails": "פרטים אישיים",
+      "settings": "הגדרות",
+      "systemColor": "צבע מערכת",
+      "language": "שפה"
     },
     "mobileMenu": {
       "title": "תפריט",
@@ -171,18 +97,6 @@
       "resources": "משאבים",
       "search": "חיפוש",
       "language": "שפה"
-    },
-    "courseSearch": {
-      "placeholder": "חיפוש...",
-      "noResults": "לא נמצאו תוצאות",
-      "enrollRequired": "תחילה יש להירשם",
-      "courses": "קורסים",
-      "lessons": "שיעורים",
-      "exercises": "תרגילים",
-      "questions": "שאלות",
-      "minChars": "הקלד/י לפחות 2 תווים",
-      "searching": "מחפש...",
-      "error": "החיפוש נכשל. אנא נסה שוב."
     }
   },
   "auth": {
@@ -200,33 +114,54 @@
         "collision": "כבר קיים חשבון עם כתובת אימייל זו. אנא התחבר עם הסיסמה שלך או פנה לתמיכה."
       }
     },
+    "whatsapp": {
+      "continueWithWhatsApp": "המשך עם WhatsApp",
+      "phoneLabel": "מספר נייד",
+      "sendCode": "שלחו לי קוד ב-WhatsApp",
+      "sending": "שולח...",
+      "codeSentTo": "שלחנו קוד בן 6 ספרות ב-WhatsApp למספר {phone}",
+      "codeLabel": "קוד",
+      "verify": "כניסה",
+      "verifying": "בודק...",
+      "resend": "שלחו קוד חדש",
+      "resendIn": "קוד חדש בעוד {seconds} שניות",
+      "changeNumber": "שינוי מספר",
+      "errors": {
+        "invalidPhone": "יש להזין מספר נייד ישראלי, למשל 050-123-4567",
+        "rateLimited": "יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.",
+        "sendFailed": "לא הצלחנו לשלוח את הקוד. בדקו את המספר ונסו שוב.",
+        "invalidCode": "הקוד שגוי.",
+        "expiredCode": "תוקף הקוד פג. בקשו קוד חדש.",
+        "unexpected": "משהו השתבש. נסו שוב."
+      }
+    },
+    "emailLogin": {
+      "continueWithEmail": "המשך עם מייל",
+      "emailLabel": "כתובת מייל",
+      "sendCode": "שלחו לי קוד למייל",
+      "sending": "שולח...",
+      "codeSentTo": "שלחנו קוד בן 6 ספרות לכתובת {email}",
+      "checkSpam": "לא הגיע? כדאי לבדוק גם בתיקיית הספאם.",
+      "codeLabel": "קוד",
+      "verify": "כניסה",
+      "verifying": "בודק...",
+      "resend": "שלחו קוד חדש",
+      "resendIn": "קוד חדש בעוד {seconds} שניות",
+      "changeEmail": "שינוי כתובת",
+      "errors": {
+        "invalidEmail": "יש להזין כתובת מייל תקינה",
+        "rateLimited": "יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.",
+        "sendFailed": "לא הצלחנו לשלוח את הקוד. בדקו את הכתובת ונסו שוב.",
+        "invalidCode": "הקוד שגוי.",
+        "attemptsExhausted": "יותר מדי קודים שגויים. בקשו קוד חדש.",
+        "expiredCode": "תוקף הקוד פג. בקשו קוד חדש.",
+        "unexpected": "משהו השתבש. נסו שוב."
+      }
+    },
     "onboardingComplete": {
       "title": "מעולה, אנחנו מוכנים!",
       "descriptionRest": "כדי לשמור את ההתקדמות שלך ולהתחיל ללמוד, נשאר רק להתחבר.",
       "primaryCta": "כניסה מהירה עם Google"
-    },
-    "signup": {
-      "title": "צור חשבון",
-      "subtitle": "הירשם כדי להתחיל ללמוד",
-      "name": "שם",
-      "namePlaceholder": "ישראל ישראלי",
-      "email": "אימייל",
-      "emailPlaceholder": "you@example.com",
-      "password": "סיסמה",
-      "passwordPlaceholder": "••••••••",
-      "confirmPassword": "אשר סיסמה",
-      "createAccount": "צור חשבון",
-      "creatingAccount": "יוצר חשבון...",
-      "alreadyHaveAccount": "כבר יש לך חשבון?",
-      "login": "התחבר",
-      "errors": {
-        "nameRequired": "שם הוא שדה חובה",
-        "invalidEmail": "נדרש אימייל תקין",
-        "passwordTooShort": "הסיסמה חייבת להיות לפחות 8 תווים",
-        "passwordMismatch": "הסיסמאות אינן תואמות",
-        "emailExists": "כבר קיים חשבון עם כתובת אימייל זו",
-        "duplicateEmailMessage": "כבר קיים חשבון עם כתובת אימייל זו. האם תרצה להתחבר במקום?"
-      }
     },
     "login": {
       "subtitle": "התחבר כדי להמשיך ללמוד",
@@ -259,6 +194,17 @@
       "name": "שם",
       "email": "אימייל",
       "missing": "לא סופק",
+      "me": {
+        "title": "פרטים אישיים",
+        "firstName": "שם",
+        "lastName": "משפחה",
+        "className": "כיתה",
+        "school": "בית ספר",
+        "city": "עיר",
+        "studyGroup": "הקבצה",
+        "phone": "נייד",
+        "email": "מייל"
+      },
       "selectedCourse": "קורס נבחר",
       "noCourseSelected": "לא נבחר קורס",
       "selectCourse": "בחר קורס",
@@ -330,9 +276,17 @@
     "liveContent": "תוכן חדש מתווסף באופן קבוע",
     "featuredTitle": "קורסים מומלצים",
     "featuredDescription": "קורסים שנבחרו בקפידה כדי לעזור לך במסע הלמידה שלך.",
-    "backToCourses": "חזרה לקורס",
+    "backToCourses": "חזרה לדף הבית",
     "backToChapter": "חזור לפרק",
     "back": "חזור",
+    "share": "שתפו",
+    "shareLesson": "שיתוף השיעור",
+    "shareCourse": "שיתוף הקורס",
+    "linkCopied": "הקישור הועתק",
+    "startLoginPromptTitle": "התחברו כדי להתחיל את השיעור",
+    "startLoginPromptDescription": "צרו חשבון חינם כדי לעקוב אחר ההתקדמות ולהמשיך מהמקום שבו עצרתם.",
+    "guestTrialLockTitle": "התחברו כדי להמשיך",
+    "guestTrialLockDescription": "צרו חשבון חינם כדי לפתוח את שאר התרגילים בשיעור.",
     "openCourse": "פתח קורס",
     "viewChapter": "צפה בפרק",
     "viewLesson": "צפה בשיעור",
@@ -349,14 +303,110 @@
     "noLessons": "אין שיעורים זמינים לפרק זה.",
     "noExercises": "אין תרגילים זמינים לשיעור זה.",
     "noPDF": "תוכן PDF אינו זמין לשיעור זה.",
+    "collapseChat": "סגור צ'אט",
+    "expandChat": "פתח צ'אט",
+    "chatTools": {
+      "railLabel": "כלי עזר באזור הצ׳אט",
+      "chat": "צ׳אט",
+      "answers": "תשובות סופיות",
+      "formulas": "דף נוסחאות",
+      "calculator": "מחשבון מדעי",
+      "sheet": "דף תרגילים מוקטן",
+      "comingSoonTitle": "בקרוב",
+      "answersComingSoon": "בקרוב תוכלו לבדוק כאן את התשובה הסופית לכל סעיף, בלי לצאת מהתרגיל.",
+      "answersLoading": "טוען תשובות…",
+      "answersLoadError": "לא הצלחנו לטעון את התשובות. נסו שוב מאוחר יותר.",
+      "backToChat": "חזרה לצ׳אט",
+      "calcClear": "AC · ניקוי",
+      "calcKeypad": "לוח מקשים של מחשבון",
+      "calcFootnote": "פונקציות טריגונומטריות · לוגריתמים · חזקות · שורשים",
+      "calcErrors": {
+        "empty": "הזינו תרגיל",
+        "invalid": "ביטוי לא תקין",
+        "missingParen": "סוגריים חסרים",
+        "incomplete": "ביטוי לא שלם",
+        "unknownFunction": "פונקציה לא מוכרת",
+        "undefined": "התוצאה אינה מוגדרת",
+        "factorialDomain": "עצרת מוגדרת למספר שלם בין 0 ל־170",
+        "tanUndefined": "טנגנס אינו מוגדר בזווית זו"
+      },
+      "sheetPage": "עמוד {current} מתוך {total}",
+      "sheetExercise": "תרגיל {current} מתוך {total}",
+      "sheetZoomIn": "הגדל",
+      "sheetZoomOut": "הקטן",
+      "sheetFitWidth": "התאם לרוחב",
+      "sheetLoading": "גללו בחומר כדי לטעון את העמוד הזה.",
+      "sheetEmpty": "אין כאן עמוד להצגה."
+    },
+    "lessonNotebook": {
+      "materialTab": "חומר",
+      "notebookTab": "מחברת",
+      "cutHint": "גררו מעל תרגיל כדי לגזור אותו",
+      "touchCut": "גזור",
+      "touchCutOn": "גררו מעל תרגיל",
+      "copyToNotebook": "העתק למחברת",
+      "copySectionToNotebook": "העתק את הסעיף למחברת",
+      "sendToChat": "שלח לצ׳אט",
+      "cancelCut": "ביטול",
+      "cutUnavailable": "לא הצלחנו לקרוא את החלק הזה בעמוד. חכו שיסיים להיטען ונסו שוב.",
+      "cutFailed": "לא הצלחנו לשמור את הגזיר. נסו שוב.",
+      "pageTitle": "עמוד {number}",
+      "sourceWithPage": "{label} · עמוד {page}",
+      "blankPage": "עמוד ריק",
+      "newBlankPage": "עמוד ריק חדש",
+      "cutAlt": "תרגיל שהועתק מחומר השיעור",
+      "showLatestCut": "הצג גזיר אחרון",
+      "hideLatestCut": "הסתר גזיר",
+      "latestCutTitle": "גזיר תרגיל מקורי",
+      "checkPage": "בדוק",
+      "checkPageHint": "בדיקת העמוד הנוכחי",
+      "nothingToCheck": "כתבו קודם את הפתרון בעמוד.",
+      "deletePage": "מחק עמוד",
+      "deleteConfirm": "למחוק את העמוד? מה שכתבתם בו יימחק.",
+      "deleteFailed": "לא הצלחנו למחוק את העמוד. נסו שוב.",
+      "addFailed": "לא הצלחנו להוסיף עמוד. נסו שוב.",
+      "addSpace": "הוסף מקום",
+      "pen": "עט",
+      "eraser": "מחק · לחיצה נוספת למחיקת קווים שלמים",
+      "objectEraser": "מחק קווים שלמים · לחיצה נוספת למחק רגיל",
+      "ink0": "דיו שחור",
+      "ink1": "דיו כחול",
+      "ink2": "דיו אדום",
+      "ink3": "דיו ירוק",
+      "size0": "עט דק",
+      "size1": "עט רגיל",
+      "size2": "עט עבה",
+      "lasso": "בחירה",
+      "copySelection": "העתקת הבחירה",
+      "paste": "הדבקה",
+      "pageFull": "העמוד מלא. אפשר להוסיף עמוד חדש ולהדביק בו.",
+      "undo": "בטל פעולה",
+      "fingerDraws": "כתיבה באצבע",
+      "saved": "נשמר",
+      "saving": "שומר…",
+      "savedLocally": "נשמר במכשיר · יסונכרן",
+      "notSavedYet": "עדיין לא נשמר",
+      "empty": "גזרו תרגיל מהחומר כדי לפתור אותו כאן, או התחילו בעמוד ריק."
+    },
+    "doodleNotebook": {
+      "title": "טיוטה וחישובים",
+      "penMode": "עט",
+      "textMode": "טקסט",
+      "clear": "נקה",
+      "check": "בדוק",
+      "eraser": "מחק",
+      "color": "צבע",
+      "resize": "שנה גודל מחברת",
+      "textPlaceholder": "אפשר לכתוב כאן.\nלחצו על הכפתור בראש המחברת כדי לעבור למצב עט.\nניתן להגדיל מהפינה.\nגררו את הכותרת למעלה כדי להסתיר."
+    },
     "visibleRenderersLabel": "רנדררים גלויים",
     "visibleRenderersDescription": "בחר אילו כרטיסיות (מדיה, PDF, אינטראקטיבי) יוצגו לתלמידים בשיעור זה. כרטיסיית מדיה מופיעה רק כאשר לשיעור יש קבצים מצורפים.",
     "lessonViewMode": "מצב תצוגת שיעור",
     "lessonViewModeMedia": "מדיה",
-    "lessonViewModePdf": "תצוגת גלילה",
+    "lessonViewModePdf": "תצוגת מסמך",
     "lessonViewModeInteractive": "אינטראקטיבי",
     "lessonViewModeTest": "מבחן",
-    "lessonViewModeChat": "צ׳אט",
+    "lessonViewModeChat": "תצוגת שיעור",
     "chatViewIntroPrefix": "תרגיל",
     "chatViewFinishTitle": "כל הכבוד! סיימת את השיעור",
     "chatViewInputPlaceholder": "שאל שאלה על התרגיל...",
@@ -366,36 +416,108 @@
     "chatViewGivenDataEmpty": "אין נתונים נוספים לתרגיל זה",
     "chatViewMute": "השתק",
     "chatViewUnmute": "בטל השתקה",
+    "chatViewReset": "התחל מחדש",
+    "chatViewBack": "חזרה",
     "chatViewSendLabel": "שלח",
+    "chatViewCheckLabel": "בדיקה",
     "chatViewAcknowledgment": "רגע, חושב...",
     "chatViewChatError": "שגיאה בצ׳אט — נסה שוב",
     "chatViewAuthRequired": "התחבר כדי לשוחח עם הצ׳אט",
     "chatViewQuotaExceeded": "הגעת למכסה היומית של הצ׳אט",
-    "chatViewCorrectionPrompt": "התלמיד ענה תשובה שגויה על השאלה שהוצגה בסעיף הנוכחי. הסבר בעברית, בקצרה ובאופן ניטרלי (ללא ניסוח מגדרי), את המהלך הנכון לפתרון — עד שלושה משפטים. אל תפנה לתלמיד באופן אישי, פשוט הסבר את הפתרון.",
+    "chatViewQuotaExhaustedBody": "הגעת למגבלת העזרה והבדיקה במסלול שלך. שדרגו את המנוי כדי להמשיך לקבל רמזים, הכוונה ובדיקת תשובות מהצ'אט.",
+    "chatViewQuotaExhaustedBodyDaily": "הגעת למגבלה היומית שלך. אפשר לחזור מחר, או לשדרג את המנוי כדי להמשיך עכשיו.",
+    "chatViewQuotaExhaustedBodyMonthly": "הגעת למגבלה החודשית שלך. אפשר להמתין עד תחילת החודש הבא, או לשדרג את המנוי כדי להמשיך עכשיו.",
+    "chatViewQuotaUpgradeCta": "שדרוג מנוי",
+    "chatViewQuotaContinueCta": "להמשיך את השיעור ללא עזרה ובדיקה",
+    "chatViewQuotaOfferTitle": "ממשיכים עם העזרה?",
+    "chatViewQuotaRestrictedBody": "ממשיכים בשיעור. העזרה ובדיקת התשובות אינן זמינות במצב הזה — אפשר להמשיך לפתור ולחזור לכאן בכל רגע כדי לשדרג.",
+    "chatQuotaMessagesBody": "ניצלתם את כל הודעות הצ'אט לבינתיים. הן יתחדשו כשהמגבלה תתאפס — או שדרגו את המנוי כדי לקבל עוד הודעות כבר עכשיו.",
+    "chatQuotaRestrictedBody": "הצ'אט מושהה עד שהמגבלה תתאפס. אפשר עדיין לגלול למעלה ולקרוא את ההודעות הקודמות.",
+    "notebookQuotaOfferTitle": "רוצים שנבדוק לכם את המחברת?",
+    "notebookQuotaExhaustedBody": "הגעתם למגבלת השימוש ב-AI במסלול שלכם, ולכן בדיקת הדפים מושהית לבינתיים. שדרגו את המנוי כדי להמשיך לקבל בדיקה של דפי המחברת.",
+    "notebookQuotaContinueCta": "להמשיך לכתוב בלי בדיקה",
+    "notebookQuotaRestrictedBody": "בדיקת הדפים מושהית עד שהמגבלה תתאפס. המחברת ממשיכה לשמור את כל מה שכתבתם.",
+    "chatViewQuotaRemaining": "נשארו {left} הודעות עזרה",
+    "chatViewCorrectionPrompt": "התלמיד ענה תשובה שגויה על השאלה שהוצגה בסעיף הנוכחי. הסבר בעברית, בקצרה ובאופן ניטרלי (ללא ניסוח מגדרי), את המהלך הנכון לפתרון — עד שלושה משפטים. אל תפנה לתלמיד באופן אישי ואל תבקש ממנו לנסות שוב, פשוט הסבר את הפתרון. פורמט: הפרד כל משפט לפסקה נפרדת (שורה ריקה בין משפטים). כל ביטוי מתמטי ייכתב בבלוק \\[...\\] על שורה נפרדת ולא בתוך השורה.",
+    "chatViewCorrectionPromptWithChoice": "התלמיד בחר ב״{choice}״, אבל התשובה הנכונה היא ״{correct}״. הסבר בעברית, בקצרה ובאופן ניטרלי (ללא ניסוח מגדרי), למה הבחירה שגויה ומה המהלך הנכון לפתרון — עד שלושה משפטים. אל תפנה לתלמיד באופן אישי, אל תבקש ממנו לנסות שוב, ואל תחזור על הטקסט המלא של האפשרויות. פורמט: הפרד כל משפט לפסקה נפרדת (שורה ריקה בין משפטים). כל ביטוי מתמטי ייכתב בבלוק \\[...\\] על שורה נפרדת ולא בתוך השורה.",
+    "chatViewHintPromptWithChoice": "התלמיד בחר ב״{choice}״ וביקש רמז לפני שהוא בוחר שוב. התשובה הנכונה היא ״{correct}״, אבל אל תחשוף אותה. תן רמז קצר בעברית, משפט או שניים, שיכוון לדרך החשיבה הנכונה בלי לציין את התשובה הנכונה או את הטקסט שלה. ללא ניסוח מגדרי, ואל תפנה לתלמיד באופן אישי. פורמט: הפרד כל משפט לפסקה נפרדת (שורה ריקה בין משפטים). כל ביטוי מתמטי ייכתב בבלוק \\[...\\] על שורה נפרדת ולא בתוך השורה.",
+    "chatViewRetryHintCta": "תן לי רמז",
+    "chatViewReviewOfferBody": "סיימנו! רוצה לנסות שוב את הסעיפים שבהם טעית או נעזרת?",
+    "chatViewReviewYesCta": "כן, ננסה שוב",
+    "chatViewReviewEndCta": "סיום",
+    "chatViewSummaryEyebrow": "סיכום השיעור",
+    "chatViewSummarySectionsLabel": "{count} סעיפים",
+    "chatViewSummaryElapsedLabel": "{minutes} דקות למידה פעילה",
+    "chatViewSummaryMoneyLabel": "חיסכון בכסף — מול שיעור פרטי",
+    "chatViewSummaryMoneyAmount": "חסכת כ־{ils} ₪",
+    "chatViewSummaryMoneyNote": "מחיר ייחוס לשיעור פרטי: 180 ₪.",
+    "chatViewSummaryMoneyAllIncluded": "המנוי שלך מכסה את כל השיעורים.",
+    "chatViewSummaryIndependenceLabel": "רמת העצמאות בשיעור",
+    "chatViewSummaryIndependencePercent": "{percent}% לבד",
+    "chatViewSummaryIndependenceNote": "פתרת נכון ללא עזרה {count} מתוך {total} סעיפים.",
+    "chatViewSummaryBreakdownAlone": "נכון ללא עזרה",
+    "chatViewSummaryBreakdownWithHelp": "נכון עם רמז או הסבר",
+    "chatViewSummaryBreakdownSkipped": "דילגת",
+    "chatViewSummaryBreakdownWrong": "הסתיימו בטעות",
+    "chatViewSummaryAssessmentHeading": "ההערכה שלך",
+    "chatViewSummaryReviewCta": "לנסות שוב את {count} הסעיפים",
+    "chatViewSummaryFinishCta": "סיום השיעור",
+    "chatViewSummaryNextLessonCaption": "השיעור הבא",
+    "chatViewSummaryNextLessonCta": "{title}",
+    "chatViewSummaryFooterNote": "הנתונים מתייחסים לשיעור הזה בלבד.",
+    "chatViewSummaryOutcomeTitle": {
+      "high-independent": "מצוין! כמעט הכול בעצמך",
+      "good-with-difficulty": "יפה! התקדמת בעצמך",
+      "lots-of-help": "לא רע! העזרה קידמה אותך",
+      "many-mistakes": "יש התחלה — ממשיכים לחזק",
+      "many-skips": "הצלחת במה שניסית"
+    },
+    "chatViewSummaryAssessmentBody": {
+      "high-independent": "הפגנת שליטה טובה ורמת עצמאות גבוהה מאוד. קדימה לשיעור הבא! אפשר גם לחזור לסעיפים שבהם טעית.",
+      "good-with-difficulty": "הפגנת שליטה טובה ברוב השיעור ורמת עצמאות טובה. ממליץ לחזור על הסעיפים שבהם התקשת או דילגת.",
+      "lots-of-help": "הצלחת ברוב הסעיפים, אבל ברבים מהם נעזרת. כדאי לחזור על הסעיפים שבהם התקשת או נעזרת ולנסות לפתור לבד.",
+      "many-mistakes": "הצלחת בחלק מהשיעור, אבל טעויות רבות מראות שהנושא עדיין דורש חיזוק. ממליץ לחזור לסעיפים שבהם התקשית לפני השיעור הבא.",
+      "many-skips": "ענית נכון ברוב הסעיפים שניסית, וברובם לבד. דילגת על חלק מהשיעור, ולכן עדיין אין מספיק מידע להעריך שליטה בנושא כולו. ממליץ להשלים את הסעיפים שדילגת עליהם."
+    },
+    "chatViewFreeResponsePending": "בודק את התשובה…",
+    "chatViewFreeResponseNotChecked": "התשובה לא נבדקה — הפתרון המומלץ",
+    "chatViewValidationInvalidAnswerType": "סוג התשובה אינו תואם לשאלה.",
+    "chatViewValidationSelectTrueFalse": "בחר נכון או לא נכון.",
+    "chatViewValidationNoCorrectAnswer": "אין תשובה נכונה מוגדרת לשאלה זו.",
+    "chatViewValidationSelectAnswer": "בחר תשובה.",
+    "chatViewValidationEnterAnswer": "הזן תשובה.",
+    "chatViewValidationUnknownVariant": "סוג שאלה לא מוכר.",
+    "chatViewValidationFailed": "הבדיקה נכשלה — נסה שוב מאוחר יותר.",
+    "chatViewValidationError": "אירעה שגיאה בבדיקת התשובה.",
+    "chatViewValidationConnectionError": "אין חיבור לשרת — נסה שוב מאוחר יותר.",
     "chatViewCorrectAnswerLabel": "התשובה הנכונה",
     "chatViewProgressExercise": "תרגיל",
     "chatViewProgressSection": "סעיף",
     "chatViewChipHint": "רמז",
     "chatViewChipExplain": "הסבר",
     "chatViewChipSkip": "דלג",
-    "chatViewChipHintPrompt": "התלמיד ביקש רמז לסעיף הנוכחי. תן רמז קצר בעברית שיכוון לפתרון בלי לחשוף את התשובה. משפט או שניים לכל היותר. ללא ניסוח מגדרי, ואל תפנה לתלמיד באופן אישי.",
-    "chatViewChipExplainPrompt": "התלמיד ביקש הסבר על הנושא של הסעיף הנוכחי. הסבר בעברית את הרעיון המתמטי שמאחורי השאלה בשלושה משפטים לכל היותר, בלי לחשוף את התשובה הסופית. ללא ניסוח מגדרי, ואל תפנה לתלמיד באופן אישי.",
+    "chatViewChipSkipExercise": "דלג על תרגיל",
+    "chatViewChipHintPrompt": "התלמיד ביקש רמז לסעיף הנוכחי. תן רמז קצר בעברית שיכוון לפתרון בלי לחשוף את התשובה. משפט או שניים לכל היותר. ללא ניסוח מגדרי, ואל תפנה לתלמיד באופן אישי. פורמט: הפרד כל משפט לפסקה נפרדת (שורה ריקה בין משפטים). כל ביטוי מתמטי ייכתב בבלוק \\[...\\] על שורה נפרדת ולא בתוך השורה.",
+    "chatViewChipExplainPrompt": "התלמיד ביקש הסבר על הנושא של הסעיף הנוכחי. הסבר בעברית את הרעיון המתמטי שמאחורי השאלה בשלושה משפטים לכל היותר, בלי לחשוף את התשובה הסופית. ללא ניסוח מגדרי, ואל תפנה לתלמיד באופן אישי. פורמט: הפרד כל משפט לפסקה נפרדת (שורה ריקה בין משפטים). כל ביטוי מתמטי ייכתב בבלוק \\[...\\] על שורה נפרדת ולא בתוך השורה.",
+    "chatViewChipHintFollowUpPrompt": "התלמיד כבר קיבל את הרמז הכתוב הבא לסעיף הנוכחי אבל זה לא הספיק: \"{previous}\". תן רמז אחר, יותר ממוקד, בעברית — אל תחזור על הטקסט הזה ואל תחשוף את התשובה. משפט או שניים לכל היותר. ללא ניסוח מגדרי, ואל תפנה לתלמיד באופן אישי. פורמט: הפרד כל משפט לפסקה נפרדת (שורה ריקה בין משפטים). כל ביטוי מתמטי ייכתב בבלוק \\[...\\] על שורה נפרדת ולא בתוך השורה.",
+    "chatViewChipExplainFollowUpPrompt": "התלמיד כבר ראה את ההסבר הכתוב הבא לסעיף הנוכחי ועדיין צריך עזרה להבין אותו: \"{previous}\". הסבר את הרעיון בדרך אחרת, יותר פשוטה ועם נימוקים קונקרטיים, בעברית — בלי לחשוף את התשובה הסופית ובלי לחזור על הטקסט שלמעלה. שלושה משפטים לכל היותר. ללא ניסוח מגדרי, ואל תפנה לתלמיד באופן אישי. פורמט: הפרד כל משפט לפסקה נפרדת (שורה ריקה בין משפטים). כל ביטוי מתמטי ייכתב בבלוק \\[...\\] על שורה נפרדת ולא בתוך השורה.",
     "chatViewAnswerPlaceholder": "הקלד את התשובה כאן…",
+    "chatViewTierLockTitle": "מצויין! אתם מתקדמים",
+    "chatViewTierLockBody": "על מנת לצפות בהמשך השיעור יש לשדרג את המסלול",
+    "chatViewTierLockCta": "שדרוג מסלול",
     "checkAllAnswers": "בדוק את כל התשובות",
     "pdfBadge": "PDF",
-    "scrollView": "תצוגת גלילה",
+    "scrollView": "תצוגת מסמך",
     "interactiveExercises": "תרגילים אינטראקטיביים",
     "exercisesTitle": "תרגילים אינטראקטיביים",
     "exercisesDescription": "השלם את התרגילים הבאים כדי לתרגל את מה שלמדת.",
-    "solutionsHeading": "פתרונות",
     "startExercise": "התחל תרגיל",
     "mcqBadge": "בחירה מרובה",
     "trueFalseBadge": "נכון/לא נכון",
     "freeResponseBadge": "תשובה חופשית",
     "notFound": "לא נמצא",
     "backToLesson": "חזור לשיעור",
-    "backToCourse": "חזור לקורס",
-    "back": "חזור",
+    "backToCourse": "חזרה לדף הבית",
     "backToExercise": "חזור לתרגיל",
     "exerciseTitle": "תרגיל",
     "submitAnswer": "שלח תשובה",
@@ -406,9 +528,25 @@
     "incorrect": "לא נכון",
     "tryAgain": "נסה שוב",
     "checkTable": "בדוק טבלה",
+    "proofGiven": "נתון",
+    "proofChooseReason": "בחרו נימוק",
+    "proofLinkHint": "הקישו על שורה כדי לראות אותה בשרטוט, או על קטע או זווית כדי למצוא אותם בהוכחה.",
+    "proofChooseClaim": "בחרו טענה",
     "selectMultiple": "בחר את כל התשובות הנכונות",
     "selectOne": "בחר תשובה אחת",
     "enterAnswer": "הזן את התשובה שלך...",
+    "blankLabel": "מקום להשלמה {n}",
+    "blankChoose": "בחרו",
+    "axisMarkTap": "הקישו על הלוח כדי לסמן את {label}",
+    "axisMarkTapPoint": "הקישו על הלוח כדי לסמן נקודה",
+    "axisMarkAdjust": "גררו נקודה כדי להזיז אותה, או הקישו עליה כדי למחוק אותה. אחר כך בדקו את התשובה.",
+    "axisMarkPick": "סימון {label}",
+    "axisMarkRemove": "מחיקת {label}",
+    "axisNoteSwapped": "בדקו את סדר השיעורים: קודם x (לרוחב), ואחר כך y (למעלה או למטה).",
+    "numberLinePlace": "הקישו על הישר כדי למקם את {number}",
+    "numberLineAdjust": "גררו מספר כדי להזיז אותו, או הקישו עליו כדי למחוק אותו. אחר כך בדקו את התשובה.",
+    "numberLinePick": "מיקום {number}",
+    "numberLineRemove": "מחיקת {number}",
     "validationFailed": "לא ניתן לבדוק את התשובה. נסה שוב.",
     "validationError": "הבדיקה נכשלה",
     "connectionError": "שגיאת חיבור. בדוק את הרשת שלך.",
@@ -418,6 +556,139 @@
     "selectAnAnswer": "בחר תשובה",
     "enterAnAnswer": "הזן תשובה",
     "unknownVariant": "סוג שאלה לא ידוע",
+    "equationPrompt": "מה נבצע בשני האגפים?",
+    "equationTryAgain": "נסה שוב",
+    "equationSolved": "כל הכבוד! פתרת את המשוואה",
+    "equationReset": "מחדש",
+    "equationNoteVariable": "השוויון נשמר, אבל נוספו נעלמים. נסה פעולה שתשאיר נעלמים באגף אחד בלבד.",
+    "equationNoteNumber": "השוויון נשמר, אבל לא ביטלנו איבר. נסה לבחור פעולה שתבטל מספר או נעלם באחד האגפים.",
+    "equationNoteDivide": "כבר נשאר רק מקדם כפול x. איזו פעולה תשאיר x אחד?",
+    "equationNoteClear": "נסה לבטל את המספר שליד x או את הנעלם באגף השני.",
+    "equationNoteBrackets": "השוויון נשמר, אבל המספר שבתוך הסוגריים קשור לגורם שלפניהם. נסה קודם לפתוח סוגריים, או לחלק בגורם הזה.",
+    "equationNoteFraction": "השוויון נשמר, אבל השברים עדיין כאן. נסה לכפול את שני האגפים במכנה המשותף.",
+    "equationCheckTitle": "בדיקה — נציב במשוואה המקורית:",
+    "equationCheckHolds": "השוויון מתקיים — זה הפתרון!",
+    "equationOpCollect": "כינוס איברים דומים",
+    "equationOpExpand": "פתיחת סוגריים",
+    "equationOpFactor": "פירוק לגורמים",
+    "equationOpZeroProduct": "מכפלה שווה לאפס",
+    "equationOpSqrt": "הוצאת שורש משני האגפים",
+    "equationOr": "או",
+    "equationLevelTitle": "רמת העצמאות",
+    "equationLevel1": "בוחרים",
+    "equationLevel2": "אגף אחד",
+    "equationLevel3": "שני אגפים",
+    "equationLevel4": "עצמאית",
+    "equationLevelUp": "כל הכבוד! שתי פעולות מקדמות ברצף בלי רמזים — עלית רמה.",
+    "equationLevelDown": "נחזור רמה אחת אחורה כדי לחזק את זה — עוד מעט תעלה שוב.",
+    "equationTypeRight": "השלם את אגף ימין",
+    "equationTypeBoth": "השלם את שני האגפים",
+    "equationTypeAll": "כתוב את הפעולה ואת שני האגפים",
+    "equationNamedMoves": "או שכתב את השורה:",
+    "equationCheckLine": "בדוק את השורה",
+    "equationChangeMove": "שנה פעולה",
+    "equationHint": "רמז",
+    "equationUndo": "בטל פעולה",
+    "equationLeftSide": "אגף שמאל",
+    "equationRightSide": "אגף ימין",
+    "equationMoveField": "הפעולה בשני האגפים",
+    "equationTypedLeft": "בדוק שוב את אגף שמאל — בצע את הפעולה על כל איבר.",
+    "equationTypedRight": "בדוק שוב את אגף ימין — בצע את הפעולה על כל איבר.",
+    "equationTypedBoth": "בדוק שוב את שני האגפים — בצע את הפעולה על כל איבר.",
+    "equationTypedUnreadable": "לא הצלחתי לקרוא את זה. נסה לכתוב כמו x + 3, 8 או 5/2.",
+    "equationMoveUnreadable": "כתוב פעולה כמו −x, +3, ÷2 או ×2.",
+    "equationMoveTerm": "השתמש באיבר אחד, כמו +3, −2x או +x².",
+    "equationMoveByNumber": "כופלים או מחלקים במספר, לא ב-x.",
+    "equationMoveZero": "הוספת 0 או כפל ב-0 לא עוזרים — נסה פעולה אחרת.",
+    "equationMoveNoFit": "הפעולה הזו לא מתאימה לשורה הזו — נסה אחרת.",
+    "equationHintConstants": "כדי להשאיר את הנעלם לבדו, חפש מספר שאפשר לבטל.",
+    "equationHintVariables": "יש נעלמים בשני האגפים — נסה לבטל את הנעלם באחד מהם.",
+    "equationHintCoefficient": "נשאר מקדם לפני הנעלם. באיזו פעולה אפשר לקבל x אחד?",
+    "equationHintCommonFactor": "לכל האיברים יש גורם משותף — חלק בו את שני האגפים.",
+    "equationHintFractions": "היפטר מהשברים: כפול את שני האגפים במכנה המשותף.",
+    "equationHintCollect": "קודם כנס איברים דומים בכל אגף.",
+    "equationHintBrackets": "קודם פתח את הסוגריים.",
+    "equationHintFactor": "אגף אחד שווה 0 — פרק את האגף השני לגורמים.",
+    "equationHintZeroProduct": "מכפלה שווה לאפס כשאחד הגורמים שווה לאפס.",
+    "equationHintSqrt": "הוצא שורש משני האגפים — וזכור את ה-±.",
+    "equationHintOneSide": "הפעולה כבר בוצעה באגף שמאל. עכשיו בצע אותה באגף ימין.",
+    "equationHintBothSides": "בצע את אותה פעולה בשני האגפים, ועל כל איבר — לא רק על הראשון.",
+    "algebraPrompt": "מה השורה הבאה?",
+    "algebraSolved": "כל הכבוד! הגעת לצורה הסופית",
+    "algebraReset": "מחדש",
+    "algebraMoveExpand": "פתיחת סוגריים",
+    "algebraMoveCollect": "כינוס איברים דומים",
+    "algebraMoveFactor": "הוצאת הגורם המשותף",
+    "algebraMoveFactorNumerator": "במונה: הוצאת גורם",
+    "algebraMoveFactorDenominator": "במכנה: הוצאת גורם",
+    "algebraMoveCancel": "צמצום בגורם",
+    "algebraNoteMultiplyEveryTerm": "צריך לכפול כל איבר בסוגריים — אסור לדלג על אף אחד.",
+    "algebraNoteSign": "בדוק את הסימנים: מינוס כפול מינוס הוא פלוס, ומינוס לפני סוגריים הופך את הסימן של כל איבר בפנים.",
+    "algebraNoteWholeFactor": "כפול כל איבר בכל הגורם שמחוץ לסוגריים, כולל ה-x.",
+    "algebraNoteLikeTerms": "מכנסים רק איברים דומים: x עם x, x² עם x², מספרים עם מספרים.",
+    "algebraNoteDivideEveryTerm": "כל איבר בתוך הסוגריים צריך להתחלק בגורם המשותף.",
+    "algebraNoteOneLeft": "איבר ששווה לגורם המשותף משאיר במקומו 1, לא כלום.",
+    "algebraNoteDivide": "הוצאת גורם פירושה חילוק של כל איבר בו — גם המספרים וגם החזקות של x.",
+    "algebraNoteCancelFactors": "אפשר לצמצם רק גורם של כל המונה ושל כל המכנה, לא איבר בודד מתוך סכום. קודם הוצא גורם משותף.",
+    "algebraNoteCancelLeavesOne": "צמצום גורם משאיר במקומו 1, לא 0.",
+    "algebraNoteCancelBoth": "מחלקים את המונה ואת המכנה באותו גורם.",
+    "algebraNoteArithmetic": "בדוק את החישוב בשורה הזו.",
+    "algebraCheckTitle": "בדיקה — נציב מספר במקום x:",
+    "algebraCheckHolds": "אותו ערך — הביטויים שווים!",
+    "algebraMoveSquareFormula": "ריבוע של סכום או הפרש",
+    "algebraMoveConjugateFormula": "סכום כפול הפרש",
+    "algebraMoveDifferenceOfSquares": "הפרש ריבועים",
+    "algebraMovePerfectSquare": "ריבוע שלם",
+    "algebraMoveTrinomial": "פירוק טרינום",
+    "algebraNoteMiddleTerm": "(a ± b)² = a² ± 2ab + b²: אל תשכח את האיבר האמצעי 2ab.",
+    "algebraNoteDifferenceOfSquares": "a² − b² = (a − b)(a + b): סוגריים אחד עם מינוס ואחד עם פלוס, עם השורשים של הריבועים.",
+    "algebraNotePerfectSquare": "a² ± 2ab + b² = (a ± b)²: הסימן בסוגריים הוא הסימן של האיבר האמצעי.",
+    "algebraNoteTrinomial": "שני המספרים צריכים לתת במכפלה את האיבר החופשי ובסכום את המקדם של x.",
+    "algebraMoveEvaluate": "מחשבים",
+    "algebraNoteOrderBrackets": "קודם מחשבים את מה שבתוך הסוגריים.",
+    "algebraNoteOrderPowers": "חזקה קודמת לכפל ולחילוק.",
+    "algebraNoteOrderMultiplyFirst": "כפל וחילוק קודמים לחיבור ולחיסור.",
+    "algebraNoteOrderLeftToRight": "כשיש רק חיבור וחיסור (או רק כפל וחילוק), מחשבים משמאל לימין.",
+    "algebraNoteOrderOperator": "הסתכלו שוב על סימן הפעולה שבין שני המספרים.",
+    "algebraLevel1": "בוחרים",
+    "algebraLevel2": "משלימים",
+    "algebraLevel3": "כותבים לבד",
+    "algebraPromptOrder": "איזו פעולה צריך לבצע עכשיו?",
+    "algebraComplete": "השלימו את החסר בשורה הבאה",
+    "algebraCompleteOrder": "על פי סדר פעולות החשבון, השלימו את הפעולה הבאה",
+    "algebraWrite": "לבד — כתבו את כל השורה הבאה",
+    "algebraCheck": "בדיקה",
+    "algebraBlankField": "מה שבא במקום הריבוע",
+    "algebraLineField": "השורה הבאה",
+    "algebraTypedUnreadable": "לא הצלחתי לקרוא את זה — נסו לכתוב כמו 3 + 8 − 5 או 2x − 6.",
+    "algebraBlankWrong": "לא בדיוק — בדקו את החישוב שבריבוע.",
+    "algebraLineWrong": "זו לא השורה הבאה. בצעו צעד אחד והשאירו את השאר כמו שהוא.",
+    "algebraHintBrackets": "מתחילים מהסוגריים.",
+    "algebraHintPowers": "חזקה קודמת לכפל ולחילוק.",
+    "algebraHintMultiplyFirst": "כפל וחילוק קודמים לחיבור ולחיסור.",
+    "algebraHintLeftToRight": "כשיש רק חיבור וחיסור, מחשבים משמאל לימין.",
+    "algebraHintComplete": "חשבו רק את החלק המסומן והשאירו את יתר הביטוי ללא שינוי.",
+    "algebraHintLineStarted": "התחלתי את השורה. המשיכו מכאן.",
+    "algebraHintMove": "נסו עכשיו:",
+    "algebraUndo": "בטל פעולה",
+    "systemChooseMethod": "באיזו שיטה נפתור את המערכת?",
+    "systemMethodSubstitution": "שיטת ההצבה",
+    "systemMethodElimination": "שיטת השוואת מקדמים",
+    "systemMoveIsolate": "נבודד את {letter} במשוואה {n}",
+    "systemMoveSubstitute": "נציב את {from} במשוואה {into}",
+    "systemMoveBack": "נציב {value} במשוואה {n}",
+    "systemNoteSign": "בדקו את הסימנים: איבר שעובר לאגף השני מחליף סימן.",
+    "systemNoteDivide": "חלקו כל איבר במקדם של המשתנה, לא רק אחד מהם.",
+    "systemNoteBrackets": "שימו את הביטוי בסוגריים: כולו מוכפל (או מחוסר), לא רק האיבר הראשון שלו.",
+    "systemNoteSameEquation": "הציבו במשוואה השנייה — מהמשוואה הזו הגיע הביטוי.",
+    "systemNoteBothSides": "הכפילו את שני האגפים של המשוואה.",
+    "systemNoteEveryTerm": "הכפילו כל איבר, לא רק את הראשון.",
+    "systemNoteCombineSign": "כאן אף משתנה לא מתבטל: מחסרים כשהמקדמים שווים, ומחברים כשהם נגדיים.",
+    "systemNoteMatch": "קודם השוו את המקדמים של x או של y, ואז חברו או חסרו.",
+    "systemNoteWrongLetter": "הציבו את הערך במקום המשתנה שלו.",
+    "systemSolved": "כל הכבוד! פתרת את מערכת המשוואות",
+    "systemCheckTitle": "בדיקה — נציב את x ואת y בשתי המשוואות:",
+    "systemCheckHolds": "שני השוויונות מתקיימים — זה הפתרון!",
     "matchingInstruction": "לחץ על פריט בצד שמאל, ואז לחץ על ההתאמה בצד ימין",
     "matchingColumnA": "עמודה א׳",
     "matchingColumnB": "עמודה ב׳",
@@ -436,7 +707,7 @@
     "chatPanelTitle": "צ'אט",
     "formulasTab": "נוסחאות",
     "notesTab": "הערות",
-    "chatWelcome": "היי! אני המורה הדיגיטלי שלך. שאל אותי רמזים, הסברים, או עזרה בפתרון התרגיל!",
+    "chatWelcome": "היי! 👋 אני A-Guy, המורה הדיגיטלי שלך, מבוסס בינה מלאכותית.\n\nאני כאן כדי לעזור לך להבין, לתרגל וללמוד בעצמך. לפעמים גם אני יכול לטעות, אז נחשוב יחד!",
     "chatHint": "רמז",
     "chatSolution": "פתרון",
     "chatFullSolution": "מלא",
@@ -450,6 +721,8 @@
     "chatFullSolutionPrompt": "האם תוכל לספק את הפתרון המלא עם כל השלבים?",
     "chatAIAcknowledgment": "הבנתי. אני אעזור להדריך תלמידים דרך התרגילים שלהם.",
     "chatError": "שליחת ההודעה נכשלה. אנא נסה שוב.",
+    "chatAttachmentUnavailable": "לא הצלחנו לטעון את קובץ השיעור. נסו שוב.",
+    "chatRetry": "נסה שוב",
     "chatThinking": "חושב...",
     "chatLoadingHistory": "טוען שיחה...",
     "chatReset": "איפוס",
@@ -458,6 +731,8 @@
     "chatResetError": "נכשל איפוס השיחה",
     "chatAttachFile": "צרף קובץ",
     "chatRemoveFile": "הסר קובץ",
+    "chatExpandInput": "הצג שדה הודעה",
+    "chatCollapseInput": "הסתר שדה הודעה",
     "chatUnsupportedFileType": "סוג קובץ לא נתמך. השתמש ב-JPG, PNG, WebP או PDF.",
     "chatFileTooLarge": "הקובץ גדול מדי (מקסימום 10MB)",
     "chatMaxFiles": "מותר עד 5 קבצים",
@@ -467,6 +742,11 @@
     "chatQuotaCounter": "{used}/{max} שאלות נוצלו",
     "chatQuotaResetIn": "מתאפס בעוד {time}",
     "chatQuotaExhausted": "הגעת למגבלת השאלות שלך. נסה שוב בעוד {time}",
+    "chatQuotaApproaching": "מתקרבים למכסה היומית",
+    "chatQuotaUpgradeCta": "שדרוג",
+    "tierLockedExerciseTitle": "מצויין! אתם מתקדמים",
+    "tierLockedExerciseBody": "על מנת לצפות בהמשך השיעור יש לשדרג את המסלול",
+    "tierLockedUpgradeCta": "שדרוג מסלול",
     "chatReadAloud": "הקראה",
     "chatStopReading": "עצירת הקראה",
     "chatPause": "השהיה",
@@ -520,6 +800,9 @@
     "lessonIntro": "פתיחה",
     "lessonIntroWelcome": "ברוכים הבאים לשיעור",
     "lessonIntroStart": "התחל",
+    "lessonStartWithGoogle": "מתחילים",
+    "lessonStartWithGoogleSignIn": "התחברות מהירה עם Google",
+    "lessonStartWithEmailSignIn": "התחברות מהירה עם מייל",
     "lessonLobbySummary": "תקציר השיעור",
     "lessonLobbyProgress": "ההתקדמות שלך",
     "lessonLobbyContinue": "המשך שיעור",
@@ -531,6 +814,27 @@
     "lessonLobbyNoProgress": "אין עדיין התקדמות",
     "lessonLobbyNextLesson": "השיעור הבא בקורס",
     "lessonLobbyPrerequisites": "מומלץ להשלים קודם",
+    "lessonLandingMinutes": "כ־{{minutes}} דקות",
+    "lessonLandingExercises": "{{count}} תרגילים",
+    "lessonLandingPace": "למידה מונחית · בקצב שלך",
+    "lessonLandingObjective": "המטרה:",
+    "lessonLandingVisualCaption": "המחשה מתוך השיעור",
+    "lessonLandingExplainTitle": "הסבר קצר",
+    "lessonLandingExplainSubtitle": "תשובה ברורה לשאלה שבגללה הגעת לכאן.",
+    "lessonLandingFormulasTitle": "נוסחאות",
+    "lessonLandingFormulasSubtitle": "הנוסחאות והכללים שכדאי לזכור מהשיעור.",
+    "lessonLandingMistakeTitle": "טעות שכדאי להכיר",
+    "lessonLandingWorkedTitle": "דוגמה פתורה",
+    "lessonLandingWorkedSubtitle": "לקחנו תרגיל מתוך השיעור והצגנו את דרך הפתרון.",
+    "lessonLandingAnswer": "התשובה",
+    "lessonLandingPracticeTitle": "ועכשיו, תורכם",
+    "lessonLandingPracticeSubtitle": "שאלות קצרות מתוך השיעור. בחרו תשובה וקבלו משוב מיידי.",
+    "lessonLandingPracticeLabel": "תרגיל {{number}}",
+    "lessonLandingCorrect": "בדיוק! זאת התשובה הנכונה.",
+    "lessonLandingIncorrect": "עדיין לא.",
+    "lessonLandingHint": "רמז:",
+    "lessonLandingRelatedTitle": "מושגים קשורים",
+    "lessonLandingRelatedSubtitle": "למי שרוצה להעמיק או לחזור על הבסיס.",
     "soonBadge": "בקרוב",
     "justAddedBadge": "חדש",
     "contentLocked": "תוכן זה בהכנה ויהיה זמין בקרוב.",
@@ -566,7 +870,7 @@
       "noCoursesAvailable": "אין קורסים זמינים"
     },
     "ask": {
-      "chatWelcome": "היי! שאל אותי כל שאלה על הקורס!",
+      "chatWelcome": "היי! 👋 אני A-Guy, המורה הדיגיטלי שלך, מבוסס בינה מלאכותית.\n\nאני כאן כדי לעזור לך להבין, לתרגל וללמוד בעצמך. לפעמים גם אני יכול לטעות, אז נחשוב יחד!",
       "chatInputPlaceholder": "שאל שאלה...",
       "chatAuthRequired": "אנא התחבר כדי לשאול שאלות",
       "loading": "טוען...",
@@ -576,8 +880,6 @@
       "pageSubtitle": "התקדמות אישית לכל מטרה.",
       "uploadButton": "העלאת תרגיל חדש",
       "replaceButton": "החלפת תרגיל",
-      "openNotebook": "פתח מחברת",
-      "closeNotebook": "סגור מחברת",
       "clearCanvas": "נקה",
       "checkSolution": "בדוק פתרון",
       "checking": "בודק...",
@@ -620,10 +922,10 @@
   },
   "accessControl": {
     "mandatoryTitle": "נדרשת התחברות",
-    "mandatoryDescription": "התחבר עם Google כדי לגשת לתוכן זה.",
+    "mandatoryDescription": "התחבר כדי לגשת לתוכן זה.",
     "gatedWarningTitle": "התצוגה החינמית עומדת להסתיים",
     "gatedLockedTitle": "התחבר כדי להמשיך",
-    "gatedLockedDescription": "התצוגה החינמית הסתיימה. התחבר עם Google כדי להמשיך ללמוד.",
+    "gatedLockedDescription": "התצוגה החינמית הסתיימה. התחבר כדי להמשיך ללמוד.",
     "signInPrompt": "התחבר כדי לפתוח גישה מלאה",
     "warningCountdown": "{{seconds}} שניות נותרו",
     "browseCourses": "עיון בקורסים",
@@ -694,10 +996,12 @@
     "roadmapAllComplete": "כל השיעורים הושלמו",
     "roadmapStartNext": "התחל את השיעור הבא",
     "roadmapHeroHint": "הפרקים מקופלים אוטומטית כדי לחסוך מקום. השלם שיעור כדי לפתוח את הבא בתור.",
-    "roadmapFilterAll": "הצג הכל",
-    "roadmapFilterFocus": "מצב פוקוס",
     "roadmapFilterHideCompleted": "הסתר שיעורים שהושלמו",
-    "roadmapFilterGroupLabel": "מצבי סינון ותצוגה",
+    "roadmapFilterShowCompleted": "הצג שיעורים שהושלמו",
+    "roadmapFilterAll": "כל השיעורים",
+    "roadmapFilterStarted": "שיעורים שהתחלתי",
+    "roadmapFilterGroupLabel": "סינון שיעורים",
+    "roadmapNextLessonLabel": "השיעור הבא",
     "roadmapChapterLabel": "נושא מורחב {num}",
     "roadmapChapterUnlocked": "{done}/{total} שוחרר",
     "roadmapChapterCount": "{count} שיעורים",
@@ -709,15 +1013,136 @@
     "roadmapLessonLearnNow": "למד כעת",
     "roadmapLessonContinue": "המשך",
     "roadmapLessonStart": "התחל",
+    "roadmapLessonOpen": "פתח",
+    "roadmapStatusInProgress": "בתהליך",
+    "roadmapStatusNotStarted": "לא התחיל",
+    "roadmapResume": "להמשיך מאיפה שעצרת",
     "roadmapEmptyChapter": "אין שיעורים להצגה בפרק זה תחת המסנן שנבחר.",
     "roadmapFocused": "מיקוד מהיר הופעל: {chapter}",
     "quickSearchTrigger": "חיפוש מהיר של שיעור",
     "quickSearchPlaceholder": "הקלד שם שיעור או מספר...",
     "quickSearchNoResults": "לא נמצאו שיעורים תואמים.",
+    "quickSearchType": {
+      "learning": "למידה",
+      "practice": "תרגול",
+      "exam": "בחינה"
+    },
+    "composer": {
+      "send": "שליחה",
+      "thinking": "חושב…",
+      "noLessonsFallback": "מצטער, לא נמצאו שיעורים שמתאימים בקורס הזה.",
+      "suggestError": "לא הצלחתי להתחבר לעוזר. נסה שוב.",
+      "dropHint": "שחרר כאן צילום של שיעורי בית או PDF",
+      "dropUploading": "מעלה את הקובץ…",
+      "dropInvalidType": "אפשר לגרור רק תמונות או קובצי PDF",
+      "dropFailed": "ההעלאה נכשלה. נסה שוב.",
+      "attachFile": "הוספת צילום או קובץ",
+      "solveInAsk": "פותרים את זה יחד ב-Ask",
+      "openExams": "לכל הבחינות",
+      "removePhoto": "הסר תמונה",
+      "photoAttached": "צילום שיעורי בית",
+      "placeholder": "אפשר לכתוב או לצרף צילום…",
+      "mic": "תשובה בקול",
+      "micUnavailable": "הכתבה קולית אינה זמינה בדפדפן הזה. אפשר להשתמש במיקרופון של מקלדת הטלפון.",
+      "micFailed": "לא הצלחתי לקלוט את ההקלטה. אפשר להקליד את התשובה."
+    },
     "moreCourses": "קורסים נוספים",
     "loading": "טוען...",
     "deleteConversation": "מחק שיחה",
-    "deleteConfirm": "האם אתה בטוח שברצונך למחוק שיחה זו?"
+    "deleteConfirm": "האם אתה בטוח שברצונך למחוק שיחה זו?",
+    "hiddenLesson": {
+      "title": "המורה עוד לא פתח את השיעור הזה",
+      "message": "השיעור יופיע כאן ברגע שהמורה יפתח אותו לכיתה.",
+      "back": "חזרה לקורס"
+    },
+    "hub": {
+      "actions": {
+        "homework": "יש לי שיעורי בית",
+        "exams": "יש לי בחינה",
+        "learn": "ללמוד מאפס",
+        "practice": "לתרגל נושא"
+      },
+      "contentTabsLabel": "סוג התוכן ברשימה",
+      "chapterMeta": "פרק {num} · {count} שיעורים",
+      "chapterMetaOne": "פרק {num} · שיעור אחד",
+      "chapterDone": "{done}/{total} הושלמו",
+      "noStarted": "עוד לא התחלתם שיעורים במסלול הזה.",
+      "finder": {
+        "planTitle": "תוכנית ההכנה שלי",
+        "planSub": "אפשר לבנות תוכנית לפי תאריך הבחינה",
+        "planLogin": "התחברו כדי לבנות תוכנית הכנה",
+        "camera": "צילום במצלמה",
+        "upload": "העלאת מסמך",
+        "homeworkTitle": "ניגשים לשיעורי הבית",
+        "homeworkSub": "צלם את התרגיל או העלה קובץ.",
+        "recentChats": "השיחות הקודמות שלי",
+        "recentChatsSub": "חוזרים לשאלה שכבר התחלתם",
+        "recentChatsShowAll": "הצגת כל השיחות ({count})",
+        "recentChatUntitled": "שיחה ללא כותרת",
+        "planSubDate": "הבחינה ב־{date}"
+      },
+      "teacher": {
+        "hello": "היי {name}, טוב שחזרת!",
+        "helloAnonymous": "היי, טוב שחזרת!",
+        "helloNew": "היי {name}, נעים להכיר!",
+        "helloNewAnonymous": "היי, נעים להכיר!",
+        "recommendations": "הכנתי לך כמה המלצות להיום",
+        "backToRecommendations": "בוא נחזור להמלצות שלי להיום"
+      },
+      "actionsLabel": "מה עושים היום",
+      "kindSuffix": {
+        "learning": "לימוד",
+        "practice": "תרגול",
+        "exam": "בחינה"
+      },
+      "main": {
+        "continueDesc": "השיעור האחרון שלך",
+        "nextDesc": "סיימנו את השיעור האחרון. נתקדם?",
+        "classDesc": "לפי מה שלומדים בכיתה",
+        "unknownDesc": "נעדכן יחד את תוכנית הלמידה",
+        "unknownTitle": "מה לומדים עכשיו בכיתה?",
+        "percentDone": "{percent}% הושלמו",
+        "nextMeta": "השיעור הבא ברצף",
+        "continueAction": "המשך למידה",
+        "startAction": "בוא נלמד",
+        "pickChapter": "בחירת פרק",
+        "otherTopic": "אנחנו בנושא אחר בכיתה",
+        "pickTitle": "מה לומדים עכשיו בכיתה?",
+        "pickSub": "בחרו את הפרק שלומדים עכשיו, ונמליץ לפיו."
+      },
+      "examOn": "בחינה ב־{date}",
+      "next": {
+        "heading": "השיעורים הבאים",
+        "allLessons": "כל השיעורים בקורס",
+        "backToNext": "חזרה לשיעורים הבאים",
+        "learnedOf": "{done} מתוך {total} שיעורי למידה",
+        "empty": "אין כרגע שיעורים נוספים ברצף המומלץ."
+      },
+      "mode": {
+        "caption": {
+          "learn": "איזה נושא נלמד היום?",
+          "practice": "מה נתרגל היום?",
+          "exams": "לאיזו בחינה נתכונן?"
+        },
+        "placeholder": {
+          "learn": "איזה נושא נלמד?",
+          "practice": "מה תרצה לתרגל?",
+          "exams": "מתי הבחינה ומה החומר?"
+        },
+        "recommended": "מומלץ לך עכשיו",
+        "results": "תוצאות חיפוש",
+        "resultCount": "{count} תוצאות",
+        "all": {
+          "learn": "כל שיעורי הלמידה",
+          "practice": "כל שיעורי התרגול",
+          "exams": "כל הבחינות"
+        },
+        "browseAll": "כל השיעורים",
+        "backToRecommended": "חזרה להמלצות",
+        "noResults": "לא מצאת את מה שחיפשת? שלח לי הודעה ואעזור לך למצוא את השיעור המתאים.",
+        "newExam": "הגדרת בחינה חדשה"
+      }
+    }
   },
   "stats": {
     "title": "הסטטיסטיקה שלי",
@@ -921,6 +1346,19 @@
       "learning": "למידה",
       "practice": "תרגול",
       "exam": "בחינה"
+    },
+    "uploadList": "צילום רשימה או העלאת מסמך",
+    "uploadReading": "קוראים את הרשימה…",
+    "uploadHint": "את רשימת הנושאים מהמורה — צילום או PDF. נתאים לכל נושא שיעורים מהקורס.",
+    "uploadAdded": "נוספו {count} נושאים, כל אחד עם השיעורים המתאימים בקורס.",
+    "uploadNone": "לא מצאנו נושאים בקובץ. אפשר להקליד אותם למטה.",
+    "uploadFailed": "לא הצלחנו לקרוא את הקובץ. אפשר לנסות שוב או להקליד את הנושאים.",
+    "uploadTooLarge": "הקובץ גדול מדי. אפשר לצלם את הרשימה במקום.",
+    "uploadUnsupported": "אפשר להעלות תמונה או PDF.",
+    "levelHint": "סמנו כמה אתם שולטים: חלש — מתחילים בשיעור לימוד; בינוני או שולט — ישר לתרגול.",
+    "lessonKind": {
+      "learning": "לימוד",
+      "practice": "תרגול"
     }
   },
   "learningAgent": {
@@ -934,13 +1372,19 @@
     }
   },
   "bugReport": {
-    "buttonLabel": "דווח תקלה",
-    "tooltip": "דווח תקלה",
+    "buttonLabel": "צור קשר או דווח תקלה",
+    "tooltip": "צור קשר או דווח תקלה",
     "title": "דווח תקלה",
     "subtitle": "ספרו לנו מה לא עבד",
+    "contactTitle": "צור קשר",
+    "contactSubtitle": "שלחו לנו הודעה",
+    "tabBug": "תקלה",
+    "tabContact": "צור קשר",
     "close": "סגור",
     "descriptionLabel": "תיאור התקלה",
     "descriptionPlaceholder": "מה קרה? צעדים לשחזור, מה ציפיתם שיקרה, ומה בפועל קרה.",
+    "contactMessageLabel": "הודעה",
+    "contactMessagePlaceholder": "שלחו שלום, שאלה או פידבק.",
     "emailLabel": "דוא\"ל ליצירת קשר (לא חובה)",
     "emailPlaceholder": "you@example.com",
     "submit": "שלח",
@@ -1006,6 +1450,7 @@
       "subscriptionCheckoutDisabled": "מנויים יהיו זמינים בקרוב. אנא חזרו לבדוק בקרוב.",
       "inFlightSubscriptionExists": "כבר קיים תהליך תשלום פעיל למנוי הזה. אנא סיימו או בטלו אותו לפני שתתחילו חדש.",
       "stripeSubscriptionsNotSupported": "ניתן לשלם על מנויים רק באמצעות PayPal.",
+      "tranzillaSubscriptionsNotSupported": "ניתן לשלם על תוכניות חוזרות רק באמצעות PayPal. אנא בחרו PayPal כדי להירשם.",
       "couponsNotSupportedOnSubscriptions": "לא ניתן להשתמש בקודי קופון בתוכניות מנוי.",
       "productMissingInterval": "המנוי אינו מוגדר כראוי. אנא צור קשר עם התמיכה.",
       "productInvalidInterval": "המנוי אינו מוגדר כראוי. אנא צור קשר עם התמיכה.",
@@ -1013,7 +1458,202 @@
       "invalidCurrency": "המוצר אינו מוגדר כראוי. אנא צור קשר עם התמיכה."
     },
     "payWithCard": "שלם בכרטיס אשראי",
-    "payWithPaypal": "שלם עם PayPal"
+    "payWithPaypal": "שלם עם PayPal",
+    "payWithTranzilla": "אשראי"
+  },
+  "subtest": {
+    "testBadge": "בדיקה",
+    "title": "בדיקת מנוי",
+    "description": "מטריצת מנויים מלאה במחירי בדיקה (₪1.50–₪4.50). ניתן להירשם למסלול, להחליף מסלול תוך כדי מחזור, או לבטל. סביבת פיתוח בלבד.",
+    "loginToTest": "התחבר לבדיקה",
+    "subscribeHeading": "הרשמה (מחירי בדיקה)",
+    "changeTierHeading": "החלפת מסלול (באמצע מחזור)",
+    "changeTierTestNote": "השדרוג נכנס לתוקף מיידית. מחזור ה-STO הבא יחייב במחיר של המסלול החדש — אין חיוב מיידי של כרטיס.",
+    "switchTo": "החלפה ל-",
+    "cancelButton": "ביטול מנוי",
+    "cancelSuccess": "המנוי בוטל",
+    "changeTierSuccess": "המסלול שונה ל-{tier}",
+    "currentSubHeading": "מנוי נוכחי: {tier}",
+    "currentSubStatus": "סטטוס: {status}",
+    "currentSubPeriodEnd": "סוף תקופה: {date}",
+    "currentSubCancelling": "המנוי יבוטל בסוף התקופה",
+    "errors": {
+      "checkoutFailed": "לא ניתן היה להתחיל תשלום. אנא נסו שוב.",
+      "subscriptionExists": "כבר יש לך מנוי פעיל. בטל אותו קודם.",
+      "offerNotAvailable": "ההצעה הזאת אינה זמינה בסביבה הזאת.",
+      "changeTierFailed": "לא הצלחנו להחליף מסלול. אנא נסו שוב.",
+      "changeTierBadRequest": "השרת דחה את החלפת המסלול. אנא נסו שוב.",
+      "changeTierHandoff": "הקמת המנוי עדיין בעיצומה — אנא נסו שוב בעוד רגע.",
+      "changeTierProvider": "ספק התשלום דחה את החלפת המסלול. אנא נסו שוב.",
+      "downgradeNotSupported": "הורדת מסלול עדיין אינה נתמכת. ה-admin עובד על זה.",
+      "cancelFailed": "לא הצלחנו לבטל את המנוי. אנא נסו שוב.",
+      "cancelHandoff": "הקמת המנוי עדיין בעיצומה — אנא נסו שוב בעוד רגע.",
+      "cancelProvider": "ספק התשלום דחה את בקשת הביטול. אנא נסו שוב."
+    }
+  },
+  "studentJoin": {
+    "title": "נעים להכיר!",
+    "subtitle": "בוחרים כיתה, מתחברים ומתחילים ללמוד",
+    "fields": {
+      "school": "בית ספר",
+      "class": "כיתה",
+      "firstName": "שם פרטי",
+      "lastName": "שם משפחה",
+      "phone": "מספר נייד"
+    },
+    "placeholders": {
+      "school": "בחר בית ספר",
+      "class": "בחר כיתה",
+      "classNeedsSchool": "קודם בחר בית ספר"
+    },
+    "errors": {
+      "school": "צריך לבחור בית ספר",
+      "class": "צריך לבחור כיתה",
+      "firstName": "צריך לכתוב שם פרטי",
+      "lastName": "צריך לכתוב שם משפחה",
+      "phone": "צריך מספר נייד של 10 ספרות שמתחיל ב-05"
+    },
+    "submit": "קדימה",
+    "submitting": "רגע...",
+    "signInToFinish": "כדי לסיים את ההצטרפות לכיתה, נכנסים לחשבון",
+    "resuming": "מצרפים אותך לכיתה…",
+    "result": {
+      "classNotFound": "הכיתה הזאת כבר לא זמינה. בחר כיתה אחרת או פנה למורה.",
+      "failed": "משהו השתבש. נסה שוב בעוד רגע."
+    },
+    "footnote": "הפרטים משמשים רק לשיוך שלך לכיתה ולמורה"
+  },
+  "subscriptions": {
+    "title": "בחרו מסלול",
+    "description": "גישה מלאה לשיעורים, תרגול, מבחנים ומורה AI — בחרו את המסלול שמתאים לכם.",
+    "perMonth": "לחודש",
+    "freePriceLabel": "חינם",
+    "currentPlan": "המסלול הנוכחי שלך",
+    "selectButton": "בחר",
+    "payButton": "לתשלום",
+    "loginToSubscribe": "התחברו כדי להירשם",
+    "redirecting": "מעביר לתשלום...",
+    "mostPopular": "מומלץ",
+    "cancelButton": "ביטול מנוי",
+    "currentTill": "פעיל עד {date}",
+    "cancelDialogTitle": "לבטל את המנוי?",
+    "cancelDialogDescription": "הגישה שלך תישאר עד {date}. לאחר מכן החשבון יחזור למסלול חינם.",
+    "cancelDialogDescriptionNoDate": "הגישה שלך תישאר עד סוף התקופה הנוכחית. לאחר מכן החשבון יחזור למסלול חינם.",
+    "cancelConfirm": "כן, בטלו",
+    "cancelKeep": "השארת המסלול",
+    "cancelInProgress": "מבטל…",
+    "cancelSuccess": "המנוי בוטל",
+    "changeTierButton": "החלפה ל-{tier}",
+    "changeTierSuccess": "המסלול שונה ל-{tier}",
+    "upgradeDialogTitle": "יאללה — עוברים ל{tier}?",
+    "upgradeDialogDescription": "המסלול החדש נכנס לתוקף מיד, והחיוב הבא יהיה במחיר החדש.",
+    "upgradeConfirm": "כן, שדרגו אותי",
+    "upgradeKeep": "לא, שיניתי את דעתי",
+    "tiers": {
+      "free": {
+        "name": "חינם",
+        "tagline": "מתחילים ללמוד בחינם",
+        "features": [
+          "3 שיעורי לימוד",
+          "3 שיעורי תרגול",
+          "3 מבחני סימולציה",
+          "מורה פרטי AI – מכסה יומית",
+          "מחברת חכמה – גרסה 1",
+          "תוכנית למידה אישית",
+          "מעקב התקדמות והישגים"
+        ]
+      },
+      "basic": {
+        "name": "בסיס",
+        "tagline": "לומדים ומתרגלים בקצב שלך",
+        "features": [
+          "כל שיעורי הלימוד פתוחים",
+          "כל שיעורי התרגול פתוחים",
+          "3 מבחני סימולציה",
+          "מורה פרטי AI – מכסה חודשית מורחבת",
+          "מחברת חכמה – גרסה 1",
+          "בניית תוכנית לבחינה",
+          "מעקב התקדמות והישגים"
+        ]
+      },
+      "advanced": {
+        "name": "מתקדם",
+        "tagline": "כל הכלים להצלחה במתמטיקה",
+        "features": [
+          "כל שיעורי הלימוד פתוחים",
+          "כל שיעורי התרגול פתוחים",
+          "כל מבחני הסימולציה פתוחים",
+          "מורה פרטי AI – מכסה חודשית גדולה",
+          "מחברת חכמה – גרסה 1",
+          "בניית תוכנית לבחינה",
+          "מעקב התקדמות והישגים"
+        ]
+      },
+      "premium": {
+        "name": "פרימיום",
+        "tagline": "לומדים בלי מגבלות",
+        "features": [
+          "כל שיעורי הלימוד פתוחים",
+          "כל שיעורי התרגול פתוחים",
+          "כל מבחני הסימולציה פתוחים",
+          "מורה פרטי AI – ללא מגבלת מכסה*",
+          "מחברת חכמה – גרסה 1",
+          "בניית תוכנית לבחינה",
+          "מעקב התקדמות והישגים"
+        ],
+        "footnote": "* בכפוף למדיניות שימוש הוגן"
+      }
+    },
+    "comingSoon": {
+      "title": "יכולות נוספות – בקרוב",
+      "items": [
+        "יצירת סרטוני פתרון",
+        "יצירת מבחני סימולציה מותאמים אישית",
+        "תזכורות, עידוד ומוטיבציה אישית"
+      ]
+    },
+    "errors": {
+      "authRequired": "אנא התחברו כדי להירשם.",
+      "invalidTier": "המסלול הזה אינו זמין.",
+      "checkoutFailed": "לא ניתן היה להתחיל תשלום. אנא נסו שוב.",
+      "providerNotConfigured": "התשלום אינו מוגדר. אנא צרו קשר עם התמיכה.",
+      "subscriptionConflict": "נראה שאתה באמצע תשלום. אנא המתן מספר דקות ונסה שוב.",
+      "cancelFailed": "לא הצלחנו לבטל את המנוי. אנא נסו שוב.",
+      "cancelHandoff": "הקמת המנוי עדיין בעיצומה — אנא נסו שוב בעוד רגע.",
+      "cancelProvider": "ספק התשלום דחה את בקשת הביטול. אנא נסו שוב.",
+      "changeTierFailed": "לא הצלחנו להחליף מסלול. אנא נסו שוב.",
+      "changeTierBadRequest": "השרת דחה את החלפת המסלול. אנא נסו שוב.",
+      "changeTierHandoff": "הקמת המנוי עדיין בעיצומה — אנא נסו שוב בעוד רגע.",
+      "changeTierProvider": "ספק התשלום דחה את החלפת המסלול. אנא נסו שוב.",
+      "downgradeNotSupported": "הורדת מסלול עדיין אינה נתמכת."
+    }
+  },
+  "tokenUsageAlert": {
+    "title": {
+      "daily": "ניצלת {percent}% מהעזרה של ה-AI להיום",
+      "monthly": "ניצלת {percent}% מהעזרה של ה-AI לחודש הזה"
+    },
+    "bodyHalf": "עברת את חצי ממכסת המורה הפרטי של ה-AI. אפשר להמשיך — רק לידיעתך.",
+    "bodyHigh": "המכסה של המורה הפרטי של ה-AI כמעט נגמרה. כדאי לשדרג את המסלול כדי להמשיך ללמוד בלי הפסקות.",
+    "resets": {
+      "daily": "המכסה מתחדשת בשעה {time}.",
+      "monthly": "המכסה מתחדשת ב-{time}."
+    },
+    "upgradeCta": "לצפייה במסלולים",
+    "dismiss": "הבנתי"
+  },
+  "upgradeOffer": {
+    "recommended": "מומלץ"
+  },
+  "upgradeDialog": {
+    "title": "השלמת שדרוג",
+    "description": "עוד רגע ממשיכים ללמוד בדיוק מאיפה שעצרת.",
+    "recurringLabel": "מנוי חודשי מתחדש",
+    "payButton": "השלמת תשלום",
+    "loading": "מאמתים תשלום…",
+    "error": "לא הצלחנו להתחיל תשלום. אפשר לנסות שוב, או לסגור ולחזור לשיעור.",
+    "close": "סגירה",
+    "secure": "🔒 התשלום מאובטח — אנחנו לא שומרים פרטי כרטיס."
   },
   "checkout": {
     "success": {
@@ -1031,8 +1671,12 @@
       "paymentFailedDescription": "לא ניתן היה לעבד את התשלום. אנא נסה שוב או צור קשר עם התמיכה.",
       "backToProducts": "עיין במוצרים",
       "goHome": "לעמוד הבית",
+      "backToWhereYouWere": "חזרה למקום שבו עצרת",
       "goToCourse": "מעבר ל{course}",
-      "grantingAccess": "מגדיר גישה…"
+      "grantingAccess": "מגדיר גישה…",
+      "subscriptionConfirming": "מאשר את המנוי שלך…",
+      "subscriptionConfirmedTitle": "המנוי אושר!",
+      "subscriptionConfirmedDescription": "המנוי שלך פעיל. ברוך הבא!"
     },
     "cancel": {
       "title": "התשלום בוטל",
@@ -1043,10 +1687,21 @@
     }
   },
   "legal": {
-    "termsOfService": "תנאי שימוש",
+    "termsOfService": "תקנון",
     "privacyPolicy": "מדיניות פרטיות",
     "cancellationRefund": "ביטולים והחזרים",
     "aiUsageStatement": "שימוש בבינה מלאכותית"
+  },
+  "purchaseConsent": {
+    "ageAndGuardian": "אני מאשר/ת כי מלאו לי 18 שנים, וכי אני רוכש/ת את המנוי עבור עצמי או כהורה/אפוטרופוס המורשה לאשר רכישה עבור קטין.",
+    "readAndAgreePrefix": "קראתי ואני מסכים/ה ל",
+    "readAndAgreeConnector": " ול",
+    "readAndAgreeSuffix": ".",
+    "requiredToast": "יש לאשר את תנאי השימוש ומדיניות הפרטיות לפני המעבר לתשלום."
+  },
+  "footer": {
+    "team": "הצוות שלנו",
+    "copyright": "2026 A-Guy | גיא קורן – מתמטיקה ופיזיקה. כל הזכויות שמורות."
   },
   "prep7": {
     "brand": {
@@ -1116,5 +1771,163 @@
     "footer": {
       "copyright": "© 2024 Aguy. כל הזכויות שמורות."
     }
+  },
+  "privateLessonLanding": {
+    "header": {
+      "home": "Aguy עמוד הבית",
+      "example": "איך לומדים?",
+      "teachers": "הכירו את המורים",
+      "comparison": "השוואה ומחיר",
+      "cta": "מתחילים בחינם",
+      "language": "שפה",
+      "loginLead": "כבר איתנו?",
+      "login": "התחברות"
+    },
+    "intro": {
+      "eyebrow": "נבנה מניסיון של 50,000 שיעורים פרטיים",
+      "title": "7 שעות מתמטיקה בשבוע.",
+      "question": "אז למה הילד עדיין צריך מורה פרטי?",
+      "prepBefore": "15 דקות הכנה עם",
+      "prepAfter": "לפני השיעור.",
+      "benefit": "יותר הבנה בכיתה. פחות השלמות בבית.",
+      "imageAlt": "תלמידה פותרת תרגיל בעצמה במחברת, מול מערכת Aguy במחשב",
+      "caption": "לומדים ללמוד לבד. חוסכים בשיעורים פרטיים."
+    },
+    "offer": {
+      "headline": "חודש עם",
+      "price": "ב־{price} ₪",
+      "guarantee": "לא עבד בשבילכם? הכסף בחזרה.",
+      "cta": "מתחילים חודש ב־{price} ₪",
+      "free": "אפשר גם להתחיל בחינם",
+      "whatsapp": "לתיאום שיחת התאמה עם מורה",
+      "whatsappMessage": "היי, אשמח לתאם שיחה קצרה כדי להכיר את Aguy ולבדוק התאמה לילד/ה שלי."
+    },
+    "confidence": {
+      "titleLine1": "״אין סיכוי שהילד שלי",
+      "titleLine2": "ילמד ככה.״",
+      "proofLine1": "הרבה תלמידים שמשתמשים היום ב־",
+      "proofLine2": "אמרו בדיוק את זה.",
+      "message": "לא צריך לדעת ללמוד לבד כדי להתחיל —",
+      "messageStrong": "זה בדיוק מה שלומדים כאן.",
+      "detail": "מתחילים מהרמה של הילד, גם מהבסיס ממש, עם שאלות שמכוונות, רמזים כשנתקעים ועידוד לאורך הדרך."
+    },
+    "example": {
+      "title": "בואו תראו איך לומדים כאן.",
+      "description": "מנסים לבד, מקבלים הכוונה כשצריך ומתקדמים לפתרון.",
+      "slotTitle": "כאן מתנסים בתרגיל מתוך המערכת",
+      "slotText": "המקטע האמיתי של Aguy ישולב כאן."
+    },
+    "teachers": {
+      "title": "איזה מורה מתאים לכם?",
+      "description": "אותה מטרה. כל אחד בדרך שלו.",
+      "pickLabel": "בחירת המורה",
+      "continue": "ממשיכים עם המורה שבחרתם",
+      "hello": "נעים להכיר :)",
+      "portraitLabel": "{name}, המורה הפרטי"
+    },
+    "learn": {
+      "title": "מה לומדים עם המורה?",
+      "description": "משיעורי הבית ועד ההכנה לבחינה — במקום אחד.",
+      "items": {
+        "homework": {
+          "title": "שיעורי בית",
+          "description": "מצלמים. מצרפים. מתחילים."
+        },
+        "fromScratch": {
+          "title": "ללמוד מאפס",
+          "description": "מבינים מהבסיס, מגיעים מוכנים לכיתה."
+        },
+        "practice": {
+          "title": "לתרגל נושא",
+          "description": "מחזקים את מה שצריך."
+        },
+        "exam": {
+          "title": "להתכונן לבחינה",
+          "description": "תוכנית, בחינות ובגרויות."
+        }
+      },
+      "adaptive": "למידה שמתאימה את עצמה אליכם.",
+      "adaptiveDetail": "התאמה ל־16 סוגי תלמידים, שמתדייקת עם כל סעיף."
+    },
+    "comparison": {
+      "title": "ומה עם המחיר?",
+      "description": "המורה הפרטי של Aguy מול מורה פרטי רגיל.",
+      "caption": "השוואה בין המורה הפרטי הדיגיטלי של Aguy למורה פרטי רגיל",
+      "compareLabel": "מה משווים?",
+      "aguy": "Aguy",
+      "aguySub": "מורה פרטי דיגיטלי",
+      "tutor": "מורה פרטי",
+      "tutorSub": "רגיל",
+      "rows": {
+        "learning": {
+          "label": "סוג למידה",
+          "aguy": "אקטיבית",
+          "tutor": "לרוב פסיבית"
+        },
+        "independence": {
+          "label": "עצמאות",
+          "aguy": "מעודד עצמאות",
+          "tutor": "עלולה להיווצר תלות"
+        },
+        "cost": {
+          "label": "עלות בחודש",
+          "aguy": "החל מ־{price} ₪",
+          "tutor": "400–1,000 ₪"
+        },
+        "time": {
+          "label": "חיסכון בזמן",
+          "aguy": "מוכנים לכיתה, פחות למידה בבית",
+          "tutor": "למידה נוספת אחרי הכיתה"
+        },
+        "availability": {
+          "label": "זמינות",
+          "aguy": "בכל זמן ומקום, גם בנייד",
+          "tutor": "לפי זמינות המורה"
+        },
+        "expertise": {
+          "label": "מקצועיות",
+          "aguy": "ניסיון מ־50,000 שיעורים",
+          "tutor": "תלוי בניסיון המורה"
+        },
+        "fit": {
+          "label": "התאמה",
+          "aguy": "אבחון ומשוב בכל סעיף",
+          "tutor": "לפי מיומנות המורה"
+        },
+        "content": {
+          "label": "תוכן",
+          "aguy": "כל החומר ובחינות סימולציה",
+          "tutor": "לפי חומרי המורה"
+        }
+      },
+      "plans": "אפשר להתחיל בחינם. מסלולים בתשלום: {basic}, {advanced} או {premium} ₪ בחודש.",
+      "cta": "נכנסים לשיעור הפרטי שלי",
+      "note": "בוחרים מורה וכיתה, ומתחילים."
+    },
+    "footer": {
+      "tagline": "העולם משתנה. גם הדרך ללמוד."
+    }
+  },
+  "teacherPersonas": {
+    "detailed": {
+      "name": "החופר",
+      "tagline": "בקטע טוב",
+      "quote": "המטרה שלי?\nשתצליחו גם בלעדיי.",
+      "intro": "כדי להבין באמת, נרד לפרטים הקטנים."
+    },
+    "focused": {
+      "name": "הממוקדת",
+      "tagline": "רק מה שצריך",
+      "quote": "אין זמן לבזבז. נעשה בדיוק מה שצריך.",
+      "intro": "אין זמן לבזבז. נעשה בדיוק מה שצריך."
+    },
+    "attentive": {
+      "name": "הקשוב",
+      "tagline": "שם לב לכל פרט",
+      "quote": "הדרך שלכם להצליח מתחילה בלנסות.",
+      "intro": "הדרך שלך להצליח מתחילה בלנסות."
+    },
+    "portraitLabel": "המורה שבחרתם — {name}",
+    "wink": "לחצו לקריצה"
   }
 }

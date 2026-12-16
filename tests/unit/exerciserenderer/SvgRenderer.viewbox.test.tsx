@@ -1,10 +1,29 @@
 // @vitest-environment jsdom
 import React from 'react'
 import { render } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 
 import { SvgRenderer } from '@/ui/web/exerciserenderer/blocks/SvgRenderer'
 import type { SvgBlock } from '@/ui/web/exerciserenderer/types'
+
+// SvgRenderer now calls useMediaQuery to collapse displaySize to 'full' on
+// mobile. jsdom doesn't ship window.matchMedia, so stub it with a never-match
+// implementation — the test assertions only care about viewBox markup, not
+// responsive sizing, so returning `matches: false` keeps SvgRenderer on the
+// desktop-sized code path.
+beforeAll(() => {
+  if (typeof window === 'undefined' || window.matchMedia) return
+  window.matchMedia = (query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => {},
+    removeListener: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: () => false,
+  })
+})
 
 /**
  * Regression: greyed chat history was rendering author-sized SVGs (fixed
@@ -44,5 +63,23 @@ describe('SvgRenderer — viewBox is present in the DOM on first paint', () => {
     const { container } = render(<SvgRenderer block={block} />)
     const svg = container.querySelector('svg')
     expect(svg?.getAttribute('viewBox')).toBe('0 0 500 200')
+  })
+
+  it('normalizes every sibling <svg> when admin stores duplicates in one block', () => {
+    const block: SvgBlock = {
+      id: 'svg-3',
+      type: 'svg',
+      value:
+        '<svg width="480" height="220" xmlns="http://www.w3.org/2000/svg"><rect/></svg>' +
+        '<svg width="480" height="220" xmlns="http://www.w3.org/2000/svg"><rect/></svg>',
+    }
+    const { container } = render(<SvgRenderer block={block} />)
+    const svgs = container.querySelectorAll('svg')
+    expect(svgs).toHaveLength(2)
+    for (const svg of Array.from(svgs)) {
+      // Both should get the viewBox backfill from the sanitizer, so both
+      // scale with their parent instead of pinning at 480px natural width.
+      expect(svg.getAttribute('viewBox')).toBe('0 0 480 220')
+    }
   })
 })

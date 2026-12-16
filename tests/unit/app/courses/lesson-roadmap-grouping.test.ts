@@ -5,7 +5,7 @@
  * @ai-summary Unit coverage for the pure `computeLessonGroups` + helpers behind the LessonListTab redesign (#873). Locks: chapter/lesson ordering, chapter completion tallies, "featured next up" assignment across chapters, and the precedence between `soon` (with expiry), paywall-locked, and progress-driven statuses.
  */
 
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Chapter, Lesson } from '@/infra/types/content'
 import {
   computeLessonGroups,
@@ -123,6 +123,56 @@ describe('computeLessonGroups — featured assignment', () => {
     expect(groups[0].hasFeatured).toBe(false)
   })
 
+  it('prefers the most-recently-accessed non-completed lesson over first-in-order when timestamps are provided', () => {
+    const chapters = [chapter('c1', 1), chapter('c2', 2)]
+    const lessons = [lesson('a', 'c1', 1), lesson('b', 'c1', 2), lesson('c', 'c2', 1)]
+    const groups = computeLessonGroups({
+      chapters,
+      lessons,
+      progressByLessonId: { a: 0, b: 20, c: 60 },
+      // Student touched 'c' most recently — hero should jump there instead of
+      // 'a' (which the legacy first-in-order rule would have featured).
+      lastAccessedByLessonId: {
+        a: '2026-10-10T08:00:00.000Z',
+        b: '2026-10-12T08:00:00.000Z',
+        c: '2026-10-14T08:00:00.000Z',
+      },
+      ...noPaywallDefaults,
+    })
+    expect(findFeaturedNode(groups)?.lesson.id).toBe('c')
+  })
+
+  it('skips completed lessons even when they were the most recently accessed', () => {
+    const chapters = [chapter('c1', 1)]
+    const lessons = [lesson('a', 'c1', 1), lesson('b', 'c1', 2)]
+    const groups = computeLessonGroups({
+      chapters,
+      lessons,
+      // 'b' just hit 100% and is the latest touch; hero should move to the
+      // next non-completed lesson, not stay on the finished one.
+      progressByLessonId: { a: 0, b: 100 },
+      lastAccessedByLessonId: {
+        a: '2026-10-10T08:00:00.000Z',
+        b: '2026-10-14T08:00:00.000Z',
+      },
+      ...noPaywallDefaults,
+    })
+    expect(findFeaturedNode(groups)?.lesson.id).toBe('a')
+  })
+
+  it('falls back to first in-order when none of the accessible lessons have a timestamp', () => {
+    const chapters = [chapter('c1', 1)]
+    const lessons = [lesson('a', 'c1', 1), lesson('b', 'c1', 2)]
+    const groups = computeLessonGroups({
+      chapters,
+      lessons,
+      progressByLessonId: { a: 0, b: 0 },
+      lastAccessedByLessonId: {},
+      ...noPaywallDefaults,
+    })
+    expect(findFeaturedNode(groups)?.lesson.id).toBe('a')
+  })
+
   it('skips paywall-locked lessons when picking the featured one', () => {
     // Course-level type is 'free' so only the lesson that explicitly opts in
     // to 'paid' gets locked — otherwise every lesson would inherit the course
@@ -207,5 +257,26 @@ describe('computeLessonGroups — degenerate inputs', () => {
     })
     expect(groups).toHaveLength(1)
     expect(groups[0].lessons.map((n) => n.lesson.id)).toEqual(['kept'])
+  })
+})
+
+describe('computeLessonGroups — tier counter', () => {
+  afterEach(() => vi.unstubAllEnvs())
+
+  it('locks practice rows outside the 3 opened ones, regardless of position', () => {
+    vi.stubEnv('NEXT_PUBLIC_TIER_CONTENT_LOCKS_ENABLED', 'on')
+    const lessons = ['p1', 'p2', 'p3', 'p4', 'p5'].map((id, i) =>
+      lesson(id, 'c1', i + 1, { type: 'practice' }),
+    )
+    const groups = computeLessonGroups({
+      chapters: [chapter('c1', 1)],
+      lessons,
+      progressByLessonId: {},
+      ...noPaywallDefaults,
+      tierSlug: 'free',
+      openedLessons: { learning: [], practice: ['p2', 'p4', 'p5'], exam: [] },
+    })
+    const locked = groups[0].lessons.filter((n) => n.isTierLocked).map((n) => n.lesson.id)
+    expect(locked).toEqual(['p1', 'p3'])
   })
 })

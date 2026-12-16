@@ -19,24 +19,29 @@
 import { ObjectId, type Db, type Document } from 'mongodb'
 
 import type { AdminUserRefs } from './admin-users'
-import type {
-  ContentCounts,
-  CourseEnrollment,
-  CurrencyRevenue,
-  EngagementMetrics,
-  MonthlySignup,
-  RevenueMetrics,
-  SessionTimeByLessonType,
-  SignupSourceBreakdown,
-  TokenMetrics,
-  TopLesson,
-  TopLessonByTokens,
-  TopProduct,
-  TopUserByTokens,
-  UserMetrics,
-  UsersPerCourse,
+import {
+  SIGNUP_SOURCE_KEYS,
+  type ContentCounts,
+  type CourseEnrollment,
+  type EngagementMetrics,
+  type MonthlySignup,
+  type SessionTimeByLessonType,
+  type SignupSourceBreakdown,
+  type TokenMetrics,
+  type TopLesson,
+  type TopLessonByTokens,
+  type TopUserByTokens,
+  type UserMetrics,
+  type UsersPerCourse,
 } from './metrics-types'
 import type { DateBuckets } from './date-buckets'
+import {
+  guestCohortMatch,
+  userIdStringPredicate,
+  userRefPredicate,
+  usersCohortMatch,
+  type UserCohort,
+} from './user-segment'
 
 function firstCount(bucket: Array<{ n?: number }> | undefined): number {
   return bucket?.[0]?.n ?? 0
@@ -73,6 +78,7 @@ export async function aggregateUserStats(
   db: Db,
   buckets: DateBuckets,
   adminUserRefs: AdminUserRefs,
+  cohort?: UserCohort | null,
 ): Promise<{
   active: {
     today: number
@@ -95,7 +101,8 @@ export async function aggregateUserStats(
       // the user relationship as either an ObjectId or its string form
       // (see progress.ts `userFilter`); adminUserRefs.refs carries both
       // encodings so $nin matches regardless of which shape the row used.
-      { $match: { user: { $nin: adminUserRefs.refs } } },
+      // `cohort` narrows to one segment on top (see user-segment.ts).
+      { $match: { user: userRefPredicate(adminUserRefs.refs, cohort) } },
       {
         $facet: {
           activeToday: [{ $match: { lastActiveDate: buckets.todayStr } }, { $count: 'n' }],
@@ -266,6 +273,7 @@ interface UsersFacetResult {
 export async function aggregateUsers(
   db: Db,
   buckets: DateBuckets,
+  cohort?: UserCohort | null,
 ): Promise<{
   total: number
   registeredToday: number
@@ -282,7 +290,7 @@ export async function aggregateUsers(
       // Admins are excluded from every dashboard metric. Filtering here
       // keeps every sub-bucket in the $facet (total, registered*, etc.)
       // consistent without having to repeat the predicate five times.
-      { $match: { role: { $ne: 'admin' } } },
+      { $match: { role: { $ne: 'admin' }, ...usersCohortMatch(cohort) } },
       {
         $facet: {
           total: [{ $count: 'n' }],
@@ -361,22 +369,21 @@ interface SignupSourceRow {
   count: number
 }
 
-const SIGNUP_SOURCE_KEYS: readonly (keyof SignupSourceBreakdown)[] = [
-  'google',
-  'guykoren',
-  'direct',
-  'other',
-  'unknown',
-]
-
 export async function aggregateSignupSources(
   db: Db,
   buckets: DateBuckets,
+  cohort?: UserCohort | null,
 ): Promise<SignupSourceBreakdown> {
   const rows = await db
     .collection('users')
     .aggregate<SignupSourceRow>([
-      { $match: { createdAt: { $gte: buckets.periodStart }, role: { $ne: 'admin' } } },
+      {
+        $match: {
+          createdAt: { $gte: buckets.periodStart },
+          role: { $ne: 'admin' },
+          ...usersCohortMatch(cohort),
+        },
+      },
       {
         $group: {
           _id: { $ifNull: ['$signupSource', 'unknown'] },
@@ -413,14 +420,19 @@ interface MonthlySignupRow {
   count: number
 }
 
-export async function aggregateMonthlySignups(db: Db): Promise<MonthlySignup[]> {
+export async function aggregateMonthlySignups(
+  db: Db,
+  cohort?: UserCohort | null,
+): Promise<MonthlySignup[]> {
   const now = new Date()
   const start = new Date(now.getFullYear(), now.getMonth() - 11, 1)
 
   const rows = await db
     .collection('users')
     .aggregate<MonthlySignupRow>([
-      { $match: { createdAt: { $gte: start }, role: { $ne: 'admin' } } },
+      {
+        $match: { createdAt: { $gte: start }, role: { $ne: 'admin' }, ...usersCohortMatch(cohort) },
+      },
       {
         $group: {
           _id: { $dateToString: { format: '%Y-%m', date: '$createdAt' } },
@@ -452,52 +464,76 @@ interface GuestsFacetResult {
   lastWeek: Array<{ n: number }>
   lastMonth: Array<{ n: number }>
   converted: Array<{ n: number }>
+  inPeriod: Array<{ n: number }>
+  convertedInPeriod: Array<{ n: number }>
+}
+
+/**
+ * Single-scan $facet over guest-sessions. Exported so the bucket filters can
+ * be unit-tested without Mongo.
+ *
+ * `inPeriod` / `convertedInPeriod` are a cohort: guests created on/after
+ * periodStart, and how many of *those* were later claimed. A claim made in
+ * the period on an older guest doesn't count, so the rate stays ≤ 100%.
+ */
+export function buildGuestSessionsFacet(
+  buckets: DateBuckets,
+  adminUserRefs: AdminUserRefs,
+): Record<string, Document[]> {
+  const notAdminClaim = { $exists: true, $nin: adminUserRefs.refs }
+  return {
+    total: [{ $count: 'n' }],
+    today: [{ $match: { createdAt: { $gte: buckets.todayStart } } }, { $count: 'n' }],
+    lastWeek: [
+      {
+        $match: {
+          createdAt: { $gte: buckets.lastWeekStart, $lt: buckets.thisWeekStart },
+        },
+      },
+      { $count: 'n' },
+    ],
+    lastMonth: [
+      {
+        $match: {
+          createdAt: { $gte: buckets.lastMonthStart, $lt: buckets.lastWeekStart },
+        },
+      },
+      { $count: 'n' },
+    ],
+    // Only the converted branches carry a user reference
+    // (`claimedByUser`); the other buckets count anonymous sessions and
+    // can't be filtered by role. Exclude admin claims so the
+    // guest→user conversion rate reflects real signups only.
+    converted: [{ $match: { claimedByUser: notAdminClaim } }, { $count: 'n' }],
+    inPeriod: [{ $match: { createdAt: { $gte: buckets.periodStart } } }, { $count: 'n' }],
+    convertedInPeriod: [
+      {
+        $match: { createdAt: { $gte: buckets.periodStart }, claimedByUser: notAdminClaim },
+      },
+      { $count: 'n' },
+    ],
+  }
 }
 
 export async function aggregateGuestSessions(
   db: Db,
   buckets: DateBuckets,
   adminUserRefs: AdminUserRefs,
+  cohort?: UserCohort | null,
 ): Promise<{
   total: number
   today: number
   lastWeek: number
   lastMonth: number
   converted: number
+  inPeriod: number
+  convertedInPeriod: number
 }> {
   const [result] = (await db
     .collection('guest-sessions')
     .aggregate<GuestsFacetResult>([
-      {
-        $facet: {
-          total: [{ $count: 'n' }],
-          today: [{ $match: { createdAt: { $gte: buckets.todayStart } } }, { $count: 'n' }],
-          lastWeek: [
-            {
-              $match: {
-                createdAt: { $gte: buckets.lastWeekStart, $lt: buckets.thisWeekStart },
-              },
-            },
-            { $count: 'n' },
-          ],
-          lastMonth: [
-            {
-              $match: {
-                createdAt: { $gte: buckets.lastMonthStart, $lt: buckets.lastWeekStart },
-              },
-            },
-            { $count: 'n' },
-          ],
-          // Only `converted` carries a user reference (`claimedByUser`);
-          // total/today/lastWeek/lastMonth count anonymous sessions and
-          // can't be filtered by role. Exclude admin claims so the
-          // guest→user conversion rate reflects real signups only.
-          converted: [
-            { $match: { claimedByUser: { $exists: true, $nin: adminUserRefs.refs } } },
-            { $count: 'n' },
-          ],
-        },
-      },
+      ...(cohort ? [{ $match: guestCohortMatch(cohort) }] : []),
+      { $facet: buildGuestSessionsFacet(buckets, adminUserRefs) },
     ])
     .toArray()) as [GuestsFacetResult]
 
@@ -507,129 +543,8 @@ export async function aggregateGuestSessions(
     lastWeek: firstCount(result.lastWeek),
     lastMonth: firstCount(result.lastMonth),
     converted: firstCount(result.converted),
-  }
-}
-
-// ---------------------------------------------------------------------------
-// transactions — revenue by currency + refunded/failed + top products
-// ---------------------------------------------------------------------------
-
-interface TransactionsFacetResult {
-  revenueByCurrency: Array<{ _id: string; total: number; count: number }>
-  refundedTotal: Array<{ total: number }>
-  failedTotal: Array<{ total: number }>
-  statusCounts: Array<{ _id: string; count: number }>
-  topProducts: Array<{
-    _id: unknown
-    agorot: number
-    product: Array<{ name?: string; slug?: string }>
-  }>
-}
-
-const DEFAULT_CURRENCIES = ['ILS', 'USD', 'EUR']
-
-export async function aggregateTransactions(
-  db: Db,
-  buckets: DateBuckets,
-  adminUserRefs: AdminUserRefs,
-): Promise<RevenueMetrics> {
-  const [result] = (await db
-    .collection('transactions')
-    .aggregate<TransactionsFacetResult>([
-      {
-        $match: {
-          createdAt: { $gte: buckets.periodStart },
-          user: { $nin: adminUserRefs.refs },
-        },
-      },
-      {
-        $facet: {
-          revenueByCurrency: [
-            { $match: { status: 'succeeded' } },
-            {
-              $group: {
-                _id: { $ifNull: ['$currency', 'ILS'] },
-                total: { $sum: { $ifNull: ['$amount', 0] } },
-                count: { $sum: 1 },
-              },
-            },
-          ],
-          refundedTotal: [
-            { $match: { status: 'refunded' } },
-            { $group: { _id: null, total: { $sum: { $ifNull: ['$amount', 0] } } } },
-          ],
-          failedTotal: [
-            { $match: { status: 'failed' } },
-            { $group: { _id: null, total: { $sum: { $ifNull: ['$amount', 0] } } } },
-          ],
-          statusCounts: [{ $group: { _id: '$status', count: { $sum: 1 } } }],
-          topProducts: [
-            { $match: { status: 'succeeded' } },
-            {
-              $group: {
-                _id: '$product',
-                agorot: { $sum: { $ifNull: ['$amount', 0] } },
-              },
-            },
-            { $sort: { agorot: -1 } },
-            { $limit: 5 },
-            {
-              $lookup: {
-                from: 'products',
-                localField: '_id',
-                foreignField: '_id',
-                as: 'product',
-              },
-            },
-          ],
-        },
-      },
-    ])
-    .toArray()) as [TransactionsFacetResult]
-
-  const totalRevenueAgorot: CurrencyRevenue = {}
-  for (const currency of DEFAULT_CURRENCIES) totalRevenueAgorot[currency] = 0
-  for (const row of result.revenueByCurrency) {
-    // $ifNull only substitutes null/missing, not the empty string, so an
-    // "" currency bucket slips past the pipeline default. Coerce here so
-    // those rows still contribute to ILS instead of being silently dropped.
-    const currency = row._id && row._id.length > 0 ? row._id : 'ILS'
-    totalRevenueAgorot[currency] = (totalRevenueAgorot[currency] || 0) + row.total
-  }
-
-  const refundedAgorot = result.refundedTotal[0]?.total ?? 0
-  const failedAgorot = result.failedTotal[0]?.total ?? 0
-
-  let succeededCount = 0
-  let nonPendingCount = 0
-  let transactionCount = 0
-  for (const row of result.statusCounts) {
-    transactionCount += row.count
-    if (row._id === 'succeeded') {
-      succeededCount = row.count
-      nonPendingCount += row.count
-    } else if (row._id === 'refunded' || row._id === 'failed') {
-      nonPendingCount += row.count
-    }
-  }
-
-  const successRate =
-    nonPendingCount > 0 ? Math.round((succeededCount / nonPendingCount) * 1000) / 10 : 0
-
-  const topProducts: TopProduct[] = result.topProducts.map((row) => {
-    const productDoc = row.product?.[0]
-    const idFragment = String(row._id ?? '').slice(-6)
-    const productName = productDoc?.name || productDoc?.slug || `__DELETED__:${idFragment}`
-    return { productName, agorot: row.agorot }
-  })
-
-  return {
-    totalRevenueAgorot,
-    refundedAgorot,
-    failedAgorot,
-    transactionCount,
-    successRate,
-    topProducts,
+    inPeriod: firstCount(result.inPeriod),
+    convertedInPeriod: firstCount(result.convertedInPeriod),
   }
 }
 
@@ -956,6 +871,8 @@ export function buildUserMetrics(input: {
     guestSessionsLastMonth: guests.lastMonth,
     guestToRegisteredCount: guests.converted,
     guestToRegisteredPercentage,
+    guestSessionsInPeriod: guests.inPeriod,
+    guestConvertedInPeriod: guests.convertedInPeriod,
     returnedOnceCount: userStats.returnedOnceCount,
     returnedOncePercentage,
     returnedMultipleCount: userStats.returnedMultipleCount,
@@ -987,6 +904,7 @@ interface TokenUsageFacetResult {
 export async function aggregateTokenMetrics(
   db: Db,
   adminUserRefs: AdminUserRefs,
+  cohort?: UserCohort | null,
 ): Promise<TokenMetrics> {
   const now = new Date()
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate())
@@ -996,7 +914,8 @@ export async function aggregateTokenMetrics(
   // llm-usage stores `userId` as a plain string (llm-usage.ts:150), so use
   // the stringIds slice rather than the mixed refs list. `$nin: []` is a
   // no-op when there are no admins, so this is safe when the list is empty.
-  const adminUserIdStrings = adminUserRefs.stringIds
+  // `cohort` narrows to one segment on top.
+  const userIdMatch = userIdStringPredicate(adminUserRefs.stringIds, cohort)
   const [usageFacet] = (await db
     .collection('llm-usage')
     .aggregate<TokenUsageFacetResult>([
@@ -1006,7 +925,7 @@ export async function aggregateTokenMetrics(
             {
               $match: {
                 createdAt: { $gte: startOfToday },
-                userId: { $nin: adminUserIdStrings },
+                userId: userIdMatch,
               },
             },
             { $group: { _id: null, total: { $sum: '$totalTokens' } } },
@@ -1015,7 +934,7 @@ export async function aggregateTokenMetrics(
             {
               $match: {
                 createdAt: { $gte: startOfMonth },
-                userId: { $nin: adminUserIdStrings },
+                userId: userIdMatch,
               },
             },
             {
@@ -1031,7 +950,7 @@ export async function aggregateTokenMetrics(
             {
               $match: {
                 createdAt: { $gte: startOfYear },
-                userId: { $nin: adminUserIdStrings },
+                userId: userIdMatch,
               },
             },
             { $group: { _id: null, total: { $sum: '$totalTokens' } } },
@@ -1044,7 +963,7 @@ export async function aggregateTokenMetrics(
               $match: {
                 createdAt: { $gte: startOfMonth },
                 lessonId: { $ne: null },
-                userId: { $nin: adminUserIdStrings },
+                userId: userIdMatch,
               },
             },
             {
@@ -1065,7 +984,7 @@ export async function aggregateTokenMetrics(
               $match: {
                 createdAt: { $gte: startOfMonth },
                 lessonId: { $ne: null },
-                userId: { $nin: adminUserIdStrings },
+                userId: userIdMatch,
               },
             },
             { $group: { _id: '$lessonId', total: { $sum: '$totalTokens' } } },

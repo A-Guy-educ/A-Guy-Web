@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from 'next'
-import { headers } from 'next/headers'
 
 import { cn } from '@/infra/utils/ui'
 import { GeistMono } from 'geist/font/mono'
@@ -7,14 +6,17 @@ import { GeistSans } from 'geist/font/sans'
 import { Heebo, STIX_Two_Text } from 'next/font/google'
 import React from 'react'
 
+import { isEmailLoginConfigured } from '@/infra/auth/email-login-config'
 import { isPasswordLoginEnabled } from '@/infra/config/system-params'
 import { mergeOpenGraph } from '@/infra/utils/mergeOpenGraph'
 import { Toaster } from '@/ui/web/components/toaster'
 import { Footer } from '@/ui/web/footer/Component'
 import { Header } from '@/ui/web/header/Component'
 import { Providers } from '@/ui/web/providers'
+import { EmailLoginProvider } from '@/ui/web/providers/EmailLoginProvider'
 import { PasswordLoginProvider } from '@/ui/web/providers/PasswordLoginProvider'
 import { InitTheme } from '@/ui/web/providers/Theme/InitTheme'
+import { accentInitScript } from '@/client/state/localStorage/accentColor'
 import { RouteLoadingIndicator } from '@/infra/loading/components/RouteLoadingIndicator'
 
 import { defaultLocale, getDirection } from '@/i18n/config'
@@ -22,6 +24,7 @@ import { getSystemLocale } from '@/i18n/server-locale'
 import { I18nProvider } from '@/ui/web/providers/I18n'
 import './globals.css'
 import { LayoutClient } from './LayoutClient'
+import { LayoutChromeGate } from './LayoutChromeGate'
 import { NavigationBar } from '@/ui/web/homepage/NavigationBar'
 import { ActiveTimeProvider } from '@/client/providers/ActiveTimeProvider'
 import { getBrand } from '@/brands'
@@ -56,13 +59,6 @@ async function getMessages(locale: string) {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getSystemLocale()
-  const headersList = await headers()
-  const pathname = headersList.get('x-pathname') ?? ''
-
-  // Lesson viewport claims the full screen — no site header, nav, or footer.
-  // Matches `/courses/<c>/chapters/<ch>/lessons/<l>` and any subpath.
-  const isLessonRoute = /^\/courses\/[^/]+\/chapters\/[^/]+\/lessons\/[^/]+(?:\/|$)/.test(pathname)
-  const hideChrome = pathname === '/' || pathname === '/start' || isLessonRoute
   const messages = await getMessages(locale)
   const dir = getDirection(locale)
 
@@ -77,6 +73,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     >
       <head>
         <InitTheme />
+        {/* The system color, before the first paint (the picker only applies it while open). */}
+        <script dangerouslySetInnerHTML={{ __html: accentInitScript() }} />
         {/* Brand theme colors injected as CSS variables */}
         <style>{`:root {
           --brand-primary-light: ${getBrand().config.themeColor.light};
@@ -88,21 +86,29 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Providers>
             <ActiveTimeProvider>
               <PasswordLoginProvider enabled={passwordLoginEnabled}>
-                <a
-                  href="#main-content"
-                  className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:start-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-foreground focus:rounded-md focus:shadow-elevation-3"
-                >
-                  Skip to content
-                </a>
-                <RouteLoadingIndicator />
-                <LayoutClient />
-                {!hideChrome && <Header />}
-                {!hideChrome && <NavigationBar />}
-                <div id="main-content" className="flex-1">
-                  {children}
-                </div>
-                {!hideChrome && <Footer />}
-                <Toaster />
+                <EmailLoginProvider enabled={isEmailLoginConfigured()}>
+                  <a
+                    href="#main-content"
+                    className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:start-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-foreground focus:rounded-md focus:shadow-elevation-3"
+                  >
+                    Skip to content
+                  </a>
+                  <RouteLoadingIndicator />
+                  <LayoutClient />
+                  <LayoutChromeGate>
+                    <Header />
+                  </LayoutChromeGate>
+                  <LayoutChromeGate>
+                    <NavigationBar />
+                  </LayoutChromeGate>
+                  <div id="main-content" className="flex-1">
+                    {children}
+                  </div>
+                  <LayoutChromeGate>
+                    <Footer />
+                  </LayoutChromeGate>
+                  <Toaster />
+                </EmailLoginProvider>
               </PasswordLoginProvider>
             </ActiveTimeProvider>
           </Providers>
@@ -112,10 +118,26 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   )
 }
 
+/**
+ * Resolve `metadataBase` so relative URLs (og:image, canonicals) point to the
+ * host the request actually arrived on. In production we always use the brand
+ * host. On Vercel preview deployments we use the raw deploy URL so social
+ * crawlers hitting `dev.aguy.co.il` fetch og:image from the same deployment —
+ * otherwise og:image resolves to prod, which may not have the asset yet (or
+ * at all for preview-only changes) and link previews fall through to a cached
+ * default.
+ */
+function resolveMetadataBase(prodHost: string): URL {
+  if (process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL) {
+    return new URL(`https://${process.env.VERCEL_URL}`)
+  }
+  return new URL(prodHost)
+}
+
 export async function generateMetadata(): Promise<Metadata> {
   const b = getBrand().config
   return {
-    metadataBase: new URL(b.host),
+    metadataBase: resolveMetadataBase(b.host),
     title: { default: b.defaultTitle, template: b.titleTemplate },
     description: b.description,
     keywords: b.keywords,
@@ -141,9 +163,14 @@ export async function generateMetadata(): Promise<Metadata> {
       creator: b.social.twitterHandle,
     },
     icons: {
-      icon: '/favicon.svg',
-      shortcut: '/favicon.ico',
-      apple: '/apple-icon.png',
+      // ?v=N invalidates clients that cached the earlier icon under the old
+      // `Cache-Control: immutable, max-age=1y` header (which never revalidates
+      // regardless of what we send next). Bump N whenever the icon changes;
+      // visitors fetch the new resource on their next page load with no manual
+      // cache clear needed.
+      icon: '/favicon.svg?v=2',
+      shortcut: '/favicon.ico?v=2',
+      apple: '/apple-icon.png?v=2',
     },
     manifest: '/manifest.webmanifest',
   }

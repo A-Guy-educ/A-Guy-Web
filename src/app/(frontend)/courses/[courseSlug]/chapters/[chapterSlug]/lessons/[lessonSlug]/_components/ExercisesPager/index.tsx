@@ -1,17 +1,24 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Exercise, Media as MediaType } from '@/infra/types/content'
 import { Button } from '@/ui/web/components/button'
 import { Input } from '@/ui/web/components/input'
 import { SystemLink } from '@/infra/loading/components/SystemLink'
 import { ExerciseRenderer } from '@/ui/web/exerciserenderer'
+import { useCurrentUser } from '@/client/hooks/useCurrentUser'
+import { usePaywallBeacon } from '@/client/hooks/usePaywallBeacon'
+import { useSubscriptionsHref } from '@/client/hooks/useSubscriptionsHref'
+import { GUEST_VIEWER, getUserTierSlug, isLearningExerciseLocked } from '@/lib/tiers'
+import { useGuestTrial } from '@/ui/web/guest-trial/GuestTrialContext'
+import { GuestTrialLockCard } from '@/ui/web/guest-trial/GuestTrialLockCard'
 import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   FileText,
   Layers,
+  Lock,
   RotateCcw,
   Target,
 } from 'lucide-react'
@@ -24,6 +31,12 @@ import { ChatInterface } from '@/ui/web/chat'
 import { motion, AnimatePresence } from 'framer-motion'
 import { cn } from '@/infra/utils/ui'
 import { Confetti } from '@/ui/web/components/confetti'
+
+/** Logs the free-tier exercise lock card below to the payment funnel. */
+function ExerciseLockBeacon() {
+  usePaywallBeacon('exercise')
+  return null
+}
 
 const pageTransition = {
   initial: { opacity: 0, x: 20 },
@@ -60,6 +73,14 @@ interface ExercisesPagerProps {
   hideLatexBlocks?: boolean
   initialExerciseIndex?: number
   nextLesson?: { title?: string | null; slug?: string | null } | null
+  /**
+   * 1-based position in the user's opened learning lessons. When set and the
+   * user's tier doesn't allow the current exercise (free users outside their
+   * first 3 opened lessons are capped at exercise 3), the pager renders a tier-locked card instead of
+   * the exercise. `null` disables the gate entirely (practice/exam lessons —
+   * their row is already gated upstream).
+   */
+  lessonLearningIndex?: number | null
 }
 
 export function ExercisesPager({
@@ -80,13 +101,24 @@ export function ExercisesPager({
   hideLatexBlocks,
   initialExerciseIndex,
   nextLesson,
+  lessonLearningIndex = null,
 }: ExercisesPagerProps) {
   const t = useTranslations('courses')
+  const { user } = useCurrentUser()
+  const subscribeHref = useSubscriptionsHref()
+  const guestTrial = useGuestTrial()
+  const gateUser = useMemo(
+    () =>
+      guestTrial
+        ? GUEST_VIEWER
+        : { currentTier: getUserTierSlug(user as { currentTier?: string | null } | null) },
+    [guestTrial, user],
+  )
   const {
     pageState,
     progressPercent,
     isNavigating,
-    canGoNext,
+    canGoNext: hasNextPage,
     canGoPrev,
     handleNext,
     handlePrev,
@@ -107,6 +139,20 @@ export function ExercisesPager({
     gradeLevel,
     initialExerciseIndex,
   })
+
+  const exerciseOrdinal = getExerciseOrdinal()
+  // Exercise lock: when the user doesn't meet the gate for this (lesson,
+  // exercise) pair the player renders a lock card in place of the exercise —
+  // an upgrade card for the free tier, a sign-in card for a guest trial. The
+  // tier gate is open when its kill switch is off or `lessonLearningIndex` is
+  // null, so it never affects practice/exam flows or the pre-rollout
+  // environment; the guest cap holds regardless.
+  const isExerciseLocked =
+    pageState.type === 'exercise' &&
+    exerciseOrdinal !== null &&
+    isLearningExerciseLocked(gateUser, lessonLearningIndex, exerciseOrdinal)
+  // A guest trial ends at its sign-in card — no paging on to the lesson summary.
+  const canGoNext = hasNextPage && !(guestTrial && isExerciseLocked)
 
   const [showConfetti, setShowConfetti] = useState(false)
   const [touchStart, setTouchStart] = useState<number | null>(null)
@@ -157,9 +203,11 @@ export function ExercisesPager({
   const prevExerciseIndex = useRef<number | undefined>(undefined)
   const trackedLessonCompletion = useRef(false)
 
-  // Track exercise when navigating away — only if student checked at least one answer
+  // Track exercise when navigating away — only if student checked at least one answer.
+  // Guests have no account to track against.
   useEffect(() => {
     if (
+      !guestTrial &&
       prevExerciseIndex.current !== undefined &&
       prevExerciseIndex.current !== pageState.blockIndex
     ) {
@@ -200,7 +248,7 @@ export function ExercisesPager({
       }
     }
     prevExerciseIndex.current = pageState.blockIndex
-  }, [pageState.blockIndex, resolvedBlocks, lessonId])
+  }, [pageState.blockIndex, resolvedBlocks, lessonId, guestTrial])
 
   // Track lesson completion when reaching outro — only if student attempted exercises
   useEffect(() => {
@@ -225,7 +273,6 @@ export function ExercisesPager({
     }
   }, [pageState.type, lessonId, lessonTitle])
 
-  const exerciseOrdinal = getExerciseOrdinal()
   const contentPageOrdinal = getContentPageOrdinal()
   const currentBlock =
     pageState.blockIndex !== undefined ? resolvedBlocks[pageState.blockIndex] : undefined
@@ -304,40 +351,64 @@ export function ExercisesPager({
 
                 <AnimatePresence mode="wait">
                   <motion.div key={currentExercise.id} {...pageTransition} className="space-y-4">
-                    <div className="hidden md:block bg-card rounded-2xl border border-border/60 shadow-elevation-1 overflow-hidden">
-                      <div className="p-5 md:p-card-padding">
-                        <div className="flex items-center gap-3 mb-2">
-                          <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center">
-                            <Layers className="w-4 h-4 text-primary" />
-                          </div>
-                          <div>
-                            <h2 className="text-body-lg font-medium text-foreground">
-                              {currentExercise.title}
-                            </h2>
+                    {isExerciseLocked && guestTrial ? (
+                      <GuestTrialLockCard className="mt-section-xs" />
+                    ) : isExerciseLocked ? (
+                      <div className="md:bg-card md:rounded-2xl md:p-card-padding-lg md:border md:border-border/60 md:shadow-elevation-1 p-card-padding flex flex-col items-center text-center gap-content-gap">
+                        <ExerciseLockBeacon />
+                        <div className="w-14 h-14 rounded-2xl bg-warning/15 flex items-center justify-center">
+                          <Lock className="w-7 h-7 text-warning" />
+                        </div>
+                        <div className="space-y-2 max-w-md">
+                          <h2 className="text-heading-md font-bold text-foreground">
+                            {t('tierLockedExerciseTitle')}
+                          </h2>
+                          <p className="text-body-md text-muted-foreground">
+                            {t('tierLockedExerciseBody')}
+                          </p>
+                        </div>
+                        <Button asChild size="lg" className="min-h-[48px]">
+                          <SystemLink href={subscribeHref}>{t('tierLockedUpgradeCta')}</SystemLink>
+                        </Button>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="hidden md:block bg-card rounded-2xl border border-border/60 shadow-elevation-1 overflow-hidden">
+                          <div className="p-5 md:p-card-padding">
+                            <div className="flex items-center gap-3 mb-2">
+                              <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center">
+                                <Layers className="w-4 h-4 text-primary" />
+                              </div>
+                              <div>
+                                <h2 className="text-body-lg font-medium text-foreground">
+                                  {currentExercise.title}
+                                </h2>
+                              </div>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    </div>
 
-                    <div className="md:bg-card md:rounded-2xl md:p-card-padding md:border md:border-border/60 md:shadow-elevation-1">
-                      <ExerciseRenderer
-                        key={currentExercise.id}
-                        groups={getExerciseBlockGroups(currentExercise)}
-                        mode="student"
-                        showCheckAnswer={true}
-                        mediaMap={mediaMap}
-                        lessonId={lessonId}
-                        exerciseId={currentExercise.id}
-                        showExerciseNumber={currentExercise.showQuestionNumbering ?? false}
-                        // The workspace only mounts a chat surface when
-                        // `showChat` is true — mirror that so the per-
-                        // block notebook button doesn't appear without a
-                        // listener to hear its ask-action dispatches.
-                        showNotebook={showChat}
-                        onResultsChange={handleExerciseResultsChange}
-                        hideLatexBlocks={hideLatexBlocks}
-                      />
-                    </div>
+                        <div className="md:bg-card md:rounded-2xl md:p-card-padding md:border md:border-border/60 md:shadow-elevation-1">
+                          <ExerciseRenderer
+                            key={currentExercise.id}
+                            groups={getExerciseBlockGroups(currentExercise)}
+                            mode="student"
+                            showCheckAnswer={true}
+                            mediaMap={mediaMap}
+                            lessonId={lessonId}
+                            exerciseId={currentExercise.id}
+                            showExerciseNumber={currentExercise.showQuestionNumbering ?? false}
+                            // The workspace only mounts a chat surface when
+                            // `showChat` is true — mirror that so the per-
+                            // block notebook button doesn't appear without a
+                            // listener to hear its ask-action dispatches.
+                            showNotebook={showChat}
+                            onResultsChange={handleExerciseResultsChange}
+                            hideLatexBlocks={hideLatexBlocks}
+                          />
+                        </div>
+                      </>
+                    )}
                   </motion.div>
                 </AnimatePresence>
               </div>
@@ -461,7 +532,7 @@ export function ExercisesPager({
           </div>
         }
         chatContent={
-          showChat ? (
+          showChat && !isExerciseLocked ? (
             <ChatInterface
               lessonId={lessonId}
               exerciseId={currentExercise.id}

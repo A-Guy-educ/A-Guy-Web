@@ -1,7 +1,8 @@
 import { parse as parseMath } from 'mathjs'
 
 import type { AxisSpecV1 } from '@/infra/contracts'
-import { getDefaultTextColor } from '@/infra/contracts/graphics/textColors'
+import { getDefaultAxisPointColor } from '@/infra/contracts/graphics/textColors'
+import { pointLabelPlacement } from '@/infra/utils/graphics/point-label-placement'
 import { parseMathExpression } from '../utils/safeMathEval'
 
 // JSXGraph silently drops `fontFamily` on label/text attrs; only `cssStyle`
@@ -13,23 +14,7 @@ type GraphSpec = AxisSpecV1['elements']['graphs'][number]
 type PointSpec = AxisSpecV1['elements']['points'][number]
 type LocusSpec = NonNullable<AxisSpecV1['elements']['geometricLoci']>[number]
 
-/** Map a compass label position to a JSXGraph pixel offset. */
-function mapPointLabelOffset(pos?: string): [number, number] {
-  const d = 14
-  const map: Record<string, [number, number]> = {
-    tl: [-d, d],
-    t: [0, d],
-    tr: [d, d],
-    l: [-d, 0],
-    r: [d, 0],
-    bl: [-d, -d],
-    b: [0, -d],
-    br: [d, -d],
-    m: [0, 0],
-    middle: [0, 0],
-  }
-  return map[pos || 'tr'] || [d, d]
-}
+const AXIS_LABEL_PLACEMENT = { gapPx: 14, fallback: 'tr' }
 
 function renderGraphs(
   board: JXG.Board,
@@ -64,23 +49,22 @@ function renderAxisPoints(board: JXG.Board, points: PointSpec[]) {
         cssStyle: TIMES_NEW_ROMAN_CSS,
       })
     } else {
+      const color = p.color || getDefaultAxisPointColor()
       const attrs: Record<string, unknown> = {
         name: p.label || '',
         fixed: true,
         size: p.size ?? 4,
         withLabel: !!p.label,
         label: {
-          offset: mapPointLabelOffset(p.labelPosition),
-          fontSize: 12,
+          ...pointLabelPlacement(p.labelPosition, AXIS_LABEL_PLACEMENT),
+          fontSize: p.fontSize ?? 12,
           cssStyle: TIMES_NEW_ROMAN_CSS,
+          // JSXGraph colors label text with `strokeColor`; match the dot.
+          strokeColor: color,
         },
       }
-      if (p.color) {
-        attrs.strokeColor = p.color
-        attrs.fillColor = p.type === 'hole' ? '#ffffff' : p.color
-      } else {
-        attrs.fillColor = p.type === 'hole' ? '#ffffff' : getDefaultTextColor()
-      }
+      attrs.strokeColor = color
+      attrs.fillColor = p.type === 'hole' ? '#ffffff' : color
       if (p.type === 'hole') {
         attrs.strokeWidth = 2
       }

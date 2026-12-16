@@ -1,18 +1,32 @@
 import '@/infra/config/server-init'
 
-import { notFound } from 'next/navigation'
+import { headers } from 'next/headers'
+import { notFound, redirect } from 'next/navigation'
 
 import { getSystemLocale } from '@/i18n/server-locale'
+import { START_BUTTON_HEADER, startsWithGoogleSignIn } from '@/infra/analytics/start-button-split'
+import {
+  TRY_FIRST_EXERCISE_HEADER,
+  resolveTryFirstExerciseGroup,
+} from '@/infra/analytics/try-first-exercise'
 import { resolveAccessType } from '@/infra/auth/access-types'
 import { SystemParams } from '@/infra/config/system-params'
 import { queryCourseBySlugWithFallback } from '@/server/repos/queries/courses'
 import { queryExercisesByLesson } from '@/server/repos/queries/exercises'
 import { resolveFormulaSheet } from '@/server/repos/queries/formula-sheets'
 import { queryLessonBySlug, queryLessonsByCourse } from '@/server/repos/queries/lessons'
+import { getEffectiveLessonType } from '@/server/constants/lesson-types'
 import { queryMediaByIds } from '@/server/repos/queries/media'
 import { relationId } from '@/server/repos/mongo'
 import { getAuthenticatedUserServer } from '@/server/utils/access-gate-server'
 import { checkPaidAccess } from '@/server/utils/check-paid-access'
+import { resolveLessonTierAccess } from '@/server/services/tier-lesson-access'
+import { recordFunnelEvent } from '@/server/services/funnel-events'
+import { getHiddenLessonIdsForStudent } from '@/server/services/classroom/class-lesson-visibility'
+import { buildLessonLanding } from '@/lib/lessons/buildLessonLanding'
+import { orderExercisesByPlaylist } from '@/lib/lessons/orderExercisesByPlaylist'
+import { subscriptionsHref } from '@/lib/tiers/subscribe-return'
+import { GUEST_FREE_EXERCISE_COUNT } from '@/lib/tiers'
 import type {
   Chapter,
   ContentPage,
@@ -29,9 +43,14 @@ import { extractAllMediaIds } from '@/ui/web/exerciserenderer/utils/extractMedia
 import { ContentPageBodyRenderer } from './_components/ContentPageBodyRenderer'
 import { stripHtml } from '@/utils/strip-html'
 import { findUserProgress } from '@/server/web-api/progress'
+import { LearningStateSeeder } from '@/client/state/learningState/LearningStateSeeder'
+import { lessonLearningStateRefs } from '@/infra/learning-state/refs'
+import { findLearningStates } from '@/server/services/learning-state'
 import { LessonAnalytics } from './_components/LessonAnalytics'
 import { LessonIntroPage } from './_components/LessonIntroPage'
+import { HiddenLessonNotice } from './_components/HiddenLessonNotice'
 import { queryLessonBlocks } from '@/server/repos/queries/lesson-blocks'
+import { mergeOpenGraph } from '@/infra/utils/mergeOpenGraph'
 
 // Must render fresh per request: the entitlement check (via checkPaidAccess)
 // reads `enrollments` from Mongo, and after a new PayPal-funded enrollment the
@@ -76,6 +95,21 @@ function hasBlocks(exercise: unknown): boolean {
   return false
 }
 
+/**
+ * Whether a guest in the try-first-exercise test's `try` group starts this
+ * lesson on exercise 1 instead of the sign-in popup. Needs an exercise past
+ * the free one for the sign-in card to stand in for; exams (graded all at
+ * once in the test view) and paid lessons keep the popup in both groups.
+ */
+function isGuestTrialLesson(lesson: Lesson, accessType: string, exercises: Exercise[]): boolean {
+  return (
+    accessType !== 'paid' &&
+    getEffectiveLessonType(lesson.type) !== 'exam' &&
+    exercises.length > GUEST_FREE_EXERCISE_COUNT &&
+    exercises.some(hasBlocks)
+  )
+}
+
 function getLessonChapter(lesson: Awaited<ReturnType<typeof queryLessonBySlug>>): Chapter | null {
   return lesson && typeof lesson.chapter === 'object' ? lesson.chapter : null
 }
@@ -101,6 +135,13 @@ async function getMediaFiles(contentFiles: Array<string | Media> | null | undefi
   return [...inlineFiles, ...fetchedFiles].filter(
     (file, index, files) => files.findIndex((item) => item.id === file.id) === index,
   )
+}
+
+async function getAnswersFile(answersFile: string | Media | null | undefined) {
+  const id = relationId(answersFile)
+  if (!id) return null
+  const mediaById = await queryMediaByIds([id])
+  return mediaById[id] ?? null
 }
 
 async function getLessonProgress({
@@ -188,7 +229,16 @@ export default async function LessonPage({ params }: LessonPageProps) {
     notFound()
   }
 
-  const { contentLocale, course, lesson, blocks, isLocaleFallback } = lessonData
+  const { contentLocale, course, chapter, lesson, blocks, isLocaleFallback } = lessonData
+
+  // Checked before any paywall: a lesson the class teacher hid isn't for sale either.
+  // The content/ and exercises/ sub-routes redirect here, so this covers them too.
+  const { user: viewer } = await getAuthenticatedUserServer()
+  const hiddenLessonIds = await getHiddenLessonIdsForStudent(viewer, course.id)
+  if (hiddenLessonIds.has(lesson.id)) {
+    return <HiddenLessonNotice courseSlug={courseSlug} />
+  }
+
   const accessType = resolveAccessType(lesson.accessType, course.accessType)
   const [gatedDelayMs, gatedWarningMs] = await Promise.all([
     SystemParams.getGatedDelayMs(),
@@ -207,6 +257,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
           gatedWarningMs={gatedWarningMs}
           requiresEntitlement={true}
           isAuthenticated={isAuthenticated}
+          onboardingTrigger={{ type: 'lesson', id: lesson.id }}
         >
           <div className="min-h-screen" />
         </AccessGateProvider>
@@ -214,14 +265,39 @@ export default async function LessonPage({ params }: LessonPageProps) {
     }
   }
 
-  const [exercises, mediaFiles, formulaSheetResult] = await Promise.all([
+  // Free-tier counter (TIERS.md): practice/exam past the user's 3 opened
+  // lessons of that type go to the plan store. No-op when the kill switch is off.
+  const tierAccess = await resolveLessonTierAccess({
+    user: viewer,
+    lessonId: lesson.id,
+    lessonType: lesson.type,
+    gradeLevel: course.courseLabel,
+  })
+  if (tierAccess.isLocked) {
+    const lessonPath = `/courses/${courseSlug}/chapters/${chapterSlug}/lessons/${lessonSlug}`
+    if (viewer?.id) {
+      await recordFunnelEvent({
+        type: 'paywall_shown',
+        userId: String(viewer.id),
+        gate: 'lesson',
+        path: lessonPath,
+      })
+    }
+    redirect(subscriptionsHref(lessonPath))
+  }
+
+  const [exercises, mediaFiles, answersFile, formulaSheetResult] = await Promise.all([
     queryExercisesByLesson({ lessonId: lesson.id }).then((exercises) =>
-      (exercises ?? []).filter(
-        (ex): ex is Exercise =>
-          Boolean(ex) && typeof ex === 'object' && Boolean(ex.id) && Boolean(ex.slug),
+      orderExercisesByPlaylist(
+        (exercises ?? []).filter(
+          (ex): ex is Exercise =>
+            Boolean(ex) && typeof ex === 'object' && Boolean(ex.id) && Boolean(ex.slug),
+        ),
+        blocks,
       ),
     ),
     getMediaFiles(lesson.contentFiles),
+    getAnswersFile(lesson.answersFile),
     resolveFormulaSheet({
       lessonId: lesson.id,
       courseId: course.id,
@@ -235,6 +311,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
 
   const mediaMap = await queryMediaByIds(
     extractAllMediaIds([
+      { content: lesson.content ?? null },
       ...exercises.map((exercise) => ({ content: exercise.content ?? null })),
       ...contentPagesInBlocks.map((page) => ({ content: page.body ?? null })),
     ]),
@@ -256,11 +333,66 @@ export default async function LessonPage({ params }: LessonPageProps) {
   ])
   const lessonIndex = courseLessons.findIndex((courseLesson) => courseLesson.id === lesson.id)
   const nextLesson = lessonIndex >= 0 ? courseLessons[lessonIndex + 1] : null
+  // Next-lesson-of-same-type for the chatview summary card. The default
+  // `nextLesson` above is "any type", used by the exercise-pager fallback;
+  // the chatview wants a type-matched target so finishing a learning lesson
+  // routes to the next learning lesson, not whatever practice/exam might
+  // sit between them in course order. May be in a different chapter — we
+  // include the chapter slug so the URL builds correctly across chapter
+  // boundaries (the existing exercise-pager link reuses the current
+  // chapter slug and is a known limitation outside this PR's scope).
+  const currentLessonType = getEffectiveLessonType(lesson.type)
+  const nextSameTypeLessonRaw =
+    lessonIndex >= 0
+      ? courseLessons
+          .slice(lessonIndex + 1)
+          .find((l) => getEffectiveLessonType(l.type) === currentLessonType)
+      : undefined
+  const nextSameTypeLesson = nextSameTypeLessonRaw
+    ? {
+        slug: nextSameTypeLessonRaw.slug ?? null,
+        title: nextSameTypeLessonRaw.title ?? null,
+        chapterSlug:
+          typeof nextSameTypeLessonRaw.chapter === 'object' &&
+          nextSameTypeLessonRaw.chapter !== null &&
+          'slug' in nextSameTypeLessonRaw.chapter
+            ? ((nextSameTypeLessonRaw.chapter.slug as string | null | undefined) ?? null)
+            : null,
+      }
+    : null
+  // Position of this lesson in the order the user first opened learning
+  // lessons (1-based), so the exercise-level tier gate knows whether it is
+  // one of their first 3 (all exercises) or a later one (capped at exercise
+  // 3). null for practice/exam, which are gated above.
+  const lessonLearningIndex = tierAccess.learningOpenOrdinal
   const backUrl = `/courses/${courseSlug}`
   const formulaSheet = formulaSheetResult?.sheet ?? null
   const showChat = exercises.length > 0 || Boolean(lesson.lessonContextText?.trim())
   const hasExerciseBlocks = exercises.some(hasBlocks)
   const contentType = hasExerciseBlocks ? 'exercises' : mediaFiles.length > 0 ? 'pdf' : 'blocks'
+  // Signed-in students resume from the server copy, so progress follows them
+  // across shared computers. Guests keep browser-only state.
+  const learningStateRefs = viewer?.id
+    ? lessonLearningStateRefs(
+        lesson.id,
+        exercises.map((exercise) => exercise.id),
+      )
+    : []
+  const learningStates = viewer?.id
+    ? // A failed read only loses the resume point; the lesson still opens.
+      await findLearningStates(String(viewer.id), learningStateRefs).catch(() => ({}))
+    : {}
+  // Middleware forwards the browser's split-test groups as headers: on a first
+  // visit the group cookies are only on the response, out of this render's reach.
+  const requestHeaders = await headers()
+  const guestTrial =
+    !viewer &&
+    isGuestTrialLesson(lesson, accessType, exercises) &&
+    resolveTryFirstExerciseGroup(requestHeaders.get(TRY_FIRST_EXERCISE_HEADER)) === 'try'
+  const startWithGoogle = startsWithGoogleSignIn(
+    Boolean(viewer),
+    requestHeaders.get(START_BUTTON_HEADER),
+  )
 
   return (
     <AccessGateProvider
@@ -268,15 +400,22 @@ export default async function LessonPage({ params }: LessonPageProps) {
       courseSlug={courseSlug}
       gatedDelayMs={gatedDelayMs}
       gatedWarningMs={gatedWarningMs}
+      allowAnonymousPreview={true}
+      onboardingTrigger={{ type: 'lesson', id: lesson.id }}
     >
+      {/* Must stay first: seeds localStorage before the lesson reads it. */}
+      <LearningStateSeeder key={lesson.id} refs={learningStateRefs} states={learningStates} />
       <LessonAnalytics
         lessonId={lesson.id}
         courseId={course.id}
         lessonTitle={lesson.title}
         contentType={contentType}
+        guestTrial={guestTrial}
       />
       <LessonIntroPage
         lesson={lesson}
+        courseTitle={course.title}
+        chapterTitle={chapter.title}
         blocks={blocks}
         contentPageBodies={contentPageBodies}
         backUrl={backUrl}
@@ -284,6 +423,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
         formulaSheet={formulaSheet}
         exercises={exercises}
         mediaFiles={mediaFiles}
+        answersFile={answersFile}
         mediaMap={mediaMap}
         courseSlug={courseSlug}
         chapterSlug={chapterSlug}
@@ -292,10 +432,15 @@ export default async function LessonPage({ params }: LessonPageProps) {
         gradeLevel={course.courseLabel || ''}
         progress={progress}
         nextLesson={nextLesson}
+        nextSameTypeLesson={nextSameTypeLesson}
         prerequisites={
           (lesson as Lesson & { prerequisites?: LessonPrerequisite[] }).prerequisites ?? []
         }
         isLocaleFallback={isLocaleFallback}
+        lessonLearningIndex={lessonLearningIndex}
+        landing={buildLessonLanding(exercises)}
+        guestTrial={guestTrial}
+        startWithGoogle={startWithGoogle}
       />
     </AccessGateProvider>
   )
@@ -313,10 +458,21 @@ export async function generateMetadata({ params }: LessonPageProps) {
 
   const { course, lesson } = lessonData
 
+  const pageTitle = `${lesson.meta?.title || lesson.title} - ${course.title}`
+  const pageDescription =
+    lesson.meta?.description ||
+    (lesson.description ? stripHtml(lesson.description) : `Lesson: ${lesson.title}`)
+  const canonicalPath = `/courses/${courseSlug}/chapters/${chapterSlug}/lessons/${lessonSlug}`
+
   return {
-    title: `${lesson.meta?.title || lesson.title} - ${course.title}`,
-    description:
-      lesson.meta?.description ||
-      (lesson.description ? stripHtml(lesson.description) : `Lesson: ${lesson.title}`),
+    title: pageTitle,
+    description: pageDescription,
+    alternates: { canonical: canonicalPath },
+    openGraph: mergeOpenGraph({
+      type: 'article',
+      title: pageTitle,
+      description: pageDescription,
+      url: canonicalPath,
+    }),
   }
 }

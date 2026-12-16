@@ -1,0 +1,186 @@
+/*
+ * What the course page's homework and exam buttons open, from the
+ * private-lesson demo: the homework upload screen with the earlier Ask chats,
+ * and the exam view's "my prep plan". Scoped under .pl-hub; colors are the
+ * `--pl-*` tokens in src/app/(frontend)/privatelesson-tokens.css.
+ */
+.pl-hub .homework-picker {
+  min-height: calc(100dvh - 430px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 22px 0;
+}
+.pl-hub .homework-picker h2 {
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 0 0 10px;
+}
+.pl-hub .homework-picker p {
+  font-size: 16px;
+  color: hsl(var(--pl-homework-sub));
+  margin: 0;
+}
+.pl-hub .homework-picker.drag-over .upload-actions {
+  outline: 2px dashed hsl(var(--pl-hub-pink));
+  outline-offset: 6px;
+}
+.pl-hub .homework-picker .homework-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  color: hsl(var(--pl-action));
+}
+.pl-hub .upload-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  max-width: 390px;
+  width: 100%;
+  margin: 27px auto 21px;
+  border-radius: 18px;
+  animation: pl-finder-action-cue 1.4s ease-out 2;
+}
+
+.pl-hub .upload-actions:focus-within,
+.pl-hub .upload-actions:hover {
+  animation: none;
+}
+.pl-hub .upload-button {
+  background: hsl(var(--pl-paper));
+  border: 1px solid hsl(var(--pl-upload-line));
+  border-radius: 18px;
+  padding: 22px 15px;
+  min-height: 124px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-size: 16px;
+  transition:
+    background 0.16s,
+    border-color 0.16s;
+}
+.pl-hub .upload-button svg {
+  width: 29px;
+  height: 29px;
+  color: hsl(var(--pl-action));
+  stroke-width: 1.6;
+}
+.pl-hub .upload-button:hover {
+  background: hsl(var(--pl-upload-hover));
+  border-color: hsl(var(--pl-upload-line-hover));
+}
+.pl-hub .upload-button:focus-visible {
+  outline: 2px solid hsl(var(--pl-action));
+  outline-offset: 3px;
+}
+
+/* Exams: "my prep plan" opens our study plan (Tailwind inside, so the
+   .pl-hub element resets hand back to the utility layer there) */
+.pl-hub .exam-prep-plan,
+.pl-hub .recent-chats {
+  border: 1px solid hsl(var(--pl-exam-plan-line));
+  border-radius: 15px;
+  margin: 0 0 23px;
+  overflow: hidden;
+}
+.pl-hub :is(.exam-prep-plan, .recent-chats) > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 14px 16px;
+  cursor: pointer;
+}
+.pl-hub :is(.exam-prep-plan, .recent-chats) > summary::-webkit-details-marker {
+  display: none;
+}
+.pl-hub :is(.exam-prep-plan, .recent-chats) > summary::after {
+  content: '+';
+  color: hsl(var(--pl-exam-plan-mark));
+  font-size: 20px;
+}
+.pl-hub :is(.exam-prep-plan, .recent-chats)[open] > summary::after {
+  content: '\2212';
+}
+.pl-hub :is(.exam-prep-plan, .recent-chats) > summary strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+  color: hsl(var(--pl-exam-plan-title));
+}
+.pl-hub :is(.exam-prep-plan, .recent-chats) > summary small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: hsl(var(--pl-exam-plan-sub));
+}
+.pl-hub .exam-prep-plan-body {
+  padding: 4px 16px 16px;
+}
+.pl-hub .exam-prep-plan-body :is(h2, h3, p) {
+  margin: revert-layer;
+}
+.pl-hub .exam-prep-plan-body button {
+  font: revert-layer;
+  color: revert-layer;
+}
+/* Homework: the student's earlier Ask chats, in a row like the prep plan's */
+.pl-hub .recent-chats {
+  width: 100%;
+  max-width: 390px;
+  margin: 8px auto 0;
+  text-align: start;
+}
+.pl-hub .recent-chats-list {
+  border-top: 1px solid hsl(var(--pl-exam-plan-line));
+}
+.pl-hub .recent-chats-more {
+  width: 100%;
+  padding: 11px 16px;
+  border-top: 1px solid hsl(var(--pl-exam-plan-line));
+  color: hsl(var(--pl-action));
+  font-size: 14px;
+  font-weight: 600;
+}
+.pl-hub .recent-chats-more:hover {
+  background: hsl(var(--pl-hub-pill-hover));
+}
+.pl-hub .exam-prep-login {
+  color: hsl(var(--pl-action));
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  .pl-hub .homework-picker {
+    min-height: calc(100dvh - 400px);
+  }
+  .pl-hub .homework-picker h2 {
+    font-size: 23px;
+  }
+  .pl-hub .upload-actions {
+    gap: 11px;
+    margin-top: 24px;
+    max-width: 350px;
+  }
+  .pl-hub .upload-button {
+    font-size: 15px;
+    min-height: 122px;
+    padding: 20px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-hub .upload-actions {
+    animation: none;
+  }
+}

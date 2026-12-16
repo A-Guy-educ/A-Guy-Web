@@ -59,6 +59,8 @@ const PointSchema = z.object({
   color: ColorStringSchema.optional(),
   labelPosition: PositionEnumSchema.optional(),
   size: z.number().int().min(1).max(10).optional(),
+  /** Label font size in px. Defaults to 12. */
+  fontSize: z.number().positive().optional(),
 })
 
 /** Integral/area paint range */
@@ -180,6 +182,8 @@ export const AxisSpecV1Schema = z
     viewportMode: ViewportModeSchema,
     viewport: ViewportSchema,
     elements: ElementsSchema,
+    // `false` renders a static picture (no hover, drag or pan). Absent = interactive.
+    interactive: z.boolean().optional(),
     interactionSpec: InteractionSpecSchema,
   })
   .strict()

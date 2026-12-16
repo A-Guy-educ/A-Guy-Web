@@ -17,6 +17,7 @@
 'use client'
 
 import type { Exercise, FormulaSheet, Media } from '@/infra/types/content'
+import type { ContentBlock } from '@/infra/types/exercise'
 import type { ReactNode } from 'react'
 import { useMemo } from 'react'
 import { ExerciseWorkspace } from '@/app/(frontend)/courses/[courseSlug]/chapters/[chapterSlug]/lessons/[lessonSlug]/exercises/[exerciseSlug]/_components/ExerciseWorkspace'
@@ -25,8 +26,9 @@ import {
   useLessonMenuConfig,
   type LessonMenuConfig,
 } from '@/ui/web/lesson-menu'
+import { useGuestTrial } from '@/ui/web/guest-trial/GuestTrialContext'
 import { useTranslations } from '@/ui/web/providers/I18n'
-import { ChatLessonRunnerView } from './ChatLessonRunnerView'
+import { CHAT_LESSON_RESET_EVENT, ChatLessonRunnerView } from './ChatLessonRunnerView'
 import { useBrowserTTS } from './useBrowserTTS'
 
 interface ChatLessonViewProps {
@@ -37,6 +39,28 @@ interface ChatLessonViewProps {
   mediaMap?: Record<string, Media>
   formulaSheet?: FormulaSheet | null
   headerSlot?: ReactNode
+  /**
+   * 1-based position in the user's opened learning lessons. Forwarded to the
+   * walker so free-tier students past their 3rd opened lesson see at most 3
+   * exercises before the
+   * tier-lock terminator bubble. `null` disables the gate (same contract as
+   * ExercisesPager — practice/exam lessons bypass the gate entirely).
+   */
+  lessonLearningIndex?: number | null
+  /**
+   * Next lesson of the same type (learning/practice/exam) for the summary
+   * card's "next lesson" button. Null when this is the last lesson of its
+   * type in the course.
+   */
+  nextSameTypeLesson?: {
+    slug: string | null
+    title: string | null
+    chapterSlug: string | null
+  } | null
+  /** The lesson's own content blocks (`lesson.content`), shown above the welcome message. */
+  lessonContentBlocks?: ContentBlock[]
+  /** Exercise index from a `?block=N` link; the chat opens straight on it. */
+  linkedExerciseIndex?: number | null
 }
 
 export function ChatLessonView({
@@ -47,12 +71,18 @@ export function ChatLessonView({
   mediaMap,
   formulaSheet,
   headerSlot,
+  lessonLearningIndex = null,
+  nextSameTypeLesson = null,
+  lessonContentBlocks,
+  linkedExerciseIndex = null,
 }: ChatLessonViewProps) {
   const t = useTranslations('courses')
   // TTS lives here so its mute state can be piped to the workspace's
   // LessonMenu via a nested LessonMenuProvider, while the runner below
-  // uses the same instance for narration + cleanup on reset.
-  const tts = useBrowserTTS()
+  // uses the same instance for narration + cleanup on reset. Off for a
+  // guest trial: the voice endpoint needs sign-in.
+  const guestTrial = useGuestTrial()
+  const tts = useBrowserTTS(!guestTrial)
   const outerMenuConfig = useLessonMenuConfig()
 
   const menuConfig: LessonMenuConfig | null = useMemo(() => {
@@ -67,6 +97,15 @@ export function ChatLessonView({
             unmuteLabel: t('chatViewUnmute'),
           }
         : undefined,
+      // Chat view publishes a restart action into the menu. The back arrow
+      // lives in the shared LessonMenu floating pill next to the hamburger,
+      // so chat view doesn't own its own back control anymore. Reset is
+      // dispatched as a window event so the actual logic can stay inside
+      // ActiveChat where the hooks (clearProgress, walker state) are wired.
+      restart: {
+        onReset: () => window.dispatchEvent(new Event(CHAT_LESSON_RESET_EVENT)),
+        label: t('chatViewReset'),
+      },
     }
   }, [outerMenuConfig, tts.supported, tts.muted, tts.toggleMuted, t])
 
@@ -85,9 +124,14 @@ export function ChatLessonView({
           {headerSlot}
           <ChatLessonRunnerView
             lessonId={lessonId}
+            lessonTitle={lessonTitle}
             exercises={exercises}
             mediaMap={mediaMap}
             tts={tts}
+            lessonLearningIndex={lessonLearningIndex}
+            nextSameTypeLesson={nextSameTypeLesson}
+            lessonContentBlocks={lessonContentBlocks}
+            linkedExerciseIndex={linkedExerciseIndex}
           />
         </div>
       }

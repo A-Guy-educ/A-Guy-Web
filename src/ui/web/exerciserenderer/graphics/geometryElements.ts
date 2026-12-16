@@ -1,34 +1,23 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { GeometrySpecV1 } from '@/infra/contracts'
-import { getDefaultTextColor, sizeScaleToPixels } from '@/infra/contracts/graphics/textColors'
+import {
+  getDefaultCanvasElementColor,
+  sizeScaleToPixels,
+} from '@/infra/contracts/graphics/textColors'
+import { LINE_LABEL_OFFSET_RATIO, lineLabelFontSize } from '@/infra/utils/graphics/line-label'
+import { pointLabelPlacement } from '@/infra/utils/graphics/point-label-placement'
+import { renderAngles } from './geometryAngleMarkers'
 
 type PointSpec = GeometrySpecV1['elements']['points'][number]
 type LineSpec = GeometrySpecV1['elements']['lines'][number]
 type CircleSpec = GeometrySpecV1['elements']['circles'][number]
-type AngleSpec = GeometrySpecV1['elements']['angles'][number]
-
-/** Map compass direction to a pixel [x, y] offset for JSXGraph labels. */
-function mapLabelOffset(pos?: string): [number, number] {
-  const d = 15
-  const map: Record<string, [number, number]> = {
-    tl: [-d, d],
-    t: [0, d],
-    tr: [d, d],
-    l: [-d, 0],
-    r: [d, 0],
-    bl: [-d, -d],
-    b: [0, -d],
-    br: [d, -d],
-  }
-  return map[pos || 'r'] || [d, 0]
-}
 
 const TIMES_NEW_ROMAN_CSS = "font-family: 'Times New Roman', Times, serif;"
 
 function renderPoints(board: JXG.Board, points: PointSpec[]): Map<string, any> {
   const pointMap = new Map<string, any>()
   for (const p of points) {
-    const pointColor = p.color ?? getDefaultTextColor()
+    const pointColor = p.color ?? getDefaultCanvasElementColor()
     // Both `withLabel` and `label.visible` are set — JSXGraph honors one or the
     // other depending on the render path, and setting only one leaks the letter
     // in some paths (see Admin PR #465).
@@ -42,9 +31,11 @@ function renderPoints(board: JXG.Board, points: PointSpec[]): Map<string, any> {
       size: p.size ?? 4,
       withLabel: labelVisible,
       label: {
-        offset: mapLabelOffset(p.position),
-        fontSize: p.fontSize ?? 12,
+        ...pointLabelPlacement(p.position),
+        fontSize: p.fontSize ?? 15,
         visible: labelVisible,
+        // JSXGraph colors label text with `strokeColor`; match the dot.
+        strokeColor: pointColor,
         // JSXGraph silently drops `fontFamily` on label attrs — the only
         // knob it honors is `cssStyle` (which becomes inline `style=` on
         // the label element). Without this the point labels fall back to
@@ -82,16 +73,19 @@ function renderLines(
       const dx = to.X() - from.X()
       const dy = to.Y() - from.Y()
       const len = Math.sqrt(dx * dx + dy * dy) || 1
-      const baseOffset = canvasHeight * 0.03
+      const baseOffset = canvasHeight * LINE_LABEL_OFFSET_RATIO
       const offsetDist =
         line.label.position === 'b' ? -baseOffset : line.label.position === 'm' ? 0 : baseOffset
       const midX = (from.X() + to.X()) / 2 + (-dy / len) * offsetDist
       const midY = (from.Y() + to.Y()) / 2 + (dx / len) * offsetDist
-      let deg = (Math.atan2(dy, dx) * 180) / Math.PI
+      // Rotate in pixel space: the board is not always 1:1 (board-sizing
+      // clamps width), so a user-space angle drifts off the drawn segment.
+      const { unitX, unitY } = getBoardScale(board)
+      let deg = (Math.atan2(dy * unitY, dx * unitX) * 180) / Math.PI
       if (deg > 90) deg -= 180
       if (deg < -90) deg += 180
       board.create('text', [midX, midY, line.label.value], {
-        fontSize: line.label.fontSize ?? 10,
+        fontSize: lineLabelFontSize(line.label.fontSize),
         anchorX: 'middle',
         anchorY: 'middle',
         display: 'internal',
@@ -100,6 +94,11 @@ function renderLines(
       })
     }
   }
+}
+
+function getBoardScale(board: JXG.Board): { unitX: number; unitY: number } {
+  const b = board as unknown as { unitX?: number; unitY?: number }
+  return { unitX: b.unitX || 1, unitY: b.unitY || 1 }
 }
 
 function renderCircles(board: JXG.Board, circles: CircleSpec[], pointMap: Map<string, any>) {
@@ -119,57 +118,6 @@ function renderCircles(board: JXG.Board, circles: CircleSpec[], pointMap: Map<st
     } else if (c.radius) {
       board.create('circle', [center, c.radius], attrs)
     }
-  }
-}
-
-function renderAngles(board: JXG.Board, angles: AngleSpec[], pointMap: Map<string, any>) {
-  for (const a of angles) {
-    const center = pointMap.get(a.center)
-    const ray1 = pointMap.get(a.ray1)
-    const ray2 = pointMap.get(a.ray2)
-    if (!center || !ray1 || !ray2) continue
-
-    const color = a.color ?? getDefaultTextColor()
-    const isSquare = a.style === 'square'
-    // `orthoType` only wins when the measured angle is within JSXGraph's
-    // `orthoSensitivity` (default 1°) of 90°. Anything drawn at, say,
-    // 88° with `style: 'square'` silently falls back to `type` — which
-    // defaults to 'sector' — and the square marker never appears. Set
-    // both fields to the same shape so the authored style always wins,
-    // no matter what the measured angle is.
-    const shape = isSquare ? 'square' : 'sector'
-    const attrs: Record<string, unknown> = {
-      // `radius: 1` (or undefined) draws an invisible arc at this canvas
-      // scale; 30 matches what admin renders and is what the reader
-      // actually sees.
-      radius: a.arcRadius ?? 30,
-      type: shape,
-      orthoType: shape,
-      strokeColor: color,
-      fillColor: color,
-      fillOpacity: 0.15,
-      strokeWidth: 2,
-      fixed: true,
-    }
-    if (a.label?.value) {
-      attrs.name = a.label.value
-      attrs.withLabel = true
-      attrs.label = {
-        fontSize: a.label.fontSize ?? 10,
-        cssStyle: TIMES_NEW_ROMAN_CSS,
-      }
-    } else {
-      // JSXGraph auto-assigns Greek letters (α, β, γ, …) via the `name`
-      // default whenever an angle element is created — `withLabel: false`
-      // alone doesn't suppress it. Force-blanking `name`, disabling the
-      // label, and hiding it via the label attrs is what actually
-      // prevents the phantom α.
-      attrs.name = ''
-      attrs.withLabel = false
-      attrs.label = { visible: false }
-    }
-
-    board.create('angle', [ray1, center, ray2], attrs)
   }
 }
 
@@ -268,7 +216,7 @@ export function renderGeometrySpec(board: JXG.Board, spec: GeometrySpecV1): void
         }
       }
 
-      const color = text.color ?? getDefaultTextColor()
+      const color = text.color ?? getDefaultCanvasElementColor()
       board.create('text', [x, y, text.value], {
         fontSize:
           text.sizeScale !== undefined ? sizeScaleToPixels(text.sizeScale) : (text.fontSize ?? 14),

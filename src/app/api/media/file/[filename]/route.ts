@@ -2,10 +2,11 @@ import fs from 'fs/promises'
 
 import { NextRequest, NextResponse } from 'next/server'
 
-import { VercelBlobAdapter } from '@/infra/blob/vercel-blob-adapter'
+import { isVercelBlobUrl } from '@/infra/blob/vercel-blob-adapter'
 import { resolveMediaFilePath } from '@/infra/config/storage'
 import { resolveMediaSourceUrl } from '@/infra/media/resolveMediaSourceUrl'
 import { findMediaByFilename } from '@/server/services/media'
+import { findBlobUrl } from '@/server/services/media-blob-lookup'
 
 type MediaFileRecord = {
   filename?: unknown
@@ -26,10 +27,6 @@ function hasPathSeparators(filename: string): boolean {
   return filename.includes('/') || filename.includes('\\')
 }
 
-function withoutGeneratedSuffix(filename: string): string {
-  return filename.replace(/-[a-zA-Z0-9]{20,}(\.[^.]+)$/, '$1')
-}
-
 function resolveRedirectUrl(url: unknown, request: NextRequest): string | null {
   if (typeof url !== 'string' || !url.trim()) return null
 
@@ -48,54 +45,28 @@ function resolveRedirectUrl(url: unknown, request: NextRequest): string | null {
   }
 }
 
-function getBlobLookupPrefixes(filename: string, media: MediaFileRecord | null): string[] {
-  const originalFilename = withoutGeneratedSuffix(filename)
-  const prefixes = [
-    typeof media?.pathname === 'string' ? media.pathname.replace(/^\/+/, '') : null,
-    `media/${filename}`,
-    `media/pdfs/${filename}`,
-    filename,
-    `media/${originalFilename}`,
-    `media/pdfs/${originalFilename}`,
-    originalFilename,
-  ]
-
-  return prefixes.filter((prefix, index): prefix is string => {
-    return Boolean(prefix) && prefixes.indexOf(prefix) === index
-  })
-}
-
-async function findBlobUrl(
-  filename: string,
-  media: MediaFileRecord | null,
-): Promise<string | null> {
+async function streamUpstream(
+  url: string,
+  fallbackMimeType: unknown,
+): Promise<NextResponse | null> {
   try {
-    const blob = new VercelBlobAdapter({ directory: '' })
-    const prefixes = getBlobLookupPrefixes(filename, media)
-    const originalFilename = withoutGeneratedSuffix(filename)
-    const knownPathnames = new Set([
-      filename,
-      originalFilename,
-      `media/${filename}`,
-      `media/${originalFilename}`,
-      `media/pdfs/${filename}`,
-      `media/pdfs/${originalFilename}`,
-    ])
-
-    for (const prefix of prefixes) {
-      const result = await blob.list(prefix, 5)
-      const match =
-        result.blobs.find((item) => item.pathname === prefix) ||
-        result.blobs.find((item) => knownPathnames.has(item.pathname)) ||
-        result.blobs.find((item) => item.pathname.startsWith(prefix))
-
-      if (match?.url) return match.url
-    }
+    const upstream = await fetch(url, {
+      redirect: 'follow',
+      signal: AbortSignal.timeout(30_000),
+    })
+    if (!upstream.ok) return null
+    return new NextResponse(upstream.body, {
+      status: 200,
+      headers: {
+        'Content-Type':
+          upstream.headers.get('content-type') ||
+          String(fallbackMimeType || 'application/octet-stream'),
+        'Cache-Control': 'public, max-age=86400',
+      },
+    })
   } catch {
     return null
   }
-
-  return null
 }
 
 export async function GET(
@@ -112,13 +83,29 @@ export async function GET(
 
   const media = (await findMediaByFilename(filename)) as MediaFileRecord | null
 
+  // Opt-in streaming mode. Callers that embed the file in an iframe + XHR
+  // (PDF.js in /api/pdfjs-viewer, specifically) can't tolerate the default
+  // 302 to a Vercel Blob URL: the follow-up fetch becomes cross-origin and
+  // CORS silently fails inside the iframe, leaving an empty viewer. When
+  // `inline=1` is set we proxy the bytes through this origin instead, so
+  // PDF.js sees a plain same-origin response.
+  const inline = request.nextUrl.searchParams.get('inline') === '1'
+
   const redirectUrl = resolveRedirectUrl(media?.url, request)
   if (redirectUrl) {
+    if (inline && isVercelBlobUrl(redirectUrl)) {
+      const streamed = await streamUpstream(redirectUrl, media?.mimeType)
+      if (streamed) return streamed
+    }
     return NextResponse.redirect(redirectUrl)
   }
 
   const blobUrl = await findBlobUrl(filename, media)
   if (blobUrl) {
+    if (inline) {
+      const streamed = await streamUpstream(blobUrl, media?.mimeType)
+      if (streamed) return streamed
+    }
     return NextResponse.redirect(blobUrl)
   }
 

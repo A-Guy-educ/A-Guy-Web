@@ -15,8 +15,8 @@
 
 import React, { useEffect, useMemo } from 'react'
 import type { Exercise, FormulaSheet, Media as MediaType } from '@/infra/types/content'
+import type { ContentBlock } from '@/infra/types/exercise'
 import type { ResolvedLessonBlock } from '@/server/repos/queries/lesson-blocks'
-import { ChatInterface } from '@/ui/web/chat'
 import { LessonMenuProvider, type LessonMenuTab } from '@/ui/web/lesson-menu'
 import { useTranslations } from '@/ui/web/providers/I18n'
 import { BlocksDocumentLessonView } from '../BlocksDocumentLessonView'
@@ -50,29 +50,62 @@ interface DualModeLessonViewProps {
   interactive: InteractiveSource
   /** Attached media files — when present, a "Media" tab is shown as the first tab. */
   validFiles?: MediaType[]
+  /** Markdown answer key for `validFiles`; fills the Media tab's final-answers tool. */
+  answersFile?: MediaType | null
   mediaMap?: Record<string, MediaType>
   chatLessonId?: string
   showChat?: boolean
   formulaSheet?: FormulaSheet | null
+  /** The lesson's own formulas text (`lesson.formulas`), for the chat's formulas tool. */
+  lessonFormulas?: string | null
   /** Renderer modes enabled by the admin for this lesson. Defaults to all four. */
   visibleRenderers?: LessonMode[]
   initialExerciseIndex?: number
+  /**
+   * Exercise index from a `?block=N` link, as opposed to the Start/Continue
+   * button. The chat view opens straight on it (the pager already opens at
+   * `initialExerciseIndex`).
+   */
+  linkedExerciseIndex?: number | null
   initialMode?: LessonMode
   nextLesson?: { title?: string | null; slug?: string | null } | null
+  /**
+   * Chatview-only: next lesson of the SAME type (learning / practice / exam).
+   * The summary card uses it to wire a "next lesson" button that stays on the
+   * student's current track across chapter boundaries.
+   */
+  nextSameTypeLesson?: {
+    slug: string | null
+    title: string | null
+    chapterSlug: string | null
+  } | null
+  /** 1-based position in the user's opened learning lessons (see page.tsx comment). */
+  lessonLearningIndex?: number | null
+  /**
+   * The lesson's own content blocks (`lesson.content`). Shown at the top of
+   * the Scroll (pdf) and Chat tabs only — never on the Media tab.
+   */
+  lessonContentBlocks?: ContentBlock[]
 }
 
 /**
  * Returns which tabs should be rendered, combining the admin toggle with the
- * data-presence guard for the Media tab.
+ * data-presence guards for Media (needs attached files) and the exercise-
+ * dependent tabs (pdf/interactive/test/chat all render exercise blocks, so
+ * they're hidden when the lesson has no exercises — otherwise the student
+ * sees an empty worksheet / chat with nothing to answer).
  *
  * - Media: shown only when `hasMedia` AND 'media' is in `visibleRenderers`.
- * - PDF / Interactive / Test: shown when their respective value is in `visibleRenderers`.
- * - When `visibleRenderers` is undefined, all four tabs are shown (backward
- *   compatible for lessons created before this feature existed).
+ * - PDF / Interactive / Test / Chat: shown when their respective value is in
+ *   `visibleRenderers` AND the lesson actually has exercises.
+ * - When `visibleRenderers` is undefined, all four exercise tabs are allowed
+ *   by default (backward compatible for lessons created before this feature
+ *   existed); the exercise-presence guard still applies.
  */
 export function getVisibleTabs(
   visibleRenderers: LessonMode[] | undefined,
   hasMedia: boolean,
+  hasExercises: boolean,
 ): { media: boolean; pdf: boolean; interactive: boolean; test: boolean; chat: boolean } {
   // 'chat' is intentionally NOT in the default allowlist: v0 renders a
   // hardcoded demo script that has nothing to do with any real lesson topic,
@@ -82,10 +115,10 @@ export function getVisibleTabs(
   const allowed = visibleRenderers ?? defaultAllowed
   return {
     media: hasMedia && allowed.includes('media'),
-    pdf: allowed.includes('pdf'),
-    interactive: allowed.includes('interactive'),
-    test: allowed.includes('test'),
-    chat: allowed.includes('chat'),
+    pdf: hasExercises && allowed.includes('pdf'),
+    interactive: hasExercises && allowed.includes('interactive'),
+    test: hasExercises && allowed.includes('test'),
+    chat: hasExercises && allowed.includes('chat'),
   }
 }
 
@@ -101,21 +134,28 @@ export function DualModeLessonView(props: DualModeLessonViewProps) {
     exercises,
     interactive,
     validFiles = [],
+    answersFile = null,
     mediaMap,
     chatLessonId,
     showChat,
     formulaSheet,
+    lessonFormulas,
     visibleRenderers,
     initialExerciseIndex,
+    linkedExerciseIndex = null,
     initialMode,
     nextLesson,
+    nextSameTypeLesson,
+    lessonLearningIndex,
+    lessonContentBlocks,
   } = props
 
   const t = useTranslations('courses')
   const hasMedia = validFiles.length > 0
+  const hasExercises = exercises.length > 0
   const visibleTabs = useMemo(
-    () => getVisibleTabs(visibleRenderers, hasMedia),
-    [visibleRenderers, hasMedia],
+    () => getVisibleTabs(visibleRenderers, hasMedia, hasExercises),
+    [visibleRenderers, hasMedia, hasExercises],
   )
   const [mode, select] = useLessonViewMode(lessonId, visibleRenderers)
 
@@ -167,10 +207,11 @@ export function DualModeLessonView(props: DualModeLessonViewProps) {
           backUrl={backUrl}
           lessonId={lessonId}
           validFiles={validFiles}
+          answersFile={answersFile}
           courseSlug={courseSlug}
-          showChat={showChat}
           chatLessonId={chatLessonId}
           formulaSheet={formulaSheet}
+          formulas={lessonFormulas}
         />
       )
     }
@@ -179,18 +220,15 @@ export function DualModeLessonView(props: DualModeLessonViewProps) {
         <BlocksDocumentLessonView
           lessonTitle={lessonTitle}
           backUrl={backUrl}
+          lessonId={lessonId}
           exercises={exercises}
           mediaMap={mediaMap}
-          chatContent={
-            showChat ? (
-              <ChatInterface
-                lessonId={chatLessonId ?? lessonId}
-                translationNamespace="courses"
-                showMathTools={true}
-                formulaSheet={formulaSheet}
-              />
-            ) : null
-          }
+          lessonLearningIndex={lessonLearningIndex}
+          lessonContentBlocks={lessonContentBlocks}
+          showChat={showChat}
+          chatLessonId={chatLessonId}
+          formulaSheet={formulaSheet}
+          formulas={lessonFormulas}
         />
       )
     }
@@ -203,6 +241,10 @@ export function DualModeLessonView(props: DualModeLessonViewProps) {
           exercises={exercises}
           mediaMap={mediaMap}
           formulaSheet={formulaSheet}
+          lessonLearningIndex={lessonLearningIndex}
+          nextSameTypeLesson={nextSameTypeLesson}
+          lessonContentBlocks={lessonContentBlocks}
+          linkedExerciseIndex={linkedExerciseIndex}
         />
       )
     }
@@ -225,6 +267,7 @@ export function DualModeLessonView(props: DualModeLessonViewProps) {
           hideLatexBlocks
           initialExerciseIndex={initialExerciseIndex}
           nextLesson={nextLesson}
+          lessonLearningIndex={lessonLearningIndex}
         />
       )
     }
@@ -262,6 +305,7 @@ export function DualModeLessonView(props: DualModeLessonViewProps) {
         hideLatexBlocks
         initialExerciseIndex={initialExerciseIndex}
         nextLesson={nextLesson}
+        lessonLearningIndex={lessonLearningIndex}
       />
     )
   })()

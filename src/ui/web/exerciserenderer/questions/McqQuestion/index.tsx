@@ -10,13 +10,18 @@
 
 'use client'
 
-import React from 'react'
+import React, { type ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import { cn } from '@/infra/utils/ui'
 import { Checkbox } from '@/ui/web/components/checkbox'
 import { AlertCircle } from 'lucide-react'
+import {
+  MATH_NEW_ROW_CONTAINER,
+  MATH_NEW_ROW_CONTENT,
+} from '@/ui/web/shared/MathMarkdown/mathNewRowClasses'
 import type { QuestionSelectMcqBlock, UserAnswer, CheckResult, RichTextBlock } from '../../types'
 import { RichTextRenderer } from '../../blocks/RichTextRenderer'
+import { isMathOnlyRichText } from '../../utils/isMathOnlyRichText'
 
 interface McqQuestionProps {
   question: QuestionSelectMcqBlock
@@ -33,6 +38,12 @@ interface McqQuestionProps {
    * this prop and keep the explicit Check Answer flow.
    */
   onAutoSubmit?: (answer: UserAnswer) => void
+  /**
+   * Rendered directly under the prompt container. The chat view uses it on
+   * mobile to slot the question's sketch attachment between the prompt and
+   * the answer area.
+   */
+  afterPrompt?: ReactNode
 }
 
 /**
@@ -53,11 +64,22 @@ export function McqQuestion({
   checkResult: _checkResult,
   t,
   onAutoSubmit,
+  afterPrompt,
 }: McqQuestionProps) {
   const selectedIds = answer.type === 'mcq' ? answer.selectedIds : []
 
   const isTwoOptionSingleSelect =
     !question.answer.multiSelect && question.answer.options.length === 2
+
+  // Noticeably roomier card list when every option is a pure math expression —
+  // KaTeX glyphs don't share a baseline with plain text, so each card gets
+  // a larger per-item padding (p-card-padding instead of p-card-padding-sm).
+  // The ul-level `gap` turned out NOT to be the right lever: once KaTeX
+  // glyphs blow the item height past 50px, 32px of gap reads as a tight
+  // seam. Padding INSIDE each card is what the eye registers as breathing room.
+  const allOptionsAreMathOnly = question.answer.options.every((option) =>
+    isMathOnlyRichText(option.content.value),
+  )
 
   const handleOptionClick = (optionId: string) => {
     if (disabled) return
@@ -106,6 +128,8 @@ export function McqQuestion({
           <RichTextRenderer block={promptBlock} />
         </div>
       </div>
+
+      {afterPrompt}
 
       <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted text-muted-foreground text-body-xs border border-border/20 w-fit">
         <AlertCircle className="w-3.5 h-3.5" />
@@ -184,7 +208,9 @@ export function McqQuestion({
                 transition={{ duration: 0.3, delay: index * 0.06 }}
                 whileHover={!disabled ? { y: -2 } : undefined}
                 className={cn(
-                  'relative flex items-start gap-3 p-card-padding-sm rounded-xl border-2 transition-all duration-normal cursor-pointer overflow-hidden',
+                  'relative flex items-start gap-3 rounded-xl border-2 transition-all duration-normal cursor-pointer overflow-hidden',
+                  MATH_NEW_ROW_CONTAINER,
+                  allOptionsAreMathOnly ? 'p-card-padding' : 'p-card-padding-sm',
                   'bg-background/50 dark:bg-card',
                   'focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2',
                   !disabled &&
@@ -235,7 +261,8 @@ export function McqQuestion({
                     )}
                   </div>
                 )}
-                <div className="flex-1 text-body-lg text-foreground">
+                {/* Not cn(): tailwind-merge reads text-body-lg as a color and drops it. */}
+                <div className={`flex-1 text-body-lg text-foreground ${MATH_NEW_ROW_CONTENT}`}>
                   <RichTextRenderer block={optionBlock} />
                 </div>
               </motion.label>

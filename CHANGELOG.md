@@ -1,5 +1,596 @@
 # Changelog
 
+## v0.75.0 — 2026-12-13
+
+### Features
+- Class joins get the /start card without the course step (#1731)
+- Send new accounts through the /start wizard, and skip onboarding for lesson sign-ups (#1730)
+- Email Start in the lesson sign-in group, and start the lesson after sign-in (#1729)
+- Use the /login email button everywhere sign-up is offered (#1728)
+- Offer email-code sign-in wherever Google sign-up is (#1726)
+- Split-test an email-code sign-in option on lessons (#1724)
+- Add email login with a one-time code (#1723)
+- Link proof rows to the geometry sketch (#1722)
+- Add a number line to the axis question (#1721)
+- Let students mark points on an axis question (#1719)
+- Add a system mode to the equation block (#1718)
+- Add fill-in-the-blanks mode to free-response questions (#1717)
+- Add order of operations and independence levels to algebra (#1716)
+- Rebuild the course page home view from the new spec (#1715)
+- Put the upgrade button where the notebook was (#1708)
+
+### Bug Fixes
+- Survive a reload right after a resumed join succeeds (#1734)
+- Set the wizard-done mark for guests only, and clear it on sign-in (#1733)
+- Keep a resumed join through the first signed-in reload (#1732)
+- Patch next/font for extensionless Google font URLs (#1725)
+- Bump the MongoDB driver to 7.10 for two new advisories (#1720)
+
+### Maintenance
+- Keep local key notes out of CLI Vercel deploys (#1727)
+
+## v0.74.0 — 2026-12-05
+
+### Features
+- Show the lesson's answers file in the Media tab (#1704)
+- Add independence levels to dynamic equations (#1703)
+
+### Bug Fixes
+- Bump dompurify to 3.5.1 for high audit advisory (#1706)
+
+## v0.73.0 — 2026-12-02
+
+### Features
+- Split-test a Google sign-in Start button on lessons (#1700)
+- Make homework upload-only and list previous Ask chats (#1696)
+- Open the previous chats row from the start (#1696)
+- Add brackets, formulas and quadratics to equations and algebra (#1695)
+- Split the team page into pedagogy and development teams (#1694)
+
+### Bug Fixes
+- Yair back to technology advisor on the development team (#1698)
+- Raise ws and websocket-driver overrides for high audit advisories (#1697)
+- Override cross-spawn to 7.1.x for critical audit advisory (#1693)
+- Shrink large photos before posting to /api/media (#1692)
+
+## v0.72.0 — 2026-11-30
+
+### Features
+- Free-type the dynamic equation (#1675)
+- Add algebra technique block (#1676)
+- Let guests try the first exercise before signing in (#1677)
+
+### Bug Fixes
+- Guest trial chat view — no review offer before sign-in, open at exercise 2 after (#1688)
+- Move mobile chat-tool back button below the lesson menu (#1689)
+
+## v0.71.0 — 2026-11-29
+
+### Features
+- Team page photos and English version (#1672)
+- Full-screen lesson material on a sideways phone (#1670)
+- Show lesson formulas and solutions in chat tools, add them to mobile (#1667)
+
+### Bug Fixes
+- Keep headless bots and /login signups straight in the visitor funnel (#1671)
+
+### Maintenance
+- Bump the dev-dependencies group with 9 updates (#1644)
+- Fix broken internal doc links (#1500)
+- Refresh AI docs indexes (#1499)
+
+## v0.70.0 — 2026-11-25
+
+### Features
+- Add WhatsApp login with one-time codes (#1663)
+- New flow follows the system color, and widens on desktop (#1662)
+- Split the visitor funnel by device (#1661)
+- Drop returning browsers from the visitor funnel (#1661)
+- Drop existing students from the visitor funnel (#1660)
+
+## v0.69.0 — 2026-11-24
+
+### Features
+- Upload the exam topic list and link plan days by level (#1656)
+- Ask for the next exam date in onboarding (#1655)
+- Add a team page linked from the footer (#1654)
+- Copy a single exercise section to the notebook (#1653)
+- Give the landing demo's hint on the first wrong pick (#1652)
+- Show the landing demo exercise in the lesson chat view (#1651)
+- Copy scroll exercises to the notebook with a button (#1647)
+- Add the prep plan to the course exam hub and a clearer back button (#1646)
+- Add a dark version of the private-lesson look (#1642)
+- Track plan picks and per-wall conversion in the funnel (#1641)
+- Add the demo's finder, a live exercise and a language toggle (#1640)
+- Measure first-week engagement depth in the funnel (#1639)
+- Add formulas section to the lesson intro page (#1638)
+- Match the private-lesson demo on the course page (#1637)
+- Match the private-lesson demo on the landing and start pages (#1636)
+- Replace the home page with the private-lesson landing (#1635)
+- Add the 'what are we doing today' guide to the course page (#1634)
+- Link AI lesson suggestions and route homework photos (#1633)
+- Add visitor-to-paid funnel to dashboard metrics (#1631)
+
+### Bug Fixes
+- Exam date on iOS, continue any opened lesson, no teacher flash (#1657)
+- Show a single sub-question as the landing demo exercise (#1650)
+- Let the landing demo exercise come from any lesson (#1649)
+- Let the landing demo exercise come from sign-up lessons (#1648)
+- Find a landing demo exercise beyond 7th grade math (#1643)
+- Lesson explanation bullets and chat link wrapping (#1630)
+
+### Maintenance
+- Remove the password signup page (#1632)
+
+## v0.68.0 — 2026-11-18
+
+### Features
+- Apply second round of newclass landing corrections (#1627)
+- Record paywall, pricing and checkout funnel events (#1625)
+- Add chat tool rail to scroll and media views (#1623)
+- Let teachers hide lessons from their class (#1622)
+- Add other segment and scope revenue and product health by segment (#1621)
+- Turn /classdemo into the real student and teacher entry (#1620)
+- Add interactive school walkthrough at /classdemo (#1617)
+
+### Bug Fixes
+- Always show Google account chooser on sign-in (#1626)
+- Ignore picomatch ReDoS advisory with no patch yet (#1624)
+- Restore /classdemo spacing broken by the token codemod (#1619)
+- Center point labels on their compass direction (#1618)
+
+## v0.67.0 — 2026-11-16
+
+### Features
+- Show upgrade offer when the chat or notebook hits the AI cap (#1609)
+- Show exercise sketch with landing practice questions (#1605)
+
+### Bug Fixes
+- Show the notebook quota offer as a popup, not a chat card (#1614)
+- Notebook page checks spend tokens, not chat messages (#1613)
+- Accurate quota copy and notebook check offer (#1612)
+- Rotate geometry line labels in pixel space (#1608)
+- Scale notebook grid with zoom (#1607)
+- Keep geometry sketches at equal x/y units (#1606)
+
+## v0.66.0 — 2026-11-15
+
+### Features
+- Port dynamic mode of the question_equation block (#1601)
+- Render question_proof geometry proof tables (#1600)
+
+### Bug Fixes
+- Open proof dropdown above the exercise workspace (#1602)
+
+## v0.65.0 — 2026-11-12
+
+### Features
+- Tell the tutor which exercise is on screen in the scroll view (#1597)
+- Redesign lesson entry page as a public lesson landing (#1596)
+- Add pinch zoom, stroke eraser and resizing to the notebook (#1594)
+
+### Bug Fixes
+- Render math in scroll view table cells (#1595)
+- Stop tutor and notebook check replies being cut off (#1593)
+
+### Refactor
+- Remove the notebook check debug panel (#1593)
+
+## v0.64.0 — 2026-11-09
+
+### Features
+- Move the latest cut button to the notebook toolbar (#1590)
+- Show the latest notebook cut over the chat (#1586)
+- Add the saved notebook to image uploads in Ask (#1585)
+- Add personal details page at /me (#1582)
+- Add zoom, lasso, pen sizes and more shapes to the notebook (#1581)
+
+### Bug Fixes
+- Make scroll view cuts fast and keep the page responsive (#1587)
+- Check notebook pages as isolated turns with admin debugging (#1584)
+- Stop the floating notebook flashing while the user loads (#1583)
+
+## v0.63.0 — 2026-11-08
+
+### Features
+- Add premium header for signed-in students (#1576)
+- Render the question_equation block for students (#1573)
+- Extend revenue metrics for the Dash revenue tab rework (#1570)
+- Add the New Classroom 3D landing at /newclass (#1568)
+- Add the saved notebook to Ask page PDF uploads (#1567)
+
+### Bug Fixes
+- Move wrapped math to its own row in MCQ options (#1578)
+- Shrink wrapped math, then move it to a new line (#1577)
+- Render nested and alignment format tags on Web (#1575)
+- Order lesson exercises by the Admin playlist (#1574)
+- Keep notebook writing safe when the connection drops (#1572)
+- Read the two-L tranzilla metadata key for failure codes (#1571)
+- Land returning students on their current section in chat view (#1569)
+
+## v0.62.0 — 2026-11-04
+
+### Features
+- Color point labels to match their dot (#1564)
+- Lint rule keeping browser storage in the storage layer (#1561)
+- Save exam dates on the server per student (#1560)
+- Save lesson and exercise progress on the server per student (#1559)
+- Scope browser storage to the signed-in user and wipe it on logout (#1554)
+- Snap held circles and ovals in the lesson notebook (#1553)
+- Triple scroll view outer gutter on desktop (#1551)
+
+### Bug Fixes
+- Never let an account inherit browser data that is not its own (#1563)
+- Restore lesson-content answers from the server on lesson load (#1562)
+- Reload stale tabs when another tab switches account (#1558)
+- Show token usage alert above the lesson workspace (#1557)
+- Keep RTL notebook cuts aligned and attach cuts to chat (#1552)
+
+## v0.61.0 — 2026-11-04
+
+### Features
+- Add saved lesson notebook with cut-from-material (#1548)
+- Honor authored font size on axis point labels (#1547)
+- Widen scroll view page margins 50% on desktop (#1546)
+
+### Bug Fixes
+- Stop Apple Pencil long-press selection in the lesson notebook (#1549)
+
+## v0.60.0 — 2026-11-02
+
+### Features
+- Open purchase consent inside the chosen tier card (#1543)
+- Grant school students the basic tier on /join (#1542)
+- Save name and phone from /join onto the student's user (#1541)
+- Add B2B/B2C segment to dashboard metrics (#1540)
+- Render lesson content blocks in chat and scroll views (#1530)
+
+## v0.59.0 — 2026-11-01
+
+### Features
+- Share the section independence classifier with the teacher dashboard (#1527)
+- Join a class from the CMS with Google sign-in (#1524)
+- Return to the lesson after subscribing, plus 50%/90% token usage alerts (#1518)
+
+### Bug Fixes
+- Land on the first block after continue or skip (#1526)
+- Keep the token usage alert visible during chat and re-check it after dismissal (#1525)
+- Re-arm token usage alerts when the cap changes (#1523)
+- Accept answers that omit or add the variable label (#1522)
+- Record chat token usage before responding (#1521)
+- Pin node-forge to 1.4.1 or later to clear high audit advisories (#1520)
+- Allow Blob store hosts in media-src for uploaded video (#1519)
+- Read lesson PDFs from Blob and never answer without them (#1517)
+
+## v0.58.1 — 2026-10-29
+
+### Bug Fixes
+- Stack given-data sketches below their text on mobile (#1514)
+- Stack geometry/axis sketches below their text on mobile (#1513)
+
+## v0.58.0 — 2026-10-28
+
+### Features
+- Widen spacing around chat view sections (#1509)
+- Highlight the active section badge in chat view (#1508)
+- Honor the interactive flag on axis and geometry specs (#1507)
+
+### Bug Fixes
+- Stop JSXGraph event handling on non-interactive boards (#1510)
+- Tighten prompt-to-answer gap so chat sections read as groups (#1509)
+
+## v0.57.0 — 2026-10-28
+
+### Features
+- Ship Product Health spec v0.4 on a per-visit dwell log (#1504)
+- Hide notebook on phones, tighten mobile course page, widen scroll view (#1501)
+
+### Bug Fixes
+- Match exercise graph rendering to admin editor (#1503)
+- Increase scroll view line spacing instead of block gap (#1502)
+- Detect and guard tutor replies when the lesson PDF fails to load (#1498)
+
+## v0.56.0 — 2026-10-26
+
+### Features
+- Brand tagline on every link preview and bolder OG logo (#1490)
+- Tier-lock upgrade card, scroll-view gate, OG preview and angle markers (#1477)
+
+### Bug Fixes
+- Restore production OG image (#1495)
+- Fit OG logo inside WhatsApp square crop (#1482)
+- Respect inside position for angle labels (#1481)
+- Flip sketches and graphs for dark mode (#1479)
+- Legible accent colors in dark mode (#1478)
+- Bump prod dependencies (28 minor/patch updates incl. react 19.3.1, jsxgraph 1.14, openai 7.43) (#1484)
+
+## v0.55.0 — 2026-10-25
+
+### Features
+- Split content locks into learning and practice/exam switches (#1472)
+- Capture question attempts and add teacher class progress API (#1470)
+- Stack prompt, sketch, answer on mobile chat view (#1469)
+- Add per-period guest sessions and conversions to dashboard metrics (#1468)
+- Add guest landing, onboarding funnel and bot insights (#1465)
+
+### Bug Fixes
+- Patch Next.js RCE and other new audit advisories (#1466)
+- Satisfy require-auth-endpoints on guest tracking routes (#1465)
+
+### Refactor
+- Split tier enforcement into spending and content-lock switches (#1467)
+
+## v0.54.0 — 2026-10-22
+
+### Features
+- Add student registration page from the product demo (#1462)
+- Gate free lessons by opened-lesson counter (#1458)
+
+### Bug Fixes
+- Honor SVG display size and drop fixed-height frame (#1461)
+- Attach and persist Ask page media on mobile and refresh (#1459)
+- Remove fold toggle from ChatInterface (#1457)
+
+## v0.53.0 — 2026-10-21
+
+### Features
+- Remove daily AI-question cap for paid tiers (#1450)
+- Chat-upgrade dialog uses change-tier, downgrades greyed, cancelled copy swapped (#1452)
+- Add warm confirmation dialog before tier upgrade (#1443)
+- Tighten chat on mobile and widen pen support (#1443)
+
+### Bug Fixes
+- Don't treat pending bootstrap subs as current tier (#1454)
+- Stamp default tenant on password and Google signups (#1453)
+- Drop downgrade CTA copy and expose cancelled subs (#1452)
+- Drop you-can-switch-back promise from upgrade dialog (#1451)
+- Friendly toast on bootstrap 409 (active or recent-pending sub) (#1449)
+- Recommend advanced tier badge instead of basic (#1448)
+- Visible mobile margin and swap chatview fold arrow to left/right (#1447)
+- Apply mobile margin and fold to the right chatview component (#1446)
+- Hard-reload after subscription upgrade or cancel so the UI reflects state (#1443)
+- Route existing subs to change-tier instead of bootstrap (#1441)
+
+### Chores
+- Stop auto-running Kody on every PR (#1444)
+- Bump vite override to 7.3.7 to clear high-severity audit (#1443)
+
+## v0.52.0 — 2026-10-20
+
+### Features
+- Full subscribe + change-tier + cancel test matrix on /subtest (#1429)
+- Format authored hint and explanation posts like AI bubbles (#1430)
+- Name the exceeded window and tier-filter the upsell (#1432)
+- Gate payment on 18+/guardian + ToS consent (#1434)
+
+### Bug Fixes
+- Forward llmTokensDailyLimit to the daily token reconciler (#1431)
+- Render dropped file after course-composer handoff (#1433)
+- Admin PR 664 wiring — split 502 errors, period-end toast, new test prices (#1435)
+- Drop upgrade-charge wiring per admin's PR 664 revert (#1436)
+- Persist dropped media per room across remounts in Ask (#1437)
+
+## v0.51.0 — 2026-10-20
+
+### Features
+- Two-click flow for hint and explain chips in chat view (#1426)
+- Format hint bubbles, draw smaller angle, unify table help UI (#1424)
+- Add cancel-subscription UI with confirmation dialog (#1421)
+- Drop admin-driven footer, keep hard-coded items only
+- Add Hebrew terms of service page and footer link (#1418)
+- Two-click flow for hint and solution buttons in help system (#1416)
+- Ask PDF full-page, wider chat view, drop-to-ask, daily token infra (#1405)
+
+### Bug Fixes
+- Attach activeSubscription for the subscriptions UI (#1422)
+- Confirm Tranzilla subscription returns via /api/users/me (#1419)
+- Preserve admin's null daily cap in seeder
+- Log Gemini response body on non-OK provider errors
+
+### Chores
+- Bump dotenv from 17.4.2 to 18.0.8 (#1410)
+- Bump framer-motion from 13.5.1 to 14.3.0 (#1415)
+- Bump nanoid from 5.1.16 to 6.0.2 (#1407)
+- Bump jsdom from 26.1.0 to 30.1.3 (#1409)
+- Bump @testcontainers/mongodb from 11.11.0 to 12.2.1 (#1413)
+- Bump dev-dependencies group with 6 updates (#1406)
+- Fix broken internal doc links (#1381)
+- Refresh AI docs indexes (#1379)
+
+## v0.50.0 — 2026-10-18
+
+### Features
+- Match plan copy, chat upsell + lesson-list polish (#1399)
+- Use full Aguy logo in OG preview (#1397)
+- Fixed-height 330px sketch sizing with container-relative width (#1396)
+- Polish OG preview, chat welcome, lesson spacing, privacy page, footer (#1393)
+
+### Bug Fixes
+- Bump icon URL to ?v=2 to force refetch past stuck caches (#1402)
+- Tier copy revert, chat offer namespace, lesson grid (#1401)
+- Regenerate favicon.ico and drop immutable cache on icon routes (#1400)
+- Use the clean telescope paths in favicon.svg (#1398)
+- Gate chat-view exercises behind the welcome bubble (#1395)
+- Lesson intro sentence spacing, chat view welcome, dev OG preview (#1394)
+
+## v0.49.0 — 2026-10-16
+
+### Features
+- Rewire /subtest to Admin bootstrap with basic.test offer at 1 ILS (#1390)
+- Wire real subscription bootstrap and cancel to Admin (#1389)
+- Add /subtest smoke-test page at 1 ILS (#1388)
+- Surface chat-view lesson progress on the course roadmap (#1387)
+- Render multi-select MCQ in chat-native bubble (#1385)
+- Simplify course lesson roadmap filters and surface progress (#1382)
+- Render sibling sketch blocks inline in chat-native bubbles (#1380)
+- Render question sketches in ChatView bubbles (#1378)
+
+### Bug Fixes
+- Early auth gate on subscription proxy routes to satisfy lint (#1389)
+- Keep only the Tranzilla button on subscription cards, label it Continue (#1386)
+- Show progress ring on course lesson rows and hide empty chapters (#1384)
+
+### Chores
+- Drop unused intro-pricing scaffolding; Admin now owns offer-based pricing (#1383)
+
+## v0.48.0 — 2026-10-14
+
+### Features
+- Tranzilla hosted-checkout alongside PayPal with two provider buttons (#1375)
+
+### Bug Fixes
+- Widen scroll view and normalize every svg sibling (#1374)
+- Revert scroll-view card width to 794px to stop SVG overflow (#1373)
+- Show lesson topic on intro and refresh last-accessed on view (#1372)
+- Polish math sizing, lesson intro, and course status card (#1371)
+
+### Chores
+- Bump actions/checkout from 4 to 7 (#1370)
+- Bump actions/setup-node from 4 to 7 (#1369)
+- Bump actions/cache from 5 to 6 (#1368)
+- Bump peter-evans/create-pull-request from 7 to 8 (#1367)
+- Bump dev-dependencies group (Playwright 1.63→1.64, typescript-eslint 8.71.0→8.71.1, @next/eslint-plugin-next 16.3.8→16.4.0) (#1357)
+
+## v0.47.1 — 2026-10-12
+
+### Bug Fixes
+- Debounced floating-notebook resize and align grid with chat-view notebook (#1354)
+- Snapshot and restore doodle canvas across fold to stop unfold truncation (#1353)
+- Grid uses `--foreground`, revert pen default, add check button to media tab (#1352)
+
+## v0.47.0 — 2026-10-12
+
+### Features
+- Floating notebook for PDF uploads with check button on ask page (#1347)
+- Check PDF notebook work against current page via Gemini (#1343)
+- Math-notebook major grid in doodle pen mode (#1343)
+- Tier subscription page with PayPal (#1339)
+
+### Fixes
+- Persist floating notebook canvas across fold, bolder grid, align media defaults (#1349)
+- Route course-page tier-locked rows to /subscriptions (#1348)
+- Promote inline math with stacked structure to display row (#1346)
+- Point quota-exhausted upgrade CTA to /subscriptions (#1345)
+- Route tier-locked CTAs to /subscriptions instead of /products (#1344)
+- Hand subscription tier capture to admin webhook, store tierSlug top-level (#1342)
+- Hide free CTA for paid users on subscriptions page (#1341)
+- Drop forced name label from Point tool (#1340)
+- Bump geometry point-label default font to 15 (#1338)
+
+## v0.46.0 — 2026-10-12
+
+### Features
+- Chatview teacher-AI corrections, canned responses, 3-option retry, skip chip (#1305, #1306, #1307)
+- Chatview end-of-lesson summary card with focused review and outcome classification (#1312, #1322)
+- Chatview open-answer AI validation with self-compare fallback (#1311)
+- Chatview skipped-section marker, quota-exhausted card, exercise cap for free tier (#1303, #1310)
+- Chatview chat-bubble polish, contact pill, and next-lesson CTA (#1327, #1328)
+- Cycle chat-view pill between lesson name and exercise progress (#1298)
+- Tier system mirror with enforcement kill switch and content gates (#1299, #1301, #1302)
+- WYSIWYG mixed math input and TipTap-based math-as-atomic-chip model (#1317, #1321)
+- Hierarchical math picker, unified + menu, RTL math chips (#1324, #1330)
+- Media doodle notebook with text mode, polish, and chat fold (#1318, #1320, #1323)
+
+### Fixes
+- Chatview quota detection, skip-last-exercise review bypass, skipped marker visual (#1314)
+- Chatview summary stale stats, dead review button, finish route (#1326)
+- Inline chat TTS in all views and move exercise badge to given-data (#1335)
+- Inline TTS, trim math MCQ padding, add chatview badges (#1334)
+- Rename free-response submit button in chatview to check (#1333)
+- Open answer-box picker upwards to match chat input (#1332)
+- Scale facts dropdown and swap send for mail icon (#1329)
+- Default media doodle notebook to text mode (#1325)
+- Wire math toolbar to live field, default text mode, trim keyboard (#1319)
+- Chapter-aware learning-lesson index for exercise gate (#1313)
+- Narrow course-composer search haystack and rank title hits over slug noise (#1315, #1316)
+- Make tier kill switch readable from client bundle (#1304)
+- Strip server-only exports from tiers barrel to unblock client bundling (#1301)
+- Fix tier LLM token cap and make reconciler seed-only (#1300)
+
+### Chores
+- Seed llmTokensLimit on Web signup to match Admin schema default (#1331)
+- Resize tier token caps using Gemini 2.5 Flash pricing (#1315)
+- Bump handlebars floor to 4.7.10 for CVE (#1316)
+- Tighten @modelcontextprotocol/sdk override to >=1.31.0 (#1299)
+
+## v0.45.0 — 2026-10-06
+
+### Features
+- Lesson view chrome, labels, search, and MCQ polish (#1287)
+- Realign short math to text size and widen worksheet MCQ math-only gap (#1290)
+- Bump math 1.5x and widen math-only MCQ gap to a visible step (#1293)
+
+### Fixes
+- Resolve raw-ObjectId media refs in lesson chat context (#1289)
+- Only function definitions get the bigger inline math size (#1291)
+- Give ask page PDFs full-height reading area (#1292)
+- Expand ask page PDFs to fill the full primary pane (#1294)
+- Use per-item padding instead of gap for math-only MCQ spacing (#1295)
+
+### Chores
+- Pin source-map-js >=1.2.2 to clear GHSA-68fv-2mgg-jv7q
+
+## v0.44.0 — 2026-10-05
+
+### Features
+- Add share button to each lesson row on the course page (#1263)
+- Always show chat on media tab and send PDF page context (#1265)
+
+### Fixes
+- Pin katex back to 0.16 after a 0.19 bump broke sizing (#1283)
+- Swap chat-view reset and back controls (#1282)
+- Flip lesson-row share to opposite end and render f(x) as math (#1281)
+- Stream ask-uploaded PDFs same-origin for the viewer iframe (#1269)
+- Keep ask tab on course page and route PDF preview via proxy (#1267)
+- Scope double-size math to long expressions only (#1266)
+- Let anonymous visitors see lesson intros on mandatory courses (#1262)
+
+### Chores
+- Bump prod-dependencies group with 7 updates (#1270)
+- Bump @testing-library/jest-dom to 7.0.1 (#1271)
+- Bump openai to 7.27.0 (#1274)
+- Bump framer-motion to 13.5.0 (#1276)
+- Fix broken internal doc links (#1268)
+- Refresh ai-docs indexes (#1264)
+
+## v0.43.0 — 2026-10-04
+
+### Features
+- Persist exercise answer and solved state across visits (#1254)
+- Add sitemap, robots.txt, and OpenGraph tags for SEO (#1250)
+- Share button, tab persistence, and math stack fix (#1249)
+
+### Fixes
+- Double base math font-size for legible nested scripts (#1259)
+- Align katex version so superscripts actually shrink (#1258)
+- Persist chat-native single-select and free-response answers (#1257)
+- Catch fractions-with-powers as compound math stacks (#1256)
+- Readable inline fractions and public course content pages (#1252)
+- Admin HTML math readability and anon lesson-start login prompt (#1253)
+- Media tab PDF viewer cuts off at bottom (#1242)
+
+## v0.42.0 — 2026-10-01
+
+### Features
+- Persist lesson chat progress and auto-size diagrams on mobile (#1246)
+- Replace course tab bar and search with chat composer (#1238)
+
+### Fixes
+- Use dir=auto on the global chat input (#1245)
+- Rename lesson back button to back to home page (#1244)
+- Keep past chat sections answerable with scoped feedback (#1243)
+- Use dir=auto on free-response inputs (#1240)
+- Use Gemini REST directly and add Hebrew stem tolerance (#1239)
+
+### Chores
+- Bump transitive deps to patch high-severity CVEs (#1241)
+
+## v0.41.2 — 2026-09-29
+
+### Fixes
+- Fix header chrome and rework course search (#1235)
+- Move badge colors to Tailwind tokens and dedupe getVersion (#1235)
+
 ## v0.41.1 — 2026-09-27
 
 ### Fixes
@@ -4784,6 +5375,486 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- chore: Drop the local key-file entries from .vercelignore ([#1747](https://github.com/A-Guy-educ/A-Guy-Web/pull/1747)) — @aguyshayb
+- fix: Show a scroll cue on the course picker and fix open-answer feedback ([#1746](https://github.com/A-Guy-educ/A-Guy-Web/pull/1746)) — @aguyshayb
+- promote: dev -> main (v0.75.0) ([#1736](https://github.com/A-Guy-educ/A-Guy-Web/pull/1736)) — @aguyshayb
+- chore: Release v0.75.0 ([#1735](https://github.com/A-Guy-educ/A-Guy-Web/pull/1735)) — @aguyshayb
+- fix(join): Survive a reload right after a resumed join succeeds ([#1734](https://github.com/A-Guy-educ/A-Guy-Web/pull/1734)) — @aguyshayb
+- fix(onboarding): Set the wizard-done mark for guests only, and clear it on sign-in ([#1733](https://github.com/A-Guy-educ/A-Guy-Web/pull/1733)) — @aguyshayb
+- fix(join): Keep a resumed join through the first signed-in reload ([#1732](https://github.com/A-Guy-educ/A-Guy-Web/pull/1732)) — @aguyshayb
+- feat(onboarding): Class joins get the /start card without the course step ([#1731](https://github.com/A-Guy-educ/A-Guy-Web/pull/1731)) — @aguyshayb
+- feat(onboarding): /start wizard for new accounts, none for lesson sign-ups ([#1730](https://github.com/A-Guy-educ/A-Guy-Web/pull/1730)) — @aguyshayb
+- feat(lessons): Email Start in the sign-in group, and start the lesson after sign-in ([#1729](https://github.com/A-Guy-educ/A-Guy-Web/pull/1729)) — @aguyshayb
+- feat(auth): Use the /login email button everywhere sign-up is offered ([#1728](https://github.com/A-Guy-educ/A-Guy-Web/pull/1728)) — @aguyshayb
+- feat(auth): Offer email-code sign-in wherever Google sign-up is ([#1726](https://github.com/A-Guy-educ/A-Guy-Web/pull/1726)) — @aguyshayb
+- feat(funnel): Split-test an email-code sign-in option on lessons ([#1724](https://github.com/A-Guy-educ/A-Guy-Web/pull/1724)) — @aguyshayb
+- fix(build): Patch next/font for extensionless Google font URLs ([#1725](https://github.com/A-Guy-educ/A-Guy-Web/pull/1725)) — @aguyshayb
+- feat(auth): Add email login with a one-time code ([#1723](https://github.com/A-Guy-educ/A-Guy-Web/pull/1723)) — @aguyshayb
+- feat(proof): Link proof rows to the geometry sketch ([#1722](https://github.com/A-Guy-educ/A-Guy-Web/pull/1722)) — @aguyshayb
+- feat(exercises): Add a number line to the axis question ([#1721](https://github.com/A-Guy-educ/A-Guy-Web/pull/1721)) — @aguyshayb
+- feat(exercises): Let students mark points on an axis question ([#1719](https://github.com/A-Guy-educ/A-Guy-Web/pull/1719)) — @aguyshayb
+- fix(deps): Bump the MongoDB driver to 7.10 for two new advisories ([#1720](https://github.com/A-Guy-educ/A-Guy-Web/pull/1720)) — @aguyshayb
+- feat(exercises): Add a system mode to the equation block ([#1718](https://github.com/A-Guy-educ/A-Guy-Web/pull/1718)) — @aguyshayb
+- feat(exercises): Add fill-in-the-blanks mode to free-response questions ([#1717](https://github.com/A-Guy-educ/A-Guy-Web/pull/1717)) — @aguyshayb
+- feat(header): Put the upgrade button where the notebook was ([#1708](https://github.com/A-Guy-educ/A-Guy-Web/pull/1708)) — @aguyshayb
+- feat(exercises): Add order of operations and independence levels to algebra ([#1716](https://github.com/A-Guy-educ/A-Guy-Web/pull/1716)) — @aguyshayb
+- feat(courses): Rebuild the course page home view from the new spec ([#1715](https://github.com/A-Guy-educ/A-Guy-Web/pull/1715)) — @aguyshayb
+- promote: dev -> main (v0.74.0) ([#1707](https://github.com/A-Guy-educ/A-Guy-Web/pull/1707)) — @aguyshayb
+- chore: Release v0.74.0 ([#1705](https://github.com/A-Guy-educ/A-Guy-Web/pull/1705)) — @aguyshayb
+- fix(deps): Bump dompurify to 3.5.1 for high audit advisory ([#1706](https://github.com/A-Guy-educ/A-Guy-Web/pull/1706)) — @aguyshayb
+- feat(lessons): Show the lesson's answers file in the Media tab ([#1704](https://github.com/A-Guy-educ/A-Guy-Web/pull/1704)) — @aguyshayb
+- feat(exercises): Add independence levels to dynamic equations ([#1703](https://github.com/A-Guy-educ/A-Guy-Web/pull/1703)) — @aguyshayb
+- promote: dev -> main (v0.73.0) ([#1702](https://github.com/A-Guy-educ/A-Guy-Web/pull/1702)) — @aguyshayb
+- chore: Release v0.73.0 ([#1701](https://github.com/A-Guy-educ/A-Guy-Web/pull/1701)) — @aguyshayb
+## [v0.73.0] - 2026-12-02
+
+- fix: Yair back to technology advisor on the development team ([#1698](https://github.com/A-Guy-educ/A-Guy-Web/pull/1698)) — @aguyshayb
+- feat: Split-test a Google sign-in Start button on lessons ([#1700](https://github.com/A-Guy-educ/A-Guy-Web/pull/1700)) — @aguyshayb
+- feat(courses): Make homework upload-only and list previous Ask chats ([#1696](https://github.com/A-Guy-educ/A-Guy-Web/pull/1696)) — @aguyshayb
+- fix(deps): Raise ws and websocket-driver overrides for high audit advisories ([#1697](https://github.com/A-Guy-educ/A-Guy-Web/pull/1697)) — @aguyshayb
+- feat(exercises): Add brackets, formulas and quadratics to equations and algebra ([#1695](https://github.com/A-Guy-educ/A-Guy-Web/pull/1695)) — @aguyshayb
+- feat: Split the team page into pedagogy and development teams ([#1694](https://github.com/A-Guy-educ/A-Guy-Web/pull/1694)) — @aguyshayb
+- fix(uploads): Shrink large photos before posting to /api/media ([#1692](https://github.com/A-Guy-educ/A-Guy-Web/pull/1692)) — @aguyshayb
+- fix(deps): Override cross-spawn to 7.1.x for critical audit advisory ([#1693](https://github.com/A-Guy-educ/A-Guy-Web/pull/1693)) — @aguyshayb
+## [v0.72.0] - 2026-11-30
+
+- promote: dev -> main (v0.72.0) ([#1691](https://github.com/A-Guy-educ/A-Guy-Web/pull/1691)) — @aguyshayb
+- chore: Release v0.72.0 ([#1690](https://github.com/A-Guy-educ/A-Guy-Web/pull/1690)) — @aguyshayb
+- fix: Move mobile chat-tool back button below the lesson menu ([#1689](https://github.com/A-Guy-educ/A-Guy-Web/pull/1689)) — @aguyshayb
+- fix(onboarding): Guest trial chat view — no review offer before sign-in, open at exercise 2 after ([#1688](https://github.com/A-Guy-educ/A-Guy-Web/pull/1688)) — @aguyshayb
+- feat(onboarding): Let guests try the first exercise before signing in ([#1677](https://github.com/A-Guy-educ/A-Guy-Web/pull/1677)) — @aguyshayb
+- feat(exercises): Add algebra technique block ([#1676](https://github.com/A-Guy-educ/A-Guy-Web/pull/1676)) — @aguyshayb
+- feat(exercises): Free-type the dynamic equation ([#1675](https://github.com/A-Guy-educ/A-Guy-Web/pull/1675)) — @aguyshayb
+## [v0.71.0] - 2026-11-29
+
+- promote: dev -> main (v0.71.0) ([#1674](https://github.com/A-Guy-educ/A-Guy-Web/pull/1674)) — @aguyshayb
+- chore: Release v0.71.0 ([#1673](https://github.com/A-Guy-educ/A-Guy-Web/pull/1673)) — @aguyshayb
+- feat: Team page photos and English version ([#1672](https://github.com/A-Guy-educ/A-Guy-Web/pull/1672)) — @aguyshayb
+- fix: Keep headless bots and /login signups straight in the visitor funnel ([#1671](https://github.com/A-Guy-educ/A-Guy-Web/pull/1671)) — @aguyshayb
+- feat: Full-screen lesson material on a sideways phone ([#1670](https://github.com/A-Guy-educ/A-Guy-Web/pull/1670)) — @aguyshayb
+- chore(docs): fix broken internal links ([#1500](https://github.com/A-Guy-educ/A-Guy-Web/pull/1500)) — @github-actions[bot]
+- chore(ai-docs): Refresh indexes ([#1499](https://github.com/A-Guy-educ/A-Guy-Web/pull/1499)) — @github-actions[bot]
+- chore(deps-dev): Bump the dev-dependencies group across 1 directory with 9 updates ([#1644](https://github.com/A-Guy-educ/A-Guy-Web/pull/1644)) — @dependabot[bot]
+- feat: Show lesson formulas and solutions in chat tools, add them to mobile ([#1667](https://github.com/A-Guy-educ/A-Guy-Web/pull/1667)) — @aguyshayb
+## [v0.70.0] - 2026-11-25
+
+- promote: dev -> main (v0.70.0) ([#1666](https://github.com/A-Guy-educ/A-Guy-Web/pull/1666)) — @aguyshayb
+- chore: Release v0.70.0 ([#1665](https://github.com/A-Guy-educ/A-Guy-Web/pull/1665)) — @aguyshayb
+- feat: Add WhatsApp login with one-time codes ([#1663](https://github.com/A-Guy-educ/A-Guy-Web/pull/1663)) — @aguyshayb
+- feat: New flow follows the system color, and widens on desktop ([#1662](https://github.com/A-Guy-educ/A-Guy-Web/pull/1662)) — @aguyshayb
+- feat(dashboard): Drop returning browsers and split visitors by device ([#1661](https://github.com/A-Guy-educ/A-Guy-Web/pull/1661)) — @aguyshayb
+- feat(dashboard): Drop existing students from the visitor funnel ([#1660](https://github.com/A-Guy-educ/A-Guy-Web/pull/1660)) — @aguyshayb
+- promote: dev -> main (v0.69.0) ([#1659](https://github.com/A-Guy-educ/A-Guy-Web/pull/1659)) — @aguyshayb
+- chore: Release v0.69.0 ([#1658](https://github.com/A-Guy-educ/A-Guy-Web/pull/1658)) — @aguyshayb
+- fix: Exam date on iOS, continue any opened lesson, no teacher flash ([#1657](https://github.com/A-Guy-educ/A-Guy-Web/pull/1657)) — @aguyshayb
+- feat: Upload the exam topic list and link plan days by level ([#1656](https://github.com/A-Guy-educ/A-Guy-Web/pull/1656)) — @aguyshayb
+- feat: Ask for the next exam date in onboarding ([#1655](https://github.com/A-Guy-educ/A-Guy-Web/pull/1655)) — @aguyshayb
+- feat: Add a team page linked from the footer ([#1654](https://github.com/A-Guy-educ/A-Guy-Web/pull/1654)) — @aguyshayb
+- feat: Copy a single exercise section to the notebook ([#1653](https://github.com/A-Guy-educ/A-Guy-Web/pull/1653)) — @aguyshayb
+- feat: Give the landing demo's hint on the first wrong pick ([#1652](https://github.com/A-Guy-educ/A-Guy-Web/pull/1652)) — @aguyshayb
+- feat: Show the landing demo exercise in the lesson chat view ([#1651](https://github.com/A-Guy-educ/A-Guy-Web/pull/1651)) — @aguyshayb
+- fix: Show a single sub-question as the landing demo exercise ([#1650](https://github.com/A-Guy-educ/A-Guy-Web/pull/1650)) — @aguyshayb
+- fix: Let the landing demo exercise come from any lesson ([#1649](https://github.com/A-Guy-educ/A-Guy-Web/pull/1649)) — @aguyshayb
+- fix: Let the landing demo exercise come from sign-up lessons ([#1648](https://github.com/A-Guy-educ/A-Guy-Web/pull/1648)) — @aguyshayb
+- feat: Copy scroll exercises to the notebook with a button ([#1647](https://github.com/A-Guy-educ/A-Guy-Web/pull/1647)) — @aguyshayb
+- feat: Add the prep plan to the course exam hub and a clearer back button ([#1646](https://github.com/A-Guy-educ/A-Guy-Web/pull/1646)) — @aguyshayb
+- fix: Find a landing demo exercise beyond 7th grade math ([#1643](https://github.com/A-Guy-educ/A-Guy-Web/pull/1643)) — @aguyshayb
+- feat: Add a dark version of the private-lesson look ([#1642](https://github.com/A-Guy-educ/A-Guy-Web/pull/1642)) — @aguyshayb
+- feat(dashboard): Track plan picks and per-wall conversion in the funnel ([#1641](https://github.com/A-Guy-educ/A-Guy-Web/pull/1641)) — @aguyshayb
+- feat: Add the demo's finder, a live exercise and a language toggle ([#1640](https://github.com/A-Guy-educ/A-Guy-Web/pull/1640)) — @aguyshayb
+- feat(dashboard): Measure first-week engagement depth in the funnel ([#1639](https://github.com/A-Guy-educ/A-Guy-Web/pull/1639)) — @aguyshayb
+- feat: Add formulas section to the lesson intro page ([#1638](https://github.com/A-Guy-educ/A-Guy-Web/pull/1638)) — @aguyshayb
+- feat: Match the private-lesson demo on the course page ([#1637](https://github.com/A-Guy-educ/A-Guy-Web/pull/1637)) — @aguyshayb
+- feat: Match the private-lesson demo on the landing and start pages ([#1636](https://github.com/A-Guy-educ/A-Guy-Web/pull/1636)) — @aguyshayb
+- feat(landing): Replace the home page with the private-lesson landing ([#1635](https://github.com/A-Guy-educ/A-Guy-Web/pull/1635)) — @aguyshayb
+- feat(courses): Add the 'what are we doing today' guide to the course page ([#1634](https://github.com/A-Guy-educ/A-Guy-Web/pull/1634)) — @aguyshayb
+- feat(courses): Link AI lesson suggestions and route homework photos ([#1633](https://github.com/A-Guy-educ/A-Guy-Web/pull/1633)) — @aguyshayb
+- chore: Remove the password signup page ([#1632](https://github.com/A-Guy-educ/A-Guy-Web/pull/1632)) — @aguyshayb
+- feat(dashboard): Add visitor-to-paid funnel to dashboard metrics ([#1631](https://github.com/A-Guy-educ/A-Guy-Web/pull/1631)) — @aguyshayb
+- fix: Lesson explanation bullets and chat link wrapping ([#1630](https://github.com/A-Guy-educ/A-Guy-Web/pull/1630)) — @aguyshayb
+## [v0.68.0] - 2026-11-18
+
+- promote: dev -> main (v0.68.0) ([#1629](https://github.com/A-Guy-educ/A-Guy-Web/pull/1629)) — @aguyshayb
+- chore: Release v0.68.0 ([#1628](https://github.com/A-Guy-educ/A-Guy-Web/pull/1628)) — @aguyshayb
+- feat(newclass): Apply second round of boss corrections ([#1627](https://github.com/A-Guy-educ/A-Guy-Web/pull/1627)) — @aguyshayb
+- fix(auth): Always show Google account chooser on sign-in ([#1626](https://github.com/A-Guy-educ/A-Guy-Web/pull/1626)) — @aguyshayb
+- feat(analytics): Record paywall, pricing and checkout funnel events ([#1625](https://github.com/A-Guy-educ/A-Guy-Web/pull/1625)) — @aguyshayb
+- feat(lesson): Add chat tool rail to scroll and media views ([#1623](https://github.com/A-Guy-educ/A-Guy-Web/pull/1623)) — @aguyshayb
+- fix(deps): Ignore picomatch ReDoS advisory with no patch yet ([#1624](https://github.com/A-Guy-educ/A-Guy-Web/pull/1624)) — @aguyshayb
+- feat(dashboard): Split every user-based metric by segment, add other ([#1621](https://github.com/A-Guy-educ/A-Guy-Web/pull/1621)) — @aguyshayb
+- feat(classroom): Let teachers hide lessons from their class ([#1622](https://github.com/A-Guy-educ/A-Guy-Web/pull/1622)) — @aguyshayb
+- feat: Real student/teacher entry at /classdemo + newclass landing corrections ([#1620](https://github.com/A-Guy-educ/A-Guy-Web/pull/1620)) — @aguyshayb
+- fix: Restore spacing the token codemod broke on /classdemo ([#1619](https://github.com/A-Guy-educ/A-Guy-Web/pull/1619)) — @aguyshayb
+- fix: Center point labels on their compass direction ([#1618](https://github.com/A-Guy-educ/A-Guy-Web/pull/1618)) — @aguyshayb
+- feat: Add interactive school walkthrough at /classdemo ([#1617](https://github.com/A-Guy-educ/A-Guy-Web/pull/1617)) — @aguyshayb
+## [v0.67.0] - 2026-11-16
+
+- promote: dev -> main (v0.67.0) ([#1616](https://github.com/A-Guy-educ/A-Guy-Web/pull/1616)) — @aguyshayb
+- chore: Release v0.67.0 ([#1615](https://github.com/A-Guy-educ/A-Guy-Web/pull/1615)) — @aguyshayb
+- fix: Show the notebook quota offer as a popup, not a chat card ([#1614](https://github.com/A-Guy-educ/A-Guy-Web/pull/1614)) — @aguyshayb
+- fix: Notebook page checks spend tokens, not chat messages ([#1613](https://github.com/A-Guy-educ/A-Guy-Web/pull/1613)) — @aguyshayb
+- fix: Accurate quota copy and notebook check offer ([#1612](https://github.com/A-Guy-educ/A-Guy-Web/pull/1612)) — @aguyshayb
+- feat: Show upgrade offer when the chat or notebook hits the AI cap ([#1609](https://github.com/A-Guy-educ/A-Guy-Web/pull/1609)) — @aguyshayb
+- fix: Rotate geometry line labels in pixel space ([#1608](https://github.com/A-Guy-educ/A-Guy-Web/pull/1608)) — @aguyshayb
+- fix: Scale notebook grid with zoom ([#1607](https://github.com/A-Guy-educ/A-Guy-Web/pull/1607)) — @aguyshayb
+- fix: Keep geometry sketches at equal x/y units ([#1606](https://github.com/A-Guy-educ/A-Guy-Web/pull/1606)) — @aguyshayb
+- feat: Show exercise sketch with landing practice questions ([#1605](https://github.com/A-Guy-educ/A-Guy-Web/pull/1605)) — @aguyshayb
+- promote: dev -> main (v0.66.0) ([#1604](https://github.com/A-Guy-educ/A-Guy-Web/pull/1604)) — @aguyshayb
+- chore: Release v0.66.0 ([#1603](https://github.com/A-Guy-educ/A-Guy-Web/pull/1603)) — @aguyshayb
+- fix: Open proof dropdown above the exercise workspace ([#1602](https://github.com/A-Guy-educ/A-Guy-Web/pull/1602)) — @aguyshayb
+- feat: Port dynamic mode of the question_equation block ([#1601](https://github.com/A-Guy-educ/A-Guy-Web/pull/1601)) — @aguyshayb
+- feat: Render question_proof geometry proof tables ([#1600](https://github.com/A-Guy-educ/A-Guy-Web/pull/1600)) — @aguyshayb
+## [v0.65.0] - 2026-11-12
+
+- promote: dev -> main (v0.65.0) ([#1599](https://github.com/A-Guy-educ/A-Guy-Web/pull/1599)) — @aguyshayb
+- chore: Release v0.65.0 ([#1598](https://github.com/A-Guy-educ/A-Guy-Web/pull/1598)) — @aguyshayb
+- feat: Tell the tutor which exercise is on screen in the scroll view ([#1597](https://github.com/A-Guy-educ/A-Guy-Web/pull/1597)) — @aguyshayb
+- feat: Redesign lesson entry page as a public lesson landing ([#1596](https://github.com/A-Guy-educ/A-Guy-Web/pull/1596)) — @aguyshayb
+- fix: Render math in scroll view table cells ([#1595](https://github.com/A-Guy-educ/A-Guy-Web/pull/1595)) — @aguyshayb
+- feat: Add pinch zoom, stroke eraser and resizing to the notebook ([#1594](https://github.com/A-Guy-educ/A-Guy-Web/pull/1594)) — @aguyshayb
+- fix: Stop tutor and notebook check replies being cut off ([#1593](https://github.com/A-Guy-educ/A-Guy-Web/pull/1593)) — @aguyshayb
+- feat: Move the latest cut button to the notebook toolbar ([#1590](https://github.com/A-Guy-educ/A-Guy-Web/pull/1590)) — @aguyshayb
+- fix: Make scroll view cuts fast and keep the page responsive ([#1587](https://github.com/A-Guy-educ/A-Guy-Web/pull/1587)) — @aguyshayb
+- feat: Show the latest notebook cut over the chat ([#1586](https://github.com/A-Guy-educ/A-Guy-Web/pull/1586)) — @aguyshayb
+- feat: Add the saved notebook to image uploads in Ask ([#1585](https://github.com/A-Guy-educ/A-Guy-Web/pull/1585)) — @aguyshayb
+- fix: Check notebook pages as isolated turns with admin debugging ([#1584](https://github.com/A-Guy-educ/A-Guy-Web/pull/1584)) — @aguyshayb
+- fix: Stop the floating notebook flashing while the user loads ([#1583](https://github.com/A-Guy-educ/A-Guy-Web/pull/1583)) — @aguyshayb
+- feat: Add personal details page at /me ([#1582](https://github.com/A-Guy-educ/A-Guy-Web/pull/1582)) — @aguyshayb
+- feat: Add zoom, lasso, pen sizes and more shapes to the notebook ([#1581](https://github.com/A-Guy-educ/A-Guy-Web/pull/1581)) — @aguyshayb
+## [v0.63.0] - 2026-11-08
+
+- chore: Release v0.63.0 ([#1579](https://github.com/A-Guy-educ/A-Guy-Web/pull/1579)) — @aguyshayb
+- fix: Shrink wrapped math, then move it to a new line ([#1577](https://github.com/A-Guy-educ/A-Guy-Web/pull/1577)) — @aguyshayb
+- feat: Add premium header for signed-in students ([#1576](https://github.com/A-Guy-educ/A-Guy-Web/pull/1576)) — @aguyshayb
+- fix: Render nested and alignment format tags on Web ([#1575](https://github.com/A-Guy-educ/A-Guy-Web/pull/1575)) — @aguyshayb
+- fix: Keep notebook writing safe when the connection drops ([#1572](https://github.com/A-Guy-educ/A-Guy-Web/pull/1572)) — @aguyshayb
+- fix: Read the two-L tranzilla metadata key for failure codes ([#1571](https://github.com/A-Guy-educ/A-Guy-Web/pull/1571)) — @aguyshayb
+- feat: Extend revenue metrics for the Dash revenue tab rework ([#1570](https://github.com/A-Guy-educ/A-Guy-Web/pull/1570)) — @aguyshayb
+- fix: Land returning students on their current section in chat view ([#1569](https://github.com/A-Guy-educ/A-Guy-Web/pull/1569)) — @aguyshayb
+- feat: Add the New Classroom 3D landing at /newclass ([#1568](https://github.com/A-Guy-educ/A-Guy-Web/pull/1568)) — @aguyshayb
+- feat: Add the saved notebook to Ask page PDF uploads ([#1567](https://github.com/A-Guy-educ/A-Guy-Web/pull/1567)) — @aguyshayb
+## [v0.62.0] - 2026-11-04
+
+- chore: Release v0.62.0 ([#1565](https://github.com/A-Guy-educ/A-Guy-Web/pull/1565)) — @aguyshayb
+- feat(graphics): Color point labels to match their dot ([#1564](https://github.com/A-Guy-educ/A-Guy-Web/pull/1564)) — @aguyshayb
+- fix: Never let an account inherit browser data that is not its own ([#1563](https://github.com/A-Guy-educ/A-Guy-Web/pull/1563)) — @aguyshayb
+- fix: Restore lesson-content answers from the server on lesson load ([#1562](https://github.com/A-Guy-educ/A-Guy-Web/pull/1562)) — @aguyshayb
+- feat: Save exam dates on the server per student ([#1560](https://github.com/A-Guy-educ/A-Guy-Web/pull/1560)) — @aguyshayb
+- feat: Save lesson and exercise progress on the server per student ([#1559](https://github.com/A-Guy-educ/A-Guy-Web/pull/1559)) — @aguyshayb
+- fix: Show token usage alert above the lesson workspace ([#1557](https://github.com/A-Guy-educ/A-Guy-Web/pull/1557)) — @aguyshayb
+- feat: Scope browser storage to the signed-in user (shared school computers) ([#1554](https://github.com/A-Guy-educ/A-Guy-Web/pull/1554)) — @aguyshayb
+- fix: Keep RTL notebook cuts aligned and attach cuts to chat ([#1552](https://github.com/A-Guy-educ/A-Guy-Web/pull/1552)) — @aguyshayb
+- feat: Triple scroll view outer gutter on desktop ([#1551](https://github.com/A-Guy-educ/A-Guy-Web/pull/1551)) — @aguyshayb
+- feat: Snap held circles and ovals in the lesson notebook ([#1553](https://github.com/A-Guy-educ/A-Guy-Web/pull/1553)) — @aguyshayb
+## [v0.61.0] - 2026-11-04
+
+- promote: dev -> main (v0.61.0) ([#1556](https://github.com/A-Guy-educ/A-Guy-Web/pull/1556)) — @aguyshayb
+- chore: Release v0.61.0 ([#1555](https://github.com/A-Guy-educ/A-Guy-Web/pull/1555)) — @aguyshayb
+- fix: Stop Apple Pencil long-press selection in the lesson notebook ([#1549](https://github.com/A-Guy-educ/A-Guy-Web/pull/1549)) — @aguyshayb
+- feat: Add saved lesson notebook with cut-from-material ([#1548](https://github.com/A-Guy-educ/A-Guy-Web/pull/1548)) — @aguyshayb
+- feat(graphics): Honor authored font size on axis point labels ([#1547](https://github.com/A-Guy-educ/A-Guy-Web/pull/1547)) — @aguyshayb
+- feat: Widen scroll view page margins 50% on desktop ([#1546](https://github.com/A-Guy-educ/A-Guy-Web/pull/1546)) — @aguyshayb
+## [v0.60.0] - 2026-11-02
+
+- promote: dev -> main (v0.60.0) ([#1545](https://github.com/A-Guy-educ/A-Guy-Web/pull/1545)) — @aguyshayb
+- chore: Release v0.60.0 ([#1544](https://github.com/A-Guy-educ/A-Guy-Web/pull/1544)) — @aguyshayb
+- feat: Open purchase consent inside the chosen tier card ([#1543](https://github.com/A-Guy-educ/A-Guy-Web/pull/1543)) — @aguyshayb
+- feat: Grant school students the basic tier on /join ([#1542](https://github.com/A-Guy-educ/A-Guy-Web/pull/1542)) — @aguyshayb
+- feat: Save name and phone from /join onto the student's user ([#1541](https://github.com/A-Guy-educ/A-Guy-Web/pull/1541)) — @aguyshayb
+- feat: Add B2B/B2C segment to dashboard metrics ([#1540](https://github.com/A-Guy-educ/A-Guy-Web/pull/1540)) — @aguyshayb
+- feat: Render lesson content blocks in chat and scroll views ([#1530](https://github.com/A-Guy-educ/A-Guy-Web/pull/1530)) — @aguyshayb
+## [v0.59.0] - 2026-11-01
+
+- promote: dev -> main (v0.59.0) ([#1529](https://github.com/A-Guy-educ/A-Guy-Web/pull/1529)) — @aguyshayb
+- chore: Release v0.59.0 ([#1528](https://github.com/A-Guy-educ/A-Guy-Web/pull/1528)) — @aguyshayb
+- feat(teacher): Share the section independence classifier with the dashboard ([#1527](https://github.com/A-Guy-educ/A-Guy-Web/pull/1527)) — @aguyshayb
+- fix(chat): Land on the first block after continue or skip ([#1526](https://github.com/A-Guy-educ/A-Guy-Web/pull/1526)) — @aguyshayb
+- fix: Token usage alert never visible during chat ([#1525](https://github.com/A-Guy-educ/A-Guy-Web/pull/1525)) — @aguyshayb
+- feat: Join a class from the CMS with Google sign-in ([#1524](https://github.com/A-Guy-educ/A-Guy-Web/pull/1524)) — @aguyshayb
+- fix: Re-arm token usage alerts when the cap changes ([#1523](https://github.com/A-Guy-educ/A-Guy-Web/pull/1523)) — @aguyshayb
+- fix: Record chat token usage before responding ([#1521](https://github.com/A-Guy-educ/A-Guy-Web/pull/1521)) — @aguyshayb
+- feat: Return to lesson after subscribing + 50%/90% token usage alerts ([#1518](https://github.com/A-Guy-educ/A-Guy-Web/pull/1518)) — @aguyshayb
+- fix(csp): Allow Blob store hosts in media-src for uploaded video ([#1519](https://github.com/A-Guy-educ/A-Guy-Web/pull/1519)) — @aguyshayb
+- fix: Read lesson PDFs from Blob and never answer without them ([#1517](https://github.com/A-Guy-educ/A-Guy-Web/pull/1517)) — @aguyshayb
+- chore(deps): Pin node-forge to 1.4.1 or later to clear high audit advisories ([#1520](https://github.com/A-Guy-educ/A-Guy-Web/pull/1520)) — @aguyshayb
+## [v0.58.1] - 2026-10-29
+
+- promote: dev -> main (v0.58.1) ([#1516](https://github.com/A-Guy-educ/A-Guy-Web/pull/1516)) — @aguyshayb
+- chore: Release v0.58.1 ([#1515](https://github.com/A-Guy-educ/A-Guy-Web/pull/1515)) — @aguyshayb
+- fix(chat): Stack given-data sketches below their text on mobile ([#1514](https://github.com/A-Guy-educ/A-Guy-Web/pull/1514)) — @aguyshayb
+- fix(chat): Stack geometry/axis sketches below their text on mobile ([#1513](https://github.com/A-Guy-educ/A-Guy-Web/pull/1513)) — @aguyshayb
+## [v0.58.0] - 2026-10-28
+
+- promote: dev -> main (v0.58.0) ([#1512](https://github.com/A-Guy-educ/A-Guy-Web/pull/1512)) — @aguyshayb
+- chore: Release v0.58.0 ([#1511](https://github.com/A-Guy-educ/A-Guy-Web/pull/1511)) — @aguyshayb
+- fix: Stop JSXGraph event handling on non-interactive boards ([#1510](https://github.com/A-Guy-educ/A-Guy-Web/pull/1510)) — @aguyshayb
+- feat: Widen spacing around chat view sections ([#1509](https://github.com/A-Guy-educ/A-Guy-Web/pull/1509)) — @aguyshayb
+- feat: Highlight the active section badge in chat view ([#1508](https://github.com/A-Guy-educ/A-Guy-Web/pull/1508)) — @aguyshayb
+- feat: Honor the interactive flag on axis and geometry specs ([#1507](https://github.com/A-Guy-educ/A-Guy-Web/pull/1507)) — @aguyshayb
+- promote: dev -> main (v0.57.0) ([#1506](https://github.com/A-Guy-educ/A-Guy-Web/pull/1506)) — @aguyshayb
+- feat: Ship Product Health spec v0.4 on a per-visit dwell log ([#1504](https://github.com/A-Guy-educ/A-Guy-Web/pull/1504)) — @aguyshayb
+- fix: Match exercise graph rendering to admin editor ([#1503](https://github.com/A-Guy-educ/A-Guy-Web/pull/1503)) — @aguyshayb
+- fix: Increase scroll view line spacing instead of block gap ([#1502](https://github.com/A-Guy-educ/A-Guy-Web/pull/1502)) — @aguyshayb
+- feat: Hide notebook on phones, tighten mobile course page, widen scroll view ([#1501](https://github.com/A-Guy-educ/A-Guy-Web/pull/1501)) — @aguyshayb
+- fix: Detect and guard tutor replies when the lesson PDF fails to load ([#1498](https://github.com/A-Guy-educ/A-Guy-Web/pull/1498)) — @aguyshayb
+- promote: dev -> main (v0.56.0) ([#1497](https://github.com/A-Guy-educ/A-Guy-Web/pull/1497)) — @aguyshayb
+- chore: Release v0.56.0 ([#1496](https://github.com/A-Guy-educ/A-Guy-Web/pull/1496)) — @aguyshayb
+- chore(deps-dev): Bump @commitlint/config-conventional from 20.5.0 to 21.2.4 ([#1487](https://github.com/A-Guy-educ/A-Guy-Web/pull/1487)) — @dependabot[bot]
+- chore(deps-dev): Bump @commitlint/cli from 20.5.0 to 21.2.4 ([#1489](https://github.com/A-Guy-educ/A-Guy-Web/pull/1489)) — @dependabot[bot]
+- chore(deps-dev): Bump the dev-dependencies group across 1 directory with 2 updates ([#1483](https://github.com/A-Guy-educ/A-Guy-Web/pull/1483)) — @dependabot[bot]
+- chore(ai-docs): Refresh indexes ([#1475](https://github.com/A-Guy-educ/A-Guy-Web/pull/1475)) — @github-actions[bot]
+- chore(deps): Bump the prod-dependencies group with 28 updates ([#1484](https://github.com/A-Guy-educ/A-Guy-Web/pull/1484)) — @dependabot[bot]
+- chore(docs): fix broken internal links ([#1476](https://github.com/A-Guy-educ/A-Guy-Web/pull/1476)) — @github-actions[bot]
+- revert: Restore production OG image ([#1495](https://github.com/A-Guy-educ/A-Guy-Web/pull/1495)) — @aguyshayb
+- feat: Brand tagline on every link preview and bolder OG logo ([#1490](https://github.com/A-Guy-educ/A-Guy-Web/pull/1490)) — @aguyshayb
+- fix: Fit OG logo inside WhatsApp square crop ([#1482](https://github.com/A-Guy-educ/A-Guy-Web/pull/1482)) — @aguyshayb
+- fix: Respect inside position for angle labels ([#1481](https://github.com/A-Guy-educ/A-Guy-Web/pull/1481)) — @aguyshayb
+- revert: Undo angle label fix pushed directly to dev ([#1480](https://github.com/A-Guy-educ/A-Guy-Web/pull/1480)) — @aguyshayb
+- fix: Flip sketches and graphs for dark mode ([#1479](https://github.com/A-Guy-educ/A-Guy-Web/pull/1479)) — @aguyshayb
+- fix: Legible accent colors in dark mode ([#1478](https://github.com/A-Guy-educ/A-Guy-Web/pull/1478)) — @aguyshayb
+- feat: Tier-lock upgrade card, scroll-view gate, OG preview and angle markers ([#1477](https://github.com/A-Guy-educ/A-Guy-Web/pull/1477)) — @aguyshayb
+## [v0.55.0] - 2026-10-25
+
+- promote: dev -> main (v0.55.0) ([#1474](https://github.com/A-Guy-educ/A-Guy-Web/pull/1474)) — @aguyshayb
+- chore: Release v0.55.0 ([#1473](https://github.com/A-Guy-educ/A-Guy-Web/pull/1473)) — @aguyshayb
+- feat: Split content locks into learning and practice/exam switches ([#1472](https://github.com/A-Guy-educ/A-Guy-Web/pull/1472)) — @aguyshayb
+- test: Make CI-audit and prompt-file specs tolerate CRLF checkouts ([#1471](https://github.com/A-Guy-educ/A-Guy-Web/pull/1471)) — @aguyshayb
+- feat: Capture question attempts and add teacher class progress API ([#1470](https://github.com/A-Guy-educ/A-Guy-Web/pull/1470)) — @aguyshayb
+- feat: Stack prompt, sketch, answer on mobile chat view ([#1469](https://github.com/A-Guy-educ/A-Guy-Web/pull/1469)) — @aguyshayb
+- feat: Add per-period guest sessions and conversions to dashboard metrics ([#1468](https://github.com/A-Guy-educ/A-Guy-Web/pull/1468)) — @aguyshayb
+- refactor: Split tier enforcement into spending and content-lock switches ([#1467](https://github.com/A-Guy-educ/A-Guy-Web/pull/1467)) — @aguyshayb
+- feat: Add guest landing, onboarding funnel and bot insights ([#1465](https://github.com/A-Guy-educ/A-Guy-Web/pull/1465)) — @aguyshayb
+- fix(deps): Patch Next.js RCE and other new audit advisories ([#1466](https://github.com/A-Guy-educ/A-Guy-Web/pull/1466)) — @aguyshayb
+## [v0.54.0] - 2026-10-22
+
+- promote: dev -> main (v0.54.0) ([#1464](https://github.com/A-Guy-educ/A-Guy-Web/pull/1464)) — @aguyshayb
+- chore: Release v0.54.0 ([#1463](https://github.com/A-Guy-educ/A-Guy-Web/pull/1463)) — @aguyshayb
+- feat(join): Add student registration page from the product demo ([#1462](https://github.com/A-Guy-educ/A-Guy-Web/pull/1462)) — @aguyshayb
+- fix(svg): Honor display size and drop fixed-height frame ([#1461](https://github.com/A-Guy-educ/A-Guy-Web/pull/1461)) — @aguyshayb
+- fix(ask): Attach and persist Ask page media on mobile and refresh ([#1459](https://github.com/A-Guy-educ/A-Guy-Web/pull/1459)) — @aguyshayb
+- feat(tiers): Gate free lessons by opened-lesson counter ([#1458](https://github.com/A-Guy-educ/A-Guy-Web/pull/1458)) — @aguyshayb
+- fix(chat): Remove fold toggle from ChatInterface ([#1457](https://github.com/A-Guy-educ/A-Guy-Web/pull/1457)) — @aguyshayb
+## [v0.53.0] - 2026-10-21
+
+- promote: dev -> main (v0.53.0) ([#1456](https://github.com/A-Guy-educ/A-Guy-Web/pull/1456)) — @aguyshayb
+- chore: Release v0.53.0 ([#1455](https://github.com/A-Guy-educ/A-Guy-Web/pull/1455)) — @aguyshayb
+- fix(subscriptions): Don't treat pending bootstrap subs as current tier ([#1454](https://github.com/A-Guy-educ/A-Guy-Web/pull/1454)) — @aguyshayb
+- fix(auth): Stamp default tenant on password and Google signups ([#1453](https://github.com/A-Guy-educ/A-Guy-Web/pull/1453)) — @aguyshayb
+- feat(subscriptions): Chat-upgrade uses change-tier + downgrades greyed + cancelled copy ([#1452](https://github.com/A-Guy-educ/A-Guy-Web/pull/1452)) — @aguyshayb
+- fix(subscriptions): Drop you-can-switch-back promise from upgrade dialog ([#1451](https://github.com/A-Guy-educ/A-Guy-Web/pull/1451)) — @aguyshayb
+- feat(tiers): Remove daily AI-question cap for paid tiers ([#1450](https://github.com/A-Guy-educ/A-Guy-Web/pull/1450)) — @aguyshayb
+- fix(subscriptions): Friendly toast on bootstrap 409 (active or recent-pending sub) ([#1449](https://github.com/A-Guy-educ/A-Guy-Web/pull/1449)) — @aguyshayb
+- fix(upsell): Recommend advanced tier badge instead of basic ([#1448](https://github.com/A-Guy-educ/A-Guy-Web/pull/1448)) — @aguyshayb
+- fix(chatview): Visible mobile margin + swap fold arrow to left/right ([#1447](https://github.com/A-Guy-educ/A-Guy-Web/pull/1447)) — @aguyshayb
+- fix(chatview): Apply mobile margin + fold to the right component ([#1446](https://github.com/A-Guy-educ/A-Guy-Web/pull/1446)) — @aguyshayb
+- chore(ci): Stop auto-running Kody on every PR ([#1444](https://github.com/A-Guy-educ/A-Guy-Web/pull/1444)) — @aguyshayb
+- feat: Tighten chat on mobile and widen pen support ([#1443](https://github.com/A-Guy-educ/A-Guy-Web/pull/1443)) — @aguyshayb
+- fix(subscriptions): Upgrade-confirm dialog + reload + change-tier routing ([#1441](https://github.com/A-Guy-educ/A-Guy-Web/pull/1441)) — @aguyshayb
+- fix(subscriptions): Route existing subs to change-tier instead of bootstrap ([#1440](https://github.com/A-Guy-educ/A-Guy-Web/pull/1440)) — @aguyshayb
+## [v0.52.0] - 2026-10-20
+
+- promote: dev -> main (v0.52.0) ([#1439](https://github.com/A-Guy-educ/A-Guy-Web/pull/1439)) — @aguyshayb
+- chore: Release v0.52.0 ([#1438](https://github.com/A-Guy-educ/A-Guy-Web/pull/1438)) — @aguyshayb
+- fix(ask): Persist dropped media per room across remounts ([#1437](https://github.com/A-Guy-educ/A-Guy-Web/pull/1437)) — @aguyshayb
+- fix(subtest): Drop upgrade-charge wiring per admin's PR #664 revert ([#1436](https://github.com/A-Guy-educ/A-Guy-Web/pull/1436)) — @aguyshayb
+- fix(subtest): Wire admin PR #664 upgrade-charge response + new test prices ([#1435](https://github.com/A-Guy-educ/A-Guy-Web/pull/1435)) — @aguyshayb
+- feat(billing): Gate payment on 18+/guardian + ToS consent ([#1434](https://github.com/A-Guy-educ/A-Guy-Web/pull/1434)) — @aguyshayb
+- fix(ask): Render dropped file after course-composer handoff ([#1433](https://github.com/A-Guy-educ/A-Guy-Web/pull/1433)) — @aguyshayb
+- feat(chat): Name the exceeded window and tier-filter the quota upsell ([#1432](https://github.com/A-Guy-educ/A-Guy-Web/pull/1432)) — @aguyshayb
+- fix(tiers): Forward llmTokensDailyLimit to reconciler so admin edits stick ([#1431](https://github.com/A-Guy-educ/A-Guy-Web/pull/1431)) — @aguyshayb
+- feat(chat): Format authored hint and explanation posts like AI bubbles ([#1430](https://github.com/A-Guy-educ/A-Guy-Web/pull/1430)) — @aguyshayb
+- feat(subtest): Full subscribe + change-tier + cancel test matrix ([#1429](https://github.com/A-Guy-educ/A-Guy-Web/pull/1429)) — @aguyshayb
+## [v0.51.0] - 2026-10-20
+
+- promote: dev -> main (v0.51.0) ([#1428](https://github.com/A-Guy-educ/A-Guy-Web/pull/1428)) — @aguyshayb
+- chore: Release v0.51.0 ([#1427](https://github.com/A-Guy-educ/A-Guy-Web/pull/1427)) — @aguyshayb
+- feat(chatview): Two-click hint/explain chips with Gemini follow-up ([#1426](https://github.com/A-Guy-educ/A-Guy-Web/pull/1426)) — @aguyshayb
+- feat(chatview): Format hint bubbles, draw smaller angle, unify table help UI ([#1424](https://github.com/A-Guy-educ/A-Guy-Web/pull/1424)) — @aguyshayb
+- fix(users-me): Attach activeSubscription for the subscriptions UI ([#1422](https://github.com/A-Guy-educ/A-Guy-Web/pull/1422)) — @aguyshayb
+- feat(footer): Drop admin-driven footer, keep hard-coded items only ([#1420](https://github.com/A-Guy-educ/A-Guy-Web/pull/1420)) — @aguyshayb
+- feat(subscriptions): Cancel-subscription UI with confirmation dialog ([#1421](https://github.com/A-Guy-educ/A-Guy-Web/pull/1421)) — @aguyshayb
+- fix(checkout-success): Confirm Tranzilla subscription returns via /api/users/me ([#1419](https://github.com/A-Guy-educ/A-Guy-Web/pull/1419)) — @aguyshayb
+- feat(legal): Add Hebrew terms of service page and footer link ([#1418](https://github.com/A-Guy-educ/A-Guy-Web/pull/1418)) — @aguyshayb
+- chore(deps-dev): Bump jsdom from 26.1.0 to 30.1.3 ([#1409](https://github.com/A-Guy-educ/A-Guy-Web/pull/1409)) — @dependabot[bot]
+- chore(deps): Bump dotenv from 17.4.2 to 18.0.8 ([#1410](https://github.com/A-Guy-educ/A-Guy-Web/pull/1410)) — @dependabot[bot]
+- chore(deps-dev): Bump @testcontainers/mongodb from 11.11.0 to 12.2.1 ([#1413](https://github.com/A-Guy-educ/A-Guy-Web/pull/1413)) — @dependabot[bot]
+- chore(deps): Bump nanoid from 5.1.16 to 6.0.2 ([#1407](https://github.com/A-Guy-educ/A-Guy-Web/pull/1407)) — @dependabot[bot]
+- chore(deps): Bump framer-motion from 13.5.1 to 14.3.0 ([#1415](https://github.com/A-Guy-educ/A-Guy-Web/pull/1415)) — @dependabot[bot]
+- chore(deps-dev): Bump the dev-dependencies group with 6 updates ([#1406](https://github.com/A-Guy-educ/A-Guy-Web/pull/1406)) — @dependabot[bot]
+- chore(docs): fix broken internal links ([#1381](https://github.com/A-Guy-educ/A-Guy-Web/pull/1381)) — @github-actions[bot]
+- chore(ai-docs): Refresh indexes ([#1379](https://github.com/A-Guy-educ/A-Guy-Web/pull/1379)) — @github-actions[bot]
+- feat: Ask PDF full-page, wider chat view, drop-to-ask, daily token infra ([#1405](https://github.com/A-Guy-educ/A-Guy-Web/pull/1405)) — @aguyshayb
+- feat(help-system): Two-click hint/solution flow with Gemini follow-up ([#1416](https://github.com/A-Guy-educ/A-Guy-Web/pull/1416)) — @aguyshayb
+## [v0.50.0] - 2026-10-18
+
+- promote: dev -> main (v0.50.0) ([#1404](https://github.com/A-Guy-educ/A-Guy-Web/pull/1404)) — @aguyshayb
+- chore: Release v0.50.0 ([#1403](https://github.com/A-Guy-educ/A-Guy-Web/pull/1403)) — @aguyshayb
+- fix(brand): Bump icon URL to ?v=2 to force refetch past stuck caches ([#1402](https://github.com/A-Guy-educ/A-Guy-Web/pull/1402)) — @aguyshayb
+- fix: Tier copy revert, chat offer namespace, lesson grid ([#1401](https://github.com/A-Guy-educ/A-Guy-Web/pull/1401)) — @aguyshayb
+- fix(brand): Regenerate favicon.ico and drop immutable cache on icon routes ([#1400](https://github.com/A-Guy-educ/A-Guy-Web/pull/1400)) — @aguyshayb
+- feat: Match plan copy, chat upsell + lesson-list polish ([#1399](https://github.com/A-Guy-educ/A-Guy-Web/pull/1399)) — @aguyshayb
+- fix(brand): Use the clean telescope paths in favicon.svg ([#1398](https://github.com/A-Guy-educ/A-Guy-Web/pull/1398)) — @aguyshayb
+- feat(brand): Use full Aguy logo in OG preview ([#1397](https://github.com/A-Guy-educ/A-Guy-Web/pull/1397)) — @aguyshayb
+- feat(graphics): Fixed-height 330px sketch sizing with container-relative width ([#1396](https://github.com/A-Guy-educ/A-Guy-Web/pull/1396)) — @aguyshayb
+- fix: Gate chat-view exercises behind the welcome bubble ([#1395](https://github.com/A-Guy-educ/A-Guy-Web/pull/1395)) — @aguyshayb
+- fix: lesson intro sentence spacing, chat view welcome, dev OG preview ([#1394](https://github.com/A-Guy-educ/A-Guy-Web/pull/1394)) — @aguyshayb
+- feat: polish OG preview, chat welcome, lesson spacing, privacy page, footer ([#1393](https://github.com/A-Guy-educ/A-Guy-Web/pull/1393)) — @aguyshayb
+## [v0.49.0] - 2026-10-16
+
+- promote: dev -> main (v0.49.0) ([#1392](https://github.com/A-Guy-educ/A-Guy-Web/pull/1392)) — @aguyshayb
+- chore: Release v0.49.0 ([#1391](https://github.com/A-Guy-educ/A-Guy-Web/pull/1391)) — @aguyshayb
+- feat(subtest): Rewire to admin bootstrap with basic.test offer ([#1390](https://github.com/A-Guy-educ/A-Guy-Web/pull/1390)) — @aguyshayb
+- feat(subscriptions): Wire real subscription bootstrap + cancel to admin ([#1389](https://github.com/A-Guy-educ/A-Guy-Web/pull/1389)) — @aguyshayb
+- feat(subscriptions): Add /subtest smoke-test page at 1 ILS ([#1388](https://github.com/A-Guy-educ/A-Guy-Web/pull/1388)) — @aguyshayb
+- feat: Surface chat-view lesson progress on the course roadmap ([#1387](https://github.com/A-Guy-educ/A-Guy-Web/pull/1387)) — @aguyshayb
+- fix(subscriptions): Keep only Tranzilla button, label it Continue ([#1386](https://github.com/A-Guy-educ/A-Guy-Web/pull/1386)) — @aguyshayb
+- feat: Render multi-select MCQ in chat-native bubble ([#1385](https://github.com/A-Guy-educ/A-Guy-Web/pull/1385)) — @aguyshayb
+- fix: Show progress ring on course lesson rows and hide empty chapters ([#1384](https://github.com/A-Guy-educ/A-Guy-Web/pull/1384)) — @aguyshayb
+- chore(subscriptions): Drop unused intro-pricing scaffolding ([#1383](https://github.com/A-Guy-educ/A-Guy-Web/pull/1383)) — @aguyshayb
+- feat: Simplify course lesson roadmap filters and surface progress ([#1382](https://github.com/A-Guy-educ/A-Guy-Web/pull/1382)) — @aguyshayb
+- feat: Render sibling sketch blocks inline in ChatView bubbles ([#1380](https://github.com/A-Guy-educ/A-Guy-Web/pull/1380)) — @aguyshayb
+- feat: Render question sketches in ChatView bubbles ([#1378](https://github.com/A-Guy-educ/A-Guy-Web/pull/1378)) — @aguyshayb
+## [v0.48.0] - 2026-10-14
+
+- promote: dev -> main (v0.48.0) ([#1377](https://github.com/A-Guy-educ/A-Guy-Web/pull/1377)) — @aguyshayb
+- chore: Release v0.48.0 ([#1376](https://github.com/A-Guy-educ/A-Guy-Web/pull/1376)) — @aguyshayb
+- feat: Add Tranzilla hosted-checkout alongside PayPal ([#1375](https://github.com/A-Guy-educ/A-Guy-Web/pull/1375)) — @aguyshayb
+- fix: Widen scroll view and normalize every svg sibling ([#1374](https://github.com/A-Guy-educ/A-Guy-Web/pull/1374)) — @aguyshayb
+- fix: Revert scroll-view card width to 794px to stop SVG overflow ([#1373](https://github.com/A-Guy-educ/A-Guy-Web/pull/1373)) — @aguyshayb
+- fix: Show lesson topic on intro and refresh last-accessed on view ([#1372](https://github.com/A-Guy-educ/A-Guy-Web/pull/1372)) — @aguyshayb
+- chore(deps-dev): Bump the dev-dependencies group with 5 updates ([#1357](https://github.com/A-Guy-educ/A-Guy-Web/pull/1357)) — @dependabot[bot]
+- chore(deps): Bump peter-evans/create-pull-request from 7 to 8 ([#1367](https://github.com/A-Guy-educ/A-Guy-Web/pull/1367)) — @dependabot[bot]
+- chore(deps): Bump actions/cache from 5 to 6 ([#1368](https://github.com/A-Guy-educ/A-Guy-Web/pull/1368)) — @dependabot[bot]
+- chore(deps): Bump actions/setup-node from 4 to 7 ([#1369](https://github.com/A-Guy-educ/A-Guy-Web/pull/1369)) — @dependabot[bot]
+- chore(deps): Bump actions/checkout from 4 to 7 ([#1370](https://github.com/A-Guy-educ/A-Guy-Web/pull/1370)) — @dependabot[bot]
+- fix: Polish math sizing, lesson intro, and course status card ([#1371](https://github.com/A-Guy-educ/A-Guy-Web/pull/1371)) — @aguyshayb
+## [v0.47.1] - 2026-10-12
+
+- promote: dev -> main (v0.47.1) ([#1356](https://github.com/A-Guy-educ/A-Guy-Web/pull/1356)) — @aguyshayb
+- chore: Release v0.47.1 ([#1355](https://github.com/A-Guy-educ/A-Guy-Web/pull/1355)) — @aguyshayb
+- fix(notebook): Fold just hides (debounced resize) + grid matches chat-view ([#1354](https://github.com/A-Guy-educ/A-Guy-Web/pull/1354)) — @aguyshayb
+- fix(notebook): Snapshot + restore pen canvas across fold ([#1353](https://github.com/A-Guy-educ/A-Guy-Web/pull/1353)) — @aguyshayb
+- fix(notebook): Grid uses --foreground + check button on media tab + revert pen default ([#1352](https://github.com/A-Guy-educ/A-Guy-Web/pull/1352)) — @aguyshayb
+## [v0.47.0] - 2026-10-12
+
+- promote: dev -> main (v0.47.0) ([#1351](https://github.com/A-Guy-educ/A-Guy-Web/pull/1351)) — @aguyshayb
+- chore: Release v0.47.0 ([#1350](https://github.com/A-Guy-educ/A-Guy-Web/pull/1350)) — @aguyshayb
+- fix(notebook): Fold-persistence + bolder grid + align media defaults ([#1349](https://github.com/A-Guy-educ/A-Guy-Web/pull/1349)) — @aguyshayb
+- fix: Route course-page tier-locked rows to /subscriptions too ([#1348](https://github.com/A-Guy-educ/A-Guy-Web/pull/1348)) — @aguyshayb
+- feat(ask): PDF uploads use floating notebook with check button ([#1347](https://github.com/A-Guy-educ/A-Guy-Web/pull/1347)) — @aguyshayb
+- fix: Promote inline math with fractions or stacked structure to own row ([#1346](https://github.com/A-Guy-educ/A-Guy-Web/pull/1346)) — @aguyshayb
+- fix: Point chatview quota upgrade CTA to /subscriptions ([#1345](https://github.com/A-Guy-educ/A-Guy-Web/pull/1345)) — @aguyshayb
+- fix: Route tier-locked CTAs to /subscriptions instead of /products ([#1344](https://github.com/A-Guy-educ/A-Guy-Web/pull/1344)) — @aguyshayb
+- feat(ask): PDF notebook check + math-grid in doodle pen mode ([#1343](https://github.com/A-Guy-educ/A-Guy-Web/pull/1343)) — @aguyshayb
+- fix(subscriptions): Hand tier capture to admin webhook, store tierSlug top-level ([#1342](https://github.com/A-Guy-educ/A-Guy-Web/pull/1342)) — @aguyshayb
+- fix(subscriptions): Hide free CTA for paid users, drop fair-use copy ([#1341](https://github.com/A-Guy-educ/A-Guy-Web/pull/1341)) — @aguyshayb
+- fix: Drop forced name label from Point tool ([#1340](https://github.com/A-Guy-educ/A-Guy-Web/pull/1340)) — @aguyshayb
+- feat(subscriptions): Add tier subscription page with PayPal ([#1339](https://github.com/A-Guy-educ/A-Guy-Web/pull/1339)) — @aguyshayb
+- fix(renderer): Bump geometry point-label default font to 15 (mirror Admin #572) ([#1338](https://github.com/A-Guy-educ/A-Guy-Web/pull/1338)) — @aguyshayb
+## [v0.46.0] - 2026-10-12
+
+- promote: dev -> main (v0.46.0) ([#1337](https://github.com/A-Guy-educ/A-Guy-Web/pull/1337)) — @aguyshayb
+- chore: Release v0.46.0 ([#1336](https://github.com/A-Guy-educ/A-Guy-Web/pull/1336)) — @aguyshayb
+- fix: Inline chat TTS in all views, move exercise badge to given-data ([#1335](https://github.com/A-Guy-educ/A-Guy-Web/pull/1335)) — @aguyshayb
+- fix: Chatview polish — TTS alignment, section/exercise badges, MCQ math spacing ([#1334](https://github.com/A-Guy-educ/A-Guy-Web/pull/1334)) — @aguyshayb
+- fix: Rename chatview free-response submit button to Check ([#1333](https://github.com/A-Guy-educ/A-Guy-Web/pull/1333)) — @aguyshayb
+- fix: Open answer-box picker upwards ([#1332](https://github.com/A-Guy-educ/A-Guy-Web/pull/1332)) — @aguyshayb
+- chore: Seed llmTokensLimit on Web signup to match Admin schema default ([#1331](https://github.com/A-Guy-educ/A-Guy-Web/pull/1331)) — @aguyshayb
+- feat: Unify + menu, add Point tool, swap Send icon per demo ([#1330](https://github.com/A-Guy-educ/A-Guy-Web/pull/1330)) — @aguyshayb
+- fix: Scale facts dropdown contents and swap pill icon to envelope ([#1329](https://github.com/A-Guy-educ/A-Guy-Web/pull/1329)) — @aguyshayb
+- feat: Chatview summary card next-lesson CTA + skip-count regression coverage ([#1328](https://github.com/A-Guy-educ/A-Guy-Web/pull/1328)) — @aguyshayb
+- feat: Chatview chat styles, contact-us tab, smaller facts pill ([#1327](https://github.com/A-Guy-educ/A-Guy-Web/pull/1327)) — @aguyshayb
+- fix: Chatview summary card — stale stats, dead review button, finish route ([#1326](https://github.com/A-Guy-educ/A-Guy-Web/pull/1326)) — @aguyshayb
+- fix: Default media doodle notebook to text mode ([#1325](https://github.com/A-Guy-educ/A-Guy-Web/pull/1325)) — @aguyshayb
+- feat: Hierarchical math picker, RTL fix for math chips ([#1324](https://github.com/A-Guy-educ/A-Guy-Web/pull/1324)) — @aguyshayb
+- feat: Add text mode to media doodle notebook ([#1323](https://github.com/A-Guy-educ/A-Guy-Web/pull/1323)) — @aguyshayb
+- feat: Chatview end-of-lesson summary card with outcome classification ([#1322](https://github.com/A-Guy-educ/A-Guy-Web/pull/1322)) — @aguyshayb
+- feat: Math input on TipTap with math-as-atomic-chip model ([#1321](https://github.com/A-Guy-educ/A-Guy-Web/pull/1321)) — @aguyshayb
+- feat: Polish media doodle notebook (resize, color feedback, chat fold icon) ([#1320](https://github.com/A-Guy-educ/A-Guy-Web/pull/1320)) — @aguyshayb
+- fix: Math input toolbar binding, default mode, keyboard layout ([#1319](https://github.com/A-Guy-educ/A-Guy-Web/pull/1319)) — @aguyshayb
+- feat: Doodle notebook and collapsible chat in media tab ([#1318](https://github.com/A-Guy-educ/A-Guy-Web/pull/1318)) — @aguyshayb
+- feat: Inline WYSIWYG math input across chat + answer surfaces ([#1317](https://github.com/A-Guy-educ/A-Guy-Web/pull/1317)) — @aguyshayb
+- fix: Narrow course-composer search haystack ([#1316](https://github.com/A-Guy-educ/A-Guy-Web/pull/1316)) — @aguyshayb
+- chore: Resize tier token caps using Gemini 2.5 Flash pricing ([#1315](https://github.com/A-Guy-educ/A-Guy-Web/pull/1315)) — @aguyshayb
+- fix: Chatview quota detection, review-bypass on skip-last-exercise, skipped-marker visual ([#1314](https://github.com/A-Guy-educ/A-Guy-Web/pull/1314)) — @aguyshayb
+- fix: Use chapter-aware learning-lesson index for free-tier exercise gate ([#1313](https://github.com/A-Guy-educ/A-Guy-Web/pull/1313)) — @aguyshayb
+- feat: Chatview focused end-of-lesson review ([#1312](https://github.com/A-Guy-educ/A-Guy-Web/pull/1312)) — @aguyshayb
+- feat: Chatview open-answer AI validation with self-compare fallback ([#1311](https://github.com/A-Guy-educ/A-Guy-Web/pull/1311)) — @aguyshayb
+- feat: Chatview skipped-section marker and quota-exhausted card ([#1310](https://github.com/A-Guy-educ/A-Guy-Web/pull/1310)) — @aguyshayb
+- feat: Chatview 3-option MCQ retry with teacher hint ([#1307](https://github.com/A-Guy-educ/A-Guy-Web/pull/1307)) — @aguyshayb
+- feat: Chatview teacher AI correction with the student's wrong choice ([#1306](https://github.com/A-Guy-educ/A-Guy-Web/pull/1306)) — @aguyshayb
+- feat: Chatview canned correct-answer responses and skip-exercise chip ([#1305](https://github.com/A-Guy-educ/A-Guy-Web/pull/1305)) — @aguyshayb
+- fix: Make tier kill switch readable from client bundle ([#1304](https://github.com/A-Guy-educ/A-Guy-Web/pull/1304)) — @aguyshayb
+- Cap chat-view exercises for free tier with upgrade bubble ([#1303](https://github.com/A-Guy-educ/A-Guy-Web/pull/1303)) — @aguyshayb
+- feat: Finish Phase 2 tier gating (exercise lock, per-tier chat quota, UX) ([#1302](https://github.com/A-Guy-educ/A-Guy-Web/pull/1302)) — @aguyshayb
+- feat: Wire tier content gates into lesson/practice/exam row lists ([#1301](https://github.com/A-Guy-educ/A-Guy-Web/pull/1301)) — @aguyshayb
+- fix: Fix tier LLM token cap and make reconciler seed-only ([#1300](https://github.com/A-Guy-educ/A-Guy-Web/pull/1300)) — @aguyshayb
+- feat: Add tier system mirror with enforcement kill switch ([#1299](https://github.com/A-Guy-educ/A-Guy-Web/pull/1299)) — @aguyshayb
+- Cycle chat-view pill between lesson name and exercise progress ([#1298](https://github.com/A-Guy-educ/A-Guy-Web/pull/1298)) — @aguyshayb
+## [v0.45.0] - 2026-10-06
+
+- promote: dev -> main (v0.45.0) ([#1297](https://github.com/A-Guy-educ/A-Guy-Web/pull/1297)) — @aguyshayb
+- chore: Release v0.45.0 ([#1296](https://github.com/A-Guy-educ/A-Guy-Web/pull/1296)) — @aguyshayb
+- Use per-item padding instead of gap for math-only MCQ spacing ([#1295](https://github.com/A-Guy-educ/A-Guy-Web/pull/1295)) — @aguyshayb
+- fix: Expand ask page PDFs to fill the full primary pane ([#1294](https://github.com/A-Guy-educ/A-Guy-Web/pull/1294)) — @aguyshayb
+- Bump math 1.5x and widen math-only MCQ gap to a visible step ([#1293](https://github.com/A-Guy-educ/A-Guy-Web/pull/1293)) — @aguyshayb
+- fix: Give ask page PDFs a full-height reading area ([#1292](https://github.com/A-Guy-educ/A-Guy-Web/pull/1292)) — @aguyshayb
+- Only function definitions get the bigger inline math size ([#1291](https://github.com/A-Guy-educ/A-Guy-Web/pull/1291)) — @aguyshayb
+- Realign short math to text size and widen worksheet MCQ math-only gap ([#1290](https://github.com/A-Guy-educ/A-Guy-Web/pull/1290)) — @aguyshayb
+- Lesson view chrome, labels, search and MCQ polish ([#1287](https://github.com/A-Guy-educ/A-Guy-Web/pull/1287)) — @aguyshayb
+- fix: Resolve raw-ObjectId media refs in lesson chat context ([#1289](https://github.com/A-Guy-educ/A-Guy-Web/pull/1289)) — @aguyshayb
+- promote: dev -> main (v0.44.0) ([#1285](https://github.com/A-Guy-educ/A-Guy-Web/pull/1285)) — @aguyshayb
+- chore: Release v0.44.0 ([#1284](https://github.com/A-Guy-educ/A-Guy-Web/pull/1284)) — @aguyshayb
+- fix(deps): Pin katex back to 0.16 after a 0.19 bump re-broke sizing ([#1283](https://github.com/A-Guy-educ/A-Guy-Web/pull/1283)) — @aguyshayb
+- Revert PR #1280 + swap share order next to start button ([#1281](https://github.com/A-Guy-educ/A-Guy-Web/pull/1281)) — @aguyshayb
+- fix: Swap chat-view reset and back controls ([#1282](https://github.com/A-Guy-educ/A-Guy-Web/pull/1282)) — @aguyshayb
+- fix: Flip lesson-row share to opposite end + render f(x) as math ([#1280](https://github.com/A-Guy-educ/A-Guy-Web/pull/1280)) — @aguyshayb
+- chore(deps): Bump framer-motion from 12.38.0 to 13.5.0 ([#1276](https://github.com/A-Guy-educ/A-Guy-Web/pull/1276)) — @dependabot[bot]
+- chore(deps): Bump openai from 4.104.0 to 7.27.0 ([#1274](https://github.com/A-Guy-educ/A-Guy-Web/pull/1274)) — @dependabot[bot]
+- chore(deps-dev): Bump @testing-library/jest-dom from 6.9.1 to 7.0.1 ([#1271](https://github.com/A-Guy-educ/A-Guy-Web/pull/1271)) — @dependabot[bot]
+- chore(deps): Bump the prod-dependencies group with 7 updates ([#1270](https://github.com/A-Guy-educ/A-Guy-Web/pull/1270)) — @dependabot[bot]
+- fix: Stream ask-uploaded PDFs same-origin for the viewer iframe ([#1269](https://github.com/A-Guy-educ/A-Guy-Web/pull/1269)) — @aguyshayb
+- chore(docs): fix broken internal links ([#1268](https://github.com/A-Guy-educ/A-Guy-Web/pull/1268)) — @github-actions[bot]
+- fix: Keep ask tab on course page and show uploaded PDF preview ([#1267](https://github.com/A-Guy-educ/A-Guy-Web/pull/1267)) — @aguyshayb
+- fix: Scope double-size math to long expressions only ([#1266](https://github.com/A-Guy-educ/A-Guy-Web/pull/1266)) — @aguyshayb
+- feat: Always show chat on media tab, send PDF page context, allow PDF uploads on ask ([#1265](https://github.com/A-Guy-educ/A-Guy-Web/pull/1265)) — @aguyshayb
+- chore(ai-docs): Refresh indexes ([#1264](https://github.com/A-Guy-educ/A-Guy-Web/pull/1264)) — @github-actions[bot]
+- feat: Add share button to each lesson row on the course page ([#1263](https://github.com/A-Guy-educ/A-Guy-Web/pull/1263)) — @aguyshayb
+- fix: Let anonymous visitors see lesson intros on mandatory courses ([#1262](https://github.com/A-Guy-educ/A-Guy-Web/pull/1262)) — @aguyshayb
+## [v0.43.0] - 2026-10-04
+
+- promote: dev -> main (v0.43.0) ([#1261](https://github.com/A-Guy-educ/A-Guy-Web/pull/1261)) — @aguyshayb
+- chore: Release v0.43.0 ([#1260](https://github.com/A-Guy-educ/A-Guy-Web/pull/1260)) — @aguyshayb
+- fix: Double base math font-size for legible nested scripts ([#1259](https://github.com/A-Guy-educ/A-Guy-Web/pull/1259)) — @aguyshayb
+- fix: Align katex version so superscripts actually shrink ([#1258](https://github.com/A-Guy-educ/A-Guy-Web/pull/1258)) — @aguyshayb
+- fix: Persist chat-native single-select and free-response answers ([#1257](https://github.com/A-Guy-educ/A-Guy-Web/pull/1257)) — @aguyshayb
+- fix: Treat fractions-with-powers as compound math stacks ([#1256](https://github.com/A-Guy-educ/A-Guy-Web/pull/1256)) — @aguyshayb
+- fix: Media tab PDF viewer cuts off at bottom ([#1255](https://github.com/A-Guy-educ/A-Guy-Web/pull/1255)) — @aguyshayb
+- chore(deps-dev): Bump the dev-dependencies group across 1 directory with 17 updates ([#1242](https://github.com/A-Guy-educ/A-Guy-Web/pull/1242)) — @dependabot[bot]
+- feat: Persist exercise answer and solved state across visits ([#1254](https://github.com/A-Guy-educ/A-Guy-Web/pull/1254)) — @aguyshayb
+- chore(deps): Bump the prod-dependencies group across 1 directory with 10 updates ([#1234](https://github.com/A-Guy-educ/A-Guy-Web/pull/1234)) — @dependabot[bot]
+- fix: Admin HTML math readability + anon lesson-start login prompt ([#1253](https://github.com/A-Guy-educ/A-Guy-Web/pull/1253)) — @aguyshayb
+- fix: Readable inline fractions and public course content pages ([#1252](https://github.com/A-Guy-educ/A-Guy-Web/pull/1252)) — @aguyshayb
+- feat: Share button, tab persistence, math stack fix ([#1249](https://github.com/A-Guy-educ/A-Guy-Web/pull/1249)) — @aguyshayb
+- feat: Add sitemap, robots.txt, and OpenGraph tags for SEO ([#1250](https://github.com/A-Guy-educ/A-Guy-Web/pull/1250)) — @aguyshayb
+- chore(deps): Ignore unpatched node-forge and braces advisories in pnpm audit ([#1251](https://github.com/A-Guy-educ/A-Guy-Web/pull/1251)) — @aguyshayb
+## [v0.42.0] - 2026-10-01
+
+- promote: dev -> main (v0.42.0) ([#1248](https://github.com/A-Guy-educ/A-Guy-Web/pull/1248)) — @aguyshayb
+- chore: Release v0.42.0 ([#1247](https://github.com/A-Guy-educ/A-Guy-Web/pull/1247)) — @aguyshayb
+- feat: Persist lesson chat progress and auto-size diagrams on mobile ([#1246](https://github.com/A-Guy-educ/A-Guy-Web/pull/1246)) — @aguyshayb
+- fix: Use dir=auto on the global chat input too ([#1245](https://github.com/A-Guy-educ/A-Guy-Web/pull/1245)) — @aguyshayb
+- fix: Rename lesson back button to back to home page ([#1244](https://github.com/A-Guy-educ/A-Guy-Web/pull/1244)) — @aguyshayb
+- fix: Keep past chat sections answerable with scoped feedback ([#1243](https://github.com/A-Guy-educ/A-Guy-Web/pull/1243)) — @aguyshayb
+- fix: Keep math like (2,3) rendering correctly in free-response inputs ([#1240](https://github.com/A-Guy-educ/A-Guy-Web/pull/1240)) — @aguyshayb
+- chore: Bump transitive deps to patch high-severity CVEs ([#1241](https://github.com/A-Guy-educ/A-Guy-Web/pull/1241)) — @aguyshayb
+- fix: Lesson-suggest via Gemini REST + Hebrew stem tolerance ([#1239](https://github.com/A-Guy-educ/A-Guy-Web/pull/1239)) — @aguyshayb
+- feat: Replace course tab bar and search with chat composer ([#1238](https://github.com/A-Guy-educ/A-Guy-Web/pull/1238)) — @aguyshayb
+## [v0.41.2] - 2026-09-29
+
+- promote: dev -> main (v0.41.2) ([#1237](https://github.com/A-Guy-educ/A-Guy-Web/pull/1237)) — @aguyshayb
+- chore: Release v0.41.2 ([#1236](https://github.com/A-Guy-educ/A-Guy-Web/pull/1236)) — @aguyshayb
+- fix: Fix header chrome and rework course search ([#1235](https://github.com/A-Guy-educ/A-Guy-Web/pull/1235)) — @aguyshayb
 ## [v0.41.1] - 2026-09-27
 
 - promote: dev -> main (v0.41.1) ([#1233](https://github.com/A-Guy-educ/A-Guy-Web/pull/1233)) — @aguyshayb

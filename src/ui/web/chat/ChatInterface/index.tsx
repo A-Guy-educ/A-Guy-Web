@@ -5,6 +5,7 @@ import { useCurrentUser } from '@/client/hooks/useCurrentUser'
 import { cn } from '@/infra/utils/ui'
 import { useLocale, useTranslations } from '@/ui/web/providers/I18n'
 import {
+  ArrowUp,
   BookOpen,
   CheckCircle,
   FileText,
@@ -17,24 +18,35 @@ import {
   Plus,
   RefreshCw,
   RotateCcw,
-  Send,
   X,
 } from 'lucide-react'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { ChatErrorSurface } from '../ChatErrorSurface'
 import { ChatMessageView } from '../ChatMessageView'
 import { ChatQuotaBar } from '../ChatQuotaBar'
+import {
+  ChatUpgradeOffer,
+  NOTEBOOK_QUOTA_OFFER_EVENT,
+  type NotebookQuotaOfferDetail,
+} from '../ChatUpgradeOffer'
 import { TTSButton } from '../TTSButton'
 import { useChatQuota } from '../hooks/useChatQuota'
 import { useNotebookChat } from '../hooks/useNotebookChat'
 import { useTeacherProfileLabel } from '../hooks/useTeacherProfileLabel'
 import { useTTS } from '../hooks/useTTS'
 import { formatMessageTime } from '../utils/formatMessageTime'
-import { FormulaComposer } from '@/ui/web/shared/MathInput/FormulaComposer'
-import { MathMarkdown } from '@/ui/web/shared/MathMarkdown'
-import { FunctionSquare } from 'lucide-react'
+import { formatAuthoredChatContent } from '@/infra/utils/formatAuthoredChatContent'
+import { MathPicker } from '@/ui/web/shared/MathInput/MathPicker'
+import { useChatToolsMenuEntries } from '@/ui/web/chat-tools/ChatToolsMenuContext'
+import { MixedMathInput, type MixedMathInputRef } from '@/ui/web/shared/MathInput/MixedMathInput'
 import { FormulaSheetButton } from '@/ui/web/shared/FormulaSheetViewer/FormulaSheetButton'
 import { FormulaSheetContent } from '@/ui/web/shared/FormulaSheetViewer/FormulaSheetContent'
+import { uploadDataUrlAsMedia } from '@/infra/media/uploadDataUrl'
+import { logger } from '@/infra/utils/logger'
+import {
+  CHAT_ATTACH_FILES_EVENT,
+  type ChatAttachFilesDetail,
+} from '@/ui/web/chat/attach-files-event'
 
 export type ViewMode = 'PDF' | 'Chat'
 
@@ -158,6 +170,8 @@ export function ChatInterface({
     // Error handling
     chatError,
     dismissError,
+    quotaOffer,
+    notebookQuotaOffer,
     // External media injection (Ask page uploads)
     addExternalMedia,
     askMedia: _askMedia,
@@ -171,10 +185,13 @@ export function ChatInterface({
     sendVisibleHelp,
     sendContextualHelpWithMedia,
     sendContextualHelpWithMediaId,
+    checkNotebookPage,
   } = useNotebookChat({
     initialMessage: t('chatWelcome'),
     authRequiredMessage: t('chatAuthRequired'),
     errorMessage: tCourses('chatError'),
+    attachmentUnavailableMessage: tCourses('chatAttachmentUnavailable'),
+    retryLabel: tCourses('chatRetry'),
     hintPrompt: tCourses('chatHintPrompt'),
     solutionPrompt: tCourses('chatSolutionPrompt'),
     fullSolutionPrompt: tCourses('chatFullSolutionPrompt'),
@@ -200,6 +217,34 @@ export function ChatInterface({
   const { label: teacherProfileLabel } = useTeacherProfileLabel(!!currentUser)
   const isAdmin = (currentUser as unknown as { role?: string })?.role === 'admin'
   const quota = useChatQuota()
+  const { refreshQuota } = quota
+  // Out of AI quota: either a turn was just rejected (shown to anyone the
+  // server turned away), or the counter already said so on load (hidden for
+  // admins, like the counter itself).
+  const offer =
+    quotaOffer ??
+    (currentUser && !isAdmin && quota.isLoaded && quota.isLimitReached
+      ? { source: 'chat' as const, reason: 'messages' as const }
+      : null)
+
+  // A rejection lands the offer at the bottom of the conversation; bring it
+  // into view and sync the counter with the server.
+  useEffect(() => {
+    if (!quotaOffer) return
+    void refreshQuota()
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+  }, [quotaOffer, refreshQuota, messagesEndRef])
+
+  // A rejected page check isn't a chat message: hand it to the notebook,
+  // which shows it as a popup.
+  useEffect(() => {
+    if (!notebookQuotaOffer) return
+    window.dispatchEvent(
+      new CustomEvent<NotebookQuotaOfferDetail>(NOTEBOOK_QUOTA_OFFER_EVENT, {
+        detail: { reason: notebookQuotaOffer.reason },
+      }),
+    )
+  }, [notebookQuotaOffer])
 
   // Auto-send contextual help on incorrect answer (ref pattern for stable listener)
   const incorrectAnswerRef = useRef<(e: Event) => void>(() => {})
@@ -236,6 +281,36 @@ export function ChatInterface({
     return () => window.removeEventListener('ask-media-attach', handler)
   }, [])
 
+  // Notebook cuts (and any other feature) attaching files to the composer as
+  // regular attachment chips — opens the chat on mobile and focuses the input.
+  const attachFilesRef = useRef<(e: Event) => void>(() => {})
+  attachFilesRef.current = (e: Event) => {
+    const { files } = (e as CustomEvent<ChatAttachFilesDetail>).detail
+    if (!files?.length) return
+    onChatInteraction?.()
+    addDirectUploads(files)
+    inputRef.current?.focus()
+  }
+
+  useEffect(() => {
+    const handler = (e: Event) => attachFilesRef.current(e)
+    window.addEventListener(CHAT_ATTACH_FILES_EVENT, handler)
+    return () => window.removeEventListener(CHAT_ATTACH_FILES_EVENT, handler)
+  }, [])
+
+  // Course composer → /ask handoff: prefill (not send) the student's question,
+  // so they can check it or add to it first.
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const { question } = (e as CustomEvent<{ question: string }>).detail
+      if (!question) return
+      setInputValue(question)
+      inputRef.current?.focus()
+    }
+    window.addEventListener('ask-question-prefill', handler)
+    return () => window.removeEventListener('ask-question-prefill', handler)
+  }, [setInputValue, inputRef])
+
   // FloatingAskButton: focus the chat input when the floating button is clicked
   useEffect(() => {
     const handleFocusChatInput = () => {
@@ -249,11 +324,14 @@ export function ChatInterface({
   // Ask page actions (hint, solution, check solution from canvas)
   const askActionRef = useRef<(e: Event) => void>(() => {})
   askActionRef.current = (e: Event) => {
-    const { type, title, imageData, mediaId } = (e as CustomEvent).detail as {
-      type: 'hint' | 'solution' | 'check'
+    const { type, title, imageData, mediaId, pdfPageImage, pdfPageNumber } = (e as CustomEvent)
+      .detail as {
+      type: 'hint' | 'solution' | 'check' | 'page-check'
       title: string
       imageData?: string
       mediaId?: string
+      pdfPageImage?: string
+      pdfPageNumber?: number
     }
     onChatInteraction?.()
     if (type === 'hint') {
@@ -278,12 +356,61 @@ export function ChatInterface({
           `The student is working on "${title}" and wants to see the solution approach. Guide them step by step through the solution.`,
         )
       }
+    } else if (type === 'page-check' && imageData) {
+      void checkNotebookPage(imageData, mediaId, locale === 'he' ? 'he' : 'en')
     } else if (type === 'check' && imageData) {
-      sendContextualHelpWithMedia(
-        `The student drew a solution for "${title}" on the canvas. You are receiving two images: the first is the student's handwritten work from the canvas, and the second is the original exercise/question. Compare the student's work against the original question and tell them if their approach and answer look correct. Be encouraging and supportive.`,
-        imageData,
-        mediaId ? [mediaId] : undefined,
-      )
+      if (pdfPageImage) {
+        // PDF path: student is working against a multi-exercise PDF.
+        // Gemini receives the notebook work + an image of the current PDF
+        // page and must either match the work to an exercise on that page
+        // or explicitly say it can't — never guess an exercise that isn't
+        // visible on the page.
+        void (async () => {
+          try {
+            const pageMediaId = await uploadDataUrlAsMedia(
+              pdfPageImage,
+              `pdf-page-${pdfPageNumber ?? 1}.png`,
+            )
+            const pageInfo = pdfPageNumber ? ` (page ${pdfPageNumber})` : ''
+            const prompt =
+              `The student is working through a PDF of homework exercises${pageInfo}. ` +
+              `You are receiving two images:\n` +
+              `1. The student's handwritten work from the notebook canvas.\n` +
+              `2. The PDF page the student is currently viewing, which contains one or more exercises.\n\n` +
+              `Your task:\n` +
+              `- Identify which exercise on the PDF page the notebook work corresponds to. ` +
+              `Only make a match if it is clearly supported by what's visible — do NOT guess ` +
+              `and do NOT reference exercises that are not visible on this page.\n` +
+              `- If you can match the notebook work to an exercise on this page, check the ` +
+              `student's solution (approach and final answer). If they got it right, give a ` +
+              `short encouraging confirmation. If they made a mistake, point to the step ` +
+              `where it went wrong and ask a guiding question instead of revealing the full ` +
+              `solution.\n` +
+              `- If nothing on this page clearly matches the notebook work, respond with ` +
+              `exactly this message and nothing else: ` +
+              `"אני לא רואה התאמה בין מה שכתבת לבין התרגילים בעמוד הזה — אתה בטוח ` +
+              `שאנחנו מסתכלים על העמוד הנכון? אם לא, אפשר להגיד לי את מספר התרגיל."`
+            await sendContextualHelpWithMedia(prompt, imageData, [
+              pageMediaId,
+              ...(mediaId ? [mediaId] : []),
+            ])
+          } catch (err) {
+            logger.error({ err }, '[ChatInterface] Failed to upload PDF page snapshot for check')
+            // Fall back to the generic path so the student still gets a response.
+            await sendContextualHelpWithMedia(
+              `The student drew a solution for "${title}" on the canvas. You are receiving two images: the first is the student's handwritten work from the canvas, and the second is the original exercise/question. Compare the student's work against the original question and tell them if their approach and answer look correct. Be encouraging and supportive.`,
+              imageData,
+              mediaId ? [mediaId] : undefined,
+            )
+          }
+        })()
+      } else {
+        sendContextualHelpWithMedia(
+          `The student drew a solution for "${title}" on the canvas. You are receiving two images: the first is the student's handwritten work from the canvas, and the second is the original exercise/question. Compare the student's work against the original question and tell them if their approach and answer look correct. Be encouraging and supportive.`,
+          imageData,
+          mediaId ? [mediaId] : undefined,
+        )
+      }
     }
   }
 
@@ -293,21 +420,49 @@ export function ChatInterface({
     return () => window.removeEventListener('ask-action', handler)
   }, [])
 
-  // Exercise help system actions (hint/guiding/solution from HelpSystem component)
+  // Exercise help system actions (hint/guiding/solution from HelpSystem component).
+  //
+  // Three dispatch shapes to handle, in priority order:
+  //   1. `previousContent` present → second click. The pre-written content was
+  //      already shown; ask Gemini for a different/deeper response and pass
+  //      the previous content as context so it doesn't just repeat it.
+  //   2. `backendContent` present → first click, block has pre-written content.
+  //      Post it as an assistant message, no AI call.
+  //   3. Neither → first click, block has no pre-written content. Call AI
+  //      with the generic hint/guiding/solution prompt.
   const exerciseHelpRef = useRef<(e: Event) => void>(() => {})
   exerciseHelpRef.current = (e: Event) => {
-    const { type, questionContent, backendContent } = (e as CustomEvent).detail as {
+    const { type, questionContent, backendContent, previousContent } = (e as CustomEvent)
+      .detail as {
       type: 'hint' | 'guiding' | 'solution'
       questionContent?: string
       backendContent?: string
+      previousContent?: string
       exerciseId?: string
       lessonId?: string
     }
     onChatInteraction?.()
 
-    if (backendContent) {
-      // Backend has content — show it directly without AI call (persisted for refresh)
-      addAssistantMessage(backendContent)
+    if (previousContent) {
+      if (type === 'hint') {
+        sendVisibleHelp(
+          `The student is working on this exercise question: "${questionContent}". They already received this hint, but it wasn't enough: "${previousContent}". Provide a different, more specific hint that pushes them further — do not repeat the previous hint, and still do not give away the answer.`,
+        )
+      } else if (type === 'guiding') {
+        sendVisibleHelp(
+          `The student is working on this exercise question: "${questionContent}". They already received this guiding question, but need more direction: "${previousContent}". Ask a different, more pointed guiding question that builds on it without giving the answer.`,
+        )
+      } else {
+        sendVisibleHelp(
+          `The student is working on this exercise question: "${questionContent}". They already saw this full solution but still need help understanding it: "${previousContent}". Walk them through it step by step, explaining the reasoning for each step clearly.`,
+        )
+      }
+    } else if (backendContent) {
+      // Reformat authored content before posting so admin-written strings get
+      // the same visual rhythm as AI replies — each sentence on its own line
+      // and every math expression promoted to block form so it picks up the
+      // muted `math-long` background in the chat bubble.
+      addAssistantMessage(formatAuthoredChatContent(backendContent))
     } else if (type === 'hint') {
       sendVisibleHelp(
         `The student needs a hint for this exercise question: "${questionContent}". Provide a short, helpful hint that nudges them in the right direction without giving away the answer.`,
@@ -341,65 +496,29 @@ export function ChatInterface({
     }
   }, [currentExercise, injectExerciseContext, clearPendingExerciseContext, mediaMap])
 
-  const [formulaComposerOpen, setFormulaComposerOpen] = useState(false)
+  const [toolbarOpen, setToolbarOpen] = useState(false)
   const [formulaSheetOpen, setFormulaSheetOpen] = useState(false)
-  const [isChatInputFocused, setIsChatInputFocused] = useState(false)
-
-  const handleFormulaInsert = useCallback(
-    (latex: string) => {
-      const el = inputRef.current
-      const start = el?.selectionStart ?? inputValue.length
-      const end = el?.selectionEnd ?? inputValue.length
-      const before = inputValue.substring(0, start)
-      const after = inputValue.substring(end)
-      setInputValue(before + `$${latex}$` + after)
-      setFormulaComposerOpen(false)
-      setIsChatInputFocused(false)
-    },
-    [inputValue, setInputValue, inputRef],
-  )
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setInputValue(e.target.value)
-  }
-
-  const switchChatToEditMode = useCallback(() => {
-    setIsChatInputFocused(true)
-    const el = inputRef.current
-    if (el) {
-      el.focus()
-      el.setSelectionRange(el.value.length, el.value.length)
-    }
-  }, [inputRef])
-
-  const handleChatInputBlur = useCallback((e: React.FocusEvent) => {
-    const related = e.relatedTarget as HTMLElement | null
-    if (related?.closest('[data-math-controls]')) return
-    setIsChatInputFocused(false)
-  }, [])
+  const toolMenuEntries = useChatToolsMenuEntries()
+  const mathInputRef = useRef<MixedMathInputRef>(null)
+  const formRef = useRef<HTMLFormElement>(null)
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-
-    if (showMathTools) {
-      setFormulaComposerOpen(false)
-    }
-
-    setIsChatInputFocused(false)
-
-    if (onChatInteraction) {
-      onChatInteraction()
-    }
-
+    setToolbarOpen(false)
+    if (onChatInteraction) onChatInteraction()
     handleSubmit(e)
-
-    // Refresh quota after a short delay to allow backend to process
     if (currentUser && !isAdmin) {
       setTimeout(() => quota.refreshQuota(), 2000)
     }
   }
 
-  const showChatViewOverlay = showMathTools && !isChatInputFocused && inputValue.includes('$')
+  const triggerSubmit = useCallback(() => {
+    formRef.current?.requestSubmit()
+  }, [])
+
+  const handleInsertMath = useCallback((latex: string) => {
+    mathInputRef.current?.insert(latex)
+  }, [])
 
   /**
    * Post a renderer choice (selection, multi-select, approval action) as the
@@ -412,7 +531,6 @@ export function ChatInterface({
     (text: string) => {
       if (!text.trim()) return
       setInputValue(text)
-      setIsChatInputFocused(false)
       onChatInteraction?.()
       sendMessage(text)
     },
@@ -463,7 +581,7 @@ export function ChatInterface({
       <div
         ref={messagesContainerRef}
         className={cn(
-          'flex-grow overflow-y-auto p-5 space-y-4 min-h-0',
+          'flex-grow overflow-y-auto p-1.5 sm:p-5 space-y-4 min-h-0',
           displayMode === 'input-only' && 'hidden',
           formulaSheetOpen && 'hidden',
         )}
@@ -491,26 +609,9 @@ export function ChatInterface({
                   isCurrentlyPlaying && 'ring-2 ring-primary/30',
                 )}
               >
-                {msg.media && msg.media.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 mb-2">
-                    {msg.media.map((mediaItem) => (
-                      <div
-                        key={mediaItem.mediaId}
-                        className={cn(
-                          'inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-body-xs',
-                          msg.role === ChatMessageRole.User
-                            ? 'bg-primary-foreground/20'
-                            : 'bg-muted',
-                        )}
-                      >
-                        <ImageIcon className="w-3 h-3" />
-                        <span className="max-w-[120px] truncate">
-                          {mediaItem.filename || mediaItem.mediaId}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                {/* Ask-page exercise media (`msg.media`) is sent with every message
+                    silently — no chip in the bubble. It stays on the message so
+                    history restore can re-attach it. */}
                 {msg.chatAssets && msg.chatAssets.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 mb-2">
                     {msg.chatAssets.map((asset) => (
@@ -550,25 +651,35 @@ export function ChatInterface({
                     </div>
                   </div>
                 )}
-                <ChatMessageView
-                  content={msg.content}
-                  onChoice={handleViewChoice}
-                  disabled={isLoading}
-                />
-                {isAssistant && (
-                  <TTSButton
-                    isPlaying={isCurrentlyPlaying}
-                    isPaused={isPaused && isCurrentlyPlaying}
-                    currentRate={currentRate}
-                    onToggle={() => speak(messageId, msg.content)}
-                    onPause={pause}
-                    onResume={resume}
-                    onSetRate={setRate}
-                    labelPlay={tCourses('chatReadAloud')}
-                    labelStop={tCourses('chatStopReading')}
-                    labelPause={tCourses('chatPause')}
-                    labelResume={tCourses('chatResume')}
-                    labelSpeed={tCourses('chatSpeed')}
+                {isAssistant ? (
+                  <div className="flex items-end gap-content-gap-xs">
+                    <div className="flex-1 min-w-0">
+                      <ChatMessageView
+                        content={msg.content}
+                        onChoice={handleViewChoice}
+                        disabled={isLoading}
+                      />
+                    </div>
+                    <TTSButton
+                      isPlaying={isCurrentlyPlaying}
+                      isPaused={isPaused && isCurrentlyPlaying}
+                      currentRate={currentRate}
+                      onToggle={() => speak(messageId, msg.content)}
+                      onPause={pause}
+                      onResume={resume}
+                      onSetRate={setRate}
+                      labelPlay={tCourses('chatReadAloud')}
+                      labelStop={tCourses('chatStopReading')}
+                      labelPause={tCourses('chatPause')}
+                      labelResume={tCourses('chatResume')}
+                      labelSpeed={tCourses('chatSpeed')}
+                    />
+                  </div>
+                ) : (
+                  <ChatMessageView
+                    content={msg.content}
+                    onChoice={handleViewChoice}
+                    disabled={isLoading}
                   />
                 )}
                 {adminMode && msg.createdAt && (
@@ -584,6 +695,9 @@ export function ChatInterface({
             <Loader2 className="w-4 h-4 animate-spin" />
             <span>{tCourses('chatThinking')}</span>
           </div>
+        )}
+        {!isLoadingHistory && offer && (
+          <ChatUpgradeOffer source={offer.source} reason={offer.reason} />
         )}
         <div ref={messagesEndRef} />
       </div>
@@ -630,7 +744,7 @@ export function ChatInterface({
 
       {/* Chat Error Surface */}
       {chatError && (
-        <div className="flex-grow-0 flex-shrink-0 px-5 pt-3">
+        <div className="flex-grow-0 flex-shrink-0 px-1.5 sm:px-5 pt-3">
           <ChatErrorSurface
             type={chatError.type}
             message={chatError.message}
@@ -641,7 +755,7 @@ export function ChatInterface({
 
       {/* Chat Quota Counter */}
       {currentUser && !isAdmin && quota.isLoaded && (
-        <div className="flex-grow-0 flex-shrink-0 px-5 pt-2">
+        <div className="flex-grow-0 flex-shrink-0 px-1.5 sm:px-5 pt-2">
           <ChatQuotaBar
             questionsUsed={quota.questionsUsed}
             maxQuestions={quota.maxQuestions}
@@ -653,17 +767,19 @@ export function ChatInterface({
       {/* Input Container */}
       <div
         className={cn(
-          'flex-grow-0 flex-shrink-0 bg-card border-t border-border p-5 pb-8 relative',
+          'flex-grow-0 flex-shrink-0 bg-card border-t border-border px-1 py-1 sm:p-5 sm:pb-8 relative',
           fabOpen && 'hidden',
         )}
         data-math-controls
       >
-        {/* Formula Composer Popup */}
-        {showMathTools && formulaComposerOpen && (
-          <div className="mb-2.5 max-w-chat mx-auto">
-            <FormulaComposer
-              onInsert={handleFormulaInsert}
-              onClose={() => setFormulaComposerOpen(false)}
+        {/* Math quick-insert toolbar */}
+        {showMathTools && toolbarOpen && (
+          <div className="mb-2.5 max-w-chat mx-auto rounded-lg border border-border bg-card shadow-card p-2">
+            <MathPicker
+              onInsert={handleInsertMath}
+              onClose={() => setToolbarOpen(false)}
+              onImageUpload={openFilePicker}
+              extraEntries={toolMenuEntries}
             />
           </div>
         )}
@@ -760,73 +876,44 @@ export function ChatInterface({
         )}
 
         {/* Input Wrapper */}
-        <form onSubmit={handleFormSubmit}>
-          <div className="max-w-chat mx-auto bg-muted rounded-chat-2xl flex items-center px-4 py-1.5 border border-input gap-3 relative">
-            {/* Input — always mounted */}
-            <input
-              ref={inputRef}
-              type="text"
-              className="flex-1 bg-transparent border-none outline-none py-2.5 text-chat-input text-foreground placeholder:text-muted-foreground"
-              placeholder={t('chatInputPlaceholder')}
-              value={inputValue}
-              onChange={handleInputChange}
-              onFocus={() => setIsChatInputFocused(true)}
-              onBlur={handleChatInputBlur}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault()
-                  handleFormSubmit(e as unknown as React.FormEvent)
-                }
-              }}
-              disabled={isLoading}
-            />
-
-            {/* View overlay: rendered math on top of input when blurred */}
-            {showChatViewOverlay && (
-              <div
-                onClick={switchChatToEditMode}
-                className="absolute inset-y-0 start-4 end-[120px] flex items-center bg-muted cursor-text overflow-hidden"
-              >
-                <MathMarkdown
-                  content={inputValue}
-                  className="text-chat-input leading-relaxed truncate"
-                />
-              </div>
-            )}
-
-            {/* Formula button — inside the pill */}
+        <form ref={formRef} onSubmit={handleFormSubmit}>
+          <div
+            dir="rtl"
+            className="max-w-chat mx-auto bg-muted rounded-chat-2xl flex items-center px-4 py-1.5 border border-input gap-3 relative"
+          >
+            {/* Unified + menu: math atoms + image upload. Lives at the pill's
+                right edge (dir=rtl, first flex child) opposite the Send button. */}
             {showMathTools && (
               <button
                 type="button"
-                onClick={() => setFormulaComposerOpen(!formulaComposerOpen)}
-                className="p-1.5 rounded-lg bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-colors"
+                onClick={() => setToolbarOpen((v) => !v)}
+                className={cn(
+                  'p-1.5 rounded-lg border transition-colors',
+                  toolbarOpen
+                    ? 'bg-primary text-primary-foreground border-primary'
+                    : 'bg-primary/10 text-primary border-primary/20 hover:bg-primary/20',
+                )}
                 title={tCourses('insertFormula')}
               >
-                <FunctionSquare className="w-5 h-5" />
+                <Plus className="w-5 h-5" />
               </button>
             )}
 
-            {/* File Upload */}
-            <button
-              type="button"
-              className={cn(
-                'p-1.5 text-muted-foreground hover:text-primary transition-colors',
-                isDirectUploading && 'opacity-disabled cursor-not-allowed',
-              )}
-              onClick={openFilePicker}
-              disabled={
-                isDirectUploading ||
-                directUploads.filter((f) => f.status !== 'cancelled' && f.status !== 'failed')
-                  .length >= 5
-              }
-              aria-label={tCourses('chatAttachFile')}
-            >
-              {isDirectUploading ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
-              ) : (
-                <Plus className="w-5 h-5" />
-              )}
-            </button>
+            {/* Mixed-mode math input — WYSIWYG, math atoms render inline */}
+            <MixedMathInput
+              ref={mathInputRef}
+              value={inputValue}
+              onChange={setInputValue}
+              onEnterKey={triggerSubmit}
+              onReady={(el) => {
+                inputRef.current = el
+              }}
+              disabled={isLoading}
+              placeholder={t('chatInputPlaceholder')}
+              className="flex-1 py-2.5"
+            />
+
+            {/* Hidden file input the picker's Image action triggers. */}
             <input
               ref={fileInputRef}
               type="file"
@@ -851,7 +938,11 @@ export function ChatInterface({
               }
               aria-label={tCourses('sendMessage')}
             >
-              <Send className="w-5 h-5" />
+              {isDirectUploading ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : (
+                <ArrowUp className="w-5 h-5" />
+              )}
             </button>
           </div>
         </form>

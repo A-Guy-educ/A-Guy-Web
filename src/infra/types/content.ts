@@ -37,6 +37,8 @@ export interface Meta {
   title?: string | null
   description?: string | null
   image?: string | Media | null
+  /** Comma-separated keywords (lessons only). Shown as related concepts on the lesson landing page. */
+  keywords?: string | null
 }
 
 export interface Hero {
@@ -114,12 +116,25 @@ export interface Lesson {
   chapter?: string | Chapter | null
   order?: number | null
   description?: string | null
+  /** Free-text subject area set in Admin (e.g. "פונקציות"). Rendered as part
+   *  of the breadcrumb line above the lesson title on the intro card. */
+  topic?: string | null
+  /** Public landing-page copy, all optional and authored in Admin's lesson Content tab. */
+  intro?: string | null
+  lessonObjective?: string | null
+  publicExplanation?: string | null
+  formulas?: string | null
+  examples?: string | null
+  commonMistakes?: string | null
+  estimatedMinutes?: number | null
   type?: 'learning' | 'practice' | 'exam' | string | null
   lessonType?: string | null
   lessonContentType?: string | null
   accessType?: string | null
   lessonContextText?: string | null
   contentFiles?: Array<string | Media> | null
+  /** Markdown answer key for the attached files, shown in the Media tab's final-answers tool. */
+  answersFile?: string | Media | null
   visibleRenderers?: string[] | null
   content?: unknown
   blocks?: unknown
@@ -349,10 +364,24 @@ export interface Transaction {
 export interface User {
   id: string
   name?: string | null
+  /** Set by /join only, like `lastName` and `phone`. */
+  firstName?: string | null
+  lastName?: string | null
+  phone?: string | null
+  /** Digits-only E.164 number a WhatsApp login code was delivered to. */
+  verifiedPhone?: string | null
   email?: string | null
   role?: string | null
   roles?: string[] | null
   collection?: string
+  /** Raw `users.currentCourse` relation (id once serialized). */
+  currentCourse?: unknown
+  /** Resolved from `currentCourse` by `/api/users/me`; absent elsewhere. */
+  courseSelection?: { courseId: string; gradeLevel: string } | null
+  /** On any class roster (B2B). Set by `/api/users/me`; absent elsewhere. */
+  isClassMember?: boolean
+  /** Server copy of exam dates per course id (`{ exams }` bundles), seeded into localStorage. */
+  examDates?: Record<string, Record<string, unknown>>
 }
 
 export interface Header {

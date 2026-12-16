@@ -2,24 +2,24 @@
  * @fileType component
  * @domain frontend
  * @pattern lesson-roadmap-tab
- * @ai-summary Container for the redesigned course-lessons view. Filters lessons by lessonType (learning/practice/exam), resolves progress + entitlement, groups by chapter, then orchestrates CourseLessonsHero + CourseLessonsFilterBar + a controlled Radix accordion of ChapterAccordion items. Timeline track sits behind the accordion list. Auto-expands the chapter containing the featured next-up lesson.
+ * @ai-summary Container for the course-lessons view. Filters lessons by lessonType (learning/practice/exam), resolves progress + entitlement, groups by chapter, then renders the demo's lesson filters and a controlled Radix accordion of ChapterAccordion items. Auto-expands the chapter containing the featured next-up lesson.
  */
 
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
 import * as AccordionPrimitive from '@radix-ui/react-accordion'
-import { toast } from 'sonner'
 import type { Chapter, Lesson } from '@/infra/types/content'
 import { getEffectiveLessonType, type LessonType } from '@/server/constants/lesson-types'
 import { useTranslations } from '@/ui/web/providers/I18n'
 import { useProgressMap } from '@/client/hooks/useProgressMap'
+import { useChatProgressMap } from '@/client/hooks/useChatProgressMap'
+import { useCurrentUser } from '@/client/hooks/useCurrentUser'
+import { useOpenedLessons } from '@/client/hooks/useOpenedLessons'
+import { getUserTierSlug } from '@/lib/tiers'
 import { ChapterAccordion } from './ChapterAccordion'
 import { CourseLessonsFilterBar } from './CourseLessonsFilterBar'
-import { CourseLessonsHero } from './CourseLessonsHero'
-import { LessonQuickSearch } from './LessonQuickSearch'
-import { formatMessage } from './formatMessage'
-import { countTotals, findFeaturedNode, useLessonGrouping } from './useLessonGrouping'
+import { findFeaturedNode, useLessonGrouping } from './useLessonGrouping'
 import type { FilterMode, LessonRoadmapNode } from './lessonRoadmapTypes'
 import type { LessonProgress } from '../types'
 
@@ -35,7 +35,6 @@ interface LessonListTabProps {
   hasPaidAccess?: boolean
   /** Grade bucket of the course — used to scope progress reads to the correct grade. */
   gradeLevel: string
-  tabColor?: { text: string; stroke: string }
   lessonProgressMap?: Record<string, LessonProgress>
   lessonType: LessonType
   /**
@@ -54,7 +53,6 @@ export function LessonListTab({
   courseAccessType,
   hasPaidAccess: hasPaidAccessProp,
   gradeLevel,
-  tabColor,
   lessonProgressMap = {},
   lessonType,
   purchaseHref,
@@ -66,11 +64,15 @@ export function LessonListTab({
   )
 
   const lessonIds = useMemo(() => filteredLessons.map((l) => l.id), [filteredLessons])
-  const { progressMap } = useProgressMap({
+  const { progressMap, lastAccessedMap } = useProgressMap({
     recordType: 'lesson',
     recordIds: lessonIds,
     gradeLevel,
   })
+  // Chat view (now the default renderer) does not write to the Progress API —
+  // only to localStorage. Merge those entries in so chat-driven progress still
+  // shows up on the roadmap rings and flips lessons to `completed`.
+  const { chatProgressMap } = useChatProgressMap(lessonIds)
 
   const [hasPaidAccessClient, setHasPaidAccessClient] = useState<boolean | undefined>(undefined)
   useEffect(() => {
@@ -95,25 +97,36 @@ export function LessonListTab({
   // downgrade, not a hard block; the page-level gate already gates paid content.
   const hasPaidAccess = hasPaidAccessProp ?? hasPaidAccessClient ?? true
 
+  const { user } = useCurrentUser()
+  const tierSlug = getUserTierSlug(user as { currentTier?: string | null } | null)
+  const openedLessons = useOpenedLessons(gradeLevel)
+
   const progressByLessonId = useMemo(() => {
     const map: Record<string, number> = {}
     for (const l of filteredLessons) {
-      map[l.id] = lessonProgressMap[l.id]?.percent ?? progressMap[l.id] ?? 0
+      // lessonProgressMap has an entry (possibly 0) for every lesson, so `??`
+      // would hide the lesson-level Progress API record — take the best of all.
+      map[l.id] = Math.max(
+        lessonProgressMap[l.id]?.percent ?? 0,
+        progressMap[l.id] ?? 0,
+        chatProgressMap[l.id] ?? 0,
+      )
     }
     return map
-  }, [filteredLessons, lessonProgressMap, progressMap])
+  }, [filteredLessons, lessonProgressMap, progressMap, chatProgressMap])
 
   const groups = useLessonGrouping({
     chapters,
     lessons: filteredLessons,
     progressByLessonId,
+    lastAccessedByLessonId: lastAccessedMap,
     courseAccessType,
     hasPaidAccess,
+    tierSlug,
+    openedLessons,
   })
 
   const featured = findFeaturedNode(groups)
-  const { total, completed } = countTotals(groups)
-  const accentColor = tabColor?.stroke ?? 'hsl(var(--primary))'
 
   const [filterMode, setFilterMode] = useState<FilterMode>('all')
   const [openChapters, setOpenChapters] = useState<string[]>([])
@@ -133,65 +146,35 @@ export function LessonListTab({
     setAutoExpandedFor(featuredChapterId)
   }, [autoExpandedFor, featured, groups])
 
-  const visibleGroups = useMemo(() => {
-    if (filterMode === 'focus' && featured) {
-      return groups.filter((g) => g.hasFeatured)
-    }
-    return groups
-  }, [filterMode, featured, groups])
-
-  const allNodes = useMemo(() => groups.flatMap((g) => g.lessons), [groups])
-
+  // "Started" chip in the demo = lessons the student has touched (active or
+  // completed). Not-yet-opened `available` rows are filtered out so the chip
+  // actually shrinks the list to the student's in-flight work.
   const visibleLessonsFor = (lessons: LessonRoadmapNode[]) => {
-    if (filterMode === 'uncompleted') return lessons.filter((n) => n.status !== 'completed')
+    if (filterMode === 'started')
+      return lessons.filter((n) => n.status === 'active' || n.status === 'completed')
     return lessons
   }
 
-  const handleFocusNext = () => {
-    if (!featured) return
-    const group = groups.find((g) => g.lessons.some((n) => n.isFeatured))
-    if (!group) return
-    setOpenChapters((prev) =>
-      prev.includes(group.chapter.id) ? prev : [...prev, group.chapter.id],
+  const visibleGroups = useMemo(() => {
+    if (filterMode !== 'started') return groups
+    return groups.filter((g) =>
+      g.lessons.some((n) => n.status === 'active' || n.status === 'completed'),
     )
-    // Wait a frame so the accordion is open before we scroll.
-    requestAnimationFrame(() => {
-      const el = document.getElementById(`chapter-container-${group.chapter.id}`)
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      toast.info(formatMessage(t('roadmapFocused'), { chapter: group.chapter.title }))
-    })
-  }
+  }, [filterMode, groups])
 
   if (filteredLessons.length === 0) return null
 
-  const timelineFill = total > 0 ? Math.max(5, Math.round((completed / total) * 100)) : 5
-
   return (
     <>
-      <LessonQuickSearch nodes={allNodes} courseSlug={courseSlug} />
-
-      <CourseLessonsHero
-        completed={completed}
-        total={total}
-        featured={featured}
-        accentColor={accentColor}
-        onFocusNext={handleFocusNext}
-      />
-
       <CourseLessonsFilterBar mode={filterMode} onChange={setFilterMode} />
 
-      <div className="relative">
-        <div className="absolute start-[15px] top-8 bottom-16 w-px bg-border rounded-full z-0">
-          <div
-            className="w-full bg-gradient-to-b from-success/60 via-primary/60 to-transparent rounded-full transition-[height] duration-slower"
-            style={{ height: `${timelineFill}%` }}
-          />
-        </div>
+      {visibleGroups.length === 0 ? (
+        <p className="notice">{t('hub.noStarted')}</p>
+      ) : (
         <AccordionPrimitive.Root
           type="multiple"
           value={openChapters}
           onValueChange={setOpenChapters}
-          className="space-y-content-gap-sm relative z-10"
         >
           {visibleGroups.map((group) => (
             <ChapterAccordion
@@ -203,7 +186,7 @@ export function LessonListTab({
             />
           ))}
         </AccordionPrimitive.Root>
-      </div>
+      )}
     </>
   )
 }

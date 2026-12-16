@@ -12,15 +12,18 @@
 import type {
   LatexBlock,
   QuestionAxisBlock,
+  QuestionEquationBlock,
   QuestionFreeResponseBlock,
   QuestionGeometryBlock,
   QuestionMatchingBlock,
+  QuestionProofBlock,
   QuestionSelectMcqBlock,
   QuestionSelectTrueFalseBlock,
   QuestionTableBlock,
   RichTextBlock,
   SvgBlock,
 } from '@/infra/types/exercise'
+import { markLabel } from '@/infra/math/points/points_marking'
 
 export interface MediaItem {
   id: string
@@ -91,6 +94,9 @@ function readBlockText(block: { type: string; [key: string]: unknown }): string 
 
 /**
  * Format exercise content blocks into a readable message for the LLM.
+ *
+ * `maxOutputLength` defaults to the 2000-char cap; callers that need every
+ * section of a long exercise (the scroll view) can pass a larger budget.
  */
 export function formatExerciseContextMessage(
   exerciseTitle: string,
@@ -100,6 +106,7 @@ export function formatExerciseContextMessage(
     [key: string]: unknown
   }>,
   mediaMap?: Record<string, MediaItem>,
+  maxOutputLength: number = MAX_OUTPUT_LENGTH,
 ): string {
   const parts: string[] = []
 
@@ -116,7 +123,7 @@ export function formatExerciseContextMessage(
 
   for (const block of blocks) {
     // Check if we're at the limit
-    const remaining = MAX_OUTPUT_LENGTH - currentLength
+    const remaining = maxOutputLength - currentLength
     if (remaining < 50) {
       break
     }
@@ -135,8 +142,8 @@ export function formatExerciseContextMessage(
   parts.push('[END EXERCISE CONTEXT]')
 
   const result = parts.join('\n')
-  return result.length > MAX_OUTPUT_LENGTH
-    ? result.substring(0, MAX_OUTPUT_LENGTH - TRUNCATE_SUFFIX.length) + TRUNCATE_SUFFIX
+  return result.length > maxOutputLength
+    ? result.substring(0, maxOutputLength - TRUNCATE_SUFFIX.length) + TRUNCATE_SUFFIX
     : result
 }
 
@@ -168,6 +175,12 @@ function formatBlock(
 
     case 'question_table':
       return formatTableBlock(block as unknown as QuestionTableBlock, index)
+
+    case 'question_proof':
+      return formatProofBlock(block as unknown as QuestionProofBlock, index)
+
+    case 'question_equation':
+      return formatEquationBlock(block as unknown as QuestionEquationBlock, index)
 
     case 'latex':
       return formatLatexBlock(block as unknown as LatexBlock, index)
@@ -211,8 +224,17 @@ function formatMcqBlock(block: QuestionSelectMcqBlock, index: number): string {
 
 function formatFreeResponseBlock(block: QuestionFreeResponseBlock, index: number): string {
   const prompt = truncateText(block.prompt.value, 100)
-  const answerCount = block.answer.acceptedAnswers.length
   const hint = block.hint ? ` | Hint: ${truncateText(block.hint.value, 50)}` : ''
+  const blanks = block.answer.blanks
+  if (blanks) {
+    // The choices are on screen for the student; the answers are not shown.
+    const choices = blanks.flatMap((blank, i) =>
+      blank.choices ? [`(${i + 1}) ${blank.choices.join(' / ')}`] : [],
+    )
+    const choiceText = choices.length ? ` | Choices: ${choices.join('; ')}` : ''
+    return `${index}. [Question: FillInBlanks] ${prompt} | Blanks: ${blanks.length}${choiceText}${hint}`
+  }
+  const answerCount = block.answer.acceptedAnswers.length
   return `${index}. [Question: FreeResponse] ${prompt} | Accepted: ${answerCount} answer(s)${hint}`
 }
 
@@ -222,6 +244,39 @@ function formatTableBlock(block: QuestionTableBlock, index: number): string {
   const cols = block.table.headers.length
   const hint = block.hint ? ` | Hint: ${truncateText(block.hint.value, 50)}` : ''
   return `${index}. [Question: Table] ${prompt} | ${cols} columns × ${rows} rows${hint}`
+}
+
+/**
+ * Lists every claim / reason row. Blank cells show their choices but never
+ * which one is correct (answers are stripped, like every other block).
+ */
+function formatProofBlock(block: QuestionProofBlock, index: number): string {
+  const prompt = truncateText(block.prompt.value, 80)
+  const given = block.given?.value ? ` | Given: ${truncateText(block.given.value, 120)}` : ''
+  const rows = block.table.rowsData
+    .map((row, ri) => {
+      const cells = row.map((cell, ci) => {
+        const choices = cell === '' ? block.table.options?.[`${ri}-${ci}`] : undefined
+        return choices?.length ? `[blank: ${choices.join(' / ')}]` : cell
+      })
+      return `${ri + 1}) ${cells.join(' — ')}`
+    })
+    .join('; ')
+  const hint = block.hint ? ` | Hint: ${truncateText(block.hint.value, 50)}` : ''
+  return `${index}. [Question: Proof (claim — reason)] ${prompt}${given} | Rows: ${rows}${hint}`
+}
+
+/** The equation (or both of a system) and how it is solved; never the solution. */
+function formatEquationBlock(block: QuestionEquationBlock, index: number): string {
+  const prompt = truncateText(block.prompt.value, 80)
+  const equation = `${block.equation.left} = ${block.equation.right}`
+  const hint = block.hint ? ` | Hint: ${truncateText(block.hint.value, 50)}` : ''
+  if (block.mode === 'system') {
+    const method = block.systemMethod ?? 'student picks the method'
+    return `${index}. [Question: System of equations] ${prompt} | ${block.source}; ${block.secondSource} | ${method}${hint}`
+  }
+  const steps = block.mode === 'dynamic' ? 'dynamic steps' : `${block.steps.length} steps`
+  return `${index}. [Question: Equation] ${prompt} | ${equation} | ${steps}${hint}`
 }
 
 function formatLatexBlock(block: LatexBlock, index: number): string {
@@ -252,6 +307,19 @@ function formatGeometryBlock(block: QuestionGeometryBlock, index: number): strin
 function formatAxisBlock(block: QuestionAxisBlock, index: number): string {
   const prompt = truncateText(block.prompt.value, 100)
   const hint = block.hint ? ` | Hint: ${truncateText(block.hint.value, 50)}` : ''
+  if (block.axis.kind === 'numberLine') {
+    // The line's ends and the task, without the step: that would give the boxes away.
+    const answer = block.answer?.kind === 'numberLine' ? block.answer : null
+    const task = answer
+      ? ` | Boxes to fill: ${answer.blanks.length} | Numbers to place: ${answer.marks.join(', ') || 'none'}`
+      : ''
+    return `${index}. [Question: Number line] ${prompt} | From ${block.axis.min} to ${block.axis.max}${task}${hint}`
+  }
+  if (block.answer?.kind === 'points') {
+    // The names only: the coordinates are the answer.
+    const names = block.answer.points.map((point, i) => markLabel(point, i)).join(', ')
+    return `${index}. [Question: Mark points on axes] ${prompt} | Points to mark: ${names}${hint}`
+  }
   return `${index}. [Question: Axis] ${prompt}${hint}`
 }
 

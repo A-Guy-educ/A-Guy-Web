@@ -1,5 +1,6 @@
 'use client'
 
+import { signalTokenUsageChanged } from '@/client/utils/token-usage-signal'
 import { ChatRole } from '@/infra/llm/chat-message-role'
 import {
   formatExerciseContextMessage,
@@ -10,13 +11,32 @@ import { uploadDataUrlAsMedia } from '@/infra/media/uploadDataUrl'
 import { SYSTEM_EVENTS, systemEventBus } from '@/infra/system-events'
 
 import { logger } from '@/infra/utils/logger'
-import { apiService } from '@/server/services/api/api-service'
+import { apiService, type ChatApiResponse } from '@/server/services/api/api-service'
+import type { NotebookCheckLocale, NotebookCheckRequest } from '@/infra/types/notebook'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { ASK_STEP_CONTEXT_EVENT } from '@/app/(frontend)/ask/_components/ask-types'
 import { useDirectChatAssetUpload } from './useDirectChatAssetUpload'
 import { buildPromptWithStepContext, stripStepContext, type ChatStepContext } from './step-context'
 import { buildPromptWithExerciseContext, stripExerciseContext } from './exercise-context-prompt'
+import {
+  MEDIA_PDF_PAGE_EVENT,
+  buildPromptWithPdfPageContext,
+  stripPdfPageContext,
+  type PdfPageContext,
+  type PdfPageEventDetail,
+} from './pdf-context'
+import {
+  SCROLL_EXERCISE_EVENT,
+  buildPromptWithScrollExerciseContext,
+  getPublishedScrollExercise,
+  nextScrollExerciseSentState,
+  shouldIncludeScrollExerciseContent,
+  stripScrollExerciseContext,
+  type ScrollExerciseContext,
+  type ScrollExerciseEventDetail,
+  type ScrollExerciseSentState,
+} from './scroll-exercise-context'
 
 export type { ChatStepContext } from './step-context'
 
@@ -24,7 +44,7 @@ export interface ChatMessage {
   id: string
   role: ChatRole
   content: string
-  media?: Array<{ mediaId: string; filename?: string; url?: string }>
+  media?: Array<{ mediaId: string; filename?: string; url?: string; mimeType?: string }>
   chatAssets?: Array<{ chatAssetId: string; filename?: string }>
   /** Populated for user messages sent while the lesson player was on a step. */
   stepContext?: ChatStepContext
@@ -43,10 +63,29 @@ export interface ChatError {
   message: string
 }
 
+/** What ran into the AI quota: a chat turn, or a notebook page check. */
+export type QuotaOfferSource = 'chat' | 'notebook'
+/** Which cap: the daily chat-message count, or the plan's AI token budget. */
+export type QuotaOfferReason = 'messages' | 'tokens'
+
+export interface QuotaOffer {
+  source: QuotaOfferSource
+  reason: QuotaOfferReason
+  /** Makes a repeat rejection a new value, so the UI reacts to it again. */
+  at: number
+}
+
+const quotaReasonOf = (code: string | undefined): QuotaOfferReason =>
+  code === 'token_limit_exceeded' ? 'tokens' : 'messages'
+
 interface UseNotebookChatProps {
   initialMessage: string
   authRequiredMessage: string
   errorMessage: string
+  // Shown when the server rejects a turn because a lesson file couldn't be loaded
+  attachmentUnavailableMessage?: string
+  // Label for the toast action that re-sends that turn
+  retryLabel?: string
   hintPrompt: string
   solutionPrompt: string
   fullSolutionPrompt: string
@@ -73,6 +112,8 @@ export function useNotebookChat({
   initialMessage,
   authRequiredMessage,
   errorMessage,
+  attachmentUnavailableMessage,
+  retryLabel,
   hintPrompt,
   solutionPrompt,
   fullSolutionPrompt,
@@ -92,7 +133,10 @@ export function useNotebookChat({
 }: UseNotebookChatProps) {
   const messagesContainerRef = useRef<HTMLDivElement>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
-  const inputRef = useRef<HTMLInputElement>(null)
+  // `HTMLElement` (not `HTMLInputElement`) because the chat input is now a
+  // MathLive `<math-field>` web component. The hook only ever calls `.focus()`
+  // on it, which lives on HTMLElement.
+  const inputRef = useRef<HTMLElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -139,8 +183,53 @@ export function useNotebookChat({
     return () => window.removeEventListener(ASK_STEP_CONTEXT_EVENT, handler)
   }, [])
 
+  // Latest PDF page the student is viewing in the Media tab's PDF.js
+  // iframe. Attached invisibly to outgoing prompts so the tutor AI can
+  // scope its answer to that page. Cleared when the viewer unmounts.
+  const pdfPageContextRef = useRef<PdfPageContext | null>(null)
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent).detail as PdfPageEventDetail
+      pdfPageContextRef.current = detail ?? null
+    }
+    window.addEventListener(MEDIA_PDF_PAGE_EVENT, handler)
+    return () => window.removeEventListener(MEDIA_PDF_PAGE_EVENT, handler)
+  }, [])
+
+  // Exercise currently in view in the scroll view, which has no PDF for the
+  // server to attach. `scrollExerciseSentRef` tracks what the AI already
+  // received so the full exercise text isn't repeated on every turn;
+  // `pendingScrollExerciseRef` holds this turn's update until it succeeds.
+  const scrollExerciseRef = useRef<ScrollExerciseContext | null>(null)
+  const scrollExerciseSentRef = useRef<ScrollExerciseSentState | null>(null)
+  const pendingScrollExerciseRef = useRef<ScrollExerciseSentState | null>(null)
+
+  useEffect(() => {
+    scrollExerciseRef.current = getPublishedScrollExercise()
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent).detail as ScrollExerciseEventDetail
+      scrollExerciseRef.current = detail ?? null
+    }
+    window.addEventListener(SCROLL_EXERCISE_EVENT, handler)
+    return () => window.removeEventListener(SCROLL_EXERCISE_EVENT, handler)
+  }, [])
+
+  const commitScrollExerciseSent = useCallback(() => {
+    if (pendingScrollExerciseRef.current) {
+      scrollExerciseSentRef.current = pendingScrollExerciseRef.current
+      pendingScrollExerciseRef.current = null
+    }
+  }, [])
+
   // Error state
   const [chatError, setChatError] = useState<ChatError | null>(null)
+  // Set when the server rejects a turn for quota; the chat shows the upgrade
+  // offer as its last message instead of an error strip.
+  const [quotaOffer, setQuotaOffer] = useState<QuotaOffer | null>(null)
+  // A rejected notebook page check is the notebook's to show (as a popup), not
+  // a chat message — kept apart so it never becomes the chat's offer card.
+  const [notebookQuotaOffer, setNotebookQuotaOffer] = useState<QuotaOffer | null>(null)
 
   // Track last injected exercise ID to avoid duplicate context injection
   const lastInjectedExerciseId = useRef<string | null>(null)
@@ -198,6 +287,8 @@ export function useNotebookChat({
     pendingExerciseContextRef.current = null
     welcomedExerciseIdsRef.current = new Set()
     lastInjectedExerciseId.current = null
+    scrollExerciseSentRef.current = null
+    pendingScrollExerciseRef.current = null
   }, [contextKey])
 
   useEffect(() => () => activeRequestRef.current?.abort(), [])
@@ -302,7 +393,12 @@ export function useNotebookChat({
               const loadedMessages: ChatMessage[] = validMessages.map((msg) => {
                 const raw = msg as {
                   id?: string
-                  media?: Array<{ mediaId: string; filename?: string; url?: string }>
+                  media?: Array<{
+                    mediaId: string
+                    filename?: string
+                    url?: string
+                    mimeType?: string
+                  }>
                   chatAssets?: Array<{ chatAssetId: string; filename?: string }>
                   createdAt?: string
                 }
@@ -312,33 +408,42 @@ export function useNotebookChat({
                     msg.role === ChatRole.User || msg.role === 'user'
                       ? ChatRole.User
                       : ChatRole.Assistant,
-                  // Strip any persisted <step-context> / <exercise-context>
-                  // prefixes so the displayed bubble stays clean. The AI
-                  // still sees them on the server side (full content is
-                  // retrieved for LLM context). Order matters: the write
-                  // side wraps exercise-context *inside* step-context, so we
-                  // must peel the outer step-context first for the anchored
-                  // ^<exercise-context regex to match on the next pass.
-                  content: stripExerciseContext(stripStepContext(String(msg.content))),
+                  // Strip any persisted <scroll-exercise> / <pdf-page> /
+                  // <step-context> / <exercise-context> prefixes so the
+                  // displayed bubble stays clean. The AI still sees them on
+                  // the server side (full content is retrieved for LLM
+                  // context). Order matters: the write side wraps
+                  // innermost-to-outermost as exercise-context ⊂
+                  // step-context ⊂ pdf-page ⊂ scroll-exercise, so we peel in
+                  // reverse here.
+                  content: stripExerciseContext(
+                    stripStepContext(
+                      stripPdfPageContext(stripScrollExerciseContext(String(msg.content))),
+                    ),
+                  ),
                   media: raw.media,
                   chatAssets: raw.chatAssets,
                   createdAt: raw.createdAt,
                 }
               })
 
-              // Restore Ask-page media panel from first user message with media
-              const firstMediaMsg = loadedMessages.find(
-                (m) => m.role === ChatRole.User && m.media && m.media.length > 0,
-              )
-              if (firstMediaMsg?.media?.[0]) {
-                const m = firstMediaMsg.media[0]
-                if (m.mediaId && m.url) {
-                  window.dispatchEvent(
-                    new CustomEvent('ask-media-restore', {
-                      detail: { mediaId: m.mediaId, filename: m.filename || '', url: m.url },
-                    }),
-                  )
-                }
+              // Restore Ask-page media panel from the latest user message with
+              // media — a student may swap the exercise image mid-conversation.
+              const latestMediaMsg = [...loadedMessages]
+                .reverse()
+                .find((m) => m.role === ChatRole.User && m.media && m.media.length > 0)
+              const m = latestMediaMsg?.media?.[0]
+              if (m?.mediaId && m.url) {
+                window.dispatchEvent(
+                  new CustomEvent('ask-media-restore', {
+                    detail: {
+                      mediaId: m.mediaId,
+                      filename: m.filename || '',
+                      url: m.url,
+                      mimeType: m.mimeType,
+                    },
+                  }),
+                )
               }
 
               logger.debug(
@@ -452,9 +557,26 @@ export function useNotebookChat({
     // Consume any pending exercise context on the first outgoing message
     // since the student entered the exercise. It's prepended to the AI
     // prompt only — the visible bubble carries the raw message.
-    const promptForAI = buildPromptWithStepContext(
-      consumePendingExerciseContext(message),
-      stepContext,
+    // Scroll view: say which exercise is on screen, with its text when the
+    // AI hasn't received it recently.
+    const scrollExercise = scrollExerciseRef.current
+    const includeScrollContent = scrollExercise
+      ? shouldIncludeScrollExerciseContent(scrollExercise, scrollExerciseSentRef.current)
+      : false
+    pendingScrollExerciseRef.current = scrollExercise
+      ? nextScrollExerciseSentState(
+          scrollExercise,
+          includeScrollContent,
+          scrollExerciseSentRef.current,
+        )
+      : null
+    const promptForAI = buildPromptWithScrollExerciseContext(
+      buildPromptWithPdfPageContext(
+        buildPromptWithStepContext(consumePendingExerciseContext(message), stepContext),
+        pdfPageContextRef.current,
+      ),
+      scrollExercise,
+      includeScrollContent,
     )
 
     const userMessage: ChatMessage = {
@@ -513,6 +635,29 @@ export function useNotebookChat({
       )
     }
   }
+
+  /**
+   * The server rejects a turn (and stores nothing) when a lesson file couldn't
+   * be loaded. Offer a retry that re-sends the same prompt, so no second user
+   * bubble appears.
+   */
+  const showAttachmentRetry = useCallback(
+    (retry: () => Promise<void>) => {
+      const action = retryLabel
+        ? {
+            label: retryLabel,
+            onClick: () => {
+              if (isLoadingRef.current) return
+              isLoadingRef.current = true
+              setIsLoading(true)
+              void retry()
+            },
+          }
+        : undefined
+      toast.error(attachmentUnavailableMessage || errorMessage, { action })
+    },
+    [attachmentUnavailableMessage, errorMessage, retryLabel],
+  )
 
   /**
    * Send message using streaming (SSE)
@@ -575,6 +720,7 @@ export function useNotebookChat({
             // Only clear pending exercise context on a successful send so a
             // transient error leaves the ref set for the retry.
             pendingExerciseContextRef.current = null
+            commitScrollExerciseSent()
           } else if (event.type === 'error') {
             const errMsg = event.error || errorMessage
             // Check if this is an auth error (contains "auth" or "authentication")
@@ -587,12 +733,19 @@ export function useNotebookChat({
               event.errorCode === 'quota_exceeded' ||
               event.errorCode === 'token_limit_exceeded'
             ) {
-              setChatError({
-                type: 'quota' as const,
-                message: 'Chat limit reached. Try again later.',
+              setQuotaOffer({
+                source: 'chat',
+                reason: quotaReasonOf(event.errorCode),
+                at: Date.now(),
               })
             } else if (event.errorCode === 'rate_limited') {
               setChatError({ type: 'limit' as const, message: errMsg })
+            } else if (event.errorCode === 'attachment_unavailable') {
+              if (!options?.silent) {
+                showAttachmentRetry(() =>
+                  streamMessageRef.current(message, acknowledgment, context, options),
+                )
+              }
             } else if (!options?.silent) {
               toast.error(errMsg || errorMessage)
             }
@@ -626,11 +779,42 @@ export function useNotebookChat({
           isLoadingRef.current = false
           setIsLoading(false)
         }
+        signalTokenUsageChanged()
         inputRef.current?.focus()
       }
     },
-    [errorMessage, authRequiredMessage, scrollToBottom, onConversationCreated],
+    [
+      errorMessage,
+      authRequiredMessage,
+      scrollToBottom,
+      onConversationCreated,
+      showAttachmentRetry,
+      commitScrollExerciseSent,
+    ],
   )
+  // Lets the retry action call the latest `streamMessage` from inside itself.
+  const streamMessageRef = useRef(streamMessage)
+  streamMessageRef.current = streamMessage
+
+  const reportChatFailure = (
+    result: ChatApiResponse,
+    retry: () => Promise<void>,
+    source: QuotaOfferSource = 'chat',
+  ) => {
+    if (result.errorType === 'auth' || result.authRequired) {
+      setChatError({ type: 'auth' as const, message: authRequiredMessage })
+    } else if (result.errorType === 'quota' || result.quotaExceeded) {
+      const offer = { source, reason: quotaReasonOf(result.errorCode), at: Date.now() }
+      if (source === 'notebook') setNotebookQuotaOffer(offer)
+      else setQuotaOffer(offer)
+    } else if (result.errorType === 'limit') {
+      setChatError({ type: 'limit' as const, message: result.error || errorMessage })
+    } else if (result.errorCode === 'attachment_unavailable') {
+      showAttachmentRetry(retry)
+    } else {
+      toast.error(result.error || errorMessage)
+    }
+  }
 
   /**
    * Send message synchronously (with media or admin mode)
@@ -648,7 +832,7 @@ export function useNotebookChat({
     mediaIds?: string[],
     chatAssetIds?: string[],
     contextKeyOverrideParam?: string,
-  ) => {
+  ): Promise<void> => {
     const requestController = new AbortController()
     activeRequestRef.current?.abort()
     activeRequestRef.current = requestController
@@ -666,24 +850,23 @@ export function useNotebookChat({
       )
 
       if (!result.success) {
-        if (result.errorType === 'auth' || result.authRequired) {
-          setChatError({ type: 'auth' as const, message: authRequiredMessage })
-        } else if (result.errorType === 'quota' || result.quotaExceeded) {
-          setChatError({
-            type: 'quota' as const,
-            message: result.error || 'Chat limit reached. Try again later.',
-          })
-        } else if (result.errorType === 'limit') {
-          setChatError({ type: 'limit' as const, message: result.error || errorMessage })
-        } else {
-          toast.error(result.error || errorMessage)
-        }
+        reportChatFailure(result, () =>
+          sendMessageSync(
+            message,
+            acknowledgment,
+            context,
+            mediaIds,
+            chatAssetIds,
+            contextKeyOverrideParam,
+          ),
+        )
         return
       }
 
       // Only clear pending exercise context on a successful send so a
       // transient error leaves the ref set for the retry.
       pendingExerciseContextRef.current = null
+      commitScrollExerciseSent()
 
       // Notify caller of conversation creation
       if (result.conversationId && result.contextKey) {
@@ -716,6 +899,7 @@ export function useNotebookChat({
         isLoadingRef.current = false
         setIsLoading(false)
       }
+      signalTokenUsageChanged()
       inputRef.current?.focus()
     }
   }
@@ -995,6 +1179,57 @@ export function useNotebookChat({
     }
   }
 
+  const requestNotebookCheck = async (check: NotebookCheckRequest): Promise<void> => {
+    const requestController = new AbortController()
+    activeRequestRef.current?.abort()
+    activeRequestRef.current = requestController
+    try {
+      const result = await apiService.checkNotebookPage(check, requestController.signal)
+      if (requestController.signal.aborted) return
+      if (!result.success) {
+        reportChatFailure(result, () => requestNotebookCheck(check), 'notebook')
+        return
+      }
+      if (result.conversationId && result.contextKey) {
+        onConversationCreated?.(result.conversationId, result.contextKey)
+      }
+      if (result.message) {
+        const content = result.message
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: crypto.randomUUID(),
+            role: ChatRole.Assistant,
+            content,
+            createdAt: new Date().toISOString(),
+          },
+        ])
+      }
+    } finally {
+      if (activeRequestRef.current === requestController) {
+        activeRequestRef.current = null
+        isLoadingRef.current = false
+        setIsLoading(false)
+      }
+      signalTokenUsageChanged()
+    }
+  }
+
+  /**
+   * Check one notebook page as a standalone turn: the server ignores the chat
+   * history and saves only the tutor's reply, so nothing else joins the chat.
+   */
+  const checkNotebookPage = async (
+    inkImage: string,
+    exerciseMediaId: string | undefined,
+    locale: NotebookCheckLocale,
+  ) => {
+    if (isLoadingRef.current || isLoadingHistoryRef.current || !contextKey) return
+    isLoadingRef.current = true
+    setIsLoading(true)
+    await requestNotebookCheck({ inkImage, exerciseMediaId, contextKey, lessonId, locale })
+  }
+
   return {
     messages,
     inputValue,
@@ -1026,6 +1261,8 @@ export function useNotebookChat({
     // Error handling
     chatError,
     dismissError,
+    quotaOffer,
+    notebookQuotaOffer,
     // Programmatic message injection
     addAssistantMessage,
     injectExerciseContext,
@@ -1034,5 +1271,6 @@ export function useNotebookChat({
     sendVisibleHelp,
     sendContextualHelpWithMedia,
     sendContextualHelpWithMediaId,
+    checkNotebookPage,
   }
 }

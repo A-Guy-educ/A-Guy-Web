@@ -13,7 +13,14 @@ import { AccessGateProvider } from '@/ui/web/auth/AccessGateProvider'
 import { stripHtml } from '@/utils/strip-html'
 import { getContentDb, objectIdFromString, relationId } from '@/infra/db/content-db'
 import { findUserProgress } from '@/server/web-api/progress'
+import { findLessonChatPercents } from '@/server/services/learning-state'
+import {
+  getHiddenLessonIdsForStudent,
+  withoutHiddenLessons,
+} from '@/server/services/classroom/class-lesson-visibility'
 import { CoursePageContent } from './_components/CoursePageContent'
+import type { LessonProgress } from './_components/types'
+import { mergeOpenGraph } from '@/infra/utils/mergeOpenGraph'
 
 export const dynamic = 'force-dynamic'
 
@@ -46,10 +53,12 @@ export default async function CoursePage({ params }: CoursePageProps) {
     SystemParams.getGatedWarningMs(),
   ])
 
-  const [chapters, lessons] = await Promise.all([
+  const [chapters, courseLessons, hiddenLessonIds] = await Promise.all([
     queryChaptersByCourse({ courseId: course.id }),
     queryLessonsByCourse({ courseId: course.id }),
+    getAuthenticatedUserServer().then(({ user }) => getHiddenLessonIdsForStudent(user, course.id)),
   ])
+  const lessons = withoutHiddenLessons(courseLessons, hiddenLessonIds)
 
   // Fetch lesson progress: exercises completed / total exercises per lesson.
   // Scoped to the course's grade label so users with progress under multiple
@@ -72,6 +81,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
       courseSlug={courseSlug}
       gatedDelayMs={gatedDelayMs}
       gatedWarningMs={gatedWarningMs}
+      onboardingTrigger={{ type: 'course', id: course.id }}
     >
       <CoursePageContent
         course={course}
@@ -87,14 +97,14 @@ export default async function CoursePage({ params }: CoursePageProps) {
 }
 
 /**
- * Build a map of lessonId → { completed, total, percent } based on
- * exercise counts and user-progress records.
+ * Build a map of lessonId → { completed, total, percent, lastOpenedAt } based
+ * on exercise counts and user-progress records.
  */
 async function buildLessonProgressMap(
   lessonIds: string[],
   gradeLevel: string,
-): Promise<Record<string, { completed: number; total: number; percent: number }>> {
-  const result: Record<string, { completed: number; total: number; percent: number }> = {}
+): Promise<Record<string, LessonProgress>> {
+  const result: Record<string, LessonProgress> = {}
   for (const lessonId of lessonIds) {
     result[lessonId] = { completed: 0, total: 0, percent: 0 }
   }
@@ -123,15 +133,27 @@ async function buildLessonProgressMap(
       .filter((record) => record.recordType === 'exercise' && record.status === 'completed')
       .map((record) => record.recordId),
   )
+  const lastOpenedAt = new Map(
+    records
+      .filter((record) => record.recordType === 'lesson' && record.lastAccessedAt)
+      .map((record) => [record.recordId, record.lastAccessedAt as string]),
+  )
+
+  // Chat-view lessons record progress in learning state, not exercise records.
+  const chatPercents = await findLessonChatPercents(user.id, lessonIds).catch(
+    () => ({}) as Record<string, number>,
+  )
 
   for (const lessonId of lessonIds) {
     const exerciseIds = lessonExerciseIds.get(lessonId) ?? []
     const completed = exerciseIds.filter((id) => completedExerciseIds.has(id)).length
     const total = exerciseIds.length
+    const exercisePercent = total > 0 ? Math.round((completed / total) * 100) : 0
     result[lessonId] = {
       completed,
       total,
-      percent: total > 0 ? Math.round((completed / total) * 100) : 0,
+      percent: Math.max(exercisePercent, chatPercents[lessonId] ?? 0),
+      ...(lastOpenedAt.has(lessonId) ? { lastOpenedAt: lastOpenedAt.get(lessonId) } : {}),
     }
   }
 
@@ -151,9 +173,20 @@ export async function generateMetadata({ params }: CoursePageProps) {
     return { title: 'Course Not Found' }
   }
 
+  const pageTitle = course.meta?.title || course.title
+  const pageDescription =
+    course.meta?.description || (course.description ? stripHtml(course.description) : undefined)
+  const canonicalPath = `/courses/${courseSlug}`
+
   return {
-    title: course.meta?.title || course.title,
-    description:
-      course.meta?.description || (course.description ? stripHtml(course.description) : undefined),
+    title: pageTitle,
+    description: pageDescription,
+    alternates: { canonical: canonicalPath },
+    openGraph: mergeOpenGraph({
+      type: 'website',
+      title: pageTitle,
+      description: pageDescription,
+      url: canonicalPath,
+    }),
   }
 }

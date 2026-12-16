@@ -4,12 +4,14 @@ import { SYSTEM_EVENTS, systemEventBus } from '@/infra/system-events'
 import { cn } from '@/infra/utils/ui'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import type { Props as MediaProps } from '../types'
+import { trackPdfScroll } from './pdfScrollTracker'
+import { enableLandscapeFullscreen, trackPdfPage } from './pdfViewerBridge'
 
 /** Timeout (ms) to detect PDF iframe that never loads */
 const PDF_LOAD_TIMEOUT_MS = 30_000
 
 export const PDFMedia: React.FC<MediaProps> = (props) => {
-  const { resource, className, lessonId, courseId } = props
+  const { resource, className, lessonId, courseId, landscapeFullscreen = false } = props
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const loadedRef = useRef(false)
   const [hasError, setHasError] = useState(false)
@@ -59,11 +61,43 @@ export const PDFMedia: React.FC<MediaProps> = (props) => {
     return () => clearTimeout(timer)
   }, [pdfUrl, lessonId, courseId])
 
+  const pdfFilename = React.useMemo(() => {
+    if (resource && typeof resource === 'object' && 'filename' in resource) {
+      const name = (resource as { filename?: unknown }).filename
+      return typeof name === 'string' ? name : undefined
+    }
+    return undefined
+  }, [resource])
+
+  const detachPageTrackerRef = useRef<(() => void) | null>(null)
+  const detachScrollTrackerRef = useRef<(() => void) | null>(null)
+
   const handleIframeLoad = useCallback(() => {
     loadedRef.current = true
     setHasError(false)
     setErrorMessage(null)
-  }, [])
+    detachPageTrackerRef.current?.()
+    detachScrollTrackerRef.current?.()
+    const iframe = iframeRef.current
+    if (iframe) {
+      detachPageTrackerRef.current = trackPdfPage(iframe, pdfFilename)
+      // Feeds the lesson visit's "scrolled" flag; ActiveTimeProvider ignores
+      // the event when no lesson visit is open (e.g. /ask).
+      detachScrollTrackerRef.current = trackPdfScroll(iframe)
+      if (landscapeFullscreen) enableLandscapeFullscreen(iframe)
+    }
+  }, [pdfFilename, landscapeFullscreen])
+
+  // Clean up the page tracker (and clear the chat's last-known page) when
+  // the PDF unmounts, swaps to another file, or re-renders via retry.
+  useEffect(() => {
+    return () => {
+      detachPageTrackerRef.current?.()
+      detachPageTrackerRef.current = null
+      detachScrollTrackerRef.current?.()
+      detachScrollTrackerRef.current = null
+    }
+  }, [pdfUrl, retryKey])
 
   const handleIframeError = useCallback(() => {
     if (!lessonId) return

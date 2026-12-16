@@ -8,6 +8,13 @@
 import { useMemo } from 'react'
 import type { Chapter, Lesson } from '@/infra/types/content'
 import { resolveAccessType } from '@/infra/auth/access-types'
+import {
+  canAccessExam,
+  canAccessPracticeLesson,
+  type OpenedLessonIds,
+  type TierSlug,
+} from '@/lib/tiers'
+import { getEffectiveLessonType } from '@/server/constants/lesson-types'
 import type {
   ChapterRoadmapGroup,
   LessonRoadmapNode,
@@ -18,8 +25,27 @@ interface GroupingInput {
   chapters: Chapter[]
   lessons: Lesson[]
   progressByLessonId: Record<string, number>
+  /**
+   * Optional map of lesson id → ISO timestamp of the student's most recent
+   * interaction. When provided, the featured "next up" lesson becomes the
+   * most-recently-accessed non-completed, non-locked lesson instead of the
+   * first available one in course order. Falls back to the first-in-order
+   * logic when no accessible lesson has a timestamp.
+   */
+  lastAccessedByLessonId?: Record<string, string>
   courseAccessType: string | null | undefined
   hasPaidAccess: boolean
+  /**
+   * Current user's tier slug. When omitted, no tier gating is applied — only
+   * the legacy access-type path. Also unused in practice when the global
+   * content-lock switches are off (the gate helpers short-circuit).
+   */
+  tierSlug?: TierSlug | null
+  /**
+   * Lessons the user has already opened, per type — the free-tier counter
+   * (TIERS.md). Omitted = nothing opened yet.
+   */
+  openedLessons?: OpenedLessonIds
 }
 
 function chapterIdOf(lesson: Lesson): string | null {
@@ -40,18 +66,37 @@ function isSoonActive(lesson: Lesson): boolean {
   return true
 }
 
-function statusFor(
+function resolveLessonLock(
   lesson: Lesson,
   percent: number,
   courseAccessType: string | null | undefined,
   hasPaidAccess: boolean,
-): LessonRoadmapStatus {
-  if (isSoonActive(lesson)) return 'soon'
+  tierSlug: TierSlug | null | undefined,
+  openedLessons: OpenedLessonIds | undefined,
+): { status: LessonRoadmapStatus; isTierLocked: boolean } {
+  if (isSoonActive(lesson)) return { status: 'soon', isTierLocked: false }
   const access = resolveAccessType(lesson.accessType, courseAccessType)
-  if (access === 'paid' && !hasPaidAccess) return 'locked'
-  if (percent >= 100) return 'completed'
-  if (percent > 0) return 'active'
-  return 'available'
+  if (access === 'paid' && !hasPaidAccess) return { status: 'locked', isTierLocked: false }
+
+  // Tier-based gates — the helpers themselves short-circuit when the
+  // content-lock env flags are off, so this is a no-op until
+  // the kill switch is flipped. Learning rows stay visible for every tier;
+  // the per-exercise gate inside a lesson handles the cap. Practice/exam
+  // rows lock once the user has opened 3 distinct lessons of that type and
+  // this one isn't among them — position in the course doesn't matter.
+  const effectiveType = getEffectiveLessonType(lesson.type)
+  const userShape = { currentTier: tierSlug ?? null }
+  if (
+    effectiveType === 'practice' &&
+    !canAccessPracticeLesson(userShape, lesson.id, openedLessons?.practice ?? [])
+  )
+    return { status: 'locked', isTierLocked: true }
+  if (effectiveType === 'exam' && !canAccessExam(userShape, lesson.id, openedLessons?.exam ?? []))
+    return { status: 'locked', isTierLocked: true }
+
+  if (percent >= 100) return { status: 'completed', isTierLocked: false }
+  if (percent > 0) return { status: 'active', isTierLocked: false }
+  return { status: 'available', isTierLocked: false }
 }
 
 /**
@@ -62,8 +107,11 @@ export function computeLessonGroups({
   chapters,
   lessons,
   progressByLessonId,
+  lastAccessedByLessonId,
   courseAccessType,
   hasPaidAccess,
+  tierSlug,
+  openedLessons,
 }: GroupingInput): ChapterRoadmapGroup[] {
   const orderedChapters = [...chapters].sort(
     (a, b) => (a.order ?? Infinity) - (b.order ?? Infinity),
@@ -78,10 +126,16 @@ export function computeLessonGroups({
     lessonsByChapter.set(chId, bucket)
   }
 
-  let displayIndex = 0
-  let featuredAssigned = false
-
+  // Two-pass: build all nodes first (so status/lock/displayIndex are known),
+  // then pick exactly one featured lesson across the whole roadmap. The
+  // picker prefers the most-recently-accessed accessible non-completed
+  // lesson (so students land on "where I left off" / "the one I just
+  // finished puts me on the next one"), and falls back to the first
+  // in-order active/available lesson when no timestamp is available (first
+  // visit, legacy progress rows without `lastAccessedAt`, etc.).
   const groups: ChapterRoadmapGroup[] = []
+  let displayIndex = 0
+
   for (let chapterIndex = 0; chapterIndex < orderedChapters.length; chapterIndex++) {
     const chapter = orderedChapters[chapterIndex]
     const raw = lessonsByChapter.get(chapter.id) ?? []
@@ -90,21 +144,19 @@ export function computeLessonGroups({
 
     const nodes: LessonRoadmapNode[] = []
     let completedCount = 0
-    let hasFeatured = false
 
     for (const lesson of orderedLessons) {
       displayIndex += 1
       const percent = progressByLessonId[lesson.id] ?? 0
-      const status = statusFor(lesson, percent, courseAccessType, hasPaidAccess)
+      const { status, isTierLocked } = resolveLessonLock(
+        lesson,
+        percent,
+        courseAccessType,
+        hasPaidAccess,
+        tierSlug,
+        openedLessons,
+      )
       if (status === 'completed') completedCount += 1
-
-      // First non-completed, non-locked lesson becomes the featured "active"
-      // one — matches the mockup's auto-expand + hero focus behavior.
-      const canFeature = !featuredAssigned && (status === 'active' || status === 'available')
-      if (canFeature) {
-        featuredAssigned = true
-        hasFeatured = true
-      }
 
       nodes.push({
         lesson,
@@ -112,7 +164,8 @@ export function computeLessonGroups({
         displayIndex,
         progressPercent: percent,
         status,
-        isFeatured: canFeature,
+        isFeatured: false,
+        isTierLocked,
       })
     }
 
@@ -122,8 +175,40 @@ export function computeLessonGroups({
       lessons: nodes,
       completedCount,
       totalCount: nodes.length,
-      hasFeatured,
+      hasFeatured: false,
     })
+  }
+
+  const candidates: LessonRoadmapNode[] = []
+  for (const g of groups) {
+    for (const n of g.lessons) {
+      if (n.status === 'active' || n.status === 'available') candidates.push(n)
+    }
+  }
+
+  let featured: LessonRoadmapNode | null = null
+  if (candidates.length > 0) {
+    const withTs = candidates
+      .map((n) => ({ node: n, ts: lastAccessedByLessonId?.[n.lesson.id] ?? null }))
+      .filter((entry): entry is { node: LessonRoadmapNode; ts: string } => entry.ts !== null)
+
+    if (withTs.length > 0) {
+      withTs.sort((a, b) => b.ts.localeCompare(a.ts))
+      featured = withTs[0].node
+    } else {
+      featured = candidates[0]
+    }
+  }
+
+  if (featured) {
+    for (const g of groups) {
+      for (const n of g.lessons) {
+        if (n === featured) {
+          n.isFeatured = true
+          g.hasFeatured = true
+        }
+      }
+    }
   }
 
   return groups
@@ -137,8 +222,11 @@ export function useLessonGrouping(input: GroupingInput): ChapterRoadmapGroup[] {
       input.chapters,
       input.lessons,
       input.progressByLessonId,
+      input.lastAccessedByLessonId,
       input.courseAccessType,
       input.hasPaidAccess,
+      input.tierSlug,
+      input.openedLessons,
     ],
   )
 }
@@ -146,6 +234,27 @@ export function useLessonGrouping(input: GroupingInput): ChapterRoadmapGroup[] {
 export function findFeaturedNode(groups: ChapterRoadmapGroup[]): LessonRoadmapNode | null {
   for (const g of groups) {
     for (const n of g.lessons) if (n.isFeatured) return n
+  }
+  return null
+}
+
+/**
+ * The lesson the student would naturally start *after* the featured one.
+ * Drives the "next lesson" quick-link under the hero so the student has an
+ * easy jump to the upcoming lesson without scanning the chapter list. Walks
+ * the groups in course order from the position of the featured lesson and
+ * returns the next node that is not completed and not locked/soon.
+ */
+export function findNextSuggestionNode(
+  groups: ChapterRoadmapGroup[],
+  featured: LessonRoadmapNode | null,
+): LessonRoadmapNode | null {
+  const flat: LessonRoadmapNode[] = []
+  for (const g of groups) flat.push(...g.lessons)
+  const startIndex = featured ? flat.findIndex((n) => n === featured) : -1
+  for (let i = startIndex + 1; i < flat.length; i++) {
+    const n = flat[i]
+    if (n.status === 'available' || n.status === 'active') return n
   }
   return null
 }

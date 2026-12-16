@@ -5,22 +5,46 @@
  */
 
 import type {
+  EquationStep,
   ExerciseBlockGroup,
+  FillBlank,
+  MarkPointsBlock,
+  NumberLineBlock,
+  QuestionAlgebraBlock,
+  QuestionAxisBlock,
+  QuestionEquationBlock,
   LatexBlock,
   QuestionAttachment,
   QuestionMatchingBlock,
+  QuestionProofBlock,
+  ProofTable,
   SvgBlock,
   MatchingOption,
   MatchingPair,
   SvgHotspot,
   MediaBlock,
 } from '@/infra/types/exercise'
+import type { EquationOperation } from '@/infra/math/equation/equation_types'
+import type { PlanePoint } from '@/infra/math/points/points_marking'
+import type { SystemMethod, SystemMove } from '@/infra/math/system/system_types'
+
+// Axis questions: points to mark on a plane, or a number line to fill in; other axis blocks only draw.
+export { isAxisQuestion, isMarkPointsBlock, isNumberLineBlock } from '@/infra/types/exercise'
 
 export type {
+  EquationStep,
   ExerciseBlockGroup,
+  FillBlank,
+  MarkPointsBlock,
+  NumberLineBlock,
+  QuestionAlgebraBlock,
+  QuestionAxisBlock,
+  QuestionEquationBlock,
   LatexBlock,
   QuestionAttachment,
   QuestionMatchingBlock,
+  QuestionProofBlock,
+  ProofTable,
   SvgBlock,
   MatchingOption,
   MatchingPair,
@@ -34,8 +58,20 @@ export type UserAnswer =
   | { type: 'mcq'; selectedIds: string[] }
   | { type: 'true_false'; value: boolean | null }
   | { type: 'free_response'; value: string }
+  // Fill-in questions record what is in each blank, in order.
+  | { type: 'blanks'; values: string[] }
   | { type: 'table'; cellValues: Record<string, string> }
   | { type: 'matching'; connections: Array<{ leftId: string; rightId: string }> }
+  // Dynamic mode records each chosen operation; completedSteps counts them.
+  | { type: 'equation'; completedSteps: number; operations?: EquationOperation[] }
+  // Algebra techniques record the key of each correct line chosen.
+  | { type: 'algebra'; steps: string[] }
+  // Systems of equations record the method (when the student picks it) and every move.
+  | { type: 'system'; method: SystemMethod | null; moves: SystemMove[] }
+  // Marked points, one slot per target point; null where nothing is marked yet.
+  | { type: 'points'; points: Array<PlanePoint | null> }
+  // A number line: what is in each box (in line order) and where each number was placed.
+  | { type: 'numberLine'; values: string[]; marks: Array<number | null> }
   | { type: 'svg'; selectedHotspotIds: string[] }
 
 export interface TableCellResult {
@@ -95,6 +131,7 @@ export interface McqAnswer {
 
 export interface FreeResponseAnswer {
   acceptedAnswers: string[]
+  blanks?: FillBlank[]
 }
 
 /**
@@ -189,7 +226,12 @@ export type QuestionBlock =
   | QuestionSelectBlock
   | QuestionFreeResponseBlock
   | QuestionTableBlock
+  | QuestionProofBlock
   | QuestionMatchingBlock
+  | QuestionEquationBlock
+  | QuestionAlgebraBlock
+  | MarkPointsBlock
+  | NumberLineBlock
 
 export interface HtmlBlock {
   id: string
@@ -198,20 +240,23 @@ export interface HtmlBlock {
 }
 
 export type ContentBlock =
-  | RichTextBlock
-  | LatexBlock
-  | HtmlBlock
-  | QuestionBlock
-  | SvgBlock
-  | MediaBlock
+  RichTextBlock | LatexBlock | HtmlBlock | QuestionBlock | SvgBlock | MediaBlock
 
 /**
- * Help system state per question
+ * Help system state per question.
+ *
+ * Each help button progresses through: idle → field-shown → ai-asked.
+ * The `*AiAsked` flags lock the button once the AI has been invoked for
+ * that help type, so the student can't keep spamming the same button.
  */
 export interface HelpUsageState {
   hintShown: boolean
+  hintAiAsked: boolean
   guidingUsed: boolean
+  guidingAiAsked: boolean
   solutionUnlocked: boolean
+  solutionShown: boolean
+  solutionAiAsked: boolean
 }
 
 /**
@@ -313,4 +358,30 @@ export interface ExerciseRendererProps {
    * for blocks the renderer doesn't render are ignored.
    */
   questionLabelsOverride?: Map<string, string>
+  /**
+   * When true, the per-question HelpSystem (hint / guiding / solution
+   * buttons + inline hint panel) is suppressed. Used by callers that
+   * render their own help affordances outside the renderer — e.g. the
+   * chat view's `ExerciseSectionBubble` renders `QuickActionChips`
+   * alongside the renderer and doesn't want the colored amber/purple
+   * HelpSystem showing up inside each question too. Defaults to `false`
+   * so the Interactive tab, Study page, and other non-chat callers keep
+   * the full help system.
+   */
+  hideHelpSystem?: boolean
+  /**
+   * When true, question label badges render filled with the accent color
+   * (`--primary`) instead of the soft tint. The chat view sets it on the
+   * walker's current section so the student can see which one is active.
+   */
+  highlightQuestionLabels?: boolean
+  /**
+   * When true, a question's sketch `attachment` renders between the prompt
+   * and the answer area (prompt → sketch → options / input / table) instead
+   * of the authored side-by-side / stacked layout. The chat view turns it on
+   * for mobile, where side-by-side collapses to a column and would push the
+   * sketch above or below the whole question. Standalone geometry/axis blocks
+   * also stack their sketch below the prompt text. Defaults to `false`.
+   */
+  attachmentAfterPrompt?: boolean
 }

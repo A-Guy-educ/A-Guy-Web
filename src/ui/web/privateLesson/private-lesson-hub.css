@@ -1,0 +1,393 @@
+/*
+ * The course page in the private-lesson demo's look (the demo's lesson hub),
+ * ported value for value and scoped under .pl-hub. Colors are the `--pl-*`
+ * tokens in src/app/(frontend)/privatelesson-tokens.css, which also carry the dark theme.
+ */
+
+.pl-hub {
+  background: hsl(var(--pl-paper));
+  color: hsl(var(--pl-ink-soft));
+  font:
+    17px/1.65 Arial,
+    'Noto Sans Hebrew',
+    sans-serif;
+  min-height: 100vh;
+}
+.pl-hub h1,
+.pl-hub h2,
+.pl-hub h3,
+.pl-hub p {
+  margin: 0;
+}
+.pl-hub button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.pl-hub button:focus-visible,
+.pl-hub a:focus-visible,
+.pl-hub textarea:focus-visible {
+  outline: 2px solid hsl(var(--pl-hub-pink));
+  outline-offset: 4px;
+}
+.pl-hub svg.pl-icon {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pl-hub .pill {
+  border: 1px solid hsl(var(--pl-hub-pill-line));
+  border-radius: 24px;
+  background: hsl(var(--pl-paper));
+  padding: 10px 17px;
+  font-size: 15px;
+  white-space: normal;
+  text-align: center;
+}
+.pl-hub .pill:hover {
+  border-color: hsl(var(--pl-hub-pink));
+  background: hsl(var(--pl-hub-pill-hover));
+}
+
+.pl-hub .icon {
+  width: 38px;
+  height: 38px;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  padding: 8px;
+}
+.pl-hub .icon:hover {
+  background: hsl(var(--pl-hub-icon-hover));
+}
+.pl-hub .icon:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* The demo's header shows the course in the middle; here it sits under the site header. */
+.pl-hub .hub-course {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px 20px 0;
+  font-size: 15px;
+  color: hsl(var(--pl-hub-course));
+}
+
+/* Composer */
+.pl-hub .composer-wrap {
+  position: relative;
+  padding: 0 20px 15px;
+  background: hsl(var(--pl-paper));
+}
+.pl-hub .composer {
+  position: relative;
+  max-width: 720px;
+  margin: auto;
+  border: 1px solid hsl(var(--pl-hub-composer-line));
+  border-radius: 26px;
+  padding: 13px 14px 10px;
+  background: hsl(var(--pl-hub-composer));
+}
+.pl-hub .composer.drag-over {
+  border-color: hsl(var(--pl-hub-pink));
+}
+.pl-hub .composer textarea {
+  width: 100%;
+  resize: none;
+  border: 0;
+  outline: none !important;
+  background: none;
+  min-height: 33px;
+  max-height: 100px;
+  display: block;
+  padding: 0 7px;
+  color: hsl(var(--pl-ink-soft));
+  font-size: 16px;
+}
+.pl-hub .composer textarea::placeholder {
+  color: hsl(var(--pl-hub-placeholder));
+}
+.pl-hub .tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+.pl-hub .tools-group {
+  display: flex;
+  gap: 3px;
+}
+.pl-hub .send {
+  background: hsl(var(--pl-action));
+  color: hsl(var(--pl-on-accent));
+}
+.pl-hub .send:hover {
+  background: hsl(var(--pl-action-hover));
+}
+.pl-hub .talking {
+  color: hsl(var(--pl-hub-pink));
+  background: hsl(var(--pl-hub-talking));
+}
+.pl-hub .attachment {
+  font-size: 14px;
+  padding: 7px 10px;
+  background: hsl(var(--pl-paper));
+  border-radius: 12px;
+  margin-bottom: 9px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.pl-hub .attachment img {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.pl-hub .attachment button {
+  border: 0;
+  background: none;
+  color: hsl(var(--pl-hub-attachment-ink));
+}
+.pl-hub .composer-status {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: hsl(var(--pl-hub-pill-hover));
+  color: hsl(var(--pl-action));
+  font-size: 15px;
+  pointer-events: none;
+}
+.pl-hub .composer-results {
+  max-width: 720px;
+  margin: 8px auto 0;
+  border: 1px solid hsl(var(--pl-hub-composer-line));
+  border-radius: 18px;
+  background: hsl(var(--pl-paper));
+  overflow: hidden;
+}
+.pl-hub .topic-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 16px;
+  border-top: 1px solid hsl(var(--pl-hub-icon-hover));
+  text-align: start;
+  font-size: 15px;
+  color: hsl(var(--pl-ink-soft));
+}
+.pl-hub .topic-btn:first-child {
+  border-top: 0;
+}
+.pl-hub .topic-btn.selected,
+.pl-hub .topic-btn:hover {
+  background: hsl(var(--pl-hub-pill-hover));
+}
+.pl-hub .topic-count {
+  color: hsl(var(--pl-hub-count));
+  font-size: 13px;
+  white-space: nowrap;
+}
+.pl-hub .composer-suggestion {
+  max-width: 720px;
+  margin: 8px auto 0;
+}
+
+/* The full course: content tabs and lesson filters */
+.pl-hub .content-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.pl-hub .content-tabs .selected {
+  color: hsl(var(--pl-action));
+  border-color: hsl(var(--pl-hub-tab-line));
+  background: hsl(var(--pl-hub-tab));
+}
+.pl-hub .lesson-filters {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 14px 0 24px;
+}
+.pl-hub .lesson-filters .pill {
+  font-size: 15px;
+  padding: 9px 17px;
+}
+.pl-hub .lesson-filters .pill[aria-pressed='true'] {
+  background: hsl(var(--pl-hub-filter));
+  border-color: hsl(var(--pl-hub-filter-line));
+  color: hsl(var(--pl-action));
+}
+
+/* Chapters: the demo's shell around our lesson cards */
+.pl-hub .lesson-chapter {
+  border: 1px solid hsl(var(--pl-hub-chapter-line));
+  border-radius: 19px;
+  background: hsl(var(--pl-paper));
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+.pl-hub .lesson-chapter-summary {
+  display: grid;
+  grid-template-columns: 35px 1fr 30px;
+  column-gap: 12px;
+  row-gap: 22px;
+  width: 100%;
+  padding: 23px 20px;
+  background: hsl(var(--pl-hub-chapter));
+  border: 0;
+  text-align: start;
+}
+.pl-hub .chapter-mark {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  border: 1px solid hsl(var(--pl-hub-chapter-ring));
+  border-radius: 50%;
+  color: hsl(var(--pl-hub-chapter-icon));
+}
+.pl-hub .chapter-mark svg {
+  width: 18px;
+  height: 18px;
+}
+.pl-hub .chapter-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  grid-column: 2/4;
+}
+.pl-hub .chapter-heading small {
+  color: hsl(var(--pl-hub-chapter-meta));
+  font-size: 13px;
+  line-height: 1.5;
+}
+.pl-hub .chapter-heading strong {
+  font-size: 20px;
+  line-height: 1.4;
+  color: hsl(var(--pl-ink-soft));
+}
+.pl-hub .chapter-progress {
+  grid-column: 1/3;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pl-hub .chapter-progress small {
+  font-size: 13px;
+  color: hsl(var(--pl-hub-chapter-count));
+  white-space: nowrap;
+}
+.pl-hub .chapter-track {
+  width: 90px;
+  height: 4px;
+  background: hsl(var(--pl-hub-chapter-track));
+  border-radius: 5px;
+  overflow: hidden;
+}
+.pl-hub .chapter-track span {
+  display: block;
+  height: 100%;
+  background: hsl(var(--pl-hub-pink));
+}
+.pl-hub .chapter-toggle {
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  border: 1px solid hsl(var(--pl-hub-chapter-ring));
+  display: grid;
+  place-items: center;
+  color: hsl(var(--pl-hub-chapter-icon));
+  grid-column: 3;
+}
+.pl-hub .chapter-toggle svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.2s;
+}
+.pl-hub .lesson-chapter[data-state='open'] .chapter-toggle svg {
+  transform: rotate(180deg);
+}
+.pl-hub .chapter-lessons {
+  border-top: 1px solid hsl(var(--pl-hub-chapter-divider));
+  padding: 12px;
+}
+.pl-hub .notice {
+  font-size: 14px;
+  color: hsl(var(--pl-hub-muted));
+  margin-top: 20px;
+}
+.pl-hub .hub-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+.pl-hub .demo-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: hsl(var(--pl-hub-link));
+  background: hsl(var(--pl-paper));
+  border: 1px solid hsl(var(--pl-hub-link-line));
+  border-radius: 20px;
+  padding: 7px 13px;
+}
+.pl-hub .demo-view:hover {
+  color: hsl(var(--pl-action));
+}
+
+@media (max-width: 600px) {
+  .pl-hub .hub-course {
+    font-size: 13px;
+  }
+
+  .pl-hub .composer-wrap {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .pl-hub .composer {
+    border-radius: 23px;
+  }
+
+  .pl-hub .lesson-filters {
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .pl-hub .lesson-filters .pill {
+    font-size: 14px;
+    padding: 9px 13px;
+  }
+  .pl-hub .lesson-chapter-summary {
+    padding: 20px 15px;
+    gap: 16px 10px;
+  }
+  .pl-hub .chapter-heading strong {
+    font-size: 19px;
+  }
+  .pl-hub .chapter-lessons {
+    padding: 9px;
+  }
+  .pl-hub .chapter-track {
+    width: 65px;
+  }
+}

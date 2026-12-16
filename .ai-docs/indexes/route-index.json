@@ -73,20 +73,8 @@
       "segmentGroup": null
     },
     {
-      "routePath": "/api/admin/dashboard-metrics",
-      "filePath": "src/app/api/admin/dashboard-metrics/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/admin/recent-transactions",
-      "filePath": "src/app/api/admin/recent-transactions/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/admin/transactions/:id/refund",
-      "filePath": "src/app/api/admin/transactions/[id]/refund/route.ts",
+      "routePath": "/api/admin/lessons/import-intro",
+      "filePath": "src/app/api/admin/lessons/import-intro/route.ts",
       "kind": "route",
       "segmentGroup": null
     },
@@ -99,12 +87,6 @@
     {
       "routePath": "/api/agent/chat",
       "filePath": "src/app/api/agent/chat/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/agent/chat/debug-prompt",
-      "filePath": "src/app/api/agent/chat/debug-prompt/route.ts",
       "kind": "route",
       "segmentGroup": null
     },
@@ -133,6 +115,12 @@
       "segmentGroup": null
     },
     {
+      "routePath": "/api/agent/lesson-suggest",
+      "filePath": "src/app/api/agent/lesson-suggest/route.ts",
+      "kind": "route",
+      "segmentGroup": null
+    },
+    {
       "routePath": "/api/agent/message/persist",
       "filePath": "src/app/api/agent/message/persist/route.ts",
       "kind": "route",
@@ -145,6 +133,12 @@
       "segmentGroup": null
     },
     {
+      "routePath": "/api/attempts",
+      "filePath": "src/app/api/attempts/route.ts",
+      "kind": "route",
+      "segmentGroup": null
+    },
+    {
       "routePath": "/api/auth/logout",
       "filePath": "src/app/api/auth/logout/route.ts",
       "kind": "route",
@@ -153,6 +147,12 @@
     {
       "routePath": "/api/blob/upload-token",
       "filePath": "src/app/api/blob/upload-token/route.ts",
+      "kind": "route",
+      "segmentGroup": null
+    },
+    {
+      "routePath": "/api/bug-report",
+      "filePath": "src/app/api/bug-report/route.ts",
       "kind": "route",
       "segmentGroup": null
     },
@@ -181,12 +181,6 @@
       "segmentGroup": null
     },
     {
-      "routePath": "/api/course-search",
-      "filePath": "src/app/api/course-search/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
       "routePath": "/api/course-syllabus",
       "filePath": "src/app/api/course-syllabus/route.ts",
       "kind": "route",
@@ -199,38 +193,14 @@
       "segmentGroup": null
     },
     {
-      "routePath": "/api/cron/chat-asset-expiry",
-      "filePath": "src/app/api/cron/chat-asset-expiry/route.ts",
+      "routePath": "/api/dashboard-metrics",
+      "filePath": "src/app/api/dashboard-metrics/route.ts",
       "kind": "route",
       "segmentGroup": null
     },
     {
-      "routePath": "/api/cron/guest-sessions-cleanup",
-      "filePath": "src/app/api/cron/guest-sessions-cleanup/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/cron/media-expiry",
-      "filePath": "src/app/api/cron/media-expiry/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/cron/process-duplications",
-      "filePath": "src/app/api/cron/process-duplications/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/cron/upload-session-cleanup",
-      "filePath": "src/app/api/cron/upload-session-cleanup/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/cron/warmup",
-      "filePath": "src/app/api/cron/warmup/route.ts",
+      "routePath": "/api/diag/access-check",
+      "filePath": "src/app/api/diag/access-check/route.ts",
       "kind": "route",
       "segmentGroup": null
     },
@@ -253,72 +223,6 @@
       "segmentGroup": null
     },
     {
-      "routePath": "/api/exercises/:id/blocks/:blockId",
-      "filePath": "src/app/api/exercises/[id]/blocks/[blockId]/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/exercises/convert-latex-block",
-      "filePath": "src/app/api/exercises/convert-latex-block/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/exercises/convert/queue-v2",
-      "filePath": "src/app/api/exercises/convert/queue-v2/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/exercises/convert/queue",
-      "filePath": "src/app/api/exercises/convert/queue/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/exercises/convert/runner",
-      "filePath": "src/app/api/exercises/convert/runner/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/exercises/convert/single",
-      "filePath": "src/app/api/exercises/convert/single/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/exercises/convert/single/create",
-      "filePath": "src/app/api/exercises/convert/single/create/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/exercises/convert/status",
-      "filePath": "src/app/api/exercises/convert/status/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/exercises/generate-support",
-      "filePath": "src/app/api/exercises/generate-support/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/exercises/import-latex-ai",
-      "filePath": "src/app/api/exercises/import-latex-ai/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/exercises/import-latex",
-      "filePath": "src/app/api/exercises/import-latex/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
       "routePath": "/api/exercises/import",
       "filePath": "src/app/api/exercises/import/route.ts",
       "kind": "route",
@@ -331,86 +235,44 @@
       "segmentGroup": null
     },
     {
+      "routePath": "/api/funnel-events",
+      "filePath": "src/app/api/funnel-events/route.ts",
+      "kind": "route",
+      "segmentGroup": null
+    },
+    {
+      "routePath": "/api/guest-session/event",
+      "filePath": "src/app/api/guest-session/event/route.ts",
+      "kind": "route",
+      "segmentGroup": null
+    },
+    {
       "routePath": "/api/health",
       "filePath": "src/app/api/health/route.ts",
       "kind": "route",
       "segmentGroup": null
     },
     {
-      "routePath": "/api/jobs/run-immediate",
-      "filePath": "src/app/api/jobs/run-immediate/route.ts",
+      "routePath": "/api/internal/bot-hits/record",
+      "filePath": "src/app/api/internal/bot-hits/record/route.ts",
       "kind": "route",
       "segmentGroup": null
     },
     {
-      "routePath": "/api/lesson-duplications/:id/process-now",
-      "filePath": "src/app/api/lesson-duplications/[id]/process-now/route.ts",
+      "routePath": "/api/internal/guest-session/create",
+      "filePath": "src/app/api/internal/guest-session/create/route.ts",
       "kind": "route",
       "segmentGroup": null
     },
     {
-      "routePath": "/api/lesson-duplications/:id/record",
-      "filePath": "src/app/api/lesson-duplications/[id]/record/route.ts",
+      "routePath": "/api/join/enroll",
+      "filePath": "src/app/api/join/enroll/route.ts",
       "kind": "route",
       "segmentGroup": null
     },
     {
-      "routePath": "/api/lesson-duplications/:id/resolve",
-      "filePath": "src/app/api/lesson-duplications/[id]/resolve/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/lesson-duplications/:id/retry-exercise",
-      "filePath": "src/app/api/lesson-duplications/[id]/retry-exercise/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/lessons/:id/duplicate-variation",
-      "filePath": "src/app/api/lessons/[id]/duplicate-variation/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/lessons/:id/export",
-      "filePath": "src/app/api/lessons/[id]/export/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/lessons/:id/suggested-subject",
-      "filePath": "src/app/api/lessons/[id]/suggested-subject/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/lessons/context-extraction",
-      "filePath": "src/app/api/lessons/context-extraction/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/lessons/convert-context",
-      "filePath": "src/app/api/lessons/convert-context/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/lessons/convert-full-latex",
-      "filePath": "src/app/api/lessons/convert-full-latex/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/lessons/convert-full-media",
-      "filePath": "src/app/api/lessons/convert-full-media/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/lessons/create-context-exercises",
-      "filePath": "src/app/api/lessons/create-context-exercises/route.ts",
+      "routePath": "/api/learning-state",
+      "filePath": "src/app/api/learning-state/route.ts",
       "kind": "route",
       "segmentGroup": null
     },
@@ -423,6 +285,24 @@
     {
       "routePath": "/api/media/file/:filename",
       "filePath": "src/app/api/media/file/[filename]/route.ts",
+      "kind": "route",
+      "segmentGroup": null
+    },
+    {
+      "routePath": "/api/notebook/check",
+      "filePath": "src/app/api/notebook/check/route.ts",
+      "kind": "route",
+      "segmentGroup": null
+    },
+    {
+      "routePath": "/api/notebook/pages",
+      "filePath": "src/app/api/notebook/pages/route.ts",
+      "kind": "route",
+      "segmentGroup": null
+    },
+    {
+      "routePath": "/api/notebook/pages/:pageId",
+      "filePath": "src/app/api/notebook/pages/[pageId]/route.ts",
       "kind": "route",
       "segmentGroup": null
     },
@@ -453,12 +333,6 @@
     {
       "routePath": "/api/progress",
       "filePath": "src/app/api/progress/route.ts",
-      "kind": "route",
-      "segmentGroup": null
-    },
-    {
-      "routePath": "/api/prompts/for-conversion",
-      "filePath": "src/app/api/prompts/for-conversion/route.ts",
       "kind": "route",
       "segmentGroup": null
     },
@@ -499,14 +373,68 @@
       "segmentGroup": null
     },
     {
+      "routePath": "/api/study-plan/topics",
+      "filePath": "src/app/api/study-plan/topics/route.ts",
+      "kind": "route",
+      "segmentGroup": null
+    },
+    {
+      "routePath": "/api/subscriptions/:id/cancel",
+      "filePath": "src/app/api/subscriptions/[id]/cancel/route.ts",
+      "kind": "route",
+      "segmentGroup": null
+    },
+    {
+      "routePath": "/api/subscriptions/:id/change-tier",
+      "filePath": "src/app/api/subscriptions/[id]/change-tier/route.ts",
+      "kind": "route",
+      "segmentGroup": null
+    },
+    {
+      "routePath": "/api/subscriptions/checkout",
+      "filePath": "src/app/api/subscriptions/checkout/route.ts",
+      "kind": "route",
+      "segmentGroup": null
+    },
+    {
+      "routePath": "/api/subscriptions/test-checkout",
+      "filePath": "src/app/api/subscriptions/test-checkout/route.ts",
+      "kind": "route",
+      "segmentGroup": null
+    },
+    {
       "routePath": "/api/teacher-profiles",
       "filePath": "src/app/api/teacher-profiles/route.ts",
       "kind": "route",
       "segmentGroup": null
     },
     {
-      "routePath": "/api/translation/translate",
-      "filePath": "src/app/api/translation/translate/route.ts",
+      "routePath": "/api/teacher/classes",
+      "filePath": "src/app/api/teacher/classes/route.ts",
+      "kind": "route",
+      "segmentGroup": null
+    },
+    {
+      "routePath": "/api/teacher/classes/:id/lessons/:lessonId",
+      "filePath": "src/app/api/teacher/classes/[id]/lessons/[lessonId]/route.ts",
+      "kind": "route",
+      "segmentGroup": null
+    },
+    {
+      "routePath": "/api/teacher/classes/:id/progress",
+      "filePath": "src/app/api/teacher/classes/[id]/progress/route.ts",
+      "kind": "route",
+      "segmentGroup": null
+    },
+    {
+      "routePath": "/api/teacher/courses",
+      "filePath": "src/app/api/teacher/courses/route.ts",
+      "kind": "route",
+      "segmentGroup": null
+    },
+    {
+      "routePath": "/api/tiers/opened-lessons",
+      "filePath": "src/app/api/tiers/opened-lessons/route.ts",
       "kind": "route",
       "segmentGroup": null
     },
@@ -529,14 +457,20 @@
       "segmentGroup": null
     },
     {
-      "routePath": "/api/webhooks/paypal",
-      "filePath": "src/app/api/webhooks/paypal/route.ts",
+      "routePath": "/api/users/me/course-state",
+      "filePath": "src/app/api/users/me/course-state/route.ts",
       "kind": "route",
       "segmentGroup": null
     },
     {
-      "routePath": "/api/webhooks/stripe",
-      "filePath": "src/app/api/webhooks/stripe/route.ts",
+      "routePath": "/api/users/me/token-usage",
+      "filePath": "src/app/api/users/me/token-usage/route.ts",
+      "kind": "route",
+      "segmentGroup": null
+    },
+    {
+      "routePath": "/api/webhooks/paypal",
+      "filePath": "src/app/api/webhooks/paypal/route.ts",
       "kind": "route",
       "segmentGroup": null
     },
@@ -567,6 +501,24 @@
     {
       "routePath": "/checkout/success",
       "filePath": "src/app/(frontend)/checkout/success/page.tsx",
+      "kind": "page",
+      "segmentGroup": "(frontend)"
+    },
+    {
+      "routePath": "/classdemo",
+      "filePath": "src/app/(frontend)/classdemo/layout.tsx",
+      "kind": "layout",
+      "segmentGroup": "(frontend)"
+    },
+    {
+      "routePath": "/classdemo",
+      "filePath": "src/app/(frontend)/classdemo/page.tsx",
+      "kind": "page",
+      "segmentGroup": "(frontend)"
+    },
+    {
+      "routePath": "/classdemo/teacher",
+      "filePath": "src/app/(frontend)/classdemo/teacher/page.tsx",
       "kind": "page",
       "segmentGroup": "(frontend)"
     },
@@ -655,6 +607,12 @@
       "segmentGroup": "(frontend)"
     },
     {
+      "routePath": "/join",
+      "filePath": "src/app/(frontend)/join/page.tsx",
+      "kind": "page",
+      "segmentGroup": "(frontend)"
+    },
+    {
       "routePath": "/login",
       "filePath": "src/app/(frontend)/login/loading.tsx",
       "kind": "loading",
@@ -670,6 +628,36 @@
       "routePath": "/manifest.webmanifest",
       "filePath": "src/app/(frontend)/manifest.webmanifest/route.ts",
       "kind": "route",
+      "segmentGroup": "(frontend)"
+    },
+    {
+      "routePath": "/me",
+      "filePath": "src/app/(frontend)/me/page.tsx",
+      "kind": "page",
+      "segmentGroup": "(frontend)"
+    },
+    {
+      "routePath": "/newclass",
+      "filePath": "src/app/(frontend)/newclass/layout.tsx",
+      "kind": "layout",
+      "segmentGroup": "(frontend)"
+    },
+    {
+      "routePath": "/newclass",
+      "filePath": "src/app/(frontend)/newclass/page.tsx",
+      "kind": "page",
+      "segmentGroup": "(frontend)"
+    },
+    {
+      "routePath": "/newclass/aguy",
+      "filePath": "src/app/(frontend)/newclass/aguy/page.tsx",
+      "kind": "page",
+      "segmentGroup": "(frontend)"
+    },
+    {
+      "routePath": "/newclass/lomdim",
+      "filePath": "src/app/(frontend)/newclass/lomdim/page.tsx",
+      "kind": "page",
       "segmentGroup": "(frontend)"
     },
     {
@@ -694,6 +682,12 @@
       "routePath": "/offline",
       "filePath": "src/app/(frontend)/offline/page.tsx",
       "kind": "page",
+      "segmentGroup": "(frontend)"
+    },
+    {
+      "routePath": "/og-image.png",
+      "filePath": "src/app/(frontend)/og-image.png/route.tsx",
+      "kind": "route",
       "segmentGroup": "(frontend)"
     },
     {
@@ -751,6 +745,18 @@
       "segmentGroup": "(frontend)"
     },
     {
+      "routePath": "/prep7",
+      "filePath": "src/app/(frontend)/prep7/page.tsx",
+      "kind": "page",
+      "segmentGroup": "(frontend)"
+    },
+    {
+      "routePath": "/privacy-policy",
+      "filePath": "src/app/(frontend)/privacy-policy/page.tsx",
+      "kind": "page",
+      "segmentGroup": "(frontend)"
+    },
+    {
       "routePath": "/products",
       "filePath": "src/app/(frontend)/products/page.tsx",
       "kind": "page",
@@ -765,18 +771,6 @@
     {
       "routePath": "/search",
       "filePath": "src/app/(frontend)/search/page.tsx",
-      "kind": "page",
-      "segmentGroup": "(frontend)"
-    },
-    {
-      "routePath": "/signup",
-      "filePath": "src/app/(frontend)/signup/loading.tsx",
-      "kind": "loading",
-      "segmentGroup": "(frontend)"
-    },
-    {
-      "routePath": "/signup",
-      "filePath": "src/app/(frontend)/signup/page.tsx",
       "kind": "page",
       "segmentGroup": "(frontend)"
     },
@@ -823,6 +817,30 @@
       "segmentGroup": "(frontend)"
     },
     {
+      "routePath": "/subscriptions",
+      "filePath": "src/app/(frontend)/subscriptions/page.tsx",
+      "kind": "page",
+      "segmentGroup": "(frontend)"
+    },
+    {
+      "routePath": "/subtest",
+      "filePath": "src/app/(frontend)/subtest/page.tsx",
+      "kind": "page",
+      "segmentGroup": "(frontend)"
+    },
+    {
+      "routePath": "/team",
+      "filePath": "src/app/(frontend)/team/page.tsx",
+      "kind": "page",
+      "segmentGroup": "(frontend)"
+    },
+    {
+      "routePath": "/terms-of-service",
+      "filePath": "src/app/(frontend)/terms-of-service/page.tsx",
+      "kind": "page",
+      "segmentGroup": "(frontend)"
+    },
+    {
       "routePath": "/test",
       "filePath": "src/app/(frontend)/test/loading.tsx",
       "kind": "loading",
@@ -842,7 +860,7 @@
     }
   ],
   "metadata": {
-    "generatedAt": "2026-06-28T12:45:52.630Z",
-    "totalRoutes": 140
+    "generatedAt": "2026-11-26T09:29:17.140Z",
+    "totalRoutes": 143
   }
 }

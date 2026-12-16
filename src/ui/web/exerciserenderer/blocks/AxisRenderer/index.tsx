@@ -6,6 +6,7 @@ import type { AxisSpecV1 } from '@/infra/contracts'
 import { renderAxisSpec } from '../../graphics/axisElements'
 import { resolveViewport } from '@/infra/utils/graphics/viewport-utils'
 import { computeBoardSize } from '@/infra/utils/graphics/board-sizing'
+import { useSketchMaxHeight } from '../../context/SketchMaxHeightContext'
 
 const JSXGraphBoard = dynamic(
   () => import('../../graphics/JSXGraphBoard').then((m) => ({ default: m.JSXGraphBoard })),
@@ -15,28 +16,32 @@ const JSXGraphBoard = dynamic(
   },
 )
 
-// Display size to percentage mapping
-const SIZE_MAP = {
-  small: 0.25,
-  medium: 0.5,
-  large: 0.75,
-  full: 1,
-} as const
-
-export type DisplaySize = 'small' | 'medium' | 'large' | 'full'
+// Legacy display-size enum kept for backward compatibility — the renderer no
+// longer multiplies the container width by this value. Sizing is now a single
+// container-relative rule in `board-sizing.ts` (fixed 330px height,
+// aspect-driven width, min 280px, max 75% of container). `xsmall` matches
+// Admin's expanded enum so admin-authored content with the finer size round-
+// trips cleanly.
+export type DisplaySize = 'xsmall' | 'small' | 'medium' | 'large' | 'full'
 
 interface AxisRendererProps {
   blockId: string
   spec: AxisSpecV1
+  /** Legacy — see note on `DisplaySize` above. Unused in sizing math. */
   displaySize?: DisplaySize
+  /** Overrides the spec's `interactive` flag (a board the student marks points on needs events). */
+  interactive?: boolean
+  /** Called with the board once the spec is drawn, for layers drawn on top. */
+  onBoard?: (board: JXG.Board) => void
 }
 
-export function AxisRenderer({ blockId, spec, displaySize = 'full' }: AxisRendererProps) {
+export function AxisRenderer({ blockId, spec, interactive, onBoard }: AxisRendererProps) {
   const handleBoardReady = useCallback(
     (board: JXG.Board) => {
       renderAxisSpec(board, spec)
+      onBoard?.(board)
     },
-    [spec],
+    [spec, onBoard],
   )
 
   const boundingBox = useMemo<[number, number, number, number]>(() => {
@@ -47,6 +52,7 @@ export function AxisRenderer({ blockId, spec, displaySize = 'full' }: AxisRender
   // Container ref for responsive sizing
   const containerRef = useRef<HTMLDivElement>(null)
   const [dimensions, setDimensions] = useState({ width: 400, height: 400 })
+  const maxHeight = useSketchMaxHeight()
 
   // Derive the board's aspect ratio from the mathematical viewport (times
   // the optional x/y proportion) instead of a fixed 3:2 container. Without
@@ -63,19 +69,16 @@ export function AxisRenderer({ blockId, spec, displaySize = 'full' }: AxisRender
     const container = containerRef.current
     if (!container) return
 
-    const percentage = SIZE_MAP[displaySize]
-
     const recompute = () => {
-      const availableWidth = container.clientWidth * percentage
+      // Pass the raw container width — board-sizing now handles the
+      // 75%-of-container cap, min width, and narrow-screen fallbacks
+      // internally.
       const size = computeBoardSize({
         xRange: viewportSize.xRange,
         yRange: viewportSize.yRange,
-        availableWidth,
+        availableWidth: container.clientWidth,
         proportion,
-        maxWidth: availableWidth,
-        maxHeight: Number.POSITIVE_INFINITY,
-        minWidth: Math.min(200, availableWidth),
-        minHeight: 200,
+        maxHeight,
       })
       setDimensions(size)
     }
@@ -101,13 +104,13 @@ export function AxisRenderer({ blockId, spec, displaySize = 'full' }: AxisRender
       resizeObserver.disconnect()
       if (rafId !== null) cancelAnimationFrame(rafId)
     }
-  }, [displaySize, viewportSize.xRange, viewportSize.yRange, proportion])
+  }, [viewportSize.xRange, viewportSize.yRange, proportion, maxHeight])
 
   // See GeometryRenderer for the centering rationale — shrunk boards
   // sit flush left inside `w-full` unless we center the fixed-pixel
   // JSXGraph child.
   return (
-    <div className="w-full flex justify-center" ref={containerRef}>
+    <div className="w-full flex justify-center my-4" ref={containerRef}>
       <JSXGraphBoard
         id={blockId}
         width={dimensions.width}
@@ -124,6 +127,7 @@ export function AxisRenderer({ blockId, spec, displaySize = 'full' }: AxisRender
           origin: spec.axes.origin,
         }}
         onBoardReady={handleBoardReady}
+        interactive={interactive ?? spec.interactive !== false}
         className="border-border"
       />
     </div>

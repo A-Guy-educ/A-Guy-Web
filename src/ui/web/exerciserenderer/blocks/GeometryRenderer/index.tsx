@@ -3,8 +3,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import type { GeometrySpecV1 } from '@/infra/contracts'
+import type { GeometryRef } from '@/infra/utils/graphics/geometry-refs'
 import { renderGeometrySpec } from '../../graphics/geometryElements'
+import { useGeometryLinks } from '../../graphics/useGeometryLinks'
 import { computeBoardSize } from '@/infra/utils/graphics/board-sizing'
+import { fitBoundingBoxToBoard } from '@/infra/utils/graphics/bounding-box-fit'
+import { useSketchMaxHeight } from '../../context/SketchMaxHeightContext'
 
 const JSXGraphBoard = dynamic(
   () => import('../../graphics/JSXGraphBoard').then((m) => ({ default: m.JSXGraphBoard })),
@@ -14,27 +18,32 @@ const JSXGraphBoard = dynamic(
   },
 )
 
-export type DisplaySize = 'small' | 'medium' | 'large' | 'full'
-
-const SIZE_MAP: Record<DisplaySize, number> = {
-  small: 0.25,
-  medium: 0.5,
-  large: 0.75,
-  full: 1,
-}
+// Legacy display-size enum kept for prop compatibility; sizing is now a single
+// container-relative rule in `board-sizing.ts` (fixed 330px height, aspect-
+// driven width, min 280px, max 75% of container). `xsmall` matches Admin's
+// expanded enum so content with that value type-checks.
+export type DisplaySize = 'xsmall' | 'small' | 'medium' | 'large' | 'full'
 
 interface GeometryRendererProps {
   blockId: string
   spec: GeometrySpecV1
+  /** Legacy — see note on `DisplaySize` above. Unused in sizing math. */
   displaySize?: DisplaySize
+  /** Parts to light up, e.g. what the proof row the student is on names. */
+  highlight?: readonly GeometryRef[]
+  /** Makes the drawing tappable: the segment, angle or shape tapped, or null for empty space. */
+  onPick?: (ref: GeometryRef | null) => void
 }
 
-export function GeometryRenderer({ blockId, spec, displaySize = 'full' }: GeometryRendererProps) {
+export function GeometryRenderer({ blockId, spec, highlight, onPick }: GeometryRendererProps) {
+  const links = useGeometryLinks(spec, highlight, onPick)
+  const { onBoard } = links
   const handleBoardReady = useCallback(
     (board: JXG.Board) => {
       renderGeometrySpec(board, spec)
+      onBoard(board)
     },
-    [spec],
+    [spec, onBoard],
   )
 
   const { canvas } = spec
@@ -54,21 +63,20 @@ export function GeometryRenderer({ blockId, spec, displaySize = 'full' }: Geomet
 
   const containerRef = useRef<HTMLDivElement>(null)
   const [dimensions, setDimensions] = useState({ width: canvas.width, height: canvas.height })
+  const maxHeight = useSketchMaxHeight()
 
   useEffect(() => {
     const container = containerRef.current
     if (!container) return
-    const percentage = SIZE_MAP[displaySize]
     const recompute = () => {
-      const availableWidth = container.clientWidth * percentage
+      // Pass the raw container width — board-sizing applies the 75%-of-
+      // container cap, min width, and narrow-screen fallbacks itself.
       const size = computeBoardSize({
         xRange,
         yRange,
-        availableWidth,
-        maxWidth: availableWidth,
-        maxHeight: Number.POSITIVE_INFINITY,
-        minWidth: Math.min(200, availableWidth),
-        minHeight: 200,
+        availableWidth: container.clientWidth,
+        maxHeight,
+        lockAspect: true,
       })
       setDimensions(size)
     }
@@ -93,23 +101,38 @@ export function GeometryRenderer({ blockId, spec, displaySize = 'full' }: Geomet
       observer.disconnect()
       if (rafId !== null) cancelAnimationFrame(rafId)
     }
-  }, [xRange, yRange, displaySize])
+  }, [xRange, yRange, maxHeight])
 
-  // When displaySize shrinks the board below the container width, center
-  // the fixed-pixel JSXGraph child so it doesn't sit flush against the
-  // inline-start edge (SvgRenderer centers its scaled wrapper the same
-  // way via mx-auto — this keeps svg / geometry / axis sketches visually
-  // consistent when authored side-by-side at the same displaySize).
+  // The width clamps (min width, narrow screens) can still leave the board a
+  // different shape than the bounding box; pad the box to match so JSXGraph
+  // never scales x and y differently and circles stay round.
+  const fittedBoundingBox = useMemo(
+    () => fitBoundingBoxToBoard(boundingBox, dimensions.width, dimensions.height),
+    [boundingBox, dimensions.width, dimensions.height],
+  )
+
+  // When the board shrinks below the container width, center the fixed-
+  // pixel JSXGraph child so it doesn't sit flush against the inline-start
+  // edge (SvgRenderer centers its scaled wrapper the same way via mx-auto —
+  // this keeps svg / geometry / axis sketches visually consistent when
+  // authored side-by-side).
   return (
-    <div className="w-full flex justify-center" ref={containerRef}>
+    <div
+      className="w-full flex justify-center my-4"
+      ref={containerRef}
+      style={onPick ? { cursor: 'pointer', WebkitTapHighlightColor: 'transparent' } : undefined}
+      {...links.tapHandlers}
+    >
       <JSXGraphBoard
         id={blockId}
         width={dimensions.width}
         height={dimensions.height}
-        boundingBox={boundingBox}
+        boundingBox={fittedBoundingBox}
         showGrid={canvas.grid ?? false}
         showAxis={canvas.axis ?? false}
         onBoardReady={handleBoardReady}
+        // A tappable drawing takes the taps itself; JSXGraph's hover would fight its highlights.
+        interactive={!onPick && spec.interactive !== false}
         className="border-border"
       />
     </div>

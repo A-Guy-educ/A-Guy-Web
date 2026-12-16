@@ -7,11 +7,35 @@ import {
   getLocaleFromSubdomain,
 } from './i18n/config'
 import {
+  type BotCategory,
+  categorizeBotUserAgent,
+  isBotUserAgent,
+} from './infra/analytics/bot-user-agent'
+import { buildGuestLanding, type GuestLanding } from './infra/analytics/guest-landing'
+import { classifyGuestDevice, type GuestDevice } from './infra/analytics/guest-device'
+import {
   GUEST_SESSION_COOKIE,
+  KNOWN_STUDENT_COOKIE,
+  KNOWN_STUDENT_MAX_AGE_SECONDS,
   GUEST_SESSION_MAX_AGE_SECONDS,
   NEW_GUEST_SESSION_HEADER,
 } from './infra/analytics/guest-session-cookie'
-import { signGuestSessionId } from './infra/analytics/guest-session-signing'
+import { buildGuestExperiments } from './infra/analytics/guest-experiments'
+import { signGuestPayload } from './infra/analytics/guest-session-signing'
+import {
+  START_BUTTON_COOKIE,
+  START_BUTTON_HEADER,
+  type StartButtonGroup,
+  assignStartButtonGroup,
+  parseStartButtonGroup,
+} from './infra/analytics/start-button-split'
+import {
+  TRY_FIRST_EXERCISE_COOKIE,
+  TRY_FIRST_EXERCISE_HEADER,
+  type TryFirstExerciseGroup,
+  assignTryFirstExerciseGroup,
+  parseTryFirstExerciseGroup,
+} from './infra/analytics/try-first-exercise'
 import { AUTH_COOKIE_NAME } from './infra/auth/shared-login/auth-cookie'
 import { toCookieDomain } from './infra/auth/shared-login/policy'
 import { getSharedLoginPolicy } from './infra/auth/shared-login/policy.env'
@@ -21,20 +45,6 @@ import {
   applyPreflightHeaders,
   resolveAllowedApiOrigin,
 } from './infra/security/cors'
-
-/**
- * User-Agent substrings we treat as automated traffic. Kept as a coarse
- * denylist — the goal is to avoid inflating the "landed but didn't sign up"
- * count with obvious scrapers, previews, and monitoring, not to detect every
- * bot in the wild.
- */
-const BOT_UA_RE =
-  /bot|crawler|spider|slurp|facebookexternalhit|whatsapp|telegrambot|prerender|lighthouse|headlesschrome|pingdom|uptimerobot|axios|curl|wget|python-requests|node-fetch|go-http-client/i
-
-function isBotUserAgent(userAgent: string | null): boolean {
-  if (!userAgent) return true
-  return BOT_UA_RE.test(userAgent)
-}
 
 /**
  * Check if a path is a protected learning route that requires authentication.
@@ -52,10 +62,6 @@ function isProtectedLearningPath(pathname: string): boolean {
 
 function isCourseCatalogPath(pathname: string): boolean {
   return pathname === '/courses'
-}
-
-function isCourseContentPath(pathname: string): boolean {
-  return pathname.startsWith('/courses/')
 }
 
 /**
@@ -149,19 +155,89 @@ function resolveLocaleCookieDomain(host: string): string | undefined {
 // Media CDN redirects are handled by next.config.js redirects (baked in at build time).
 // This avoids Edge middleware env var availability issues.
 
+interface GuestTouch {
+  kind: 'guest'
+  sessionId: string
+  landing: GuestLanding
+  device: GuestDevice
+  returningBrowser: boolean
+  /** Split-test groups picked for this browser; null while that test's group is forced. */
+  tryFirstExercise: TryFirstExerciseGroup | null
+  startButton: StartButtonGroup | null
+}
+
+type AnonymousTouch = GuestTouch | { kind: 'bot'; category: BotCategory }
+
 /**
- * Decide whether the request is a fresh anonymous landing worth tracking, and
- * return a new session id if so. Returns null when the caller is signed in,
- * already has a guest cookie, is a bot, or is on a non-page path.
+ * Classify an anonymous page load for the guest funnel:
+ * - `guest` → fresh human landing; mint a session id and capture attribution.
+ * - `bot`   → UA-detected bot; counted in daily buckets, never a session.
+ * Returns null when the caller is signed in, already has a guest cookie, or
+ * is on a non-page path.
  */
-function resolveNewGuestSessionId(request: NextRequest, pathname: string): string | null {
+/** Page loads only — not API, assets, admin or files. */
+function isTrackedPagePath(pathname: string): boolean {
   if (pathname.startsWith('/api') || pathname.startsWith('/_next') || pathname.startsWith('/admin'))
-    return null
-  if (pathname.includes('.')) return null
+    return false
+  return !pathname.includes('.')
+}
+
+function classifyAnonymousTouch(request: NextRequest, pathname: string): AnonymousTouch | null {
+  if (!isTrackedPagePath(pathname)) return null
   if (request.cookies.get(AUTH_COOKIE_NAME)) return null
+  const userAgent = request.headers.get('user-agent')
+  if (isBotUserAgent(userAgent)) return { kind: 'bot', category: categorizeBotUserAgent(userAgent) }
   if (request.cookies.get(GUEST_SESSION_COOKIE)) return null
-  if (isBotUserAgent(request.headers.get('user-agent'))) return null
-  return crypto.randomUUID()
+  const host = request.headers.get('host') || request.nextUrl.host
+  return {
+    kind: 'guest',
+    sessionId: crypto.randomUUID(),
+    landing: buildGuestLanding(request.nextUrl, request.headers.get('referer'), host),
+    device: classifyGuestDevice(userAgent),
+    returningBrowser: request.cookies.get(KNOWN_STUDENT_COOKIE) !== undefined,
+    tryFirstExercise: assignTryFirstExerciseGroup(),
+    startButton: assignStartButtonGroup(),
+  }
+}
+
+function forwardGroup(requestHeaders: Headers, header: string, group: string | null): void {
+  requestHeaders.delete(header)
+  if (group) requestHeaders.set(header, group)
+}
+
+/**
+ * The visitor's split-test groups, as request headers for the render. A new
+ * session's groups are only on the response cookies, which this request's
+ * render can't see — so they are read from the touch, otherwise from the cookies.
+ */
+function forwardExperimentGroups(
+  request: NextRequest,
+  requestHeaders: Headers,
+  newGuest: GuestTouch | null,
+): void {
+  forwardGroup(
+    requestHeaders,
+    TRY_FIRST_EXERCISE_HEADER,
+    newGuest
+      ? newGuest.tryFirstExercise
+      : parseTryFirstExerciseGroup(request.cookies.get(TRY_FIRST_EXERCISE_COOKIE)?.value),
+  )
+  forwardGroup(
+    requestHeaders,
+    START_BUTTON_HEADER,
+    newGuest
+      ? newGuest.startButton
+      : parseStartButtonGroup(request.cookies.get(START_BUTTON_COOKIE)?.value),
+  )
+}
+
+/** Signed in on a page load and not yet marked: remember this browser has had an account. */
+function shouldMarkKnownStudent(request: NextRequest, pathname: string): boolean {
+  return (
+    isTrackedPagePath(pathname) &&
+    hasAuthToken(request) &&
+    request.cookies.get(KNOWN_STUDENT_COOKIE) === undefined
+  )
 }
 
 interface GuestCookieAttrs {
@@ -185,42 +261,71 @@ function buildGuestSessionCookieAttrs(request: NextRequest): GuestCookieAttrs {
 }
 
 /**
- * Fire the DB insert via a signed POST to the Node route. Middleware runs
- * on Edge so it can't call Mongo directly; the loopback fetch keeps the
+ * Fire a DB write via a signed POST to an internal Node route. Middleware
+ * runs on Edge so it can't call Mongo directly; the loopback fetch keeps the
  * write path off the layout, which was proving unreliable in production.
+ * The signature covers the whole body so the payload can't be tampered with.
  */
-async function triggerGuestSessionInsert(request: NextRequest, sessionId: string): Promise<void> {
+async function postSignedLoopback(
+  request: NextRequest,
+  path: string,
+  payload: Record<string, unknown>,
+): Promise<void> {
   const secret = process.env.PAYLOAD_SECRET
   if (!secret) return
   try {
-    const signature = await signGuestSessionId(sessionId, secret)
-    const url = new URL('/api/internal/guest-session/create', request.url)
-    await fetch(url, {
+    const body = JSON.stringify(payload)
+    const signature = await signGuestPayload(body, secret)
+    await fetch(new URL(path, request.url), {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
         'x-signature': signature,
       },
-      body: JSON.stringify({ sessionId }),
+      body,
     })
   } catch {
-    // Fire-and-forget analytics; a failed insert must never break the request.
+    // Fire-and-forget analytics; a failed write must never break the request.
   }
 }
 
 /**
- * Apply the newly-minted guest cookie to any response the middleware ends up
- * returning — including `NextResponse.redirect(...)` used for the anonymous
- * auth guards. Without this, an anon visitor whose first hit is a protected
- * route gets a redirect that discards the cookie set on the fallthrough
- * response, and we lose the entry-point signal entirely.
+ * Schedule an analytics loopback after the response. `after()` throws outside
+ * a request scope (unit tests, unexpected runtimes); analytics must never
+ * break the page load, so a scheduling failure just drops the event.
+ */
+function scheduleLoopback(
+  request: NextRequest,
+  path: string,
+  payload: Record<string, unknown>,
+): void {
+  try {
+    after(() => postSignedLoopback(request, path, payload))
+  } catch {
+    // Dropped analytics event — see above.
+  }
+}
+
+/**
+ * Apply the newly-minted guest cookie (and the browser's split-test groups) to
+ * any response the middleware ends up returning — including
+ * `NextResponse.redirect(...)` used for the anonymous auth guards. Without
+ * this, an anon visitor whose first hit is a protected route gets a redirect
+ * that discards the cookie set on the fallthrough response, and we lose the
+ * entry-point signal entirely.
  */
 function decorateWithGuestCookie(
   target: NextResponse,
-  sessionId: string,
+  guest: GuestTouch,
   attrs: GuestCookieAttrs,
 ): NextResponse {
-  target.cookies.set(GUEST_SESSION_COOKIE, sessionId, attrs)
+  target.cookies.set(GUEST_SESSION_COOKIE, guest.sessionId, attrs)
+  if (guest.tryFirstExercise) {
+    target.cookies.set(TRY_FIRST_EXERCISE_COOKIE, guest.tryFirstExercise, attrs)
+  }
+  if (guest.startButton) {
+    target.cookies.set(START_BUTTON_COOKIE, guest.startButton, attrs)
+  }
   return target
 }
 
@@ -241,8 +346,12 @@ export function middleware(request: NextRequest) {
   //
   // Skipped on the API host: those responses never carry the Set-Cookie
   // header, so the row would be orphaned and unclaimable.
+  //
+  // UA-detected bots get no cookie; they bump a daily per-category counter.
   const trackingHost = !isPublicApiHost(host)
-  const newGuestSessionId = trackingHost ? resolveNewGuestSessionId(request, pathname) : null
+  const anonymousTouch = trackingHost ? classifyAnonymousTouch(request, pathname) : null
+  const newGuest = anonymousTouch?.kind === 'guest' ? anonymousTouch : null
+  forwardExperimentGroups(request, requestHeaders, newGuest)
 
   const response = NextResponse.next({
     request: {
@@ -250,10 +359,28 @@ export function middleware(request: NextRequest) {
     },
   })
 
-  const guestCookie = newGuestSessionId ? buildGuestSessionCookieAttrs(request) : null
-  if (newGuestSessionId && guestCookie) {
-    response.cookies.set(GUEST_SESSION_COOKIE, newGuestSessionId, guestCookie)
-    after(() => triggerGuestSessionInsert(request, newGuestSessionId))
+  const guestCookie = newGuest ? buildGuestSessionCookieAttrs(request) : null
+  if (newGuest && guestCookie) {
+    decorateWithGuestCookie(response, newGuest, guestCookie)
+    const { sessionId, landing, device, returningBrowser } = newGuest
+    const experiments = buildGuestExperiments(newGuest)
+    scheduleLoopback(request, '/api/internal/guest-session/create', {
+      sessionId,
+      landing,
+      device,
+      ...(returningBrowser ? { returningBrowser: true } : {}),
+      ...(experiments ? { experiments } : {}),
+    })
+  } else if (anonymousTouch?.kind === 'bot') {
+    scheduleLoopback(request, '/api/internal/bot-hits/record', {
+      category: anonymousTouch.category,
+    })
+  }
+  if (trackingHost && shouldMarkKnownStudent(request, pathname)) {
+    response.cookies.set(KNOWN_STUDENT_COOKIE, '1', {
+      ...buildGuestSessionCookieAttrs(request),
+      maxAge: KNOWN_STUDENT_MAX_AGE_SECONDS,
+    })
   }
 
   if (!pathname.startsWith('/api/pdfjs-viewer')) {
@@ -285,9 +412,7 @@ export function middleware(request: NextRequest) {
   }
 
   const applyGuestCookie = (redirect: NextResponse): NextResponse =>
-    newGuestSessionId && guestCookie
-      ? decorateWithGuestCookie(redirect, newGuestSessionId, guestCookie)
-      : redirect
+    newGuest && guestCookie ? decorateWithGuestCookie(redirect, newGuest, guestCookie) : redirect
 
   // Auth guard: redirect unauthenticated users to login for protected learning routes
   if (
@@ -305,11 +430,12 @@ export function middleware(request: NextRequest) {
     return applyGuestCookie(NextResponse.redirect(startUrl))
   }
 
-  if (isCourseContentPath(pathname) && !hasAuthToken(request)) {
-    const loginUrl = new URL('/login', request.url)
-    loginUrl.searchParams.set('returnTo', `${pathname}${request.nextUrl.search}`)
-    return applyGuestCookie(NextResponse.redirect(loginUrl))
-  }
+  // Course content pages (/courses/<slug>/...) are publicly viewable so Google
+  // can crawl the lesson intros and visitors can preview before signing up.
+  // Actual content gating still happens in-page via `AccessGateProvider`:
+  // paid lessons render an empty gate shell for anon users, mandatory/gated
+  // lessons render the intro behind a sign-in prompt. The middleware no longer
+  // short-circuits with a hard login redirect.
 
   let locale: Locale = defaultLocale
   let shouldSetCookie = false

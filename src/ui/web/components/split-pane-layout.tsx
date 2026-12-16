@@ -18,6 +18,8 @@ interface SplitPaneLayoutProps {
   maxSize?: number
   mobileMode?: MobileExerciseViewMode
   onMobileModeChange?: (mode: MobileExerciseViewMode) => void
+  /** Desktop: shrink the chat pane to a narrow rail without remounting either pane. */
+  chatCollapsed?: boolean
 }
 
 type ChatCloneProps = {
@@ -52,6 +54,7 @@ export function SplitPaneLayout({
   maxSize = 80,
   mobileMode,
   onMobileModeChange,
+  chatCollapsed = false,
 }: SplitPaneLayoutProps) {
   const isDesktop = useMediaQuery('(min-width: 1024px)')
   const [internalMobileMode, setInternalMobileMode] =
@@ -250,6 +253,7 @@ export function SplitPaneLayout({
           maxSize={maxSize}
           storageKey={storageKey}
           className="flex-1"
+          collapsed={chatCollapsed}
         >
           <div className="h-full overflow-hidden min-h-0">{primaryContent}</div>
           <div className="bg-background flex flex-col overflow-hidden h-full">{chatContent}</div>
@@ -310,41 +314,50 @@ export function SplitPaneLayout({
         </div>
       ) : (
         <div className="relative h-full overflow-hidden">
-          {activeMobileMode === 'exercise' && (
-            <div
-              key="exercise"
-              className={cn(
-                'absolute inset-0 overflow-hidden',
-                transitionDirection === 'to-exercise' &&
-                  'animate-in slide-in-from-right-8 duration-slow',
-              )}
-            >
-              {primaryContent}
-            </div>
-          )}
+          {/* Both panes stay mounted and the inactive one is hidden. Unmounting
+              would drop window-event listeners (e.g. the Ask page's
+              `ask-media-attach` fired while the chat is off-screen) and lose
+              per-pane state (uploaded image, pending chat media). */}
+          <div
+            key="exercise"
+            className={cn(
+              'absolute inset-0 overflow-hidden',
+              activeMobileMode !== 'exercise' && 'hidden',
+              transitionDirection === 'to-exercise' &&
+                'animate-in slide-in-from-right-8 duration-slow',
+            )}
+          >
+            {primaryContent}
+          </div>
 
-          {activeMobileMode === 'chat' && (
-            <div
-              key="chat"
-              className="absolute inset-0 overflow-hidden bg-background animate-in slide-in-from-left-8 duration-slow"
-              role="region"
-              aria-label="Chat"
-            >
-              {renderMobileChat({
-                onChatInteraction: openChat,
-              })}
-            </div>
-          )}
+          <div
+            key="chat"
+            className={cn(
+              'absolute inset-0 overflow-hidden bg-background animate-in slide-in-from-left-8 duration-slow',
+              activeMobileMode !== 'chat' && 'hidden',
+            )}
+            role="region"
+            aria-label="Chat"
+            aria-hidden={activeMobileMode !== 'chat'}
+          >
+            {renderMobileChat({
+              onChatInteraction: openChat,
+            })}
+          </div>
 
           {activeMobileMode === 'exercise' && (
-            <MobileChatFAB
-              isOpen={false}
-              onOpen={openChat}
-              onClose={returnToExercise}
-              panelMode="button-only"
-            >
-              {renderMobileChat()}
-            </MobileChatFAB>
+            // Steps aside on a sideways phone in a lesson's landscape full
+            // screen; the edge swipe still opens the chat.
+            <div className="contents landscape-fullscreen:hidden">
+              <MobileChatFAB
+                isOpen={false}
+                onOpen={openChat}
+                onClose={returnToExercise}
+                panelMode="button-only"
+              >
+                {null}
+              </MobileChatFAB>
+            </div>
           )}
         </div>
       )}

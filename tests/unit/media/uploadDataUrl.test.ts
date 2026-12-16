@@ -1,6 +1,11 @@
 // @vitest-environment jsdom
-import { uploadDataUrlAsMedia } from '@/infra/media/uploadDataUrl'
+import { shrinkImageForUpload } from '@/infra/media/shrinkImageForUpload'
+import { uploadDataUrlAsMedia, uploadFileAsMedia } from '@/infra/media/uploadDataUrl'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('@/infra/media/shrinkImageForUpload', () => ({
+  shrinkImageForUpload: vi.fn(async (file: File) => file),
+}))
 
 const PNG_DATA_URL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
@@ -62,5 +67,31 @@ describe('uploadDataUrlAsMedia', () => {
   it('propagates network errors', async () => {
     vi.mocked(globalThis.fetch).mockRejectedValueOnce(new Error('offline'))
     await expect(uploadDataUrlAsMedia(PNG_DATA_URL, 'x.png')).rejects.toThrow(/offline/)
+  })
+})
+
+describe('uploadFileAsMedia', () => {
+  const originalFetch = globalThis.fetch
+
+  beforeEach(() => {
+    globalThis.fetch = vi.fn()
+  })
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch
+  })
+
+  it('posts the shrunk photo, not the original', async () => {
+    const original = new File(['x'.repeat(10)], 'IMG_1.jpeg', { type: 'image/jpeg' })
+    const shrunk = new File(['y'], 'IMG_1.jpg', { type: 'image/jpeg' })
+    vi.mocked(shrinkImageForUpload).mockResolvedValueOnce(shrunk)
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+      new Response(JSON.stringify({ doc: { id: 'media-photo' } }), { status: 200 }),
+    )
+
+    expect(await uploadFileAsMedia(original)).toBe('media-photo')
+    expect(shrinkImageForUpload).toHaveBeenCalledWith(original)
+    const body = (vi.mocked(globalThis.fetch).mock.calls[0]![1] as RequestInit).body as FormData
+    expect((body.get('file') as File).name).toBe('IMG_1.jpg')
   })
 })

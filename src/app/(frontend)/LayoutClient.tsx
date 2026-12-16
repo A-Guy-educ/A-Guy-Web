@@ -19,12 +19,17 @@ import { useEffect, useState } from 'react'
 // import { AgentChatWindow } from '@/ui/web/learning-agent/AgentChatWindow'
 
 import { useCurrentUser } from '@/client/hooks/useCurrentUser'
+import { useGuestJsBeacon } from '@/client/hooks/useGuestJsBeacon'
+import { useUserStorageOwnership } from '@/client/hooks/useUserStorageOwnership'
 import { FloatingBugReportButton } from '@/ui/web/bug-report/FloatingBugReportButton'
 import { BugReportForm } from '@/ui/web/bug-report/BugReportForm'
+import { TokenUsageAlert } from '@/ui/web/upsell/TokenUsageAlert'
 
 export function LayoutClient() {
   const [isBugReportOpen, setIsBugReportOpen] = useState(false)
   const { user, isLoading: isAuthLoading } = useCurrentUser()
+  useGuestJsBeacon()
+  useUserStorageOwnership(user, isAuthLoading)
 
   // Emit SITE_INIT once on mount
   // Other services (like analytics) subscribe to this event
@@ -62,6 +67,8 @@ export function LayoutClient() {
           <BugReportForm isOpen={isBugReportOpen} onClose={() => setIsBugReportOpen(false)} />
         </>
       ) : null}
+      {/* Keyed by user so switching accounts resets the alert state. */}
+      {user?.id ? <TokenUsageAlert key={String(user.id)} userId={String(user.id)} /> : null}
     </>
   )
 }

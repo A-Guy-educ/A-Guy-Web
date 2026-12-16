@@ -7,7 +7,7 @@
  * the Interactive tab, just non-interactive and styled as a clean card.
  *
  * Solutions (fullSolution/solution) from question blocks are collected into
- * a single "Solutions" section rendered AFTER all exercises.
+ * the chat's answers tool (the desktop rail, or the "+" menu on mobile).
  *
  * Text alignment is locale-aware: right-aligned for Hebrew (RTL), left-aligned
  * for English (LTR).
@@ -15,27 +15,65 @@
 
 'use client'
 
-import React from 'react'
+import React, { useMemo } from 'react'
 import { cn } from '@/infra/utils/ui'
-import { ExerciseWorksheet } from '@/ui/web/exerciserenderer/ExerciseWorksheet'
+import type { MediaItem } from '@/infra/llm/exercise-context'
+import {
+  ExerciseWorksheet,
+  WORKSHEET_LINE_HEIGHT,
+} from '@/ui/web/exerciserenderer/ExerciseWorksheet'
 import { RichTextRenderer } from '@/ui/web/exerciserenderer/blocks/RichTextRenderer'
-import { useLocale, useTranslations } from '@/ui/web/providers/I18n'
-import type { Exercise, Media as MediaType } from '@/infra/types/content'
+import { useLocale } from '@/ui/web/providers/I18n'
+import type { Exercise, FormulaSheet, Media as MediaType } from '@/infra/types/content'
+import type { ContentBlock } from '@/infra/types/exercise'
 import type { QuestionBlock, InlineRichText, RichTextBlock } from '@/ui/web/exerciserenderer/types'
 import { ExerciseWorkspace } from '@/app/(frontend)/courses/[courseSlug]/chapters/[chapterSlug]/lessons/[lessonSlug]/exercises/[exerciseSlug]/_components/ExerciseWorkspace'
 import { getExerciseBlockGroups } from '@/lib/exercises/getExerciseBlocks'
 import { computeQuestionLabels } from '@/lib/exercises/computeSectionLabels'
+import { useCurrentUser } from '@/client/hooks/useCurrentUser'
+import { GUEST_VIEWER, clampToLearningExerciseGate, getUserTierSlug } from '@/lib/tiers'
+import { useGuestTrial } from '@/ui/web/guest-trial/GuestTrialContext'
+import { GuestTrialLockCard } from '@/ui/web/guest-trial/GuestTrialLockCard'
+import { LessonNotebookPane } from '@/ui/web/notebook/LessonNotebookPane'
+import { CUT_BLOCK_ATTR, CopyBlockButton } from '@/ui/web/notebook/RegionCut/CopyBlockButton'
+import { useMediaQuery } from '@/client/hooks/useMediaQuery'
+import { ChatInterface } from '@/ui/web/chat'
+import { InlineLessonMenu, LessonViewerBar } from '@/ui/web/lesson-menu'
+import { ScrollSheetPreview } from './ScrollSheetPreview'
+import { TierLockBubble } from '@/app/(frontend)/courses/[courseSlug]/chapters/[chapterSlug]/lessons/[lessonSlug]/_components/ChatLessonView/bubbles/TierLockBubble'
+import {
+  SCROLL_EXERCISE_ATTR,
+  buildScrollExerciseContexts,
+  useScrollExerciseBroadcast,
+} from './useScrollExerciseBroadcast'
 
 type WorksheetGroups = React.ComponentProps<typeof ExerciseWorksheet>['groups']
 
 interface BlocksDocumentLessonViewProps {
   lessonTitle: string
   backUrl: string
+  /** Enables the student's lesson notebook (signed-in students only). */
+  lessonId?: string
   exercises: Exercise[]
   mediaMap?: Record<string, MediaType>
   /** Optional element rendered at the top of the primary pane (e.g. tab bar). */
   headerSlot?: React.ReactNode
-  chatContent?: React.ReactNode
+  /** Mount the lesson chat beside the worksheet. */
+  showChat?: boolean
+  /** Conversation scope for the chat; defaults to `lessonId`. */
+  chatLessonId?: string
+  formulaSheet?: FormulaSheet | null
+  /** The lesson's own formulas text; the chat's formulas tool shows it when there is no sheet. */
+  formulas?: string | null
+  /**
+   * 1-based position in the user's opened learning lessons — same free-tier
+   * exercise gate as the chat view. Exercises past the gate (and their
+   * solutions) are not rendered; a tier-lock card (sign-in card in a guest
+   * trial) takes their place. `null` disables the tier cap.
+   */
+  lessonLearningIndex?: number | null
+  /** The lesson's own content blocks (`lesson.content`), rendered under the title before the exercises. */
+  lessonContentBlocks?: ContentBlock[]
 }
 
 function getGroups(exercise: Exercise): WorksheetGroups {
@@ -68,7 +106,10 @@ const QUESTION_BLOCK_TYPES = new Set([
   'question_select',
   'question_free_response',
   'question_table',
+  'question_proof',
   'question_matching',
+  'question_equation',
+  'question_algebra',
   'question_geometry',
   'question_axis',
 ])
@@ -131,126 +172,216 @@ function getSolutionsByExercise(
   return entries
 }
 
-/** Renders the collected solutions section */
-function SolutionsSection({
-  entries,
-  dir,
-}: {
-  entries: ExerciseSolutionEntry[]
-  dir: 'ltr' | 'rtl'
-}) {
-  const t = useTranslations()
-
-  if (entries.length === 0) return null
-
+/** The collected solutions, shown in the chat's answers tool. */
+function SolutionsList({ entries, dir }: { entries: ExerciseSolutionEntry[]; dir: 'ltr' | 'rtl' }) {
   return (
-    <section className="mt-section-md border-t border-border/60 pt-section-md">
-      <h2 className="mb-6 text-heading-md font-bold text-foreground">{t('solutionsHeading')}</h2>
-      <ol className="flex flex-col gap-content-gap-lg list-none ps-0" dir={dir}>
-        {entries.map((entry) => (
-          <li key={entry.exerciseId} className="flex flex-col gap-content-gap-xs">
-            <span className="font-bold text-primary">{entry.exerciseLabel}</span>
-            <div className="flex flex-col gap-content-gap-xs ps-4">
-              {entry.solutions.map((sol) => {
-                const block: RichTextBlock = {
-                  id: `sol-${sol.blockId}`,
-                  type: 'rich_text',
-                  format: sol.content.format,
-                  value: sol.content.value,
-                  mediaIds: sol.content.mediaIds ?? [],
-                }
-                return (
-                  <div key={sol.blockId} className="flex gap-content-gap-xs">
-                    {sol.subLabel && (
-                      <span className="font-semibold text-foreground/80 shrink-0">
-                        {sol.subLabel}
-                      </span>
-                    )}
-                    <div className="prose prose-slate dark:prose-invert max-w-none text-foreground leading-relaxed flex-1">
-                      <RichTextRenderer block={block} />
-                    </div>
+    <ol className="flex flex-col gap-content-gap-lg list-none p-card-padding-sm" dir={dir}>
+      {entries.map((entry) => (
+        <li key={entry.exerciseId} className="flex flex-col gap-content-gap-xs">
+          <span className="font-bold text-primary">{entry.exerciseLabel}</span>
+          <div className="flex flex-col gap-content-gap-xs ps-4">
+            {entry.solutions.map((sol) => {
+              const block: RichTextBlock = {
+                id: `sol-${sol.blockId}`,
+                type: 'rich_text',
+                format: sol.content.format,
+                value: sol.content.value,
+                mediaIds: sol.content.mediaIds ?? [],
+              }
+              return (
+                <div key={sol.blockId} className="flex gap-content-gap-xs">
+                  {sol.subLabel && (
+                    <span className="font-semibold text-foreground/80 shrink-0">
+                      {sol.subLabel}
+                    </span>
+                  )}
+                  <div className="prose prose-slate dark:prose-invert max-w-none text-foreground leading-relaxed flex-1">
+                    <RichTextRenderer block={block} lineHeightClassName={WORKSHEET_LINE_HEIGHT} />
                   </div>
-                )
-              })}
-            </div>
-          </li>
-        ))}
-      </ol>
-    </section>
+                </div>
+              )
+            })}
+          </div>
+        </li>
+      ))}
+    </ol>
   )
 }
 
 export function BlocksDocumentLessonView({
   lessonTitle,
   backUrl,
+  lessonId,
   exercises,
   mediaMap,
   headerSlot,
-  chatContent,
+  showChat = false,
+  chatLessonId,
+  formulaSheet,
+  formulas,
+  lessonLearningIndex = null,
+  lessonContentBlocks = [],
 }: BlocksDocumentLessonViewProps) {
   const locale = useLocale()
   const dir: 'ltr' | 'rtl' = locale?.toLowerCase().startsWith('he') ? 'rtl' : 'ltr'
 
-  const renderable = exercises
-    .map((exercise) => ({ exercise, groups: getGroups(exercise) }))
-    .filter((entry) => entry.groups.some((group) => group.blocks.length > 0))
+  const { user } = useCurrentUser()
+  const isDesktop = useMediaQuery('(min-width: 1024px)')
+  const tierSlug = getUserTierSlug(user as { currentTier?: string | null } | null)
+  const guestTrial = useGuestTrial()
+  // Memoized so the chat broadcast below only re-publishes when the
+  // exercises actually change, not on every render.
+  const visibleExercises = useMemo(
+    () =>
+      clampToLearningExerciseGate(
+        guestTrial ? GUEST_VIEWER : { currentTier: tierSlug },
+        lessonLearningIndex,
+        exercises,
+      ),
+    [guestTrial, tierSlug, lessonLearningIndex, exercises],
+  )
+  const isLocked = visibleExercises.length < exercises.length
 
-  const solutionEntries = getSolutionsByExercise(exercises, locale)
+  const renderable = useMemo(
+    () =>
+      visibleExercises
+        .map((exercise) => ({ exercise, groups: getGroups(exercise) }))
+        .filter((entry) => entry.groups.some((group) => group.blocks.length > 0)),
+    [visibleExercises],
+  )
+
+  // Tell the chat which exercise is on screen — this view has no PDF for
+  // the server to attach, so without it the tutor can't see the exercise.
+  const scrollExerciseContexts = useMemo(
+    () =>
+      buildScrollExerciseContexts(
+        renderable,
+        dir === 'rtl',
+        mediaMap as Record<string, MediaItem> | undefined,
+      ),
+    [renderable, dir, mediaMap],
+  )
+  useScrollExerciseBroadcast(scrollExerciseContexts)
+
+  const solutionEntries = getSolutionsByExercise(visibleExercises, locale)
+  const lessonContentGroups: WorksheetGroups =
+    lessonContentBlocks.length > 0 ? [{ blocks: lessonContentBlocks, sectionIndex: null }] : []
+
+  // The grey gutter keeps the card off the screen edge on phones (at 4px the
+  // exercises looked cut off at the sides). A sideways phone drops the gutter
+  // and the card frame (landscape full screen).
+  const worksheet = (
+    <div className="flex-1 overflow-auto max-w-full bg-muted py-section-sm px-3 lg:px-6 landscape-fullscreen:bg-card landscape-fullscreen:p-0 print:bg-background print:overflow-visible print:p-0">
+      {/* data-cut-surface: the worksheet card students copy exercises from. */}
+      <div
+        data-cut-surface=""
+        className="mx-auto max-w-5xl rounded-xl border border-border bg-card shadow-elevation-1 overflow-hidden landscape-fullscreen:rounded-none landscape-fullscreen:border-0 landscape-fullscreen:shadow-none print:shadow-none print:border-0 print:rounded-none print:max-w-full"
+      >
+        <div
+          className="px-3 py-5 font-serif sm:px-6 sm:py-section-md lg:px-9 max-w-full overflow-hidden"
+          dir={dir}
+        >
+          {lessonTitle && (
+            <h1
+              className={cn(
+                'mb-8 text-heading-xl font-bold text-foreground',
+                dir === 'rtl' ? 'text-right' : 'text-left',
+              )}
+            >
+              {lessonTitle}
+            </h1>
+          )}
+          {lessonContentGroups.length > 0 && (
+            <section className="mb-section-lg border-b-2 border-border pb-section-md">
+              <ExerciseWorksheet
+                groups={lessonContentGroups}
+                mediaMap={mediaMap}
+                hideLatexBlocks={false}
+              />
+            </section>
+          )}
+          <div className="flex flex-col">
+            {renderable.map(({ exercise, groups }, idx) => (
+              <section
+                key={exercise.id}
+                {...{ [SCROLL_EXERCISE_ATTR]: exercise.id, [CUT_BLOCK_ATTR]: '' }}
+                className={cn(
+                  'flex flex-col gap-content-gap',
+                  idx > 0 && 'mt-section-lg border-t-2 border-border pt-section-md',
+                )}
+              >
+                <div className="flex items-start gap-content-gap empty:hidden">
+                  {exercise.title && (
+                    <h2 className="text-heading-lg font-bold text-foreground">{exercise.title}</h2>
+                  )}
+                  <CopyBlockButton className="ms-auto" />
+                </div>
+                <ExerciseWorksheet groups={groups} mediaMap={mediaMap} hideLatexBlocks={false} />
+              </section>
+            ))}
+          </div>
+
+          {isLocked && (
+            <div className="mt-section-md flex justify-center font-sans">
+              {guestTrial ? <GuestTrialLockCard /> : <TierLockBubble />}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+
+  // Desktop puts the lesson menu in the material's top bar; mobile keeps
+  // the floating pills (ExerciseWorkspace decides which one renders).
+  const menu = isDesktop ? <InlineLessonMenu lessonTitle={lessonTitle} backUrl={backUrl} /> : null
+  const chatLesson = chatLessonId ?? lessonId
 
   return (
     <ExerciseWorkspace
       exerciseTitle={lessonTitle}
       backUrl={backUrl}
+      menuPlacement="inline"
+      landscapeFullscreen
+      chatTools={{
+        formulaSheet,
+        formulas,
+        answers:
+          solutionEntries.length > 0 ? (
+            <SolutionsList entries={solutionEntries} dir={dir} />
+          ) : undefined,
+        sheetPreview:
+          renderable.length > 0 ? (
+            <ScrollSheetPreview entries={renderable} mediaMap={mediaMap} dir={dir} />
+          ) : undefined,
+      }}
       primaryContent={
         <div className="flex h-full flex-col">
           {headerSlot}
-          <div className="flex-1 overflow-auto max-w-full bg-muted py-section-md px-4 print:bg-background print:overflow-visible print:p-0">
-            <div className="mx-auto max-w-[794px] rounded-xl border border-border bg-card shadow-elevation-1 overflow-hidden print:shadow-none print:border-0 print:rounded-none print:max-w-full">
-              <div
-                className="px-12 py-10 font-serif sm:px-16 sm:py-section-lg max-w-full overflow-hidden"
-                dir={dir}
-              >
-                {lessonTitle && (
-                  <h1
-                    className={cn(
-                      'mb-8 text-heading-xl font-bold text-foreground',
-                      dir === 'rtl' ? 'text-right' : 'text-left',
-                    )}
-                  >
-                    {lessonTitle}
-                  </h1>
-                )}
-                <div className="flex flex-col">
-                  {renderable.map(({ exercise, groups }, idx) => (
-                    <section
-                      key={exercise.id}
-                      className={cn(
-                        'flex flex-col gap-content-gap',
-                        idx > 0 && 'mt-section-lg border-t-2 border-border pt-section-md',
-                      )}
-                    >
-                      {exercise.title && (
-                        <h2 className="text-heading-lg font-bold text-foreground">
-                          {exercise.title}
-                        </h2>
-                      )}
-                      <ExerciseWorksheet
-                        groups={groups}
-                        mediaMap={mediaMap}
-                        hideLatexBlocks={false}
-                      />
-                    </section>
-                  ))}
-                </div>
-
-                {/* Solutions section — rendered AFTER all exercises */}
-                <SolutionsSection entries={solutionEntries} dir={dir} />
-              </div>
-            </div>
-          </div>
+          {user && lessonId ? (
+            <LessonNotebookPane
+              scope={{ kind: 'lesson', lessonId }}
+              cutSource={{ kind: 'scroll', label: lessonTitle }}
+              headerLeading={menu}
+            >
+              {worksheet}
+            </LessonNotebookPane>
+          ) : (
+            <>
+              {menu && <LessonViewerBar>{menu}</LessonViewerBar>}
+              {worksheet}
+            </>
+          )}
         </div>
       }
-      chatContent={chatContent}
+      chatContent={
+        showChat && chatLesson ? (
+          <ChatInterface
+            lessonId={chatLesson}
+            translationNamespace="courses"
+            showMathTools={true}
+          />
+        ) : null
+      }
     />
   )
 }

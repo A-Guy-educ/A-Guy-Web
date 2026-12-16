@@ -1,96 +1,4 @@
 {
-  "landingPage": {
-    "hero": {
-      "headline": "The world changes faster than any curriculum",
-      "subheadline": "That's why learning has to adapt too",
-      "brand": "Meet Aguy",
-      "role": "A private AI math tutor for elementary, middle, high school, and Bagrut prep",
-      "pitch": "Learn any topic from scratch with a unique pedagogical method, personalized practice, mock exams, and homework help.",
-      "trialCta": "Start learning",
-      "trialCtaNote": "(free)",
-      "loginCta": "Already registered? Sign in"
-    },
-    "value": {
-      "title": "Effective learning that saves time and money",
-      "paragraph1Prefix": "We took tens of thousands of teaching hours, hundreds of thousands of original exercises, and thousands of lesson plans — ",
-      "paragraph1Bold": "and built a professional, patient tutor.",
-      "paragraph2": "Everything is grounded in a unique pedagogy that builds strong learning habits, deep understanding, and the ability to keep learning independently."
-    },
-    "comparison": {
-      "title": "Everything good about a private tutor. Only better.",
-      "description": "We took personal attention, understanding of difficulties, and close guidance, then turned them into accessible smart technology.",
-      "aguy": "Aguy",
-      "tutor": "Regular private tutor",
-      "rows": {
-        "personal": {
-          "label": "Personalized learning",
-          "aguy": "Dynamic diagnosis, monitoring, and feedback.",
-          "tutor": "Mostly available during the private lesson."
-        },
-        "plan": {
-          "label": "Learning plan",
-          "aguy": "Structured and focused around the official curriculum.",
-          "tutor": "Manual, usually built around a weekly hour."
-        },
-        "experience": {
-          "label": "Professional experience",
-          "aguy": "Based on 20+ years of teaching experience.",
-          "tutor": "Depends heavily on the teacher you find."
-        },
-        "emotional": {
-          "label": "Emotional support",
-          "aguy": "Detects frustration and encourages in real time.",
-          "tutor": "Can be excellent, but depends on chemistry and availability."
-        },
-        "cost": {
-          "label": "Cost",
-          "aguy": "Far more affordable than a single private lesson.",
-          "tutor": "Hundreds of shekels per hour."
-        },
-        "availability": {
-          "label": "Question availability",
-          "aguy": "Available 24/7 exactly when students get stuck.",
-          "tutor": "Usually only at scheduled times."
-        }
-      }
-    },
-    "features": {
-      "title": "What's included?",
-      "items": {
-        "lessons": {
-          "title": "1,000 lessons",
-          "description": "Learn any topic from scratch in a short time."
-        },
-        "exercises": {
-          "title": "500 practice sets",
-          "description": "Original exercises for every level, from basics to challenge."
-        },
-        "exams": {
-          "title": "500 exams",
-          "description": "Simulations for the school year and Bagrut prep."
-        },
-        "teacher": {
-          "title": "Math tutor",
-          "description": "Ask questions and get your answers checked instantly."
-        },
-        "plan": {
-          "title": "Learning plan",
-          "description": "Build a focused plan for an upcoming exam."
-        },
-        "emotional": {
-          "title": "Special features",
-          "description": "Extra tools that support the learning journey."
-        }
-      }
-    },
-    "cta": {
-      "title": "Anyone can learn math on their own.",
-      "description": "Start with a system that guides, explains, and encourages at every step.",
-      "trial": "Start learning",
-      "trialNote": "(free)",
-      "loginCta": "Already registered? Click here to sign in"
-    }
-  },
   "landing": {
     "hero": {
       "badge": "Your digital math teacher",
@@ -167,22 +75,28 @@
     "header": {
       "welcome": "Welcome,",
       "login": "Log in",
-      "signup": "Sign up",
       "myAccount": "My Account",
+      "home": "Home",
+      "myPlan": "My plan",
+      "upgrade": "Upgrade",
+      "nextExam": "Next exam",
+      "setExam": "Set exam date",
+      "examToday": "Exam today",
+      "examTomorrow": "Exam tomorrow",
+      "examInDays": "In {days} days",
+      "openAccountMenu": "Open account menu",
+      "mySubscription": "My subscription",
+      "budgetUsed": "Budget used",
+      "moreOptions": "More options and lessons",
+      "myLearning": "My learning",
+      "myProgress": "My progress",
+      "courseShop": "Course shop",
+      "personalDetails": "Personal details",
+      "settings": "Settings",
+      "systemColor": "System color",
+      "language": "Language",
       "logout": "Logout",
       "loggingOut": "Logging out..."
-    },
-    "courseSearch": {
-      "placeholder": "Search...",
-      "noResults": "No results found",
-      "enrollRequired": "You must enroll first",
-      "courses": "Courses",
-      "lessons": "Lessons",
-      "exercises": "Exercises",
-      "questions": "Questions",
-      "minChars": "Type at least 2 characters",
-      "searching": "Searching...",
-      "error": "Search failed. Please try again."
     }
   },
   "auth": {
@@ -198,6 +112,50 @@
         "invalid_userinfo": "Invalid account information from Google.",
         "email_not_verified": "Please verify your email with Google first.",
         "collision": "An account with this email already exists. Please log in with your password or contact support."
+      }
+    },
+    "whatsapp": {
+      "continueWithWhatsApp": "Continue with WhatsApp",
+      "phoneLabel": "Mobile number",
+      "sendCode": "Send me a code on WhatsApp",
+      "sending": "Sending...",
+      "codeSentTo": "We sent a 6-digit code on WhatsApp to {phone}",
+      "codeLabel": "Code",
+      "verify": "Log in",
+      "verifying": "Checking...",
+      "resend": "Send a new code",
+      "resendIn": "New code in {seconds}s",
+      "changeNumber": "Change number",
+      "errors": {
+        "invalidPhone": "Enter an Israeli mobile number, e.g. 050-123-4567",
+        "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
+        "sendFailed": "We couldn't send the code. Check the number and try again.",
+        "invalidCode": "That code is incorrect.",
+        "expiredCode": "This code has expired. Request a new one.",
+        "unexpected": "Something went wrong. Please try again."
+      }
+    },
+    "emailLogin": {
+      "continueWithEmail": "Continue with email",
+      "emailLabel": "Email address",
+      "sendCode": "Email me a code",
+      "sending": "Sending...",
+      "codeSentTo": "We sent a 6-digit code to {email}",
+      "checkSpam": "Didn't get it? Check your spam folder.",
+      "codeLabel": "Code",
+      "verify": "Log in",
+      "verifying": "Checking...",
+      "resend": "Send a new code",
+      "resendIn": "New code in {seconds}s",
+      "changeEmail": "Change email",
+      "errors": {
+        "invalidEmail": "Enter a valid email address",
+        "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
+        "sendFailed": "We couldn't send the code. Check the address and try again.",
+        "invalidCode": "That code is incorrect.",
+        "attemptsExhausted": "Too many wrong codes. Request a new one.",
+        "expiredCode": "This code has expired. Request a new one.",
+        "unexpected": "Something went wrong. Please try again."
       }
     },
     "onboardingComplete": {
@@ -236,6 +194,17 @@
       "name": "Name",
       "email": "Email",
       "missing": "Not provided",
+      "me": {
+        "title": "Personal details",
+        "firstName": "First name",
+        "lastName": "Last name",
+        "className": "Class",
+        "school": "School",
+        "city": "City",
+        "studyGroup": "Study group",
+        "phone": "Mobile",
+        "email": "Email"
+      },
       "selectedCourse": "Selected Course",
       "noCourseSelected": "No course selected",
       "selectCourse": "Select a Course",
@@ -290,29 +259,6 @@
       "errorLoading": "Failed to load transaction",
       "notFound": "Transaction not found",
       "viewProduct": "View Product"
-    },
-    "signup": {
-      "title": "Create Account",
-      "subtitle": "Sign up to start learning",
-      "name": "Name",
-      "namePlaceholder": "John Doe",
-      "email": "Email",
-      "emailPlaceholder": "you@example.com",
-      "password": "Password",
-      "passwordPlaceholder": "••••••••",
-      "confirmPassword": "Confirm Password",
-      "createAccount": "Create Account",
-      "creatingAccount": "Creating account...",
-      "alreadyHaveAccount": "Already have an account?",
-      "login": "Log in",
-      "errors": {
-        "nameRequired": "Name is required",
-        "invalidEmail": "Valid email is required",
-        "passwordTooShort": "Password must be at least 8 characters",
-        "passwordMismatch": "Passwords do not match",
-        "emailExists": "This email is already registered",
-        "duplicateEmailMessage": "An account with this email already exists. Would you like to log in instead?"
-      }
     }
   },
   "roles": {
@@ -330,9 +276,17 @@
     "liveContent": "New content added regularly",
     "featuredTitle": "Featured Courses",
     "featuredDescription": "Hand-picked courses to help you on your learning journey.",
-    "backToCourses": "back to course",
+    "backToCourses": "back to home page",
     "backToChapter": "back to chapter",
     "back": "back",
+    "share": "Share",
+    "shareLesson": "Share lesson",
+    "shareCourse": "Share course",
+    "linkCopied": "Link copied to clipboard",
+    "startLoginPromptTitle": "Sign in to start the lesson",
+    "startLoginPromptDescription": "Create a free account to track your progress and continue where you left off.",
+    "guestTrialLockTitle": "Sign in to keep going",
+    "guestTrialLockDescription": "Create a free account to open the rest of this lesson's exercises.",
     "openCourse": "Open Course",
     "viewChapter": "View Chapter",
     "viewLesson": "View Lesson",
@@ -349,14 +303,110 @@
     "noLessons": "No lessons available for this chapter.",
     "noExercises": "No exercises available for this lesson.",
     "noPDF": "PDF content is not available for this lesson.",
+    "collapseChat": "Collapse chat",
+    "expandChat": "Open chat",
+    "chatTools": {
+      "railLabel": "Chat tools",
+      "chat": "Chat",
+      "answers": "Final answers",
+      "formulas": "Formula sheet",
+      "calculator": "Scientific calculator",
+      "sheet": "Exercise sheet",
+      "comingSoonTitle": "Coming soon",
+      "answersComingSoon": "Soon you'll be able to check your final answer for each part right here, without leaving the exercise.",
+      "answersLoading": "Loading answers…",
+      "answersLoadError": "We couldn't load the answers. Please try again later.",
+      "backToChat": "Back to chat",
+      "calcClear": "AC · Clear",
+      "calcKeypad": "Calculator keypad",
+      "calcFootnote": "Trigonometry · Logarithms · Powers · Roots",
+      "calcErrors": {
+        "empty": "Enter an expression",
+        "invalid": "Invalid expression",
+        "missingParen": "Missing parenthesis",
+        "incomplete": "Incomplete expression",
+        "unknownFunction": "Unknown function",
+        "undefined": "The result is undefined",
+        "factorialDomain": "Factorial needs a whole number from 0 to 170",
+        "tanUndefined": "Tangent is undefined at this angle"
+      },
+      "sheetPage": "Page {current} of {total}",
+      "sheetExercise": "Exercise {current} of {total}",
+      "sheetZoomIn": "Zoom in",
+      "sheetZoomOut": "Zoom out",
+      "sheetFitWidth": "Fit width",
+      "sheetLoading": "Scroll the material to load this page.",
+      "sheetEmpty": "There's no page to preview here."
+    },
+    "lessonNotebook": {
+      "materialTab": "Material",
+      "notebookTab": "Notebook",
+      "cutHint": "Drag over an exercise to cut it",
+      "touchCut": "Cut",
+      "touchCutOn": "Drag over an exercise",
+      "copyToNotebook": "Copy to notebook",
+      "copySectionToNotebook": "Copy this section to the notebook",
+      "sendToChat": "Send to chat",
+      "cancelCut": "Cancel",
+      "cutUnavailable": "Couldn't read that part of the page. Wait for it to finish loading and try again.",
+      "cutFailed": "Couldn't save the cut. Try again.",
+      "pageTitle": "Page {number}",
+      "sourceWithPage": "{label} · page {page}",
+      "blankPage": "Blank page",
+      "newBlankPage": "New blank page",
+      "cutAlt": "Exercise copied from the lesson material",
+      "showLatestCut": "Show last cut",
+      "hideLatestCut": "Hide cut",
+      "latestCutTitle": "Original exercise cut",
+      "checkPage": "Check",
+      "checkPageHint": "Check the page you're on",
+      "nothingToCheck": "Write your solution on the page first.",
+      "deletePage": "Delete page",
+      "deleteConfirm": "Delete this page? Your writing on it will be lost.",
+      "deleteFailed": "Couldn't delete the page. Try again.",
+      "addFailed": "Couldn't add a page. Try again.",
+      "addSpace": "Add space",
+      "pen": "Pen",
+      "eraser": "Eraser · tap again to erase whole strokes",
+      "objectEraser": "Stroke eraser · tap again for the regular eraser",
+      "ink0": "Black ink",
+      "ink1": "Blue ink",
+      "ink2": "Red ink",
+      "ink3": "Green ink",
+      "size0": "Thin pen",
+      "size1": "Regular pen",
+      "size2": "Thick pen",
+      "lasso": "Select",
+      "copySelection": "Copy selection",
+      "paste": "Paste",
+      "pageFull": "This page is full. Add a new page and paste there.",
+      "undo": "Undo",
+      "fingerDraws": "Write with finger",
+      "saved": "Saved",
+      "saving": "Saving…",
+      "savedLocally": "Saved on device · will sync",
+      "notSavedYet": "Not saved yet",
+      "empty": "Cut an exercise from the material to solve it here, or start on a blank page."
+    },
+    "doodleNotebook": {
+      "title": "Scratch & calculations",
+      "penMode": "Pen",
+      "textMode": "Text",
+      "clear": "Clear",
+      "check": "Check",
+      "eraser": "Eraser",
+      "color": "Color",
+      "resize": "Resize notebook",
+      "textPlaceholder": "You can write here.\nSwitch to pen mode with the top button.\nEnlarge from the corner.\nDrag the header to the top to hide."
+    },
     "visibleRenderersLabel": "Visible Renderers",
     "visibleRenderersDescription": "Choose which tabs (Media, PDF, Interactive) are visible to students for this lesson. Media tab only appears when the lesson has attached files.",
     "lessonViewMode": "Lesson view mode",
     "lessonViewModeMedia": "Media",
-    "lessonViewModePdf": "Scroll view",
+    "lessonViewModePdf": "Document view",
     "lessonViewModeInteractive": "Interactive",
     "lessonViewModeTest": "Test",
-    "lessonViewModeChat": "Chat",
+    "lessonViewModeChat": "Lesson view",
     "chatViewIntroPrefix": "Exercise",
     "chatViewFinishTitle": "Nice work — you finished the lesson!",
     "chatViewInputPlaceholder": "Ask a question about this exercise...",
@@ -366,36 +416,108 @@
     "chatViewGivenDataEmpty": "No additional data for this exercise",
     "chatViewMute": "Mute",
     "chatViewUnmute": "Unmute",
+    "chatViewReset": "Start over",
+    "chatViewBack": "Back",
     "chatViewSendLabel": "Send",
+    "chatViewCheckLabel": "Check",
     "chatViewAcknowledgment": "One moment...",
     "chatViewChatError": "Chat error — please try again",
     "chatViewAuthRequired": "Please log in to chat",
     "chatViewQuotaExceeded": "Daily chat limit reached",
-    "chatViewCorrectionPrompt": "The student answered the current section incorrectly. Explain the correct solution briefly in the lesson's language, in three sentences or fewer, in a neutral (non-gendered) voice. Do not address the student directly — just explain the solution.",
+    "chatViewQuotaExhaustedBody": "You've reached the help and checking limit on your plan. Upgrade to keep getting hints, guidance, and answer-checking in chat.",
+    "chatViewQuotaExhaustedBodyDaily": "You've reached your daily limit. Come back tomorrow, or upgrade your plan to keep going now.",
+    "chatViewQuotaExhaustedBodyMonthly": "You've reached your monthly limit. Wait until the next month starts, or upgrade your plan to keep going now.",
+    "chatViewQuotaUpgradeCta": "Upgrade plan",
+    "chatViewQuotaContinueCta": "Keep going without help",
+    "chatViewQuotaOfferTitle": "Keep the help going?",
+    "chatViewQuotaRestrictedBody": "Continuing in the lesson. Help and answer-checking aren't available here — keep solving and come back any time to upgrade.",
+    "chatQuotaMessagesBody": "You've used all your chat messages for now. They renew when your limit resets — or upgrade your plan to get more messages right away.",
+    "chatQuotaRestrictedBody": "The chat is paused until your limit resets. You can still scroll up to read your earlier messages.",
+    "notebookQuotaOfferTitle": "Want your notebook checked?",
+    "notebookQuotaExhaustedBody": "You've reached your plan's AI usage limit, so page checks are paused for now. Upgrade your plan to keep getting your notebook pages checked.",
+    "notebookQuotaContinueCta": "Keep writing without checks",
+    "notebookQuotaRestrictedBody": "Page checks are paused until your limit resets. Your notebook still saves everything you write.",
+    "chatViewQuotaRemaining": "{left} help messages left",
+    "chatViewCorrectionPrompt": "The student answered the current section incorrectly. Explain the correct solution briefly in the lesson's language, in three sentences or fewer, in a neutral (non-gendered) voice. Do not address the student directly and do not ask them to retry — just explain the solution. Formatting: put each sentence in its own paragraph (blank line between sentences). Write every math expression as block math \\[...\\] on its own line, not inline.",
+    "chatViewCorrectionPromptWithChoice": "The student picked \"{choice}\" but the correct answer is \"{correct}\". Explain in the lesson's language, briefly and in a neutral (non-gendered) voice, why that pick is wrong and what the correct line of reasoning is — three sentences or fewer. Do not address the student directly, do not ask them to retry, and do not repeat the full option text. Formatting: put each sentence in its own paragraph (blank line between sentences). Write every math expression as block math \\[...\\] on its own line, not inline.",
+    "chatViewHintPromptWithChoice": "The student picked \"{choice}\" and asked for a hint before picking again. The correct answer is \"{correct}\" but do NOT reveal it. Give a short hint in the lesson's language, one or two sentences, that nudges the correct line of reasoning without naming the correct answer or echoing its text. Don't address the student directly or use gendered phrasing. Formatting: put each sentence in its own paragraph (blank line between sentences). Write every math expression as block math \\[...\\] on its own line, not inline.",
+    "chatViewRetryHintCta": "Give me a hint",
+    "chatViewReviewOfferBody": "Nice work! Want to try the sections you missed or needed help on again?",
+    "chatViewReviewYesCta": "Yes, let's try again",
+    "chatViewReviewEndCta": "Finish",
+    "chatViewSummaryEyebrow": "Lesson summary",
+    "chatViewSummarySectionsLabel": "{count} sections",
+    "chatViewSummaryElapsedLabel": "{minutes} min of active learning",
+    "chatViewSummaryMoneyLabel": "Saved vs. a private lesson",
+    "chatViewSummaryMoneyAmount": "You saved about ₪{ils}",
+    "chatViewSummaryMoneyNote": "Reference private-lesson price: ₪180.",
+    "chatViewSummaryMoneyAllIncluded": "Your subscription covers every lesson.",
+    "chatViewSummaryIndependenceLabel": "Independence this lesson",
+    "chatViewSummaryIndependencePercent": "{percent}% on your own",
+    "chatViewSummaryIndependenceNote": "You solved {count} of {total} sections without any help.",
+    "chatViewSummaryBreakdownAlone": "right without help",
+    "chatViewSummaryBreakdownWithHelp": "right with a hint or explanation",
+    "chatViewSummaryBreakdownSkipped": "skipped",
+    "chatViewSummaryBreakdownWrong": "ended wrong",
+    "chatViewSummaryAssessmentHeading": "Your assessment",
+    "chatViewSummaryReviewCta": "Try {count} sections again",
+    "chatViewSummaryFinishCta": "Finish lesson",
+    "chatViewSummaryNextLessonCaption": "Next lesson",
+    "chatViewSummaryNextLessonCta": "{title}",
+    "chatViewSummaryFooterNote": "These numbers reflect this lesson only.",
+    "chatViewSummaryOutcomeTitle": {
+      "high-independent": "Excellent! Nearly all of it on your own",
+      "good-with-difficulty": "Nice! You made real progress",
+      "lots-of-help": "Not bad! The help got you through",
+      "many-mistakes": "A start — let's keep strengthening this",
+      "many-skips": "You nailed what you tried"
+    },
+    "chatViewSummaryAssessmentBody": {
+      "high-independent": "You showed strong command and a very high level of independence. On to the next lesson — and feel free to revisit any sections you missed.",
+      "good-with-difficulty": "You showed strong command across most of the lesson and a good level of independence. We recommend revisiting the sections you struggled with or skipped.",
+      "lots-of-help": "You solved most sections, but needed help on many of them. Try revisiting the sections where you struggled or asked for help, and work them on your own this time.",
+      "many-mistakes": "You got through part of the lesson, but a number of mistakes suggest the topic still needs reinforcement. We recommend going back to the sections you struggled with before moving on.",
+      "many-skips": "You answered most of what you tried correctly, and mostly on your own. But you skipped a chunk of the lesson, so there isn't enough signal to assess mastery yet. We recommend completing the sections you skipped."
+    },
+    "chatViewFreeResponsePending": "Checking your answer…",
+    "chatViewFreeResponseNotChecked": "Answer not checked — reference solution",
+    "chatViewValidationInvalidAnswerType": "Answer type doesn't match the question.",
+    "chatViewValidationSelectTrueFalse": "Select true or false.",
+    "chatViewValidationNoCorrectAnswer": "No correct answer defined for this question.",
+    "chatViewValidationSelectAnswer": "Select an answer.",
+    "chatViewValidationEnterAnswer": "Enter an answer.",
+    "chatViewValidationUnknownVariant": "Unknown question type.",
+    "chatViewValidationFailed": "Validation failed — please try again later.",
+    "chatViewValidationError": "An error occurred while checking the answer.",
+    "chatViewValidationConnectionError": "Can't reach the server — please try again later.",
     "chatViewCorrectAnswerLabel": "Correct answer",
     "chatViewProgressExercise": "Exercise",
     "chatViewProgressSection": "Section",
     "chatViewChipHint": "Hint",
     "chatViewChipExplain": "Explain",
     "chatViewChipSkip": "Skip",
-    "chatViewChipHintPrompt": "The student asked for a hint on the current section. Give a short, neutral hint in the lesson's language that nudges them toward the solution without revealing the answer. One or two sentences at most. Don't address the student directly or use gendered phrasing.",
-    "chatViewChipExplainPrompt": "The student asked for an explanation of the concept behind the current section. Explain the underlying math idea in the lesson's language in three sentences or fewer, without revealing the final answer. Don't address the student directly or use gendered phrasing.",
+    "chatViewChipSkipExercise": "Skip exercise",
+    "chatViewChipHintPrompt": "The student asked for a hint on the current section. Give a short, neutral hint in the lesson's language that nudges them toward the solution without revealing the answer. One or two sentences at most. Don't address the student directly or use gendered phrasing. Formatting: put each sentence in its own paragraph (blank line between sentences). Write every math expression as block math \\[...\\] on its own line, not inline.",
+    "chatViewChipExplainPrompt": "The student asked for an explanation of the concept behind the current section. Explain the underlying math idea in the lesson's language in three sentences or fewer, without revealing the final answer. Don't address the student directly or use gendered phrasing. Formatting: put each sentence in its own paragraph (blank line between sentences). Write every math expression as block math \\[...\\] on its own line, not inline.",
+    "chatViewChipHintFollowUpPrompt": "The student already saw this authored hint for the current section but it wasn't enough: \"{previous}\". Give a different, more specific hint in the lesson's language — do NOT repeat the text above, and still do not reveal the answer. One or two sentences at most. Don't address the student directly or use gendered phrasing. Formatting: put each sentence in its own paragraph (blank line between sentences). Write every math expression as block math \\[...\\] on its own line, not inline.",
+    "chatViewChipExplainFollowUpPrompt": "The student already saw this authored explanation for the current section but still needs help understanding it: \"{previous}\". Explain the underlying idea in a different way — simpler, with concrete reasoning — in the lesson's language, without revealing the final answer and without just restating the text above. Three sentences or fewer. Don't address the student directly or use gendered phrasing. Formatting: put each sentence in its own paragraph (blank line between sentences). Write every math expression as block math \\[...\\] on its own line, not inline.",
     "chatViewAnswerPlaceholder": "Type your answer here…",
+    "chatViewTierLockTitle": "Great job! You're making progress",
+    "chatViewTierLockBody": "To see the rest of this lesson, upgrade your plan",
+    "chatViewTierLockCta": "Upgrade plan",
     "checkAllAnswers": "Check all answers",
     "pdfBadge": "PDF",
-    "scrollView": "Scroll View",
+    "scrollView": "Document view",
     "interactiveExercises": "Interactive Exercises",
     "exercisesTitle": "Interactive Exercises",
     "exercisesDescription": "Complete the following exercises to practice what you've learned.",
-    "solutionsHeading": "Solutions",
     "startExercise": "Start Exercise",
     "mcqBadge": "Multiple Choice",
     "trueFalseBadge": "True/False",
     "freeResponseBadge": "Free Response",
     "notFound": "Not Found",
     "backToLesson": "back to lesson",
-    "backToCourse": "back to course",
-    "back": "back",
+    "backToCourse": "back to home page",
     "backToExercise": "back to exercise",
     "exerciseTitle": "Exercise",
     "submitAnswer": "Submit Answer",
@@ -406,9 +528,25 @@
     "incorrect": "Incorrect",
     "tryAgain": "Try Again",
     "checkTable": "Check Table",
+    "proofGiven": "Given",
+    "proofChooseReason": "Choose a reason",
+    "proofLinkHint": "Tap a row to see it in the drawing, or tap a segment or angle to find it in the proof.",
+    "proofChooseClaim": "Choose a claim",
     "selectMultiple": "Select all that apply",
     "selectOne": "Select one answer",
     "enterAnswer": "Enter your answer...",
+    "blankLabel": "Blank {n}",
+    "blankChoose": "Choose",
+    "axisMarkTap": "Tap the board to mark {label}",
+    "axisMarkTapPoint": "Tap the board to mark a point",
+    "axisMarkAdjust": "Drag a point to move it, or tap it to remove it. Then check your answer.",
+    "axisMarkPick": "Mark {label}",
+    "axisMarkRemove": "Remove {label}",
+    "axisNoteSwapped": "Check the order of the coordinates: first x (across), then y (up or down).",
+    "numberLinePlace": "Tap the line to place {number}",
+    "numberLineAdjust": "Drag a number to move it, or tap it to remove it. Then check your answer.",
+    "numberLinePick": "Place {number}",
+    "numberLineRemove": "Remove {number}",
     "validationFailed": "Unable to validate answer. Please try again.",
     "validationError": "Validation failed",
     "connectionError": "Connection error. Please check your network.",
@@ -418,6 +556,139 @@
     "selectAnAnswer": "Please select an answer",
     "enterAnAnswer": "Please enter an answer",
     "unknownVariant": "Unknown question variant",
+    "equationPrompt": "What should we do to both sides?",
+    "equationTryAgain": "Try again",
+    "equationSolved": "Well done! You solved the equation",
+    "equationReset": "Start over",
+    "equationNoteVariable": "The equation is still balanced, but now there are more x terms. Try an operation that leaves x on one side only.",
+    "equationNoteNumber": "The equation is still balanced, but no term was cancelled. Try an operation that cancels a number or an x term on one side.",
+    "equationNoteDivide": "Only a coefficient times x is left. Which operation leaves a single x?",
+    "equationNoteClear": "Try cancelling the number next to x, or the x term on the other side.",
+    "equationNoteBrackets": "The equation is still balanced, but the number inside the brackets is tied to the factor in front of them. Try opening the brackets first, or dividing by that factor.",
+    "equationNoteFraction": "The equation is still balanced, but the fractions are still there. Try multiplying both sides by the common denominator.",
+    "equationCheckTitle": "Check: substitute into the original equation",
+    "equationCheckHolds": "The equality holds, so this is the solution!",
+    "equationOpCollect": "Combine like terms",
+    "equationOpExpand": "Open brackets",
+    "equationOpFactor": "Factor",
+    "equationOpZeroProduct": "Each factor = 0",
+    "equationOpSqrt": "Square root of both sides",
+    "equationOr": "or",
+    "equationLevelTitle": "Independence level",
+    "equationLevel1": "Choose",
+    "equationLevel2": "One side",
+    "equationLevel3": "Both sides",
+    "equationLevel4": "Independent",
+    "equationLevelUp": "Great work — two steps in a row with no hints! You moved up a level.",
+    "equationLevelDown": "Let's go back one level to lock it in — you'll be up again soon.",
+    "equationTypeRight": "Complete the right side",
+    "equationTypeBoth": "Complete both sides",
+    "equationTypeAll": "Write the move and both sides",
+    "equationNamedMoves": "Or rewrite the line:",
+    "equationCheckLine": "Check the line",
+    "equationChangeMove": "Change move",
+    "equationHint": "Hint",
+    "equationUndo": "Undo",
+    "equationLeftSide": "Left side",
+    "equationRightSide": "Right side",
+    "equationMoveField": "The move on both sides",
+    "equationTypedLeft": "Check the left side again — do the move on every term.",
+    "equationTypedRight": "Check the right side again — do the move on every term.",
+    "equationTypedBoth": "Check both sides again — do the move on every term.",
+    "equationTypedUnreadable": "I couldn't read that. Try writing it like x + 3, 8 or 5/2.",
+    "equationMoveUnreadable": "Write a move like −x, +3, ÷2 or ×2.",
+    "equationMoveTerm": "Use a single term, like +3, −2x or +x².",
+    "equationMoveByNumber": "Multiply or divide by a number, not by x.",
+    "equationMoveZero": "Adding 0 or multiplying by 0 doesn't help — try another move.",
+    "equationMoveNoFit": "That move doesn't work on this line — try another one.",
+    "equationHintConstants": "To leave x alone, look for a number you can cancel.",
+    "equationHintVariables": "There are x terms on both sides — cancel x on one of them.",
+    "equationHintCoefficient": "A coefficient is left in front of x. Which move leaves a single x?",
+    "equationHintCommonFactor": "Every term shares a factor — divide both sides by it.",
+    "equationHintFractions": "Clear the fractions: multiply both sides by the common denominator.",
+    "equationHintCollect": "Combine like terms on each side first.",
+    "equationHintBrackets": "Open the brackets first.",
+    "equationHintFactor": "One side is 0 — factor the other side.",
+    "equationHintZeroProduct": "A product is 0 when one of its factors is 0.",
+    "equationHintSqrt": "Take the square root of both sides — and remember the ±.",
+    "equationHintOneSide": "The left side is done. Now do the same move on the right side.",
+    "equationHintBothSides": "Do the same move on both sides, and on every term — not just the first one.",
+    "algebraPrompt": "Which line comes next?",
+    "algebraSolved": "Well done! You reached the final form",
+    "algebraReset": "Start over",
+    "algebraMoveExpand": "Open brackets",
+    "algebraMoveCollect": "Combine like terms",
+    "algebraMoveFactor": "Take out the common factor",
+    "algebraMoveFactorNumerator": "Numerator: take out",
+    "algebraMoveFactorDenominator": "Denominator: take out",
+    "algebraMoveCancel": "Cancel the factor",
+    "algebraNoteMultiplyEveryTerm": "Every term inside the brackets must be multiplied — none can be skipped.",
+    "algebraNoteSign": "Check the signs: minus times minus is plus, and a minus before brackets flips the sign of every term inside.",
+    "algebraNoteWholeFactor": "Multiply each term by the whole factor outside the brackets, x included.",
+    "algebraNoteLikeTerms": "Only like terms combine: x with x, x² with x², numbers with numbers.",
+    "algebraNoteDivideEveryTerm": "Every term inside the brackets must be divided by the common factor.",
+    "algebraNoteOneLeft": "A term equal to the common factor leaves 1 in its place, not nothing.",
+    "algebraNoteDivide": "Taking out a factor means dividing each term by it — the numbers and the powers of x.",
+    "algebraNoteCancelFactors": "You can only cancel a factor of the whole numerator and the whole denominator, not one term of a sum. Take out a common factor first.",
+    "algebraNoteCancelLeavesOne": "Cancelling a factor leaves 1 in its place, not 0.",
+    "algebraNoteCancelBoth": "Divide the numerator and the denominator by the same factor.",
+    "algebraNoteArithmetic": "Check the arithmetic in this line.",
+    "algebraCheckTitle": "Check: put a number in for x",
+    "algebraCheckHolds": "Same value, so the expressions are equal!",
+    "algebraMoveSquareFormula": "Square of a sum or difference",
+    "algebraMoveConjugateFormula": "Sum times difference",
+    "algebraMoveDifferenceOfSquares": "Difference of squares",
+    "algebraMovePerfectSquare": "Perfect square",
+    "algebraMoveTrinomial": "Factor the trinomial",
+    "algebraNoteMiddleTerm": "(a ± b)² = a² ± 2ab + b²: don't forget the middle term 2ab.",
+    "algebraNoteDifferenceOfSquares": "a² − b² = (a − b)(a + b): one bracket with minus, one with plus, using the square roots.",
+    "algebraNotePerfectSquare": "a² ± 2ab + b² = (a ± b)²: the sign inside the bracket is the sign of the middle term.",
+    "algebraNoteTrinomial": "The two numbers must multiply to the last term and add up to the coefficient of x.",
+    "algebraMoveEvaluate": "Compute",
+    "algebraNoteOrderBrackets": "Brackets come first — start inside them.",
+    "algebraNoteOrderPowers": "Powers come before × and ÷.",
+    "algebraNoteOrderMultiplyFirst": "× and ÷ come before + and −.",
+    "algebraNoteOrderLeftToRight": "With only + and − (or only × and ÷), go from left to right.",
+    "algebraNoteOrderOperator": "Look again at the sign between the two numbers.",
+    "algebraLevel1": "Choose",
+    "algebraLevel2": "Complete",
+    "algebraLevel3": "Write",
+    "algebraPromptOrder": "Which operation comes next?",
+    "algebraComplete": "Fill in the blank in the next line",
+    "algebraCompleteOrder": "By the order of operations, complete the next operation",
+    "algebraWrite": "On your own — write the whole next line",
+    "algebraCheck": "Check",
+    "algebraBlankField": "What goes in the blank",
+    "algebraLineField": "The next line",
+    "algebraTypedUnreadable": "I couldn't read that — try writing it like 3 + 8 − 5 or 2x − 6.",
+    "algebraBlankWrong": "Not quite — check the calculation in the blank.",
+    "algebraLineWrong": "That isn't the next line. Do one step and leave the rest as it is.",
+    "algebraHintBrackets": "Start inside the brackets.",
+    "algebraHintPowers": "Powers come before × and ÷.",
+    "algebraHintMultiplyFirst": "× and ÷ come before + and −.",
+    "algebraHintLeftToRight": "With only + and −, go from left to right.",
+    "algebraHintComplete": "Compute only the marked part and leave the rest of the line as it is.",
+    "algebraHintLineStarted": "I started the line — continue from here.",
+    "algebraHintMove": "Try this next:",
+    "algebraUndo": "Undo",
+    "systemChooseMethod": "How will you solve the system?",
+    "systemMethodSubstitution": "Substitution",
+    "systemMethodElimination": "Elimination",
+    "systemMoveIsolate": "Isolate {letter} in {n}",
+    "systemMoveSubstitute": "Substitute {from} into {into}",
+    "systemMoveBack": "Put {value} into {n}",
+    "systemNoteSign": "Check the signs: a term that moves to the other side changes its sign.",
+    "systemNoteDivide": "Divide every term by the letter's coefficient, not just one of them.",
+    "systemNoteBrackets": "Put the expression in brackets: all of it is multiplied (or subtracted), not just its first term.",
+    "systemNoteSameEquation": "Substitute into the other equation — this one is where the expression came from.",
+    "systemNoteBothSides": "Multiply both sides of the equation.",
+    "systemNoteEveryTerm": "Multiply every term, not just the first one.",
+    "systemNoteCombineSign": "No letter cancels here: subtract when the coefficients are equal, add when they are opposite.",
+    "systemNoteMatch": "First make the coefficients of x or of y match, then add or subtract.",
+    "systemNoteWrongLetter": "Put the value in place of its own letter.",
+    "systemSolved": "Well done! You solved the system",
+    "systemCheckTitle": "Check: put x and y into both equations",
+    "systemCheckHolds": "Both equalities hold, so this is the solution!",
     "matchingInstruction": "Click an item on the left, then click its match on the right",
     "matchingColumnA": "Column A",
     "matchingColumnB": "Column B",
@@ -436,7 +707,7 @@
     "chatPanelTitle": "Chat",
     "formulasTab": "Formulas",
     "notesTab": "Notes",
-    "chatWelcome": "Hi! I'm your AI tutor. Ask me for hints, explanations, or help solving this exercise!",
+    "chatWelcome": "Hi! 👋 I'm A-Guy, your AI-powered digital tutor.\n\nI'm here to help you understand, practice, and learn on your own. Sometimes I can make mistakes too, so let's think together!",
     "chatHint": "Hint",
     "chatSolution": "Solution",
     "chatFullSolution": "Full",
@@ -450,6 +721,8 @@
     "chatFullSolutionPrompt": "Can you provide the complete solution with all steps?",
     "chatAIAcknowledgment": "I understand. I will help guide students through their exercises.",
     "chatError": "Failed to send message. Please try again.",
+    "chatAttachmentUnavailable": "We couldn't load the lesson file. Please try again.",
+    "chatRetry": "Try again",
     "chatThinking": "Thinking...",
     "chatLoadingHistory": "Loading conversation...",
     "chatReset": "Reset",
@@ -458,6 +731,8 @@
     "chatResetError": "Failed to reset conversation",
     "chatAttachFile": "Attach file",
     "chatRemoveFile": "Remove file",
+    "chatExpandInput": "Show chat input",
+    "chatCollapseInput": "Hide chat input",
     "chatUnsupportedFileType": "Unsupported file type. Use JPG, PNG, WebP, or PDF.",
     "chatFileTooLarge": "File too large (max 10MB)",
     "chatMaxFiles": "Maximum 5 files allowed",
@@ -467,6 +742,11 @@
     "chatQuotaCounter": "{used}/{max} questions used",
     "chatQuotaResetIn": "Resets in {time}",
     "chatQuotaExhausted": "You've reached your question limit. Try again in {time}",
+    "chatQuotaApproaching": "Close to daily limit",
+    "chatQuotaUpgradeCta": "Upgrade",
+    "tierLockedExerciseTitle": "Great job! You're making progress",
+    "tierLockedExerciseBody": "To see the rest of this lesson, upgrade your plan",
+    "tierLockedUpgradeCta": "Upgrade plan",
     "chatReadAloud": "Read aloud",
     "chatStopReading": "Stop reading",
     "chatPause": "Pause",
@@ -520,6 +800,9 @@
     "lessonIntro": "Intro",
     "lessonIntroWelcome": "Welcome to the Lesson",
     "lessonIntroStart": "Start",
+    "lessonStartWithGoogle": "Start",
+    "lessonStartWithGoogleSignIn": "quick sign-in with Google",
+    "lessonStartWithEmailSignIn": "quick sign-in with email",
     "lessonLobbySummary": "Lesson summary",
     "lessonLobbyProgress": "Your progress",
     "lessonLobbyContinue": "Continue lesson",
@@ -531,6 +814,27 @@
     "lessonLobbyNoProgress": "No progress yet",
     "lessonLobbyNextLesson": "Next lesson",
     "lessonLobbyPrerequisites": "Recommended prerequisites",
+    "lessonLandingMinutes": "About {{minutes}} min",
+    "lessonLandingExercises": "{{count}} exercises",
+    "lessonLandingPace": "Guided learning · at your own pace",
+    "lessonLandingObjective": "Goal:",
+    "lessonLandingVisualCaption": "From the lesson",
+    "lessonLandingExplainTitle": "Quick explanation",
+    "lessonLandingExplainSubtitle": "A clear answer to the question that brought you here.",
+    "lessonLandingFormulasTitle": "Formulas",
+    "lessonLandingFormulasSubtitle": "The formulas and rules worth remembering from this lesson.",
+    "lessonLandingMistakeTitle": "A mistake worth knowing",
+    "lessonLandingWorkedTitle": "Worked example",
+    "lessonLandingWorkedSubtitle": "An exercise from the lesson, solved step by step.",
+    "lessonLandingAnswer": "Answer",
+    "lessonLandingPracticeTitle": "Now you try",
+    "lessonLandingPracticeSubtitle": "Short questions from the lesson. Pick an answer for instant feedback.",
+    "lessonLandingPracticeLabel": "Exercise {{number}}",
+    "lessonLandingCorrect": "Exactly! That's the right answer.",
+    "lessonLandingIncorrect": "Not yet.",
+    "lessonLandingHint": "Hint:",
+    "lessonLandingRelatedTitle": "Related concepts",
+    "lessonLandingRelatedSubtitle": "For going deeper or reviewing the basics.",
     "soonBadge": "Soon",
     "justAddedBadge": "New",
     "contentLocked": "This content is being prepared and will be available soon.",
@@ -566,7 +870,7 @@
       "noCoursesAvailable": "No courses available"
     },
     "ask": {
-      "chatWelcome": "Hi! Ask me anything about the course!",
+      "chatWelcome": "Hi! 👋 I'm A-Guy, your AI-powered digital tutor.\n\nI'm here to help you understand, practice, and learn on your own. Sometimes I can make mistakes too, so let's think together!",
       "chatInputPlaceholder": "Ask a question...",
       "chatAuthRequired": "Please sign in to ask questions",
       "loading": "Loading...",
@@ -576,8 +880,6 @@
       "pageSubtitle": "Personal progress for every goal.",
       "uploadButton": "Upload New Exercise",
       "replaceButton": "Replace Exercise",
-      "openNotebook": "Open Notebook",
-      "closeNotebook": "Close Notebook",
       "clearCanvas": "Clear",
       "checkSolution": "Check Solution",
       "checking": "Checking...",
@@ -620,10 +922,10 @@
   },
   "accessControl": {
     "mandatoryTitle": "Sign in Required",
-    "mandatoryDescription": "Sign in with Google to access this content.",
+    "mandatoryDescription": "Sign in to access this content.",
     "gatedWarningTitle": "Free preview ending soon",
     "gatedLockedTitle": "Sign in to Continue",
-    "gatedLockedDescription": "Your free preview has ended. Sign in with Google to keep learning.",
+    "gatedLockedDescription": "Your free preview has ended. Sign in to keep learning.",
     "signInPrompt": "Sign in to unlock full access",
     "warningCountdown": "{{seconds}}s remaining",
     "browseCourses": "Browse Courses",
@@ -694,10 +996,12 @@
     "roadmapAllComplete": "All lessons completed",
     "roadmapStartNext": "Start the next lesson",
     "roadmapHeroHint": "Chapters auto-collapse to save space. Complete a lesson to open the next.",
-    "roadmapFilterAll": "Show all",
-    "roadmapFilterFocus": "Focus mode",
     "roadmapFilterHideCompleted": "Hide completed",
-    "roadmapFilterGroupLabel": "View modes",
+    "roadmapFilterShowCompleted": "Show completed",
+    "roadmapFilterAll": "All lessons",
+    "roadmapFilterStarted": "Started lessons",
+    "roadmapFilterGroupLabel": "Lesson filter",
+    "roadmapNextLessonLabel": "Next lesson",
     "roadmapChapterLabel": "Chapter {num}",
     "roadmapChapterUnlocked": "{done}/{total} unlocked",
     "roadmapChapterCount": "{count} lessons",
@@ -709,15 +1013,136 @@
     "roadmapLessonLearnNow": "Learn now",
     "roadmapLessonContinue": "Continue",
     "roadmapLessonStart": "Start",
+    "roadmapLessonOpen": "Open",
+    "roadmapStatusInProgress": "In progress",
+    "roadmapStatusNotStarted": "Not started",
+    "roadmapResume": "Continue where you left off",
     "roadmapEmptyChapter": "No lessons match the selected filter in this chapter.",
     "roadmapFocused": "Focused on: {chapter}",
     "quickSearchTrigger": "Quick lesson search",
     "quickSearchPlaceholder": "Type a lesson name or number...",
     "quickSearchNoResults": "No lessons match your search.",
+    "quickSearchType": {
+      "learning": "Study",
+      "practice": "Practice",
+      "exam": "Exam"
+    },
+    "composer": {
+      "send": "Send",
+      "thinking": "Thinking…",
+      "noLessonsFallback": "Sorry, no lessons seem to fit in this course.",
+      "suggestError": "Couldn’t reach the assistant. Please try again.",
+      "dropHint": "Drop a homework photo or PDF",
+      "dropUploading": "Uploading your file…",
+      "dropInvalidType": "Only images and PDFs can be dropped here",
+      "dropFailed": "Upload failed. Please try again.",
+      "attachFile": "Add a photo or file",
+      "solveInAsk": "Solve it together in Ask",
+      "openExams": "See all exams",
+      "removePhoto": "Remove photo",
+      "photoAttached": "Homework photo",
+      "placeholder": "Type or attach a photo…",
+      "mic": "Answer by voice",
+      "micUnavailable": "Voice dictation isn't available in this browser. You can use your phone keyboard's microphone.",
+      "micFailed": "I couldn't catch that recording. You can type your answer instead."
+    },
     "moreCourses": "More courses",
     "loading": "Loading...",
     "deleteConversation": "Delete conversation",
-    "deleteConfirm": "Are you sure you want to delete this conversation?"
+    "deleteConfirm": "Are you sure you want to delete this conversation?",
+    "hiddenLesson": {
+      "title": "Your teacher hasn’t opened this lesson yet",
+      "message": "It will appear here as soon as your teacher opens it for your class.",
+      "back": "Back to the course"
+    },
+    "hub": {
+      "actions": {
+        "homework": "I have homework",
+        "exams": "I have an exam",
+        "learn": "Learn from scratch",
+        "practice": "Practice a topic"
+      },
+      "contentTabsLabel": "Content type",
+      "chapterMeta": "Chapter {num} · {count} lessons",
+      "chapterMetaOne": "Chapter {num} · one lesson",
+      "chapterDone": "{done}/{total} done",
+      "noStarted": "You haven't started any lessons in this track yet.",
+      "finder": {
+        "planTitle": "My prep plan",
+        "planSub": "Build a plan around your exam date",
+        "planLogin": "Log in to build a prep plan",
+        "camera": "Take a photo",
+        "upload": "Upload a document",
+        "homeworkTitle": "Let's tackle the homework",
+        "homeworkSub": "Snap the exercise or upload a file.",
+        "recentChats": "My previous chats",
+        "recentChatsSub": "Pick up a question you already started",
+        "recentChatsShowAll": "Show all chats ({count})",
+        "recentChatUntitled": "Untitled chat",
+        "planSubDate": "Exam on {date}"
+      },
+      "teacher": {
+        "hello": "Hi {name}, good to have you back!",
+        "helloAnonymous": "Hi, good to have you back!",
+        "helloNew": "Hi {name}, nice to meet you!",
+        "helloNewAnonymous": "Hi, nice to meet you!",
+        "recommendations": "I've picked a few things for you today",
+        "backToRecommendations": "Back to my picks for today"
+      },
+      "actionsLabel": "What to do today",
+      "kindSuffix": {
+        "learning": "Learning",
+        "practice": "Practice",
+        "exam": "Exam"
+      },
+      "main": {
+        "continueDesc": "Your last lesson",
+        "nextDesc": "You finished your last lesson. Ready for the next one?",
+        "classDesc": "Based on what your class is learning",
+        "unknownDesc": "Let's set up your learning plan together",
+        "unknownTitle": "What is your class learning now?",
+        "percentDone": "{percent}% done",
+        "nextMeta": "Next in line",
+        "continueAction": "Keep learning",
+        "startAction": "Let's learn",
+        "pickChapter": "Choose a chapter",
+        "otherTopic": "My class is on a different topic",
+        "pickTitle": "What is your class learning now?",
+        "pickSub": "Pick the chapter your class is on and I'll recommend from it."
+      },
+      "examOn": "Exam on {date}",
+      "next": {
+        "heading": "Coming up next",
+        "allLessons": "All lessons in the course",
+        "backToNext": "Back to coming up next",
+        "learnedOf": "{done} of {total} learning lessons",
+        "empty": "Nothing more is lined up right now."
+      },
+      "mode": {
+        "caption": {
+          "learn": "What shall we learn today?",
+          "practice": "What shall we practice today?",
+          "exams": "Which exam are we preparing for?"
+        },
+        "placeholder": {
+          "learn": "Which topic?",
+          "practice": "What would you like to practice?",
+          "exams": "When is the exam and what does it cover?"
+        },
+        "recommended": "Recommended for you now",
+        "results": "Search results",
+        "resultCount": "{count} results",
+        "all": {
+          "learn": "All learning lessons",
+          "practice": "All practice lessons",
+          "exams": "All exams"
+        },
+        "browseAll": "All lessons",
+        "backToRecommended": "Back to recommendations",
+        "noResults": "Can't find it? Send me a message and I'll help you find the right lesson.",
+        "newExam": "Set a new exam"
+      }
+    }
   },
   "stats": {
     "title": "My Statistics",
@@ -921,6 +1346,19 @@
       "learning": "Learning",
       "practice": "Practice",
       "exam": "Exam"
+    },
+    "uploadList": "Snap the list or upload a document",
+    "uploadReading": "Reading the list…",
+    "uploadHint": "Your teacher's topic list — a photo or PDF. We'll match each topic to lessons in the course.",
+    "uploadAdded": "Added {count} topics, each with its matching lessons in the course.",
+    "uploadNone": "We didn't find topics in the file. You can type them below.",
+    "uploadFailed": "We couldn't read the file. Try again or type the topics.",
+    "uploadTooLarge": "The file is too large. You can snap the list instead.",
+    "uploadUnsupported": "You can upload a photo or a PDF.",
+    "levelHint": "Rate how well you know each: weak starts with a learning lesson; medium or strong goes straight to practice.",
+    "lessonKind": {
+      "learning": "Learning",
+      "practice": "Practice"
     }
   },
   "learningAgent": {
@@ -934,13 +1372,19 @@
     }
   },
   "bugReport": {
-    "buttonLabel": "Report a Bug",
-    "tooltip": "Report a Bug",
+    "buttonLabel": "Contact or Report a Bug",
+    "tooltip": "Contact us or report a bug",
     "title": "Report a Bug",
     "subtitle": "Tell us what went wrong",
+    "contactTitle": "Contact us",
+    "contactSubtitle": "Send us a message",
+    "tabBug": "Bug",
+    "tabContact": "Contact",
     "close": "Close",
     "descriptionLabel": "Description",
     "descriptionPlaceholder": "What happened? Steps to reproduce, what you expected, and what you saw.",
+    "contactMessageLabel": "Message",
+    "contactMessagePlaceholder": "Say hi, ask a question, or share feedback.",
     "emailLabel": "Contact email (optional)",
     "emailPlaceholder": "you@example.com",
     "submit": "Send",
@@ -1006,6 +1450,7 @@
       "subscriptionCheckoutDisabled": "Subscriptions are coming soon. Please check back shortly.",
       "inFlightSubscriptionExists": "You already have a checkout in progress for this subscription. Please finish or cancel it before starting a new one.",
       "stripeSubscriptionsNotSupported": "Subscriptions can only be paid via PayPal.",
+      "tranzillaSubscriptionsNotSupported": "Recurring plans can only be paid via PayPal. Please choose PayPal to subscribe.",
       "couponsNotSupportedOnSubscriptions": "Coupon codes cannot be used on subscription plans.",
       "productMissingInterval": "This subscription is misconfigured. Please contact support.",
       "productInvalidInterval": "This subscription is misconfigured. Please contact support.",
@@ -1013,7 +1458,202 @@
       "invalidCurrency": "This product is misconfigured. Please contact support."
     },
     "payWithCard": "Pay with Credit Card",
-    "payWithPaypal": "Pay with PayPal"
+    "payWithPaypal": "Pay with PayPal",
+    "payWithTranzilla": "Credit Card"
+  },
+  "subtest": {
+    "testBadge": "TEST",
+    "title": "Subscription smoke test",
+    "description": "Full subscription matrix at test prices (₪1.50–₪4.50). Subscribe to any tier, swap between tiers mid-cycle, or cancel. Dev/preview only.",
+    "loginToTest": "Log in to test",
+    "subscribeHeading": "Subscribe (test prices)",
+    "changeTierHeading": "Change tier (mid-cycle)",
+    "changeTierTestNote": "Upgrade takes effect immediately. Your next STO billing cycle will charge the new tier's price — no immediate card charge.",
+    "switchTo": "Switch to",
+    "cancelButton": "Cancel subscription",
+    "cancelSuccess": "Subscription cancelled",
+    "changeTierSuccess": "Tier changed to {tier}",
+    "currentSubHeading": "Current subscription: {tier}",
+    "currentSubStatus": "Status: {status}",
+    "currentSubPeriodEnd": "Period end: {date}",
+    "currentSubCancelling": "Will cancel at period end",
+    "errors": {
+      "checkoutFailed": "Unable to start checkout. Please try again.",
+      "subscriptionExists": "You already have an active subscription. Cancel it first.",
+      "offerNotAvailable": "Test offer is not available in this environment.",
+      "changeTierFailed": "Could not change tier. Please try again.",
+      "changeTierBadRequest": "Tier change rejected by server. Please try again.",
+      "changeTierHandoff": "Subscription setup is still in progress — try again in a moment.",
+      "changeTierProvider": "Payment provider refused the tier change. Please try again.",
+      "downgradeNotSupported": "Downgrades aren't supported yet. Admin side is working on it.",
+      "cancelFailed": "Could not cancel subscription. Please try again.",
+      "cancelHandoff": "Subscription setup is still in progress — try again in a moment.",
+      "cancelProvider": "Payment provider refused the cancel request. Please try again."
+    }
+  },
+  "studentJoin": {
+    "title": "Nice to meet you!",
+    "subtitle": "Pick your class, sign in and start learning",
+    "fields": {
+      "school": "School",
+      "class": "Class",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "phone": "Mobile number"
+    },
+    "placeholders": {
+      "school": "Choose a school",
+      "class": "Choose a class",
+      "classNeedsSchool": "Choose a school first"
+    },
+    "errors": {
+      "school": "Please choose a school",
+      "class": "Please choose a class",
+      "firstName": "Please enter your first name",
+      "lastName": "Please enter your last name",
+      "phone": "Please enter a 10-digit mobile number starting with 05"
+    },
+    "submit": "Let's go",
+    "submitting": "One moment...",
+    "signInToFinish": "Sign in to finish joining your class",
+    "resuming": "Adding you to your class…",
+    "result": {
+      "classNotFound": "That class is no longer available. Pick another or ask your teacher.",
+      "failed": "Something went wrong. Try again in a moment."
+    },
+    "footnote": "Your details are only used to link you to your class and teacher"
+  },
+  "subscriptions": {
+    "title": "Choose your plan",
+    "description": "Full access to lessons, practice, exams, and an AI tutor — pick what fits.",
+    "perMonth": "per month",
+    "freePriceLabel": "Free",
+    "currentPlan": "Your current plan",
+    "selectButton": "Choose",
+    "payButton": "Continue to payment",
+    "loginToSubscribe": "Log in to subscribe",
+    "redirecting": "Redirecting to checkout...",
+    "mostPopular": "Recommended",
+    "cancelButton": "Cancel subscription",
+    "currentTill": "Current till {date}",
+    "cancelDialogTitle": "Cancel your subscription?",
+    "cancelDialogDescription": "You'll keep access until {date}. After that your account moves back to Free.",
+    "cancelDialogDescriptionNoDate": "You'll keep access until the end of the current period. After that your account moves back to Free.",
+    "cancelConfirm": "Yes, cancel",
+    "cancelKeep": "Keep plan",
+    "cancelInProgress": "Cancelling…",
+    "cancelSuccess": "Subscription cancelled",
+    "changeTierButton": "Switch to {tier}",
+    "changeTierSuccess": "Tier changed to {tier}",
+    "upgradeDialogTitle": "Nice — switching to {tier}?",
+    "upgradeDialogDescription": "Your new tier takes effect right away, and your next renewal will bill the new price.",
+    "upgradeConfirm": "Yes, upgrade me",
+    "upgradeKeep": "No, I changed my mind",
+    "tiers": {
+      "free": {
+        "name": "Free",
+        "tagline": "Start learning for free",
+        "features": [
+          "3 learning lessons",
+          "3 practice lessons",
+          "3 simulation exams",
+          "AI tutor — daily quota",
+          "Smart notebook v1",
+          "Personal learning plan",
+          "Progress and achievement tracking"
+        ]
+      },
+      "basic": {
+        "name": "Basic",
+        "tagline": "Learn and practice at your own pace",
+        "features": [
+          "All learning lessons unlocked",
+          "All practice lessons unlocked",
+          "3 simulation exams",
+          "AI tutor — extended monthly quota",
+          "Smart notebook v1",
+          "Exam preparation plan",
+          "Progress and achievement tracking"
+        ]
+      },
+      "advanced": {
+        "name": "Advanced",
+        "tagline": "Every tool for math success",
+        "features": [
+          "All learning lessons unlocked",
+          "All practice lessons unlocked",
+          "All simulation exams unlocked",
+          "AI tutor — large monthly quota",
+          "Smart notebook v1",
+          "Exam preparation plan",
+          "Progress and achievement tracking"
+        ]
+      },
+      "premium": {
+        "name": "Premium",
+        "tagline": "Learn without limits",
+        "features": [
+          "All learning lessons unlocked",
+          "All practice lessons unlocked",
+          "All simulation exams unlocked",
+          "AI tutor — unlimited quota*",
+          "Smart notebook v1",
+          "Exam preparation plan",
+          "Progress and achievement tracking"
+        ],
+        "footnote": "* Subject to fair use policy"
+      }
+    },
+    "comingSoon": {
+      "title": "More features — coming soon",
+      "items": [
+        "Solution video generation",
+        "Custom simulation exams",
+        "Reminders, encouragement, and motivation"
+      ]
+    },
+    "errors": {
+      "authRequired": "Please log in to subscribe.",
+      "invalidTier": "That plan is not available.",
+      "checkoutFailed": "Unable to start checkout. Please try again.",
+      "providerNotConfigured": "Payment is not configured. Please contact support.",
+      "subscriptionConflict": "Looks like you're mid-payment. Please wait a few minutes and try again.",
+      "cancelFailed": "Could not cancel subscription. Please try again.",
+      "cancelHandoff": "Subscription setup is still in progress — please try again in a moment.",
+      "cancelProvider": "Payment provider refused the cancel request. Please try again.",
+      "changeTierFailed": "Could not change tier. Please try again.",
+      "changeTierBadRequest": "Tier change rejected by server. Please try again.",
+      "changeTierHandoff": "Subscription setup is still in progress — please try again in a moment.",
+      "changeTierProvider": "Payment provider refused the tier change. Please try again.",
+      "downgradeNotSupported": "Downgrades aren't supported yet."
+    }
+  },
+  "tokenUsageAlert": {
+    "title": {
+      "daily": "You've used {percent}% of today's AI help",
+      "monthly": "You've used {percent}% of this month's AI help"
+    },
+    "bodyHalf": "You're halfway through your AI tutor budget. Keep going — just a heads-up.",
+    "bodyHigh": "You're almost out of AI tutor help. Upgrade your plan to keep learning without interruptions.",
+    "resets": {
+      "daily": "It resets at {time}.",
+      "monthly": "It resets on {time}."
+    },
+    "upgradeCta": "View plans",
+    "dismiss": "Got it"
+  },
+  "upgradeOffer": {
+    "recommended": "Recommended"
+  },
+  "upgradeDialog": {
+    "title": "Complete your upgrade",
+    "description": "You'll be back to the lesson exactly where you left off.",
+    "recurringLabel": "Recurring monthly subscription",
+    "payButton": "Complete payment",
+    "loading": "Verifying payment…",
+    "error": "We couldn't start the payment. You can try again, or close and keep going.",
+    "close": "Close",
+    "secure": "🔒 Payment is secured — we never store card details."
   },
   "checkout": {
     "success": {
@@ -1031,8 +1671,12 @@
       "paymentFailedDescription": "Your payment could not be processed. Please try again or contact support.",
       "backToProducts": "Browse Products",
       "goHome": "Go to Home",
+      "backToWhereYouWere": "Back to where you left off",
       "goToCourse": "Go to {course}",
-      "grantingAccess": "Granting access…"
+      "grantingAccess": "Granting access…",
+      "subscriptionConfirming": "Confirming your subscription…",
+      "subscriptionConfirmedTitle": "Subscription confirmed!",
+      "subscriptionConfirmedDescription": "Your subscription is active. Welcome aboard!"
     },
     "cancel": {
       "title": "Payment Cancelled",
@@ -1047,6 +1691,17 @@
     "privacyPolicy": "Privacy Policy",
     "cancellationRefund": "Cancellation & Refunds",
     "aiUsageStatement": "AI Usage Statement"
+  },
+  "purchaseConsent": {
+    "ageAndGuardian": "I confirm I am 18 or older, and that I am buying this subscription for myself or as a parent / legal guardian authorised to approve a purchase on behalf of a minor.",
+    "readAndAgreePrefix": "I have read and agree to the ",
+    "readAndAgreeConnector": " and the ",
+    "readAndAgreeSuffix": ".",
+    "requiredToast": "Please confirm the Terms of Service and Privacy Policy before continuing to payment."
+  },
+  "footer": {
+    "team": "Our Team",
+    "copyright": "2026 A-Guy | גיא קורן – מתמטיקה ופיזיקה. כל הזכויות שמורות."
   },
   "prep7": {
     "brand": {
@@ -1116,5 +1771,163 @@
     "footer": {
       "copyright": "© 2024 Aguy. All rights reserved."
     }
+  },
+  "privateLessonLanding": {
+    "header": {
+      "home": "Aguy home page",
+      "example": "How it works",
+      "teachers": "Meet the teachers",
+      "comparison": "Comparison & price",
+      "cta": "Start for free",
+      "language": "Language",
+      "loginLead": "Already with us?",
+      "login": "Log in"
+    },
+    "intro": {
+      "eyebrow": "Built on the experience of 50,000 private lessons",
+      "title": "7 hours of math a week.",
+      "question": "So why does your child still need a tutor?",
+      "prepBefore": "15 minutes of prep with",
+      "prepAfter": "before class.",
+      "benefit": "More understanding in class. Less catching up at home.",
+      "imageAlt": "A student solving an exercise on her own in a notebook, next to Aguy on a laptop",
+      "caption": "Learning to learn alone. Saving on private lessons."
+    },
+    "offer": {
+      "headline": "A month with",
+      "price": "for ₪{price}",
+      "guarantee": "Didn't work for you? Money back.",
+      "cta": "Start a month for ₪{price}",
+      "free": "Or start for free",
+      "whatsapp": "Book a fit call with a teacher",
+      "whatsappMessage": "Hi, I'd like a short call to get to know Aguy and see if it fits my child."
+    },
+    "confidence": {
+      "titleLine1": "“There's no way my child",
+      "titleLine2": "will learn like this.”",
+      "proofLine1": "Many students using ",
+      "proofLine2": "today said exactly that.",
+      "message": "You don't need to know how to learn alone to start —",
+      "messageStrong": "that's exactly what you learn here.",
+      "detail": "We start at your child's level, even from the very basics, with guiding questions, hints when stuck and encouragement along the way."
+    },
+    "example": {
+      "title": "See how learning works here.",
+      "description": "Try alone, get guidance when needed, and work your way to the solution.",
+      "slotTitle": "Try an exercise from the system here",
+      "slotText": "The real Aguy segment will be embedded here."
+    },
+    "teachers": {
+      "title": "Which teacher suits you?",
+      "description": "Same goal. Each in their own way.",
+      "pickLabel": "Choose a teacher",
+      "continue": "Continue with the teacher you chose",
+      "hello": "Nice to meet you :)",
+      "portraitLabel": "{name}, your private teacher"
+    },
+    "learn": {
+      "title": "What do you learn with the teacher?",
+      "description": "From homework to exam prep — in one place.",
+      "items": {
+        "homework": {
+          "title": "Homework",
+          "description": "Snap. Attach. Start."
+        },
+        "fromScratch": {
+          "title": "Learn from scratch",
+          "description": "Understand the basics, arrive ready for class."
+        },
+        "practice": {
+          "title": "Practice a topic",
+          "description": "Strengthen what needs it."
+        },
+        "exam": {
+          "title": "Prepare for an exam",
+          "description": "A plan, exams and matriculation."
+        }
+      },
+      "adaptive": "Learning that adapts itself to you.",
+      "adaptiveDetail": "Fits 16 types of students, and gets sharper with every question."
+    },
+    "comparison": {
+      "title": "And what about the price?",
+      "description": "Aguy's private teacher vs. a regular private tutor.",
+      "caption": "Comparing Aguy's digital private teacher with a regular private tutor",
+      "compareLabel": "What are we comparing?",
+      "aguy": "Aguy",
+      "aguySub": "Digital private teacher",
+      "tutor": "Private tutor",
+      "tutorSub": "Regular",
+      "rows": {
+        "learning": {
+          "label": "Learning style",
+          "aguy": "Active",
+          "tutor": "Mostly passive"
+        },
+        "independence": {
+          "label": "Independence",
+          "aguy": "Encourages independence",
+          "tutor": "Can create dependence"
+        },
+        "cost": {
+          "label": "Monthly cost",
+          "aguy": "From ₪{price}",
+          "tutor": "₪400–1,000"
+        },
+        "time": {
+          "label": "Time saved",
+          "aguy": "Ready for class, less studying at home",
+          "tutor": "Extra learning after class"
+        },
+        "availability": {
+          "label": "Availability",
+          "aguy": "Anytime, anywhere, even on mobile",
+          "tutor": "Depends on the tutor"
+        },
+        "expertise": {
+          "label": "Expertise",
+          "aguy": "Experience from 50,000 lessons",
+          "tutor": "Depends on the tutor's experience"
+        },
+        "fit": {
+          "label": "Personalization",
+          "aguy": "Diagnosis and feedback on every question",
+          "tutor": "Depends on the tutor's skill"
+        },
+        "content": {
+          "label": "Content",
+          "aguy": "All the material plus mock exams",
+          "tutor": "The tutor's own materials"
+        }
+      },
+      "plans": "You can start for free. Paid plans: ₪{basic}, ₪{advanced} or ₪{premium} a month.",
+      "cta": "Enter my private lesson",
+      "note": "Pick a teacher and a class, and start."
+    },
+    "footer": {
+      "tagline": "The world is changing. So is the way we learn."
+    }
+  },
+  "teacherPersonas": {
+    "detailed": {
+      "name": "The Digger",
+      "tagline": "In a good way",
+      "quote": "My goal?\nThat you succeed without me.",
+      "intro": "To really understand, we'll get into the small details."
+    },
+    "focused": {
+      "name": "The Focused One",
+      "tagline": "Only what's needed",
+      "quote": "No time to waste. We'll do exactly what's needed.",
+      "intro": "No time to waste. We'll do exactly what's needed."
+    },
+    "attentive": {
+      "name": "The Attentive One",
+      "tagline": "Notices every detail",
+      "quote": "Your way to success starts with trying.",
+      "intro": "Your way to success starts with trying."
+    },
+    "portraitLabel": "Your teacher — {name}",
+    "wink": "Click for a wink"
   }
 }

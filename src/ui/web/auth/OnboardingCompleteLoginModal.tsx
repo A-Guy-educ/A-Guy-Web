@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/ui/web/components/dialog'
-import { GoogleLoginButton } from '@/ui/web/auth/GoogleLoginButton'
+import { SignInOptions } from '@/ui/web/auth/SignInOptions'
 import { useTranslations } from '@/ui/web/providers/I18n'
 
 interface OnboardingCompleteLoginModalProps {
@@ -17,9 +17,9 @@ interface OnboardingCompleteLoginModalProps {
   returnTo: string
 }
 
-// Non-dismissible on purpose (#778): the user must complete OAuth to save the
-// onboarding selections. Do not add a Close button, dismiss handler, or Skip
-// link without re-litigating that flow.
+// Non-dismissible on purpose (#778): the user must sign in (Google or an email
+// code) to save the onboarding selections. Do not add a Close button, dismiss
+// handler, or Skip link without re-litigating that flow.
 export function OnboardingCompleteLoginModal({
   isOpen,
   returnTo,
@@ -44,11 +44,8 @@ export function OnboardingCompleteLoginModal({
           </DialogDescription>
         </DialogHeader>
         <div className="mt-6 flex flex-col items-center gap-3">
-          <GoogleLoginButton
-            returnTo={returnTo}
-            label={t('primaryCta')}
-            className="h-12 w-full rounded-xl border-2 text-body-md font-semibold"
-          />
+          {/* No trigger: /start records its signupPromptShown without one. */}
+          <SignInOptions returnTo={returnTo} googleLabel={t('primaryCta')} />
         </div>
       </DialogContent>
     </Dialog>
