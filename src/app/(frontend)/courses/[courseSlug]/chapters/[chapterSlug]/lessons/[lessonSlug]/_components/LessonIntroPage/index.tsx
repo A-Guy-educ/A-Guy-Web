@@ -7,6 +7,7 @@ import { usePathname, useSearchParams } from 'next/navigation'
 import { ExerciseWorkspace } from '@/app/(frontend)/courses/[courseSlug]/chapters/[chapterSlug]/lessons/[lessonSlug]/exercises/[exerciseSlug]/_components/ExerciseWorkspace'
 import type { Lesson, LessonPrerequisite, Media } from '@/infra/types/content'
 import type { ResolvedLessonBlock } from '@/server/repos/queries/lesson-blocks'
+import type { GuestLessonFiles } from '@/server/services/lesson-pdf-preview'
 import { getExerciseBlocks } from '@/lib/exercises/getExerciseBlocks'
 import { getLessonContentBlocks } from '@/lib/lessons/getLessonContentBlocks'
 import { getEffectiveLessonType } from '@/server/constants/lesson-types'
@@ -35,6 +36,7 @@ import { ContentPagesPreamble } from '../ContentPagesPreamble'
 import { DualModeLessonView } from '../DualModeLessonView'
 import type { LessonMode } from '../DualModeLessonView/useLessonViewMode'
 import { EmptyLessonPlaceholder } from '../EmptyLessonPlaceholder'
+import { LessonPdfPreview } from '../LessonPdfPreview'
 import {
   LessonLandingExplanation,
   LessonLandingFormulas,
@@ -73,10 +75,16 @@ interface LessonIntroPageProps {
   formulaSheet?: import('@/infra/types/content').FormulaSheet | null
   /** Exercises for this lesson (used to determine if lesson has exercises) */
   exercises?: import('@/infra/types/content').Exercise[]
-  /** Media files (PDFs) for this lesson */
+  /** Media files (PDFs) for this lesson — signed-in renders only, see `guestFiles`. */
   mediaFiles?: Media[]
   /** Markdown answer key for the media files (`lesson.answersFile`), resolved server-side. */
   answersFile?: Media | null
+  /**
+   * Set when the server rendered for a guest, in place of `mediaFiles` /
+   * `answersFile`: guests never get the lesson's file URLs, only the PDF count
+   * and, in the PDF-preview test's `page1` group, page 1.
+   */
+  guestFiles?: GuestLessonFiles | null
   mediaMap?: Record<string, Media>
   courseSlug?: string
   chapterSlug?: string
@@ -165,6 +173,7 @@ export function LessonIntroPage({
   exercises = [],
   mediaFiles = [],
   answersFile = null,
+  guestFiles = null,
   mediaMap = {},
   courseSlug = '',
   chapterSlug = '',
@@ -220,7 +229,7 @@ export function LessonIntroPage({
   const isAnonymous = !user && !isAuthLoading
   const pathname = usePathname()
   const [showLoginPrompt, setShowLoginPrompt] = useState(false)
-  const pdfCount = mediaFiles.length
+  const pdfCount = guestFiles ? guestFiles.pdfCount : mediaFiles.length
   const description = splitSentencesAsMarkdownParagraphs(plainText(lesson.description))
 
   // Touch the lesson's progress record on view so `lastAccessedAt` reflects
@@ -330,6 +339,12 @@ export function LessonIntroPage({
   }
 
   const requestStart = (index: number) => {
+    // Signed in since this guest render (another tab): reload for a render
+    // with the lesson's files, which go straight into the lesson.
+    if (guestFiles && user) {
+      window.location.assign(signInReturnTo)
+      return
+    }
     if (trial) {
       trackOnboardingStep('started', { type: 'lesson', id: trial.lessonId })
       handleStart(index)
@@ -493,6 +508,13 @@ export function LessonIntroPage({
             emailSignInStart={emailSignInStart}
             googleSignInStart={googleSignInStart}
           />
+          {guestFiles?.preview && !user ? (
+            <LessonPdfPreview
+              preview={guestFiles.preview}
+              returnTo={signInReturnTo}
+              trigger={lessonTrigger}
+            />
+          ) : null}
           <LessonLandingExplanation
             explanation={lesson.publicExplanation}
             commonMistakes={lesson.commonMistakes}

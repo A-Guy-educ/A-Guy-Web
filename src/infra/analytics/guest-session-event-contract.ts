@@ -21,6 +21,10 @@ export const ONBOARDING_STEPS = [
   'guestExerciseAnswered',
   /** Opened the email-code sign-in (lesson link or the /login button). */
   'emailChosen',
+  /** PDF-preview test: page 1 of the lesson PDF was on screen (once per page load). */
+  'pdfPreviewSeen',
+  /** PDF-preview test: Google or email was clicked in the card under page 1. */
+  'pdfPreviewSignupClicked',
 ] as const
 
 /**

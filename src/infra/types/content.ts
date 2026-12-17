@@ -26,6 +26,8 @@ export interface Media {
   width?: number | null
   height?: number | null
   filesize?: number | null
+  /** PDFs only, when whoever uploaded the file counted its pages. */
+  pageCount?: number | null
   updatedAt?: string | null
   mediaType?: 'image' | 'video' | 'audio' | 'pdf' | 'svg' | 'document' | 'external' | 'other' | null
   externalUrl?: string | null

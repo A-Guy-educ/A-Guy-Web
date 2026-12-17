@@ -105,6 +105,20 @@ describe('POST /api/guest-session/event', () => {
     })
   })
 
+  it.each(['pdfPreviewSeen', 'pdfPreviewSignupClicked'])(
+    'accepts the pdf-preview step %s with its lesson trigger',
+    async (step) => {
+      const trigger = { type: 'lesson', id: 'lesson-1' }
+      const res = await post({ event: 'onboarding', step, trigger }, COOKIE_ID)
+      expect(res).toEqual({ status: 200, body: { recorded: true } })
+      expect(mockRecordGuestSessionEvent).toHaveBeenCalledWith(COOKIE_ID, {
+        event: 'onboarding',
+        step,
+        trigger,
+      })
+    },
+  )
+
   it('reports recorded=false for an unknown session so the client can retry', async () => {
     mockRecordGuestSessionEvent.mockResolvedValue(false)
     const res = await post({ event: 'js_confirmed' }, COOKIE_ID)

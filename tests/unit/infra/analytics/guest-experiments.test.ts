@@ -10,17 +10,27 @@ import { buildGuestExperiments, parseGuestExperiments } from '@/infra/analytics/
 
 describe('buildGuestExperiments', () => {
   it('keeps only the tests the browser is in', () => {
-    expect(buildGuestExperiments({ tryFirstExercise: null, startButton: 'signin' })).toEqual({
-      startButton: 'signin',
-    })
-    expect(buildGuestExperiments({ tryFirstExercise: 'try', startButton: 'popup' })).toEqual({
-      tryFirstExercise: 'try',
-      startButton: 'popup',
-    })
+    expect(
+      buildGuestExperiments({ tryFirstExercise: null, startButton: 'signin', pdfPreview: null }),
+    ).toEqual({ startButton: 'signin' })
+    expect(
+      buildGuestExperiments({ tryFirstExercise: 'try', startButton: 'popup', pdfPreview: null }),
+    ).toEqual({ tryFirstExercise: 'try', startButton: 'popup' })
+  })
+
+  it('stores the pdf-preview group beside the start-button one', () => {
+    expect(
+      buildGuestExperiments({ tryFirstExercise: null, startButton: 'signin', pdfPreview: 'page1' }),
+    ).toEqual({ startButton: 'signin', pdfPreview: 'page1' })
+    expect(
+      buildGuestExperiments({ tryFirstExercise: null, startButton: null, pdfPreview: 'none' }),
+    ).toEqual({ pdfPreview: 'none' })
   })
 
   it('is null for a browser in no test', () => {
-    expect(buildGuestExperiments({ tryFirstExercise: null, startButton: null })).toBeNull()
+    expect(
+      buildGuestExperiments({ tryFirstExercise: null, startButton: null, pdfPreview: null }),
+    ).toBeNull()
   })
 })
 
@@ -34,11 +44,22 @@ describe('parseGuestExperiments', () => {
     expect(parseGuestExperiments({ tryFirstExercise: 'try' })).toEqual({ tryFirstExercise: 'try' })
   })
 
+  it('reads the pdf-preview group', () => {
+    expect(parseGuestExperiments({ startButton: 'popup', pdfPreview: 'page1' })).toEqual({
+      startButton: 'popup',
+      pdfPreview: 'page1',
+    })
+    expect(parseGuestExperiments({ pdfPreview: 'none' })).toEqual({ pdfPreview: 'none' })
+  })
+
   it('drops an invalid group without losing the valid one', () => {
     expect(parseGuestExperiments({ tryFirstExercise: 'other', startButton: 'signin' })).toEqual({
       startButton: 'signin',
     })
     expect(parseGuestExperiments({ startButton: 'try', extra: 1 })).toBeNull()
+    expect(parseGuestExperiments({ startButton: 'signin', pdfPreview: 'page2' })).toEqual({
+      startButton: 'signin',
+    })
   })
 
   it('is null when absent or malformed', () => {
