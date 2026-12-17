@@ -23,4 +23,5 @@ export interface Props {
   lessonId?: string // for PDF only - lesson load failure tracking
   courseId?: string // for PDF only - lesson load failure tracking
   landscapeFullscreen?: boolean // for PDF only - hide the viewer toolbar on a sideways phone
+  preview?: boolean // for PDF only - a guest preview: not a lesson PDF view, so not tracked as one
 }

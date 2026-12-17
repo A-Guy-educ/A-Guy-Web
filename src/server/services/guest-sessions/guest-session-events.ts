@@ -30,18 +30,30 @@ function firstWrite(field: string): Document {
 }
 
 /**
- * Pipeline-style update for one onboarding step. Every step also stamps
- * `startedAt` — reaching any step implies the flow started, and `$min` keeps
- * the earlier value when `started` was already recorded. The trigger is kept
- * from the first call that supplied one.
+ * Steps that only note what the visitor saw, so they stamp their own time and
+ * nothing else — any trigger sent with them is not stored. Seeing the PDF
+ * preview is not starting a sign-up: it must not open the onboarding cohort
+ * (`startedAt`) or claim `trigger`, which the start-button test reads as
+ * "pressed".
+ */
+const PASSIVE_STEPS: ReadonlySet<OnboardingStep> = new Set<OnboardingStep>(['pdfPreviewSeen'])
+
+/**
+ * Pipeline-style update for one onboarding step. Every step but a passive one
+ * also stamps `startedAt` — reaching any step implies the flow started, and
+ * `$min` keeps the earlier value when `started` was already recorded. The
+ * trigger is kept from the first call that supplied one.
  */
 export function buildOnboardingStepUpdate(
   step: OnboardingStep,
   trigger: OnboardingTrigger | null,
 ): Document[] {
+  const stepAt: Document = { [`onboarding.${step}At`]: firstWrite(`onboarding.${step}At`) }
+  if (PASSIVE_STEPS.has(step)) return [{ $set: stepAt }]
+
   const set: Document = {
     'onboarding.startedAt': firstWrite('onboarding.startedAt'),
-    [`onboarding.${step}At`]: firstWrite(`onboarding.${step}At`),
+    ...stepAt,
   }
   if (trigger) {
     set['onboarding.trigger'] = { $ifNull: ['$onboarding.trigger', { $literal: { ...trigger } }] }

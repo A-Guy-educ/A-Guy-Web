@@ -11,7 +11,14 @@ import { enableLandscapeFullscreen, trackPdfPage } from './pdfViewerBridge'
 const PDF_LOAD_TIMEOUT_MS = 30_000
 
 export const PDFMedia: React.FC<MediaProps> = (props) => {
-  const { resource, className, lessonId, courseId, landscapeFullscreen = false } = props
+  const {
+    resource,
+    className,
+    lessonId,
+    courseId,
+    landscapeFullscreen = false,
+    preview = false,
+  } = props
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const loadedRef = useRef(false)
   const [hasError, setHasError] = useState(false)
@@ -29,16 +36,16 @@ export const PDFMedia: React.FC<MediaProps> = (props) => {
     return null
   }, [resource])
 
-  // Track PDF viewed
+  // Track PDF viewed — not for a guest preview, which isn't the lesson's PDF.
   useEffect(() => {
-    if (pdfUrl && resource && typeof resource === 'object') {
+    if (!preview && pdfUrl && resource && typeof resource === 'object') {
       systemEventBus.emit(SYSTEM_EVENTS.PDF_VIEWED, {
         pdf_url: pdfUrl,
         pdf_title: 'filename' in resource ? String(resource.filename) : undefined,
         page_count: 'pageCount' in resource ? Number(resource.pageCount) : undefined,
       })
     }
-  }, [pdfUrl, resource])
+  }, [pdfUrl, resource, preview])
 
   // Track PDF load timeout
   useEffect(() => {
@@ -79,14 +86,15 @@ export const PDFMedia: React.FC<MediaProps> = (props) => {
     detachPageTrackerRef.current?.()
     detachScrollTrackerRef.current?.()
     const iframe = iframeRef.current
-    if (iframe) {
+    // A guest preview feeds neither the chat's page nor the lesson visit.
+    if (iframe && !preview) {
       detachPageTrackerRef.current = trackPdfPage(iframe, pdfFilename)
       // Feeds the lesson visit's "scrolled" flag; ActiveTimeProvider ignores
       // the event when no lesson visit is open (e.g. /ask).
       detachScrollTrackerRef.current = trackPdfScroll(iframe)
       if (landscapeFullscreen) enableLandscapeFullscreen(iframe)
     }
-  }, [pdfFilename, landscapeFullscreen])
+  }, [pdfFilename, landscapeFullscreen, preview])
 
   // Clean up the page tracker (and clear the chat's last-known page) when
   // the PDF unmounts, swaps to another file, or re-renders via retry.

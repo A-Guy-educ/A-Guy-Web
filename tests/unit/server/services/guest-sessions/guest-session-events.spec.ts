@@ -31,6 +31,34 @@ describe('buildOnboardingStepUpdate', () => {
     ])
   })
 
+  it('stamps only its own time when the PDF preview is seen — no startedAt, no trigger', () => {
+    // Seeing the preview isn't starting a sign-up; the start-button test reads
+    // the trigger as "pressed".
+    expect(buildOnboardingStepUpdate('pdfPreviewSeen', { type: 'lesson', id: 'l1' })).toEqual([
+      {
+        $set: {
+          'onboarding.pdfPreviewSeenAt': { $min: ['$onboarding.pdfPreviewSeenAt', '$$NOW'] },
+        },
+      },
+    ])
+  })
+
+  it('records a sign-up click in the preview card like any other step', () => {
+    const [stage] = buildOnboardingStepUpdate('pdfPreviewSignupClicked', {
+      type: 'lesson',
+      id: 'l1',
+    })
+    expect(stage?.$set).toEqual({
+      'onboarding.startedAt': { $min: ['$onboarding.startedAt', '$$NOW'] },
+      'onboarding.pdfPreviewSignupClickedAt': {
+        $min: ['$onboarding.pdfPreviewSignupClickedAt', '$$NOW'],
+      },
+      'onboarding.trigger': {
+        $ifNull: ['$onboarding.trigger', { $literal: { type: 'lesson', id: 'l1' } }],
+      },
+    })
+  })
+
   it('keeps the first trigger and stores the new one as a literal', () => {
     const [stage] = buildOnboardingStepUpdate('signupPromptShown', { type: 'lesson', id: 'l1' })
     expect((stage?.$set as Record<string, unknown>)['onboarding.trigger']).toEqual({

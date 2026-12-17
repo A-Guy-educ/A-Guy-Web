@@ -92,6 +92,15 @@ export const queryLessonBySlug = cache(async ({ slug }: { slug: string }) => {
   return lesson ? populateLesson(lesson) : null
 })
 
+/** A visible lesson by id, with its published chapter and course; null otherwise. */
+export const queryLessonById = cache(async ({ id }: { id: string }) => {
+  const lesson = await findOneSerialized<Lesson>(
+    'lessons',
+    visibleContentFilter({ _id: objectIdFromString(id) }),
+  )
+  return lesson ? populateLesson(lesson) : null
+})
+
 export const queryLessonsByCourse = cache(async ({ courseId }: { courseId: string }) => {
   const course = await findByIdSerialized<Course>('courses', courseId)
   if (!course || course.status !== 'published' || !course.isActive) return []
