@@ -5375,6 +5375,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- feat: Split-test page 1 of the lesson PDF for guests ([#1750](https://github.com/A-Guy-educ/A-Guy-Web/pull/1750)) — @aguyshayb
 - feat(exercises): Let the AI tutor see a geometry proof in progress ([#1749](https://github.com/A-Guy-educ/A-Guy-Web/pull/1749)) — @aguyshayb
 - feat(exercises): Let students prove geometry goals step by step ([#1748](https://github.com/A-Guy-educ/A-Guy-Web/pull/1748)) — @aguyshayb
 - chore: Drop the local key-file entries from .vercelignore ([#1747](https://github.com/A-Guy-educ/A-Guy-Web/pull/1747)) — @aguyshayb
