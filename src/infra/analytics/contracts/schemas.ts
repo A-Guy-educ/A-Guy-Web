@@ -7,6 +7,8 @@
  */
 
 import { z } from 'zod'
+import { PDF_PREVIEW_GROUPS } from '../pdf-preview-split'
+import { START_BUTTON_GROUPS } from '../start-button-split'
 import { PRODUCT_EVENTS } from './events'
 
 /**
@@ -504,6 +506,40 @@ export const TimeOnPagePropertiesSchema = z.object({
 })
 
 /**
+ * guest_lesson_viewed - A guest opened a lesson page (once per page load), with
+ * their split-test groups so session recordings can be filtered by group. The
+ * groups also go out as super properties. A test the guest isn't in is left out.
+ * Destination: Mixpanel
+ */
+export const GuestLessonViewedSchema = z.object({
+  lesson_id: z.string().describe('Lesson identifier'),
+  start_button_group: z.enum(START_BUTTON_GROUPS).optional().describe('Start-button test group'),
+  pdf_preview_group: z.enum(PDF_PREVIEW_GROUPS).optional().describe('PDF-preview test group'),
+  has_pdf_preview: z.boolean().describe('Page 1 of the lesson PDF is shown on this page'),
+})
+
+/**
+ * pdf_preview_seen / pdf_preview_card_seen / pdf_preview_signup_clicked -
+ * PDF-preview test steps on a guest lesson page, each once per page load: page 1
+ * on screen, the sign-up card under it on screen, Google or email picked in it
+ * Destination: Mixpanel
+ */
+export const PdfPreviewStepSchema = z.object({
+  lesson_id: z.string().describe('Lesson identifier'),
+})
+
+/** How a guest first tried to use page 1: tap/click, right-click or Android long-press, iPhone long-press. */
+export const PDF_PREVIEW_TAP_GESTURES = ['click', 'contextmenu', 'hold'] as const
+
+/**
+ * pdf_preview_tapped - First attempt to touch page 1 itself (once per page load)
+ * Destination: Mixpanel
+ */
+export const PdfPreviewTappedSchema = PdfPreviewStepSchema.extend({
+  gesture: z.enum(PDF_PREVIEW_TAP_GESTURES).describe('The first gesture used on page 1'),
+})
+
+/**
  * Master schema mapping
  */
 export const eventSchemas = {
@@ -555,6 +591,13 @@ export const eventSchemas = {
   [PRODUCT_EVENTS.LESSON_ABANDONED]: LessonAbandonedPropertiesSchema,
   [PRODUCT_EVENTS.CHAPTER_COMPLETED]: ChapterCompletedPropertiesSchema,
   [PRODUCT_EVENTS.TIME_ON_PAGE]: TimeOnPagePropertiesSchema,
+
+  // Guest lesson page + PDF-preview test
+  [PRODUCT_EVENTS.GUEST_LESSON_VIEWED]: GuestLessonViewedSchema,
+  [PRODUCT_EVENTS.PDF_PREVIEW_SEEN]: PdfPreviewStepSchema,
+  [PRODUCT_EVENTS.PDF_PREVIEW_CARD_SEEN]: PdfPreviewStepSchema,
+  [PRODUCT_EVENTS.PDF_PREVIEW_TAPPED]: PdfPreviewTappedSchema,
+  [PRODUCT_EVENTS.PDF_PREVIEW_SIGNUP_CLICKED]: PdfPreviewStepSchema,
 } as const
 
 /**
@@ -609,6 +652,12 @@ export type LessonAbandonedProperties = z.infer<typeof LessonAbandonedProperties
 export type ChapterCompletedProperties = z.infer<typeof ChapterCompletedPropertiesSchema>
 export type TimeOnPageProperties = z.infer<typeof TimeOnPagePropertiesSchema>
 
+// Guest lesson page + PDF-preview test
+export type GuestLessonViewedProperties = z.infer<typeof GuestLessonViewedSchema>
+export type PdfPreviewStepProperties = z.infer<typeof PdfPreviewStepSchema>
+export type PdfPreviewTappedProperties = z.infer<typeof PdfPreviewTappedSchema>
+export type PdfPreviewTapGesture = (typeof PDF_PREVIEW_TAP_GESTURES)[number]
+
 /**
  * Union type of all event properties
  */
@@ -651,3 +700,6 @@ export type EventProperties =
   | LessonAbandonedProperties
   | ChapterCompletedProperties
   | TimeOnPageProperties
+  | GuestLessonViewedProperties
+  | PdfPreviewStepProperties
+  | PdfPreviewTappedProperties

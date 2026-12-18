@@ -25,6 +25,13 @@ export const ONBOARDING_STEPS = [
   'pdfPreviewSeen',
   /** PDF-preview test: Google or email was clicked in the card under page 1. */
   'pdfPreviewSignupClicked',
+  /** PDF-preview test: the sign-up card under page 1 was on screen (once per page load). */
+  'pdfPreviewCardSeen',
+  /**
+   * PDF-preview test: first try to use page 1 itself — a tap/click, a right-click
+   * or Android long-press, or an iPhone long-press (once per page load).
+   */
+  'pdfPreviewTapped',
 ] as const
 
 /**

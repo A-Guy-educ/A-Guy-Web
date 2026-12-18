@@ -43,6 +43,15 @@ describe('buildOnboardingStepUpdate', () => {
     ])
   })
 
+  it.each(['pdfPreviewCardSeen', 'pdfPreviewTapped'] as const)(
+    'stamps only its own time for the passive step %s: no startedAt, no trigger',
+    (step) => {
+      expect(buildOnboardingStepUpdate(step, { type: 'lesson', id: 'l1' })).toEqual([
+        { $set: { [`onboarding.${step}At`]: { $min: [`$onboarding.${step}At`, '$$NOW'] } } },
+      ])
+    },
+  )
+
   it('records a sign-up click in the preview card like any other step', () => {
     const [stage] = buildOnboardingStepUpdate('pdfPreviewSignupClicked', {
       type: 'lesson',
