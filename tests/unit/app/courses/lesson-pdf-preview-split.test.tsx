@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 /**
  * PDF preview split test on the lesson landing:
- * - a guest in the `page1` group sees page 1 of the lesson PDF (the server-cut
- *   one-page file) in the lesson's viewer, and under it a card: "N more pages",
- *   Google + email sign-in, returning to the lesson with `?start=1`;
+ * - a guest in the `page1` group gets the intro cut down to the title and
+ *   Start, then page 1 of the lesson PDF (the server-cut one-page file) in the
+ *   lesson's viewer, and under it a card: "N more pages", Google + email
+ *   sign-in, returning to the lesson with `?start=1`;
  * - the `none` group, lessons with nothing to preview, and signed-in students
  *   see today's page;
  * - Start stays exactly as it is, still following the start-button group;
@@ -81,6 +82,7 @@ function scrollPreviewIntoView(isIntersecting = true) {
 const pdfOnlyLesson = {
   id: 'lesson-1',
   title: 'Fractions',
+  description: 'Add fractions with a common denominator.',
   type: 'learning',
   visibleRenderers: ['media'],
 } as unknown as Lesson
@@ -114,6 +116,7 @@ const NONE: GuestLessonFiles = { pdfCount: 1, preview: null }
 const previewRegion = () => screen.queryByRole('region', { name: 'Page 1 of the worksheet' })
 const card = () => within(previewRegion()!)
 const startButton = () => screen.queryByRole('button', { name: 'Start' })
+const description = () => screen.queryByText('Add fractions with a common denominator.')
 
 beforeEach(() => {
   observers.length = 0
@@ -130,6 +133,17 @@ afterEach(() => {
 })
 
 describe('LessonIntroPage — page1 group', () => {
+  it('cuts the intro down to the title and Start, above the preview', () => {
+    renderIntroPage({ guestFiles: page1() })
+    const title = screen.getByRole('heading', { level: 1, name: 'Fractions' })
+    expect(title.closest('section')?.querySelectorAll('button, a')).toHaveLength(1)
+    expect(within(title.closest('section')!).getByRole('button', { name: 'Start' })).toBeTruthy()
+    expect(description()).toBeNull()
+    expect(
+      title.compareDocumentPosition(previewRegion()!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
   it('shows page 1 in the lesson viewer, from the one-page file only', () => {
     renderIntroPage({ guestFiles: page1() })
     const iframe = previewRegion()!.querySelector('iframe')
@@ -207,6 +221,7 @@ describe('LessonIntroPage — none group and everyone else', () => {
   it('none: today’s page, no PDF at all', () => {
     renderIntroPage({ guestFiles: NONE })
     expect(previewRegion()).toBeNull()
+    expect(description()).not.toBeNull()
     expect(document.querySelector('iframe')).toBeNull()
     expect(startButton()).not.toBeNull()
     scrollPreviewIntoView()

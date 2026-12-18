@@ -41,6 +41,7 @@ import {
   LessonLandingExplanation,
   LessonLandingFormulas,
   LessonLandingHero,
+  LessonLandingHeroCompact,
   LessonLandingPractice,
   LessonLandingRelated,
   LessonLandingWorkedExample,
@@ -230,6 +231,8 @@ export function LessonIntroPage({
   const pathname = usePathname()
   const [showLoginPrompt, setShowLoginPrompt] = useState(false)
   const pdfCount = guestFiles ? guestFiles.pdfCount : mediaFiles.length
+  // PDF-preview test, `page1` group (decided server-side); gone once signed in.
+  const pdfPreview = user ? null : (guestFiles?.preview ?? null)
   const description = splitSentencesAsMarkdownParagraphs(plainText(lesson.description))
 
   // Touch the lesson's progress record on view so `lastAccessedAt` reflects
@@ -489,32 +492,42 @@ export function LessonIntroPage({
         )}
 
         <div className="space-y-section-xs">
-          <LessonLandingHero
-            breadcrumb={[gradeLevel, courseTitle, chapterTitle, lesson.topic].filter(
-              (part): part is string => Boolean(part),
-            )}
-            title={lesson.title}
-            description={description}
-            intro={lesson.intro}
-            objective={lesson.lessonObjective}
-            estimatedMinutes={lesson.estimatedMinutes}
-            exerciseCount={exerciseCount}
-            visual={landing.visual}
-            primaryLabel={primaryLabel}
-            progressPercent={percent}
-            showRestart={hasProgress}
-            onStart={() => requestStart(primaryExerciseIndex)}
-            onRestart={() => requestStart(0)}
-            emailSignInStart={emailSignInStart}
-            googleSignInStart={googleSignInStart}
-          />
-          {guestFiles?.preview && !user ? (
-            <LessonPdfPreview
-              preview={guestFiles.preview}
-              returnTo={signInReturnTo}
-              trigger={lessonTrigger}
+          {pdfPreview ? (
+            <>
+              <LessonLandingHeroCompact
+                title={lesson.title}
+                primaryLabel={primaryLabel}
+                onStart={() => requestStart(primaryExerciseIndex)}
+                emailSignInStart={emailSignInStart}
+                googleSignInStart={googleSignInStart}
+              />
+              <LessonPdfPreview
+                preview={pdfPreview}
+                returnTo={signInReturnTo}
+                trigger={lessonTrigger}
+              />
+            </>
+          ) : (
+            <LessonLandingHero
+              breadcrumb={[gradeLevel, courseTitle, chapterTitle, lesson.topic].filter(
+                (part): part is string => Boolean(part),
+              )}
+              title={lesson.title}
+              description={description}
+              intro={lesson.intro}
+              objective={lesson.lessonObjective}
+              estimatedMinutes={lesson.estimatedMinutes}
+              exerciseCount={exerciseCount}
+              visual={landing.visual}
+              primaryLabel={primaryLabel}
+              progressPercent={percent}
+              showRestart={hasProgress}
+              onStart={() => requestStart(primaryExerciseIndex)}
+              onRestart={() => requestStart(0)}
+              emailSignInStart={emailSignInStart}
+              googleSignInStart={googleSignInStart}
             />
-          ) : null}
+          )}
           <LessonLandingExplanation
             explanation={lesson.publicExplanation}
             commonMistakes={lesson.commonMistakes}

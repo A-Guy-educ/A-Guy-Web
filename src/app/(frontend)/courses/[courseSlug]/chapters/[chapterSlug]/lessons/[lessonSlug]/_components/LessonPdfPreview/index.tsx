@@ -51,12 +51,12 @@ export function LessonPdfPreview({ preview, returnTo, trigger }: LessonPdfPrevie
       ref={sectionRef}
       aria-label={t('lessonPdfPreviewLabel')}
       data-testid="lesson-pdf-preview"
-      className="mx-auto flex w-full max-w-xl flex-col gap-content-gap-sm md:max-w-4xl md:flex-row md:items-center md:gap-content-gap-lg"
+      className="mx-auto flex w-full max-w-xl flex-col gap-content-gap-sm"
     >
-      <div className="pointer-events-none aspect-[7/10] w-full shrink-0 select-none overflow-hidden rounded-2xl border border-border bg-card shadow-card md:w-96">
+      <div className="pointer-events-none aspect-[7/10] w-full select-none overflow-hidden rounded-2xl border border-border bg-card shadow-card">
         <PDFMedia resource={resource} preview className="h-full" />
       </div>
-      <Card className="w-full md:flex-1">
+      <Card className="w-full">
         <CardContent className="flex flex-col items-center gap-content-gap-sm p-card-padding pt-card-padding text-center">
           <p className="text-heading-lg text-foreground">{morePagesText}</p>
           <p className="text-body-md text-muted-foreground">{t('lessonPdfPreviewSignUp')}</p>
