@@ -37,6 +37,8 @@ import { getEventDestinations } from '@/infra/analytics/contracts/destinations'
 import { eventSchemas } from '@/infra/analytics/contracts/schemas'
 import { analytics } from '@/infra/analytics/core/tracker'
 import { guestGroupProperties } from '@/infra/analytics/guest-group-properties'
+import { SYSTEM_EVENTS } from '@/infra/system-events'
+import { eventSchemas as systemEventSchemas } from '@/infra/system-events/schemas'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -127,5 +129,25 @@ describe('guestGroupProperties()', () => {
       pdf_preview_group: 'page1',
     })
     expect(guestGroupProperties({ startButton: null, pdfPreview: null })).toEqual({})
+  })
+})
+
+describe('system events from the lesson page', () => {
+  const step = systemEventSchemas[SYSTEM_EVENTS.PDF_PREVIEW_STEP]
+  const viewed = systemEventSchemas[SYSTEM_EVENTS.GUEST_LESSON_VIEWED]
+
+  it('pdf_preview_step: only tapped carries a gesture', () => {
+    expect(step.safeParse({ lesson_id: 'l1', step: 'seen' }).success).toBe(true)
+    expect(step.safeParse({ lesson_id: 'l1', step: 'tapped', gesture: 'hold' }).success).toBe(true)
+    expect(step.safeParse({ lesson_id: 'l1', step: 'tapped' }).success).toBe(false)
+    expect(step.safeParse({ lesson_id: 'l1', step: 'seen', gesture: 'click' }).success).toBe(false)
+    expect(step.safeParse({ lesson_id: 'l1', step: 'scrolled' }).success).toBe(false)
+  })
+
+  it('guest_lesson_viewed: groups by name or not at all, nothing else', () => {
+    const base = { lesson_id: 'l1', has_pdf_preview: true }
+    expect(viewed.safeParse({ ...base, pdf_preview_group: 'page1' }).success).toBe(true)
+    expect(viewed.safeParse({ ...base, pdf_preview_group: null }).success).toBe(false)
+    expect(viewed.safeParse({ ...base, email: 'a@b.c' }).success).toBe(false)
   })
 })

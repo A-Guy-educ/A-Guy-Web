@@ -7,7 +7,7 @@
  */
 
 import { z } from 'zod'
-import { PDF_PREVIEW_GROUPS } from '../pdf-preview-split'
+import { PDF_PREVIEW_GROUPS, PDF_PREVIEW_TAP_GESTURES } from '../pdf-preview-split'
 import { START_BUTTON_GROUPS } from '../start-button-split'
 import { PRODUCT_EVENTS } from './events'
 
@@ -528,9 +528,6 @@ export const PdfPreviewStepSchema = z.object({
   lesson_id: z.string().describe('Lesson identifier'),
 })
 
-/** How a guest first tried to use page 1: tap/click, right-click or Android long-press, iPhone long-press. */
-export const PDF_PREVIEW_TAP_GESTURES = ['click', 'contextmenu', 'hold'] as const
-
 /**
  * pdf_preview_tapped - First attempt to touch page 1 itself (once per page load)
  * Destination: Mixpanel
@@ -656,7 +653,6 @@ export type TimeOnPageProperties = z.infer<typeof TimeOnPagePropertiesSchema>
 export type GuestLessonViewedProperties = z.infer<typeof GuestLessonViewedSchema>
 export type PdfPreviewStepProperties = z.infer<typeof PdfPreviewStepSchema>
 export type PdfPreviewTappedProperties = z.infer<typeof PdfPreviewTappedSchema>
-export type PdfPreviewTapGesture = (typeof PDF_PREVIEW_TAP_GESTURES)[number]
 
 /**
  * Union type of all event properties

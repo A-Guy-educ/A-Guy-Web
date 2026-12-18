@@ -3,9 +3,9 @@
 import { useMemo, useRef } from 'react'
 
 import { trackOnboardingStep } from '@/client/utils/guest-session-beacon'
-import { analytics, PRODUCT_EVENTS } from '@/infra/analytics'
-import type { PdfPreviewTapGesture } from '@/infra/analytics/contracts/schemas'
+import type { PdfPreviewTapGesture } from '@/infra/analytics/pdf-preview-split'
 import type { OnboardingTrigger } from '@/infra/analytics/guest-session-event-contract'
+import { SYSTEM_EVENTS, systemEventBus } from '@/infra/system-events'
 import type { Media } from '@/infra/types/content'
 import type { LessonPdfPreview as LessonPdfPreviewFile } from '@/server/services/lesson-pdf-preview'
 import { SignInOptions } from '@/ui/web/auth/SignInOptions'
@@ -36,8 +36,8 @@ interface LessonPdfPreviewProps {
  * takes no touches, so swiping over it scrolls the page (an iframe would
  * otherwise keep the swipe on iPhone); it is sized to show the whole page.
  *
- * Each step is recorded once per page load, on the guest session and in
- * Mixpanel: `pdfPreviewSeen` (the preview on screen), `pdfPreviewCardSeen` (the
+ * Each step is recorded once per page load, on the guest session and (as a
+ * `PDF_PREVIEW_STEP` system event) in Mixpanel: `pdfPreviewSeen` (the preview on screen), `pdfPreviewCardSeen` (the
  * card on screen), `pdfPreviewTapped` (a first try to use page 1 itself) and
  * `pdfPreviewSignupClicked` (Google or email picked in the card) — never
  * `signupPromptShown`, which stays "pressed Start and saw the sign-in".
@@ -51,23 +51,33 @@ export function LessonPdfPreview({ preview, returnTo, lessonId }: LessonPdfPrevi
 
   useSeenOnce(sectionRef, () => {
     trackOnboardingStep('pdfPreviewSeen', trigger)
-    analytics.track(PRODUCT_EVENTS.PDF_PREVIEW_SEEN, { lesson_id: lessonId })
+    systemEventBus.emit(SYSTEM_EVENTS.PDF_PREVIEW_STEP, { lesson_id: lessonId, step: 'seen' })
   })
   useSeenOnce(
     cardRef,
     () => {
       trackOnboardingStep('pdfPreviewCardSeen', trigger)
-      analytics.track(PRODUCT_EVENTS.PDF_PREVIEW_CARD_SEEN, { lesson_id: lessonId })
+      systemEventBus.emit(SYSTEM_EVENTS.PDF_PREVIEW_STEP, {
+        lesson_id: lessonId,
+        step: 'card_seen',
+      })
     },
     CARD_SEEN_THRESHOLD,
   )
   useTapAttempt(pageRef, (gesture: PdfPreviewTapGesture) => {
     trackOnboardingStep('pdfPreviewTapped', trigger)
-    analytics.track(PRODUCT_EVENTS.PDF_PREVIEW_TAPPED, { lesson_id: lessonId, gesture })
+    systemEventBus.emit(SYSTEM_EVENTS.PDF_PREVIEW_STEP, {
+      lesson_id: lessonId,
+      step: 'tapped',
+      gesture,
+    })
   })
   const signUpClicked = () => {
     trackOnboardingStep('pdfPreviewSignupClicked', trigger)
-    analytics.track(PRODUCT_EVENTS.PDF_PREVIEW_SIGNUP_CLICKED, { lesson_id: lessonId })
+    systemEventBus.emit(SYSTEM_EVENTS.PDF_PREVIEW_STEP, {
+      lesson_id: lessonId,
+      step: 'signup_clicked',
+    })
   }
 
   const resource = useMemo<Media>(

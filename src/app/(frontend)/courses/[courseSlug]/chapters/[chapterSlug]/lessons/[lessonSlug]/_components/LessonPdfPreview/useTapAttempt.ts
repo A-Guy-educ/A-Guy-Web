@@ -2,7 +2,7 @@
 
 import { type RefObject, useEffect, useRef } from 'react'
 
-import type { PdfPreviewTapGesture } from '@/infra/analytics/contracts/schemas'
+import type { PdfPreviewTapGesture } from '@/infra/analytics/pdf-preview-split'
 
 /** A touch held still this long counts as an iPhone long-press, which fires no `contextmenu`. */
 export const HOLD_MS = 500

@@ -12,6 +12,9 @@
  *   `pdfPreviewTapped` / `pdfPreviewSignupClicked` (beacon + Mixpanel), never
  *   `signupPromptShown`, and the preview is not counted as a PDF view;
  * - guests' lesson pages are tagged in Mixpanel with their test groups.
+ *
+ * Mixpanel calls are checked through the real chain: the page emits system
+ * events, the real analytics subscriber maps them, only the tracker is mocked.
  */
 
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
@@ -38,8 +41,8 @@ vi.mock('@/client/utils/guest-session-beacon', () => ({
   trackOnboardingStep: mockTrackOnboardingStep,
 }))
 vi.mock('@/client/hooks/useCurrentUser', () => ({ useCurrentUser: mockUseCurrentUser }))
-vi.mock('@/infra/analytics', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/infra/analytics')>()),
+vi.mock('@/infra/analytics/core/tracker', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/infra/analytics/core/tracker')>()),
   analytics: mockAnalytics,
 }))
 vi.mock('next/navigation', () => ({
@@ -61,6 +64,7 @@ vi.mock('@/app/(frontend)/login/login_email-action', () => ({
 }))
 
 import { LessonIntroPage } from '@/app/(frontend)/courses/[courseSlug]/chapters/[chapterSlug]/lessons/[lessonSlug]/_components/LessonIntroPage'
+import { initAnalyticsSubscriber } from '@/infra/analytics/system-events-subscriber'
 import { SYSTEM_EVENTS, systemEventBus } from '@/infra/system-events'
 import type { GuestTestGroups } from '@/infra/analytics/guest-group-properties'
 import type { Lesson } from '@/infra/types/content'
@@ -150,16 +154,23 @@ const card = () => within(previewRegion()!)
 const pageOne = () => screen.getByTestId('lesson-pdf-preview-page')
 const signUpCard = () =>
   screen.getByText('Sign up for free and pick up where you left off').closest('.rounded-xl')!
-const mixpanelEvents = () => mockAnalytics.track.mock.calls
+/** The guest lesson / PDF-preview events that reached the tracker. */
+const mixpanelEvents = () =>
+  mockAnalytics.track.mock.calls.filter(([event]) =>
+    /^(guest_lesson_viewed|pdf_preview_)/.test(String(event)),
+  )
+let stopSubscriber: () => void = () => undefined
 const startButton = () => screen.queryByRole('button', { name: 'Start' })
 const description = () => screen.queryByText('Add fractions with a common denominator.')
 
 beforeEach(() => {
+  stopSubscriber = initAnalyticsSubscriber()
   observers.length = 0
   vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver)
 })
 
 afterEach(() => {
+  stopSubscriber()
   cleanup()
   vi.useRealTimers()
   mockAnalytics.track.mockReset()
@@ -465,7 +476,9 @@ describe('LessonIntroPage — Mixpanel test groups for guests', () => {
 
     mockUseCurrentUser.mockReturnValue({ user: null, isLoading: false })
     scrollPreviewIntoView()
-    const seenCall = mixpanelEvents().findIndex(([event]) => event === 'pdf_preview_seen')
+    const seenCall = mockAnalytics.track.mock.calls.findIndex(
+      ([event]) => event === 'pdf_preview_seen',
+    )
     expect(mockAnalytics.register.mock.invocationCallOrder[0]).toBeLessThan(
       mockAnalytics.track.mock.invocationCallOrder[seenCall]!,
     )

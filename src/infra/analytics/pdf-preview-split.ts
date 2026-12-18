@@ -25,6 +25,10 @@ export type PdfPreviewGroup = (typeof PDF_PREVIEW_GROUPS)[number]
  */
 export const PDF_PREVIEW_FORCED_GROUP: PdfPreviewGroup | null = null
 
+/** How a guest first tried to use page 1: tap/click, right-click or Android long-press, iPhone long-press. */
+export const PDF_PREVIEW_TAP_GESTURES = ['click', 'contextmenu', 'hold'] as const
+export type PdfPreviewTapGesture = (typeof PDF_PREVIEW_TAP_GESTURES)[number]
+
 export const PDF_PREVIEW_COOKIE = 'pdf_preview'
 
 /** Request header middleware forwards to the render; any client-sent value is stripped. */
