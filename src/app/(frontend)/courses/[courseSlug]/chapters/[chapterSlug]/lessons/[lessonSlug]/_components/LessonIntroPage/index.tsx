@@ -25,6 +25,7 @@ import {
 import { readPendingEmailCode } from '@/client/state/localStorage/pendingEmailCode'
 import { trackOnboardingStep } from '@/client/utils/guest-session-beacon'
 import type { OnboardingTrigger } from '@/infra/analytics/guest-session-event-contract'
+import type { GuestTestGroups } from '@/infra/analytics/guest-group-properties'
 import { SignInOptions } from '@/ui/web/auth/SignInOptions'
 import { type GuestTrial, GuestTrialProvider } from '@/ui/web/guest-trial/GuestTrialContext'
 import { useEmailLoginEnabled } from '@/ui/web/providers/EmailLoginProvider'
@@ -46,6 +47,7 @@ import {
   LessonLandingRelated,
   LessonLandingWorkedExample,
 } from '../LessonLanding'
+import { useGuestLessonTracking } from './useGuestLessonTracking'
 import { useLessonIntroPage } from './useLessonIntroPage'
 import { ShareButton } from '@/ui/web/shared/ShareButton'
 
@@ -86,6 +88,11 @@ interface LessonIntroPageProps {
    * and, in the PDF-preview test's `page1` group, page 1.
    */
   guestFiles?: GuestLessonFiles | null
+  /**
+   * Set when the server rendered for a guest: their split-test groups, sent to
+   * Mixpanel so session recordings can be filtered by group.
+   */
+  guestGroups?: GuestTestGroups | null
   mediaMap?: Record<string, Media>
   courseSlug?: string
   chapterSlug?: string
@@ -175,6 +182,7 @@ export function LessonIntroPage({
   mediaFiles = [],
   answersFile = null,
   guestFiles = null,
+  guestGroups = null,
   mediaMap = {},
   courseSlug = '',
   chapterSlug = '',
@@ -233,6 +241,11 @@ export function LessonIntroPage({
   const pdfCount = guestFiles ? guestFiles.pdfCount : mediaFiles.length
   // PDF-preview test, `page1` group (decided server-side); gone once signed in.
   const pdfPreview = user ? null : (guestFiles?.preview ?? null)
+  useGuestLessonTracking({
+    lessonId,
+    groups: guestGroups,
+    hasPdfPreview: Boolean(guestFiles?.preview),
+  })
   const description = splitSentencesAsMarkdownParagraphs(plainText(lesson.description))
 
   // Touch the lesson's progress record on view so `lastAccessedAt` reflects
@@ -504,7 +517,7 @@ export function LessonIntroPage({
               <LessonPdfPreview
                 preview={pdfPreview}
                 returnTo={signInReturnTo}
-                trigger={lessonTrigger}
+                lessonId={lessonId}
               />
             </>
           ) : (

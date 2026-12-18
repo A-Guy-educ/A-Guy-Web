@@ -79,6 +79,13 @@ export const eventDestinations: Record<ProductEvent, AnalyticsDestination[]> = {
   [PRODUCT_EVENTS.LESSON_ABANDONED]: ['mixpanel'],
   [PRODUCT_EVENTS.CHAPTER_COMPLETED]: ['mixpanel'],
   [PRODUCT_EVENTS.TIME_ON_PAGE]: ['mixpanel'],
+
+  // Guest lesson page + PDF-preview test (Mixpanel only - session recordings)
+  [PRODUCT_EVENTS.GUEST_LESSON_VIEWED]: ['mixpanel'],
+  [PRODUCT_EVENTS.PDF_PREVIEW_SEEN]: ['mixpanel'],
+  [PRODUCT_EVENTS.PDF_PREVIEW_CARD_SEEN]: ['mixpanel'],
+  [PRODUCT_EVENTS.PDF_PREVIEW_TAPPED]: ['mixpanel'],
+  [PRODUCT_EVENTS.PDF_PREVIEW_SIGNUP_CLICKED]: ['mixpanel'],
 }
 
 /**

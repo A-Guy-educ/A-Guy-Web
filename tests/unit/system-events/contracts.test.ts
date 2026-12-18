@@ -279,7 +279,7 @@ describe('Schema Validation', () => {
 describe('Schema Registry', () => {
   it('contains all system events', () => {
     const eventNames = Object.keys(eventSchemas)
-    expect(eventNames.length).toBe(39)
+    expect(eventNames.length).toBe(41)
   })
 
   it('maps each event name to its schema', () => {

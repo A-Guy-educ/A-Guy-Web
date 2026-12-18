@@ -73,6 +73,14 @@ export const PRODUCT_EVENTS = {
   LESSON_ABANDONED: 'lesson_abandoned',
   CHAPTER_COMPLETED: 'chapter_completed',
   TIME_ON_PAGE: 'time_on_page',
+
+  // Guest lesson page + PDF-preview test (Mixpanel only) — lets session
+  // recordings be found by test group and jump to the preview steps
+  GUEST_LESSON_VIEWED: 'guest_lesson_viewed',
+  PDF_PREVIEW_SEEN: 'pdf_preview_seen',
+  PDF_PREVIEW_CARD_SEEN: 'pdf_preview_card_seen',
+  PDF_PREVIEW_TAPPED: 'pdf_preview_tapped',
+  PDF_PREVIEW_SIGNUP_CLICKED: 'pdf_preview_signup_clicked',
 } as const
 
 /**

@@ -24,6 +24,7 @@ declare global {
       identify: (userId: string) => void
       alias: (userId: string, anonymousId?: string) => void
       reset: () => void
+      register: (properties: Record<string, unknown>, options?: { persistent: boolean }) => void
       people?: {
         set: (properties: Record<string, unknown>) => void
         set_once: (properties: Record<string, unknown>) => void
@@ -130,6 +131,33 @@ export function identifyUser(userId: string, properties?: Record<string, unknown
     debugLog.log('Identified:', { userId, properties })
   } catch (err) {
     console.error('[Analytics/Mixpanel] Identify failed:', err)
+  }
+}
+
+/**
+ * Register super properties: sent with every later event from this page load.
+ * Not persisted — a later page load (e.g. after signing in) starts without them.
+ *
+ * @param properties - Super properties (no PII)
+ */
+export function registerSuperProperties(properties: Record<string, unknown>): void {
+  if (typeof window === 'undefined') return
+  if (!analyticsConfig.mixpanel.enabled) return
+
+  const { mixpanel } = window
+
+  if (!mixpanel) {
+    if (analyticsConfig.debugMode) {
+      console.warn('[Analytics/Mixpanel] SDK not loaded')
+    }
+    return
+  }
+
+  try {
+    mixpanel.register(properties, { persistent: false })
+    debugLog.log('Registered:', properties)
+  } catch (err) {
+    console.error('[Analytics/Mixpanel] Register failed:', err)
   }
 }
 
