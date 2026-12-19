@@ -277,6 +277,12 @@
       "segmentGroup": null
     },
     {
+      "routePath": "/api/lessons/:lessonId/pdf-preview",
+      "filePath": "src/app/api/lessons/[lessonId]/pdf-preview/route.ts",
+      "kind": "route",
+      "segmentGroup": null
+    },
+    {
       "routePath": "/api/media",
       "filePath": "src/app/api/media/route.ts",
       "kind": "route",
@@ -351,6 +357,12 @@
     {
       "routePath": "/api/stats/heartbeat",
       "filePath": "src/app/api/stats/heartbeat/route.ts",
+      "kind": "route",
+      "segmentGroup": null
+    },
+    {
+      "routePath": "/api/stats/independence-level",
+      "filePath": "src/app/api/stats/independence-level/route.ts",
       "kind": "route",
       "segmentGroup": null
     },
@@ -860,7 +872,7 @@
     }
   ],
   "metadata": {
-    "generatedAt": "2026-11-26T09:29:17.140Z",
-    "totalRoutes": 143
+    "generatedAt": "2026-12-19T06:08:39.917Z",
+    "totalRoutes": 145
   }
 }
