@@ -105,7 +105,7 @@ describe('POST /api/guest-session/event', () => {
     })
   })
 
-  it.each(['pdfPreviewSeen', 'pdfPreviewSignupClicked'])(
+  it.each(['pdfPreviewSeen', 'pdfPreviewSignupClicked', 'pdfPreviewCardSeen', 'pdfPreviewTapped'])(
     'accepts the pdf-preview step %s with its lesson trigger',
     async (step) => {
       const trigger = { type: 'lesson', id: 'lesson-1' }

@@ -4,8 +4,12 @@ import { headers } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
 
 import { getSystemLocale } from '@/i18n/server-locale'
-import { PDF_PREVIEW_HEADER } from '@/infra/analytics/pdf-preview-split'
-import { START_BUTTON_HEADER, startsWithGoogleSignIn } from '@/infra/analytics/start-button-split'
+import { PDF_PREVIEW_HEADER, resolvePdfPreviewGroup } from '@/infra/analytics/pdf-preview-split'
+import {
+  START_BUTTON_HEADER,
+  resolveStartButtonGroup,
+  startsWithGoogleSignIn,
+} from '@/infra/analytics/start-button-split'
 import {
   TRY_FIRST_EXERCISE_HEADER,
   resolveTryFirstExerciseGroup,
@@ -402,6 +406,13 @@ export default async function LessonPage({ params }: LessonPageProps) {
     answersFile,
     pdfPreviewGroup: requestHeaders.get(PDF_PREVIEW_HEADER),
   })
+  // Guests only: their groups go to Mixpanel to tag session recordings.
+  const guestGroups = viewer
+    ? null
+    : {
+        startButton: resolveStartButtonGroup(requestHeaders.get(START_BUTTON_HEADER)),
+        pdfPreview: resolvePdfPreviewGroup(requestHeaders.get(PDF_PREVIEW_HEADER)),
+      }
 
   return (
     <AccessGateProvider
@@ -434,6 +445,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
         mediaFiles={clientFiles.mediaFiles}
         answersFile={clientFiles.answersFile}
         guestFiles={clientFiles.guestFiles}
+        guestGroups={guestGroups}
         mediaMap={mediaMap}
         courseSlug={courseSlug}
         chapterSlug={chapterSlug}

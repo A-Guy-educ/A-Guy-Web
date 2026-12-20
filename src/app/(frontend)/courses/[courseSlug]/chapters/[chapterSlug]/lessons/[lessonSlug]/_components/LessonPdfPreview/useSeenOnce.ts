@@ -2,14 +2,19 @@
 
 import { type RefObject, useEffect, useRef } from 'react'
 
-/** Share of the element that must be on screen to count as seen. */
+/** Share of the element that must be on screen to count as seen, by default. */
 const SEEN_THRESHOLD = 0.25
 
 /**
- * Calls `onSeen` the first time the element is actually on screen, once per
- * mount (page load). Browsers without IntersectionObserver never report it.
+ * Calls `onSeen` the first time at least `threshold` of the element is on
+ * screen, once per mount (page load). Browsers without IntersectionObserver
+ * never report it.
  */
-export function useSeenOnce(ref: RefObject<HTMLElement | null>, onSeen: () => void): void {
+export function useSeenOnce(
+  ref: RefObject<HTMLElement | null>,
+  onSeen: () => void,
+  threshold = SEEN_THRESHOLD,
+): void {
   const onSeenRef = useRef(onSeen)
   useEffect(() => {
     onSeenRef.current = onSeen
@@ -24,9 +29,9 @@ export function useSeenOnce(ref: RefObject<HTMLElement | null>, onSeen: () => vo
         observer.disconnect()
         onSeenRef.current()
       },
-      { threshold: SEEN_THRESHOLD },
+      { threshold },
     )
     observer.observe(element)
     return () => observer.disconnect()
-  }, [ref])
+  }, [ref, threshold])
 }

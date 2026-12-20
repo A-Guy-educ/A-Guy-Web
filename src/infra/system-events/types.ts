@@ -51,6 +51,7 @@ import type {
   StudyPlanGenerated,
   StudyPlanViewed,
 } from './study-plan-schemas'
+import type { GuestLessonViewedPayload, PdfPreviewStepPayload } from './guest-lesson-schemas'
 
 // Re-export for convenience
 export type { SystemEventName } from './events'
@@ -129,6 +130,10 @@ export type SystemEventPayloads = {
   'system.lesson_abandoned': LessonAbandonedPayload
   'system.chapter_completed': ChapterCompletedPayload
   'system.time_on_page': TimeOnPagePayload
+
+  // Guest lesson page + PDF-preview test
+  'system.guest_lesson_viewed': GuestLessonViewedPayload
+  'system.pdf_preview_step': PdfPreviewStepPayload
 }
 
 /**
