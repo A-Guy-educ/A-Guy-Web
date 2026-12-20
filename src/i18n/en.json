@@ -1090,6 +1090,7 @@
       "placeholder": "Type or attach a photo…",
       "mic": "Answer by voice",
       "micUnavailable": "Voice dictation isn't available in this browser. You can use your phone keyboard's microphone.",
+      "micBlocked": "The microphone is blocked. Allow it from the icon in the address bar, or type your answer.",
       "micFailed": "I couldn't catch that recording. You can type your answer instead."
     },
     "moreCourses": "More courses",
