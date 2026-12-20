@@ -140,6 +140,7 @@ export function CourseComposer({
       textareaRef.current?.focus()
     },
     onUnavailable: () => toast(t('micUnavailable')),
+    onBlocked: () => toast(t('micBlocked')),
     onFailed: () => toast(t('micFailed')),
   })
 

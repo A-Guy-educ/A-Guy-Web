@@ -389,35 +389,65 @@ describe('ChapterAccordion', () => {
 })
 
 describe('useDictation', () => {
+  const instances: Array<Record<string, unknown>> = []
+  class FakeRecognition {
+    lang = ''
+    interimResults = true
+    onresult: ((e: unknown) => void) | null = null
+    onend: (() => void) | null = null
+    onerror: ((e: { error: string }) => void) | null = null
+    start = vi.fn()
+    stop = vi.fn()
+    constructor() {
+      instances.push(this as unknown as Record<string, unknown>)
+    }
+  }
+
   it('falls back to the unavailable message without speech recognition', () => {
     vi.stubGlobal('SpeechRecognition', undefined)
     vi.stubGlobal('webkitSpeechRecognition', undefined)
     const onUnavailable = vi.fn()
     const { result } = renderHook(() =>
-      useDictation({ locale: 'he', onText: vi.fn(), onUnavailable, onFailed: vi.fn() }),
+      useDictation({
+        locale: 'he',
+        onText: vi.fn(),
+        onUnavailable,
+        onBlocked: vi.fn(),
+        onFailed: vi.fn(),
+      }),
     )
     act(() => result.current.toggle())
     expect(onUnavailable).toHaveBeenCalled()
   })
 
+  it('tells a refused mic apart from a recording that went wrong', () => {
+    vi.stubGlobal('webkitSpeechRecognition', FakeRecognition)
+    const onBlocked = vi.fn()
+    const onFailed = vi.fn()
+    const { result } = renderHook(() =>
+      useDictation({ locale: 'he', onText: vi.fn(), onUnavailable: vi.fn(), onBlocked, onFailed }),
+    )
+    const rec = instances.at(-1) as unknown as FakeRecognition
+    act(() => result.current.toggle())
+    act(() => rec.onerror?.({ error: 'not-allowed' }))
+    expect(onBlocked).toHaveBeenCalledTimes(1)
+    expect(onFailed).not.toHaveBeenCalled()
+    expect(result.current.listening).toBe(false)
+    act(() => rec.onerror?.({ error: 'no-speech' }))
+    expect(onFailed).toHaveBeenCalledTimes(1)
+  })
+
   it('puts what was said into the composer, in Hebrew', () => {
-    const instances: Array<Record<string, unknown>> = []
-    class FakeRecognition {
-      lang = ''
-      interimResults = true
-      onresult: ((e: unknown) => void) | null = null
-      onend: (() => void) | null = null
-      onerror: (() => void) | null = null
-      start = vi.fn()
-      stop = vi.fn()
-      constructor() {
-        instances.push(this as unknown as Record<string, unknown>)
-      }
-    }
     vi.stubGlobal('webkitSpeechRecognition', FakeRecognition)
     const onText = vi.fn()
     const { result } = renderHook(() =>
-      useDictation({ locale: 'he', onText, onUnavailable: vi.fn(), onFailed: vi.fn() }),
+      useDictation({
+        locale: 'he',
+        onText,
+        onUnavailable: vi.fn(),
+        onBlocked: vi.fn(),
+        onFailed: vi.fn(),
+      }),
     )
     act(() => result.current.toggle())
     expect(result.current.listening).toBe(true)
