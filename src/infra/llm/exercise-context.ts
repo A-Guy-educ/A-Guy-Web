@@ -9,21 +9,23 @@
  * @ai-summary Strips answer data to prevent LLM from seeing solutions. The 2000-char cap means very long exercises are truncated mid-block — the LLM gets partial context. If the LLM needs full exercise content, this cap must be raised (with cost/latency implications).
  */
 
-import type {
-  LatexBlock,
-  QuestionAxisBlock,
-  QuestionEquationBlock,
-  QuestionFreeResponseBlock,
-  QuestionGeometryBlock,
-  QuestionMatchingBlock,
-  QuestionProofBlock,
-  QuestionSelectMcqBlock,
-  QuestionSelectTrueFalseBlock,
-  QuestionTableBlock,
-  RichTextBlock,
-  SvgBlock,
+import {
+  isGeometryProof,
+  type LatexBlock,
+  type QuestionAxisBlock,
+  type QuestionEquationBlock,
+  type QuestionFreeResponseBlock,
+  type QuestionGeometryBlock,
+  type QuestionMatchingBlock,
+  type QuestionProofBlock,
+  type QuestionSelectMcqBlock,
+  type QuestionSelectTrueFalseBlock,
+  type QuestionTableBlock,
+  type RichTextBlock,
+  type SvgBlock,
 } from '@/infra/types/exercise'
 import { markLabel } from '@/infra/math/points/points_marking'
+import { formatProofTask } from '@/lib/geometry-engine/format-he'
 
 export interface MediaItem {
   id: string
@@ -301,6 +303,10 @@ function formatSvgBlock(block: SvgBlock, index: number): string {
 function formatGeometryBlock(block: QuestionGeometryBlock, index: number): string {
   const prompt = truncateText(block.prompt.value, 100)
   const hint = block.hint ? ` | Hint: ${truncateText(block.hint.value, 50)}` : ''
+  if (isGeometryProof(block)) {
+    // What to prove, step by step (claim and reason); no proof, that would give it away.
+    return `${index}. [Question: Geometry proof] ${prompt} | ${formatProofTask(block.geometry.proof)}${hint}`
+  }
   return `${index}. [Question: Geometry] ${prompt}${hint}`
 }
 

@@ -131,7 +131,8 @@ async function sourceUrls(attachment: AttachmentDoc): Promise<string[]> {
   )
 }
 
-async function fetchAttachmentBuffer(attachment: AttachmentDoc) {
+/** The attachment's bytes: Blob first, then Admin's media proxy, then a local file. */
+export async function fetchAttachmentBuffer(attachment: AttachmentDoc) {
   const urls = await sourceUrls(attachment)
   let lastError: unknown = null
 

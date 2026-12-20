@@ -100,6 +100,12 @@ export const SYSTEM_EVENTS = {
   CHAPTER_COMPLETED: 'system.chapter_completed',
   /** Abandonment signal at time thresholds */
   TIME_ON_PAGE: 'system.time_on_page',
+
+  // Guest lesson page + PDF-preview test
+  /** A guest opened a lesson page (with their split-test groups) */
+  GUEST_LESSON_VIEWED: 'system.guest_lesson_viewed',
+  /** A PDF-preview step: page 1 seen, card seen, page 1 tapped, sign-up clicked */
+  PDF_PREVIEW_STEP: 'system.pdf_preview_step',
 } as const
 
 /**

@@ -7,6 +7,7 @@ import { usePathname, useSearchParams } from 'next/navigation'
 import { ExerciseWorkspace } from '@/app/(frontend)/courses/[courseSlug]/chapters/[chapterSlug]/lessons/[lessonSlug]/exercises/[exerciseSlug]/_components/ExerciseWorkspace'
 import type { Lesson, LessonPrerequisite, Media } from '@/infra/types/content'
 import type { ResolvedLessonBlock } from '@/server/repos/queries/lesson-blocks'
+import type { GuestLessonFiles } from '@/server/services/lesson-pdf-preview'
 import { getExerciseBlocks } from '@/lib/exercises/getExerciseBlocks'
 import { getLessonContentBlocks } from '@/lib/lessons/getLessonContentBlocks'
 import { getEffectiveLessonType } from '@/server/constants/lesson-types'
@@ -24,6 +25,7 @@ import {
 import { readPendingEmailCode } from '@/client/state/localStorage/pendingEmailCode'
 import { trackOnboardingStep } from '@/client/utils/guest-session-beacon'
 import type { OnboardingTrigger } from '@/infra/analytics/guest-session-event-contract'
+import type { GuestTestGroups } from '@/infra/analytics/guest-group-properties'
 import { SignInOptions } from '@/ui/web/auth/SignInOptions'
 import { type GuestTrial, GuestTrialProvider } from '@/ui/web/guest-trial/GuestTrialContext'
 import { useEmailLoginEnabled } from '@/ui/web/providers/EmailLoginProvider'
@@ -35,14 +37,17 @@ import { ContentPagesPreamble } from '../ContentPagesPreamble'
 import { DualModeLessonView } from '../DualModeLessonView'
 import type { LessonMode } from '../DualModeLessonView/useLessonViewMode'
 import { EmptyLessonPlaceholder } from '../EmptyLessonPlaceholder'
+import { LessonPdfPreview } from '../LessonPdfPreview'
 import {
   LessonLandingExplanation,
   LessonLandingFormulas,
   LessonLandingHero,
+  LessonLandingHeroCompact,
   LessonLandingPractice,
   LessonLandingRelated,
   LessonLandingWorkedExample,
 } from '../LessonLanding'
+import { useGuestLessonTracking } from './useGuestLessonTracking'
 import { useLessonIntroPage } from './useLessonIntroPage'
 import { ShareButton } from '@/ui/web/shared/ShareButton'
 
@@ -73,10 +78,21 @@ interface LessonIntroPageProps {
   formulaSheet?: import('@/infra/types/content').FormulaSheet | null
   /** Exercises for this lesson (used to determine if lesson has exercises) */
   exercises?: import('@/infra/types/content').Exercise[]
-  /** Media files (PDFs) for this lesson */
+  /** Media files (PDFs) for this lesson — signed-in renders only, see `guestFiles`. */
   mediaFiles?: Media[]
   /** Markdown answer key for the media files (`lesson.answersFile`), resolved server-side. */
   answersFile?: Media | null
+  /**
+   * Set when the server rendered for a guest, in place of `mediaFiles` /
+   * `answersFile`: guests never get the lesson's file URLs, only the PDF count
+   * and, in the PDF-preview test's `page1` group, page 1.
+   */
+  guestFiles?: GuestLessonFiles | null
+  /**
+   * Set when the server rendered for a guest: their split-test groups, sent to
+   * Mixpanel so session recordings can be filtered by group.
+   */
+  guestGroups?: GuestTestGroups | null
   mediaMap?: Record<string, Media>
   courseSlug?: string
   chapterSlug?: string
@@ -165,6 +181,8 @@ export function LessonIntroPage({
   exercises = [],
   mediaFiles = [],
   answersFile = null,
+  guestFiles = null,
+  guestGroups = null,
   mediaMap = {},
   courseSlug = '',
   chapterSlug = '',
@@ -220,7 +238,14 @@ export function LessonIntroPage({
   const isAnonymous = !user && !isAuthLoading
   const pathname = usePathname()
   const [showLoginPrompt, setShowLoginPrompt] = useState(false)
-  const pdfCount = mediaFiles.length
+  const pdfCount = guestFiles ? guestFiles.pdfCount : mediaFiles.length
+  // PDF-preview test, `page1` group (decided server-side); gone once signed in.
+  const pdfPreview = user ? null : (guestFiles?.preview ?? null)
+  useGuestLessonTracking({
+    lessonId,
+    groups: guestGroups,
+    hasPdfPreview: Boolean(guestFiles?.preview),
+  })
   const description = splitSentencesAsMarkdownParagraphs(plainText(lesson.description))
 
   // Touch the lesson's progress record on view so `lastAccessedAt` reflects
@@ -330,6 +355,12 @@ export function LessonIntroPage({
   }
 
   const requestStart = (index: number) => {
+    // Signed in since this guest render (another tab): reload for a render
+    // with the lesson's files, which go straight into the lesson.
+    if (guestFiles && user) {
+      window.location.assign(signInReturnTo)
+      return
+    }
     if (trial) {
       trackOnboardingStep('started', { type: 'lesson', id: trial.lessonId })
       handleStart(index)
@@ -474,25 +505,42 @@ export function LessonIntroPage({
         )}
 
         <div className="space-y-section-xs">
-          <LessonLandingHero
-            breadcrumb={[gradeLevel, courseTitle, chapterTitle, lesson.topic].filter(
-              (part): part is string => Boolean(part),
-            )}
-            title={lesson.title}
-            description={description}
-            intro={lesson.intro}
-            objective={lesson.lessonObjective}
-            estimatedMinutes={lesson.estimatedMinutes}
-            exerciseCount={exerciseCount}
-            visual={landing.visual}
-            primaryLabel={primaryLabel}
-            progressPercent={percent}
-            showRestart={hasProgress}
-            onStart={() => requestStart(primaryExerciseIndex)}
-            onRestart={() => requestStart(0)}
-            emailSignInStart={emailSignInStart}
-            googleSignInStart={googleSignInStart}
-          />
+          {pdfPreview ? (
+            <>
+              <LessonLandingHeroCompact
+                title={lesson.title}
+                primaryLabel={primaryLabel}
+                onStart={() => requestStart(primaryExerciseIndex)}
+                emailSignInStart={emailSignInStart}
+                googleSignInStart={googleSignInStart}
+              />
+              <LessonPdfPreview
+                preview={pdfPreview}
+                returnTo={signInReturnTo}
+                lessonId={lessonId}
+              />
+            </>
+          ) : (
+            <LessonLandingHero
+              breadcrumb={[gradeLevel, courseTitle, chapterTitle, lesson.topic].filter(
+                (part): part is string => Boolean(part),
+              )}
+              title={lesson.title}
+              description={description}
+              intro={lesson.intro}
+              objective={lesson.lessonObjective}
+              estimatedMinutes={lesson.estimatedMinutes}
+              exerciseCount={exerciseCount}
+              visual={landing.visual}
+              primaryLabel={primaryLabel}
+              progressPercent={percent}
+              showRestart={hasProgress}
+              onStart={() => requestStart(primaryExerciseIndex)}
+              onRestart={() => requestStart(0)}
+              emailSignInStart={emailSignInStart}
+              googleSignInStart={googleSignInStart}
+            />
+          )}
           <LessonLandingExplanation
             explanation={lesson.publicExplanation}
             commonMistakes={lesson.commonMistakes}

@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.76.0 — 2026-12-20
+
+### Features
+- Track card views and taps on the PDF preview (#1754)
+- Cut the page1 intro down to the title and Start (#1753)
+- Split-test page 1 of the lesson PDF for guests (#1750)
+- Let the AI tutor see a geometry proof in progress (#1749)
+- Let students prove geometry goals step by step (#1748)
+
+### Bug Fixes
+- Show a scroll cue on the course picker and fix open-answer feedback (#1746)
+
+### Maintenance
+- Raise the vite override to 7.3.8 (#1751)
+- Drop the local key-file entries from .vercelignore (#1747)
+
 ## v0.75.0 — 2026-12-13
 
 ### Features
@@ -5375,6 +5391,15 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- chore: Release v0.76.0 ([#1755](https://github.com/A-Guy-educ/A-Guy-Web/pull/1755)) — @aguyshayb
+- feat: Track card views and taps on the PDF preview ([#1754](https://github.com/A-Guy-educ/A-Guy-Web/pull/1754)) — @aguyshayb
+- feat: Cut the page1 intro down to the title and Start ([#1753](https://github.com/A-Guy-educ/A-Guy-Web/pull/1753)) — @aguyshayb
+- feat: Split-test page 1 of the lesson PDF for guests ([#1750](https://github.com/A-Guy-educ/A-Guy-Web/pull/1750)) — @aguyshayb
+- feat(exercises): Let the AI tutor see a geometry proof in progress ([#1749](https://github.com/A-Guy-educ/A-Guy-Web/pull/1749)) — @aguyshayb
+- feat(exercises): Let students prove geometry goals step by step ([#1748](https://github.com/A-Guy-educ/A-Guy-Web/pull/1748)) — @aguyshayb
+- chore: Drop the local key-file entries from .vercelignore ([#1747](https://github.com/A-Guy-educ/A-Guy-Web/pull/1747)) — @aguyshayb
+- fix: Show a scroll cue on the course picker and fix open-answer feedback ([#1746](https://github.com/A-Guy-educ/A-Guy-Web/pull/1746)) — @aguyshayb
+- promote: dev -> main (v0.75.0) ([#1736](https://github.com/A-Guy-educ/A-Guy-Web/pull/1736)) — @aguyshayb
 - chore: Release v0.75.0 ([#1735](https://github.com/A-Guy-educ/A-Guy-Web/pull/1735)) — @aguyshayb
 - fix(join): Survive a reload right after a resumed join succeeds ([#1734](https://github.com/A-Guy-educ/A-Guy-Web/pull/1734)) — @aguyshayb
 - fix(onboarding): Set the wizard-done mark for guests only, and clear it on sign-in ([#1733](https://github.com/A-Guy-educ/A-Guy-Web/pull/1733)) — @aguyshayb

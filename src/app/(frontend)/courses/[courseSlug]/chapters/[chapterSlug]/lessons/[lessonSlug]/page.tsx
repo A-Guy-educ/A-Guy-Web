@@ -4,7 +4,12 @@ import { headers } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
 
 import { getSystemLocale } from '@/i18n/server-locale'
-import { START_BUTTON_HEADER, startsWithGoogleSignIn } from '@/infra/analytics/start-button-split'
+import { PDF_PREVIEW_HEADER, resolvePdfPreviewGroup } from '@/infra/analytics/pdf-preview-split'
+import {
+  START_BUTTON_HEADER,
+  resolveStartButtonGroup,
+  startsWithGoogleSignIn,
+} from '@/infra/analytics/start-button-split'
 import {
   TRY_FIRST_EXERCISE_HEADER,
   resolveTryFirstExerciseGroup,
@@ -21,6 +26,7 @@ import { relationId } from '@/server/repos/mongo'
 import { getAuthenticatedUserServer } from '@/server/utils/access-gate-server'
 import { checkPaidAccess } from '@/server/utils/check-paid-access'
 import { resolveLessonTierAccess } from '@/server/services/tier-lesson-access'
+import { resolveLessonClientFiles } from '@/server/services/lesson-client-files'
 import { recordFunnelEvent } from '@/server/services/funnel-events'
 import { getHiddenLessonIdsForStudent } from '@/server/services/classroom/class-lesson-visibility'
 import { buildLessonLanding } from '@/lib/lessons/buildLessonLanding'
@@ -393,6 +399,20 @@ export default async function LessonPage({ params }: LessonPageProps) {
     Boolean(viewer),
     requestHeaders.get(START_BUTTON_HEADER),
   )
+  const clientFiles = await resolveLessonClientFiles({
+    lesson,
+    signedIn: Boolean(viewer),
+    mediaFiles,
+    answersFile,
+    pdfPreviewGroup: requestHeaders.get(PDF_PREVIEW_HEADER),
+  })
+  // Guests only: their groups go to Mixpanel to tag session recordings.
+  const guestGroups = viewer
+    ? null
+    : {
+        startButton: resolveStartButtonGroup(requestHeaders.get(START_BUTTON_HEADER)),
+        pdfPreview: resolvePdfPreviewGroup(requestHeaders.get(PDF_PREVIEW_HEADER)),
+      }
 
   return (
     <AccessGateProvider
@@ -413,7 +433,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
         guestTrial={guestTrial}
       />
       <LessonIntroPage
-        lesson={lesson}
+        lesson={clientFiles.lesson}
         courseTitle={course.title}
         chapterTitle={chapter.title}
         blocks={blocks}
@@ -422,8 +442,10 @@ export default async function LessonPage({ params }: LessonPageProps) {
         showChat={showChat}
         formulaSheet={formulaSheet}
         exercises={exercises}
-        mediaFiles={mediaFiles}
-        answersFile={answersFile}
+        mediaFiles={clientFiles.mediaFiles}
+        answersFile={clientFiles.answersFile}
+        guestFiles={clientFiles.guestFiles}
+        guestGroups={guestGroups}
         mediaMap={mediaMap}
         courseSlug={courseSlug}
         chapterSlug={chapterSlug}

@@ -3,15 +3,24 @@
  * the "נתון" box, and the claim / reason table. Blank cells list their
  * choices so a printed sheet can still be answered. The diagram is handled
  * by the worksheet's generic attachment wrapper.
+ *
+ * A geometry drawing with goals prints its goals and an empty table to
+ * write the proof in (`WorksheetGeometryProofLines`).
  */
 
 'use client'
 
 import React from 'react'
 import { cn } from '@/infra/utils/ui'
+import { formatFactHe } from '@/lib/geometry-engine/format-he'
 import { MathMarkdown } from '@/ui/web/shared/MathMarkdown'
 import { RichTextRenderer } from '../blocks/RichTextRenderer'
-import type { InlineRichText, QuestionProofBlock, RichTextBlock } from '../types'
+import type {
+  GeometryProofBlock,
+  InlineRichText,
+  QuestionProofBlock,
+  RichTextBlock,
+} from '../types'
 import {
   CLAIM_COLUMN,
   PROOF_HEADERS,
@@ -78,6 +87,50 @@ export function WorksheetProof({ block }: { block: QuestionProofBlock }) {
                   ) : (
                     <span className="block min-h-[1.5em]" />
                   )}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+/** Empty rows to write a geometry proof in on paper. */
+const BLANK_PROOF_ROWS = 6
+
+/**
+ * The part of a geometry drawing with goals that the drawing itself doesn't
+ * print: what to prove, and an empty claim / reason table to write it in.
+ */
+export function WorksheetGeometryProofLines({ block }: { block: GeometryProofBlock }) {
+  const cellBase = 'border border-foreground/40 px-3 py-2 text-start align-top'
+  return (
+    <div className="flex flex-col gap-content-gap-xs" dir="rtl">
+      <p className="text-body-sm">
+        <span className="font-semibold">להוכיח: </span>
+        <span dir="ltr">{block.geometry.proof.goals.map(formatFactHe).join(', ')}</span>
+      </p>
+      <table className="w-full table-fixed border-collapse text-body-sm">
+        <thead>
+          <tr>
+            {PROOF_HEADERS.map((h, ci) => (
+              <th
+                key={ci}
+                className={cn(cellBase, 'bg-muted font-semibold', ci === CLAIM_COLUMN && 'w-[56%]')}
+              >
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {Array.from({ length: BLANK_PROOF_ROWS }, (_, ri) => (
+            <tr key={ri}>
+              {PROOF_HEADERS.map((_, ci) => (
+                <td key={ci} className={cellBase}>
+                  <span className="block min-h-[1.5em]" />
                 </td>
               ))}
             </tr>

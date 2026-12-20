@@ -60,8 +60,13 @@ describe('POST /api/internal/guest-session/create — experiments', () => {
     })
   })
 
+  it('passes the browser’s pdf-preview group through, alongside the start-button one', async () => {
+    expect(await post({ experiments: { startButton: 'popup', pdfPreview: 'page1' } })).toBe(204)
+    expect(recordedOptions()?.experiments).toEqual({ startButton: 'popup', pdfPreview: 'page1' })
+  })
+
   it('drops a malformed group instead of storing it', async () => {
-    expect(await post({ experiments: { startButton: 'everything' } })).toBe(204)
+    expect(await post({ experiments: { startButton: 'everything', pdfPreview: 'all' } })).toBe(204)
     expect(recordedOptions()?.experiments).toBeNull()
   })
 

@@ -23,6 +23,13 @@ import {
 import { buildGuestExperiments } from './infra/analytics/guest-experiments'
 import { signGuestPayload } from './infra/analytics/guest-session-signing'
 import {
+  PDF_PREVIEW_COOKIE,
+  PDF_PREVIEW_HEADER,
+  type PdfPreviewGroup,
+  assignPdfPreviewGroup,
+  parsePdfPreviewGroup,
+} from './infra/analytics/pdf-preview-split'
+import {
   START_BUTTON_COOKIE,
   START_BUTTON_HEADER,
   type StartButtonGroup,
@@ -164,6 +171,7 @@ interface GuestTouch {
   /** Split-test groups picked for this browser; null while that test's group is forced. */
   tryFirstExercise: TryFirstExerciseGroup | null
   startButton: StartButtonGroup | null
+  pdfPreview: PdfPreviewGroup | null
 }
 
 type AnonymousTouch = GuestTouch | { kind: 'bot'; category: BotCategory }
@@ -197,6 +205,8 @@ function classifyAnonymousTouch(request: NextRequest, pathname: string): Anonymo
     returningBrowser: request.cookies.get(KNOWN_STUDENT_COOKIE) !== undefined,
     tryFirstExercise: assignTryFirstExerciseGroup(),
     startButton: assignStartButtonGroup(),
+    // Its own draw: the two tests run at the same time, independently.
+    pdfPreview: assignPdfPreviewGroup(),
   }
 }
 
@@ -228,6 +238,13 @@ function forwardExperimentGroups(
     newGuest
       ? newGuest.startButton
       : parseStartButtonGroup(request.cookies.get(START_BUTTON_COOKIE)?.value),
+  )
+  forwardGroup(
+    requestHeaders,
+    PDF_PREVIEW_HEADER,
+    newGuest
+      ? newGuest.pdfPreview
+      : parsePdfPreviewGroup(request.cookies.get(PDF_PREVIEW_COOKIE)?.value),
   )
 }
 
@@ -325,6 +342,9 @@ function decorateWithGuestCookie(
   }
   if (guest.startButton) {
     target.cookies.set(START_BUTTON_COOKIE, guest.startButton, attrs)
+  }
+  if (guest.pdfPreview) {
+    target.cookies.set(PDF_PREVIEW_COOKIE, guest.pdfPreview, attrs)
   }
   return target
 }

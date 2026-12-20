@@ -13,6 +13,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { MathPicker } from '@/ui/web/shared/MathInput/MathPicker'
 import { MixedMathInput, type MixedMathInputRef } from '@/ui/web/shared/MathInput/MixedMathInput'
 import { Plus } from 'lucide-react'
+import { cn } from '@/infra/utils/ui'
 import type { QuestionFreeResponseBlock, UserAnswer, CheckResult, RichTextBlock } from '../../types'
 import { RichTextRenderer } from '../../blocks/RichTextRenderer'
 
@@ -37,7 +38,7 @@ export function FreeResponseQuestion({
   answer,
   onChange,
   disabled,
-  checkResult: _checkResult,
+  checkResult,
   t,
   showMathTools = true,
   afterPrompt,
@@ -75,7 +76,14 @@ export function FreeResponseQuestion({
       {afterPrompt}
 
       <div className="relative" data-math-controls>
-        <div className="relative rounded-xl border-2 border-[hsl(var(--tab-ask)/0.3)] bg-[hsl(var(--tab-ask)/0.04)] dark:border-[hsl(var(--tab-ask)/0.4)] dark:shadow-card min-h-[76px] px-3 py-2 pe-14">
+        <div
+          className={cn(
+            'relative rounded-xl border-2 dark:shadow-card min-h-[76px] px-3 py-2 pe-14 transition-colors duration-normal',
+            checkResult?.isCorrect
+              ? 'border-success bg-success/10'
+              : 'border-[hsl(var(--tab-ask)/0.3)] bg-[hsl(var(--tab-ask)/0.04)] dark:border-[hsl(var(--tab-ask)/0.4)]',
+          )}
+        >
           <MixedMathInput
             ref={mathInputRef}
             value={value}

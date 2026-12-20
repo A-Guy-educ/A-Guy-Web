@@ -6,7 +6,7 @@ import { useRouterWithLoading } from '@/infra/loading/hooks/useRouterWithLoading
 import { useParams } from 'next/navigation'
 import { GUEST_VIEWER, clampToLearningExerciseGate, getUserTierSlug } from '@/lib/tiers'
 import type { Exercise, Media } from '@/infra/types/content'
-import { isAxisQuestion, type ContentBlock } from '@/infra/types/exercise'
+import { isDrawingQuestion, type ContentBlock } from '@/infra/types/exercise'
 import { getExerciseBlockGroups } from '@/lib/exercises/getExerciseBlocks'
 import { formatExerciseContextMessage } from '@/infra/llm/exercise-context'
 import { formatAuthoredChatContent } from '@/infra/utils/formatAuthoredChatContent'
@@ -17,6 +17,7 @@ import {
   patchExerciseStateBlockMeta,
 } from '@/ui/web/exerciserenderer/utils/exerciseStateStorage'
 import { reportQuestionAttempt } from '@/ui/web/exerciserenderer/utils/questionAttemptReporter'
+import { geometryProofWorkContext } from '@/ui/web/exerciserenderer/utils/geometryProofAnswer'
 import { logger } from '@/infra/utils/logger'
 import { useGuestTrial } from '@/ui/web/guest-trial/GuestTrialContext'
 import { GuestTrialLockCard } from '@/ui/web/guest-trial/GuestTrialLockCard'
@@ -107,7 +108,7 @@ export function isHelpQuestionBlock(block: { type: string }): boolean {
     block.type === 'question_matching' ||
     block.type === 'question_equation' ||
     block.type === 'question_algebra' ||
-    isAxisQuestion(block)
+    isDrawingQuestion(block)
   )
 }
 
@@ -331,10 +332,20 @@ function ActiveChat({
     )
   }, [currentStep, mediaMap])
 
+  // The student's work in the section (a geometry proof's steps), read when a message is sent.
+  const liveExerciseContext = useCallback(
+    () =>
+      currentStep
+        ? geometryProofWorkContext(currentStep.exercise.id, currentStep.group.blocks)
+        : null,
+    [currentStep],
+  )
+
   const chat = useChatChannel({
     lessonId,
     currentExerciseId: currentExercise?.id ?? null,
     currentExerciseContext,
+    liveExerciseContext,
     append,
     replace,
     acknowledgment: t('chatViewAcknowledgment'),

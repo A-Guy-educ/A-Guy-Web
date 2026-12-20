@@ -4,9 +4,6 @@
 !.env.example
 !.env.test
 !.env.test.example
-# Local key notes kept untracked in the repo root; a CLI `vercel deploy` would upload them
-/resendapikey.md
-/whatsapptoken.md
 .agents/
 .ai-docs/
 .claude/

@@ -20,6 +20,7 @@ import {
   SolutionUnlockedSchema,
   StudentAnswerSubmittedSchema,
 } from './exercise-schemas'
+import { GuestLessonViewedSchema, PdfPreviewStepSchema } from './guest-lesson-schemas'
 import {
   StudyPlanDayCompletedSchema,
   StudyPlanGeneratedSchema,
@@ -488,6 +489,10 @@ export const eventSchemas = {
   [SYSTEM_EVENTS.LESSON_ABANDONED]: LessonAbandonedSchema,
   [SYSTEM_EVENTS.CHAPTER_COMPLETED]: ChapterCompletedSchema,
   [SYSTEM_EVENTS.TIME_ON_PAGE]: TimeOnPageSchema,
+
+  // Guest lesson page + PDF-preview test
+  [SYSTEM_EVENTS.GUEST_LESSON_VIEWED]: GuestLessonViewedSchema,
+  [SYSTEM_EVENTS.PDF_PREVIEW_STEP]: PdfPreviewStepSchema,
 } as const
 
 /**

@@ -7,6 +7,7 @@ import type { NumberLineSpecV1 } from '@/infra/contracts/graphics/numberLine.v1'
 import type { Exercise, Media } from '@/infra/types/content'
 import {
   isAxisQuestion,
+  isGeometryProof,
   type ExerciseBlockGroup,
   type GraphLayout,
   type InlineRichText,
@@ -615,12 +616,13 @@ export function isChatNativeSection(group: ExerciseBlockGroup): boolean {
  * decorative unless it carries interactive hotspots, and `question_axis` /
  * `question_geometry` are treated as display in chat (their answer flows
  * aren't wired up here). An axis the student answers on (points to mark, a
- * number line to fill in) is a question, so its group drops to the
- * ExerciseRenderer fallback and keeps the answer UI.
+ * number line to fill in) or a geometry drawing with goals to prove is a
+ * question, so its group drops to the ExerciseRenderer fallback and keeps the
+ * answer UI.
  */
 function isDecorativeSibling(block: { type: string; [key: string]: unknown }): boolean {
   if (block.type === 'question_axis') return !isAxisQuestion(block)
-  if (block.type === 'question_geometry') return true
+  if (block.type === 'question_geometry') return !isGeometryProof(block)
   if (block.type === 'svg') {
     const interactive = (block as { interactive?: boolean }).interactive === true
     const hotspots = (block as { hotspots?: unknown[] }).hotspots

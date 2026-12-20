@@ -88,6 +88,8 @@ export function isClientGradedSubmission(question: QuestionBlock, answer: UserAn
       return readSystemAnswer(answer).moves.length > 0
     case 'table':
       return true
+    case 'geometryProof':
+      return Array.isArray(answer.steps) && answer.steps.length > 0
     default:
       return false
   }

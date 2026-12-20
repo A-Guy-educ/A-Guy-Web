@@ -30,7 +30,13 @@ import type {
   UserAnswer,
   CheckResult,
 } from '../types'
-import { isAxisQuestion, isMarkPointsBlock, isNumberLineBlock } from '../types'
+import {
+  isAxisQuestion,
+  isDrawingQuestion,
+  isGeometryProof,
+  isMarkPointsBlock,
+  isNumberLineBlock,
+} from '../types'
 import type { GeometrySpecV1, AxisSpecV1 } from '@/infra/contracts'
 import type { NumberLineSpecV1 } from '@/infra/contracts/graphics/numberLine.v1'
 import type { DisplaySize } from '../blocks/AxisRenderer'
@@ -59,6 +65,7 @@ import { MatchingQuestion } from '../questions/MatchingQuestion'
 import { EquationQuestion } from '../questions/EquationQuestion'
 import { AlgebraQuestion } from '../questions/AlgebraQuestion'
 import { AxisPointsQuestion } from '../questions/AxisPointsQuestion'
+import { GeometryProofQuestion } from '../questions/GeometryProofQuestion'
 import { NumberLineQuestion } from '../questions/NumberLineQuestion'
 import { QuestionCard } from '../components/QuestionCard'
 import { HelpSystem } from '../components/HelpSystem'
@@ -75,6 +82,7 @@ import { readExerciseState, writeExerciseState } from '../utils/exerciseStateSto
 import { isClientGradedSubmission, reportQuestionAttempt } from '../utils/questionAttemptReporter'
 import { formatEquationAnswer } from '../utils/equationAnswer'
 import { formatAlgebraAnswer } from '../utils/algebraAnswer'
+import { geometryProofTutorContext } from '../utils/geometryProofAnswer'
 import { formatBlanksAnswer } from '../utils/blanksAnswer'
 import { formatSystemAnswer } from '../utils/systemAnswer'
 import { formatMarkedPoints } from '../utils/pointsAnswer'
@@ -124,6 +132,9 @@ function formatStudentAnswer(question: QuestionBlock, answer: UserAnswer): strin
   }
   if (answer.type === 'numberLine' && isNumberLineBlock(question)) {
     return formatNumberLineAnswer(question, answer)
+  }
+  if (answer.type === 'geometryProof' && isGeometryProof(question)) {
+    return geometryProofTutorContext(question, answer)
   }
   return ''
 }
@@ -207,7 +218,7 @@ export function ExerciseRenderer({
           block.type === 'question_matching' ||
           block.type === 'question_equation' ||
           block.type === 'question_algebra' ||
-          isAxisQuestion(block),
+          isDrawingQuestion(block),
       ) as QuestionBlock[],
     [flatBlocks],
   )
@@ -219,6 +230,15 @@ export function ExerciseRenderer({
       lessonId,
       exerciseId,
       locale: locale ?? undefined,
+      // A geometry proof's steps and the engine's analysis, so a hint fits where the student is.
+      describeWork: (questionId) => {
+        const question = questionBlocks.find((q) => q.id === questionId)
+        if (!question || !isGeometryProof(question)) return undefined
+        return geometryProofTutorContext(
+          question,
+          answers[questionId] ?? getInitialAnswer(question),
+        )
+      },
     })
 
   // One independence level per student for dynamic equations and systems, and
@@ -529,7 +549,8 @@ export function ExerciseRenderer({
     const graphLayout: 'textAbove' | 'textBelow' | 'textLeft' | 'textRight' = attachmentAfterPrompt
       ? 'textAbove'
       : (b.layout as 'textAbove' | 'textBelow' | 'textLeft' | 'textRight') || 'textRight'
-    if (b.type === ('question_geometry' as string)) {
+    // Geometry blocks only draw, unless they set goals to prove (a question).
+    if (b.type === ('question_geometry' as string) && !isGeometryProof(b)) {
       const geometryBlock = b as ContentBlock & {
         geometry?: GeometrySpecV1
         displaySize?: DisplaySize
@@ -788,7 +809,7 @@ export function ExerciseRenderer({
       block.type === 'question_matching' ||
       block.type === 'question_equation' ||
       block.type === 'question_algebra' ||
-      isAxisQuestion(block)
+      isDrawingQuestion(block)
         ? questionIndex + 1
         : questionIndex
 
@@ -807,9 +828,10 @@ export function ExerciseRenderer({
     const checked = hasChecked[question.id] || false
     const disabled = checked && checkResult?.isCorrect
 
-    // True/False, single-select MCQ, Table, Equation and Algebra questions don't
-    // use the generic check button — TF + single-select MCQ auto-check on click
-    // and a solved equation or algebra block auto-checks on its last step (see
+    // True/False, single-select MCQ, Table, Equation, Algebra and geometry proof
+    // questions don't use the generic check button — TF + single-select MCQ
+    // auto-check on click and a solved equation, algebra block or proof
+    // auto-checks on its last step (see
     // handleAnswerChange + handleAutoCheckMcq). In batch check mode the
     // per-question check button is always hidden — grading happens through
     // the single "Check all" button instead.
@@ -825,7 +847,8 @@ export function ExerciseRenderer({
       question.type !== 'question_table' &&
       question.type !== 'question_proof' &&
       question.type !== 'question_equation' &&
-      question.type !== 'question_algebra'
+      question.type !== 'question_algebra' &&
+      !isGeometryProof(question)
 
     // Help system for this question (always shown — AI fallback when no backend content).
     // In batch check mode the help system is hidden: the student should
@@ -1025,6 +1048,20 @@ export function ExerciseRenderer({
             onChange={(ans) => handleAnswerChange(question.id, ans)}
             disabled={!!disabled}
             checkResult={checkResult}
+            t={t}
+          />
+        )}
+        {isGeometryProof(question) && (
+          <GeometryProofQuestion
+            question={question}
+            answer={answer}
+            onChange={(ans) => handleAnswerChange(question.id, ans)}
+            onWrongStep={
+              batchCheckMode
+                ? undefined
+                : () => reportQuestionAttempt(attemptContext, question.id, 'wrong')
+            }
+            disabled={batchCheckMode && !!disabled}
             t={t}
           />
         )}

@@ -25,6 +25,12 @@ interface UseHelpSystemProps {
   lessonId: string
   exerciseId: string
   locale?: string
+  /**
+   * The student's work on a question, for the AI to see alongside the help
+   * request (a geometry proof's steps and the engine's analysis). Read when
+   * the help is asked for, so it is always the latest.
+   */
+  describeWork?: (questionId: string) => string | undefined
 }
 
 interface UseHelpSystemReturn {
@@ -52,6 +58,7 @@ type HelpActionDetail = {
   previousContent?: string
   exerciseId?: string
   lessonId?: string
+  studentWork?: string
 }
 
 function dispatchHelpAction(detail: HelpActionDetail): void {
@@ -63,11 +70,17 @@ export function useHelpSystem({
   lessonId,
   exerciseId,
   locale,
+  describeWork,
 }: UseHelpSystemProps): UseHelpSystemReturn {
   const [helpUsage, setHelpUsage] = useState<Record<string, HelpUsageState>>({})
   const [activeHelp, setActiveHelp] = useState<
     Record<string, 'hint' | 'guiding' | 'solution' | null>
   >({})
+
+  // The work changes with every answer; keep the latest reader without
+  // re-creating the handlers.
+  const describeWorkRef = useRef(describeWork)
+  describeWorkRef.current = describeWork
 
   // Track which questions have had solution_unlocked emitted (fire-once)
   const unlockEmittedRef = useRef<Set<string>>(new Set())
@@ -134,7 +147,13 @@ export function useHelpSystem({
         })
 
         if (!backendHint) {
-          dispatchHelpAction({ type: 'hint', questionContent, exerciseId, lessonId })
+          dispatchHelpAction({
+            type: 'hint',
+            questionContent,
+            exerciseId,
+            lessonId,
+            studentWork: describeWorkRef.current?.(questionId),
+          })
         }
 
         maybeEmitUnlock(questionId, next)
@@ -152,6 +171,7 @@ export function useHelpSystem({
         previousContent: backendHint,
         exerciseId,
         lessonId,
+        studentWork: describeWorkRef.current?.(questionId),
       })
     },
     [questionIds, getHelpState, questionBlocks, basePayload, maybeEmitUnlock, exerciseId, lessonId],
@@ -192,6 +212,7 @@ export function useHelpSystem({
           backendContent: backendGuiding,
           exerciseId,
           lessonId,
+          studentWork: describeWorkRef.current?.(questionId),
         })
 
         maybeEmitUnlock(questionId, next)
@@ -210,6 +231,7 @@ export function useHelpSystem({
         previousContent: backendGuiding,
         exerciseId,
         lessonId,
+        studentWork: describeWorkRef.current?.(questionId),
       })
     },
     [questionIds, getHelpState, questionBlocks, basePayload, maybeEmitUnlock, exerciseId, lessonId],
@@ -255,6 +277,7 @@ export function useHelpSystem({
           backendContent: backendSolution,
           exerciseId,
           lessonId,
+          studentWork: describeWorkRef.current?.(questionId),
         })
         return
       }
@@ -271,6 +294,7 @@ export function useHelpSystem({
         previousContent: backendSolution,
         exerciseId,
         lessonId,
+        studentWork: describeWorkRef.current?.(questionId),
       })
     },
     [questionIds, getHelpState, questionBlocks, basePayload, exerciseId, lessonId],

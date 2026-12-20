@@ -121,11 +121,12 @@ export function ChatFreeResponseBubble({
   // stays visible. patchExerciseStateBlock writes back on each step through
   // the pipeline (same key as ExerciseRenderer's bundle, so Reset wipes
   // everything together).
-  const [{ initialValue, initialStatus }] = useState<{
+  const [{ initialValue, initialStatus, initialCorrect }] = useState<{
     initialValue: string
     initialStatus: SubmitStatus
+    initialCorrect: boolean
   }>(() => {
-    if (!exerciseId) return { initialValue: '', initialStatus: 'idle' }
+    if (!exerciseId) return { initialValue: '', initialStatus: 'idle', initialCorrect: false }
     const saved = readExerciseState(exerciseId)
     const answer = saved?.answers[block.id]
     const text = answer?.type === 'free_response' ? answer.value : ''
@@ -134,10 +135,13 @@ export function ChatFreeResponseBubble({
     return {
       initialValue: text,
       initialStatus: wasNotChecked ? 'not_checked' : hasCheckResult ? 'submitted' : 'idle',
+      initialCorrect: !wasNotChecked && saved?.checkResults[block.id]?.isCorrect === true,
     }
   })
   const [value, setValue] = useState(initialValue)
   const [status, setStatus] = useState<SubmitStatus>(initialStatus)
+  // Paints the locked answer green; wrong answers keep the plain locked look.
+  const [isCorrect, setIsCorrect] = useState(initialCorrect)
   const [toolbarOpen, setToolbarOpen] = useState(false)
   // Notebook is now revealed on-demand from the + menu rather than always
   // mounted. Still gated on the admin `block.showNotebook` opt-in flag.
@@ -179,6 +183,7 @@ export function ChatFreeResponseBubble({
     // in `acceptedAnswers` plus its normalized variants.
     if (matchesAny(trimmed, acceptedAnswers)) {
       setStatus('submitted')
+      setIsCorrect(true)
       if (exerciseId) {
         patchExerciseStateBlock(exerciseId, block.id, {
           answer: { type: 'free_response', value: trimmed },
@@ -233,6 +238,7 @@ export function ChatFreeResponseBubble({
             })
           : { isCorrect: false }
       setStatus('submitted')
+      setIsCorrect(result.isCorrect)
       if (exerciseId) {
         patchExerciseStateBlock(exerciseId, block.id, {
           answer: { type: 'free_response', value: trimmed },
@@ -296,9 +302,12 @@ export function ChatFreeResponseBubble({
 
           <div
             className={cn(
-              'flex-1 rounded-xl border border-input bg-background px-4 py-2.5',
-              'focus-within:border-primary transition-colors',
-              isDisabled && 'opacity-60 cursor-not-allowed',
+              'flex-1 rounded-xl border px-4 py-2.5 transition-colors',
+              isCorrect
+                ? 'border-success bg-success/10'
+                : 'border-input bg-background focus-within:border-primary',
+              isDisabled && !isCorrect && 'opacity-60',
+              isDisabled && 'cursor-not-allowed',
             )}
           >
             <MixedMathInput

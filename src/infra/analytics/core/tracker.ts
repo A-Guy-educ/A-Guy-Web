@@ -32,6 +32,10 @@ let adaptersInitialized = false
 const MAX_QUEUE_SIZE = 100
 const eventQueue: EventPayload[] = []
 
+// Super properties registered before adapters are ready — applied before the
+// queue flushes, so the queued events carry them too
+let pendingSuperProperties: Record<string, unknown> | null = null
+
 /**
  * Eagerly initialize adapters once (client-side only).
  * Uses a singleton promise so concurrent callers share the same initialization.
@@ -45,6 +49,7 @@ function getInitializationPromise(): Promise<void> {
 
   initializationPromise = doInitializeAdapters().then(() => {
     adaptersInitialized = true
+    flushSuperProperties()
     flushEventQueue()
   })
 
@@ -151,6 +156,19 @@ function sendToDestinations(payload: EventPayload, destinations: string[]): void
   if (destinations.includes('mixpanel') && analyticsConfig.mixpanel.enabled && mixpanelAdapter) {
     mixpanelAdapter.sendToMixpanel(payload)
   }
+}
+
+function sendRegister(properties: Record<string, unknown>): void {
+  if (analyticsConfig.mixpanel.enabled && mixpanelAdapter) {
+    mixpanelAdapter.registerSuperProperties(properties)
+  }
+}
+
+function flushSuperProperties(): void {
+  if (!pendingSuperProperties) return
+  const properties = pendingSuperProperties
+  pendingSuperProperties = null
+  sendRegister(properties)
 }
 
 function sendIdentify(userId: string, properties?: Record<string, unknown>): void {
@@ -262,6 +280,30 @@ export function alias(userId: string, anonymousId?: string): void {
 }
 
 /**
+ * Register super properties: added to every later event from this page load
+ * (Mixpanel only, not persisted). Applied before any queued event goes out.
+ *
+ * @param properties - Super properties (no PII)
+ */
+export function register(properties: Record<string, unknown>): void {
+  if (typeof window === 'undefined') return
+  if (!analyticsConfig.enabled) return
+
+  try {
+    debugLog.log('Register:', properties)
+
+    if (adaptersInitialized) {
+      sendRegister(properties)
+      return
+    }
+    pendingSuperProperties = { ...pendingSuperProperties, ...properties }
+    void getInitializationPromise()
+  } catch (err) {
+    console.error('[Analytics] Register failed:', err)
+  }
+}
+
+/**
  * Reset user identity (on logout)
  */
 export function reset(): void {
@@ -306,5 +348,6 @@ export const analytics: Analytics = {
   track,
   identify,
   alias,
+  register,
   reset,
 }

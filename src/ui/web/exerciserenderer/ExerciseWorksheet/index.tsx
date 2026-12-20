@@ -15,7 +15,8 @@
  *   - rich_text                  -> paragraph
  *   - latex                      -> rendered via LatexBlockRenderer (hideLatexBlocks prop controls visibility)
  *   - svg / media                -> figure
- *   - question_geometry          -> prompt + diagram side-by-side via GraphWithPrompt (unlabeled — companion of a nearby question)
+ *   - question_geometry          -> prompt + diagram side-by-side via GraphWithPrompt (unlabeled — companion of a nearby question;
+ *                                   labelled when it has goals to prove, printed with the goals and an empty proof table)
  *   - question_axis              -> prompt + diagram side-by-side via GraphWithPrompt (unlabeled — companion of a nearby question;
  *                                   labelled when the student marks points on it, printed without the points)
  *   - question_axis (number line)-> prompt + the line with empty boxes, no placed numbers (labelled when it is a question)
@@ -53,7 +54,7 @@ import { MultiAxisRenderer } from '../blocks/MultiAxisRenderer'
 import { LatexBlockRenderer } from '../blocks/LatexBlockRenderer'
 import { QuestionWithAttachment } from '../blocks/QuestionWithAttachment'
 import { renderQuestionAttachment } from '../blocks/renderQuestionAttachment'
-import { WorksheetProof } from './WorksheetProof'
+import { WorksheetGeometryProofLines, WorksheetProof } from './WorksheetProof'
 import { algebraExpressionOf } from '@/infra/math/algebra/algebra_analysis'
 import { lineLatex } from '@/infra/math/algebra/algebra_print'
 import type { FillBlank } from '@/infra/math/blanks/blanks_match'
@@ -85,6 +86,7 @@ import type {
   RichTextBlock,
   SvgBlock,
 } from '@/infra/types/exercise'
+import { isGeometryProof } from '@/infra/types/exercise'
 
 interface ExerciseWorksheetProps {
   /**
@@ -297,7 +299,7 @@ function renderBlockContent({
         ? canvas.width / canvas.height
         : undefined
     const layout = pickGraphLayout(b.layout, sideBySideLayout, aspectRatio)
-    return (
+    const drawing = (
       <GraphWithPrompt
         blockId={b.id}
         layout={layout}
@@ -308,6 +310,13 @@ function renderBlockContent({
           <GeometryRenderer blockId={b.id} spec={b.geometry} displaySize={b.displaySize} />
         </div>
       </GraphWithPrompt>
+    )
+    if (!isGeometryProof(b)) return drawing
+    return (
+      <div className="flex flex-col gap-content-gap-xs">
+        {drawing}
+        <WorksheetGeometryProofLines block={b} />
+      </div>
     )
   }
 

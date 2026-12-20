@@ -7,7 +7,11 @@
 
 import type { SystemEventEnvelope, SystemEventName, Unsubscribe } from '@/infra/system-events'
 import { SYSTEM_EVENTS, systemEventBus } from '@/infra/system-events'
-import { PRODUCT_EVENTS } from './contracts/events'
+import type {
+  GuestLessonViewedPayload,
+  PdfPreviewStepPayload,
+} from '@/infra/system-events/guest-lesson-schemas'
+import { PRODUCT_EVENTS, type ProductEvent } from './contracts/events'
 import { analytics } from './core/tracker'
 import { analyticsDebugLog as debugLog } from './utils/debug-logger'
 import { getOrCreateAnonymousId } from './utils/anonymous-id'
@@ -621,11 +625,36 @@ export function initAnalyticsSubscriber(): () => void {
         user_interacted: payload.user_interacted,
       })
     }),
+
+    // Guest lesson page: the test groups become super properties first, so
+    // this event and every later one from the page load carry them
+    safeSubscribe(SYSTEM_EVENTS.GUEST_LESSON_VIEWED, (envelope) => {
+      const payload = envelope.payload as GuestLessonViewedPayload
+      const { start_button_group, pdf_preview_group } = payload
+      const groups = {
+        ...(start_button_group ? { start_button_group } : {}),
+        ...(pdf_preview_group ? { pdf_preview_group } : {}),
+      }
+      if (Object.keys(groups).length > 0) analytics.register(groups)
+      analytics.track(PRODUCT_EVENTS.GUEST_LESSON_VIEWED, { ...payload })
+    }),
+
+    safeSubscribe(SYSTEM_EVENTS.PDF_PREVIEW_STEP, (envelope) => {
+      const { step, ...properties } = envelope.payload as PdfPreviewStepPayload
+      analytics.track(PDF_PREVIEW_STEP_EVENTS[step], properties)
+    }),
   ]
 
   debugLog.log('✅ System events subscriber initialized with', cleanupFns.length, 'handlers')
 
   return () => cleanup()
+}
+
+const PDF_PREVIEW_STEP_EVENTS: Record<PdfPreviewStepPayload['step'], ProductEvent> = {
+  seen: PRODUCT_EVENTS.PDF_PREVIEW_SEEN,
+  card_seen: PRODUCT_EVENTS.PDF_PREVIEW_CARD_SEEN,
+  tapped: PRODUCT_EVENTS.PDF_PREVIEW_TAPPED,
+  signup_clicked: PRODUCT_EVENTS.PDF_PREVIEW_SIGNUP_CLICKED,
 }
 
 /**

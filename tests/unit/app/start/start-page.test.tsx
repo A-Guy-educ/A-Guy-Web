@@ -129,6 +129,52 @@ describe('StartPageClient', () => {
     expect(screen.getByRole('heading', { name: 'איזה מורה תרצו?' })).toBeTruthy()
   })
 
+  describe('the class step on a screen too short for every track', () => {
+    const scrollBy = vi.fn()
+
+    // jsdom has no layout: give the course list a 900px body in a 400px window.
+    beforeEach(() => {
+      scrollBy.mockReset()
+      for (const [prop, px] of [
+        ['scrollHeight', 900],
+        ['clientHeight', 400],
+      ] as const) {
+        Object.defineProperty(HTMLElement.prototype, prop, {
+          configurable: true,
+          get(this: HTMLElement) {
+            return this.classList.contains('course-picker-body') ? px : 0
+          },
+        })
+      }
+      HTMLElement.prototype.scrollBy = scrollBy
+    })
+    afterEach(() => {
+      const proto = HTMLElement.prototype as unknown as Record<string, unknown>
+      delete proto.scrollHeight
+      delete proto.clientHeight
+      delete proto.scrollBy
+    })
+
+    it('says there is more below, scrolls on tap, and goes away at the end', async () => {
+      renderStart('teacher_focused')
+      const cue = await screen.findByRole('button', { name: 'יש עוד למטה' })
+
+      fireEvent.click(cue)
+      expect(scrollBy).toHaveBeenCalledWith({ top: 280, behavior: 'smooth' })
+
+      const body = document.querySelector('.course-picker-body') as HTMLElement
+      Object.defineProperty(body, 'scrollTop', { configurable: true, value: 500 })
+      fireEvent.scroll(body)
+      expect(screen.queryByRole('button', { name: 'יש עוד למטה' })).toBeNull()
+    })
+  })
+
+  it('shows no "more below" cue when every track fits', async () => {
+    renderStart('teacher_focused')
+    await screen.findByRole('button', { name: "כיתה ח' · בסיס" })
+    expect(screen.queryByRole('button', { name: 'יש עוד למטה' })).toBeNull()
+  })
+
   describe('the exam step', () => {
     const assign = vi.fn()
     const originalLocation = window.location

@@ -74,7 +74,10 @@ describe('middleware guest tracking', () => {
         utmCampaign: null,
       },
       device: { platform: 'computer', inApp: null },
-      experiments: { startButton: response.cookies.get('start_button')?.value },
+      experiments: {
+        startButton: response.cookies.get('start_button')?.value,
+        pdfPreview: response.cookies.get('pdf_preview')?.value,
+      },
     })
     expect(call?.signature).toBe(await signGuestPayload(call!.body, SECRET))
     expect(call!.body).not.toContain('secret=1')
@@ -152,9 +155,50 @@ describe('middleware guest tracking', () => {
         expect(forwarded(response, 'x-start-button')).toBe(group)
 
         const [call] = await flushLoopbacks(fetchMock)
-        expect(JSON.parse(call!.body).experiments).toEqual({ startButton: group })
+        expect(JSON.parse(call!.body).experiments.startButton).toBe(group)
       },
     )
+
+    it.each([
+      [0.2, 'page1'],
+      [0.7, 'none'],
+    ])(
+      'gives a new browser a pdf-preview group (random %s → %s), stored and forwarded to the render',
+      async (roll, group) => {
+        vi.spyOn(Math, 'random').mockReturnValue(roll)
+        const response = middleware(
+          request('/courses/m/chapters/c/lessons/l', { 'user-agent': CHROME }),
+        )
+
+        const cookie = response.cookies.get('pdf_preview')
+        expect(cookie?.value).toBe(group)
+        expect(cookie?.httpOnly).toBe(true)
+        expect(forwarded(response, 'x-pdf-preview')).toBe(group)
+
+        const [call] = await flushLoopbacks(fetchMock)
+        expect(JSON.parse(call!.body).experiments.pdfPreview).toBe(group)
+      },
+    )
+
+    it('draws the pdf-preview group separately from the start-button one', async () => {
+      vi.spyOn(Math, 'random').mockReturnValueOnce(0.2).mockReturnValueOnce(0.7)
+      const first = middleware(request('/courses/m/chapters/c/lessons/l', { 'user-agent': CHROME }))
+      vi.spyOn(Math, 'random').mockReturnValueOnce(0.7).mockReturnValueOnce(0.2)
+      const second = middleware(
+        request('/courses/m/chapters/c/lessons/l', { 'user-agent': CHROME }),
+      )
+
+      expect(first.cookies.get('start_button')?.value).toBe('signin')
+      expect(first.cookies.get('pdf_preview')?.value).toBe('none')
+      expect(second.cookies.get('start_button')?.value).toBe('popup')
+      expect(second.cookies.get('pdf_preview')?.value).toBe('page1')
+
+      const calls = await flushLoopbacks(fetchMock)
+      expect(calls.map((call) => JSON.parse(call.body).experiments)).toEqual([
+        { startButton: 'signin', pdfPreview: 'none' },
+        { startButton: 'popup', pdfPreview: 'page1' },
+      ])
+    })
 
     it('runs no email-option test: email sign-in is offered to everyone, not split', async () => {
       vi.stubEnv('EMAIL_LOGIN_ENABLED', 'true')
@@ -184,14 +228,17 @@ describe('middleware guest tracking', () => {
       const response = middleware(
         request('/courses/m/chapters/c/lessons/l', {
           'user-agent': CHROME,
-          cookie: `guest_session_id=${GUEST_ID}; start_button=popup; try_first_exercise=popup`,
+          cookie: `guest_session_id=${GUEST_ID}; start_button=popup; try_first_exercise=popup; pdf_preview=none`,
           'x-start-button': 'signin',
           'x-try-first-exercise': 'try',
+          'x-pdf-preview': 'page1',
         }),
       )
       expect(forwarded(response, 'x-start-button')).toBe('popup')
       expect(forwarded(response, 'x-try-first-exercise')).toBe('popup')
+      expect(forwarded(response, 'x-pdf-preview')).toBe('none')
       expect(response.cookies.get('start_button')).toBeUndefined()
+      expect(response.cookies.get('pdf_preview')).toBeUndefined()
     })
 
     it('leaves a browser whose session predates the test out of it', () => {
@@ -201,11 +248,14 @@ describe('middleware guest tracking', () => {
           cookie: `guest_session_id=${GUEST_ID}`,
           'x-start-button': 'signin',
           'x-try-first-exercise': 'try',
+          'x-pdf-preview': 'page1',
         }),
       )
       expect(forwarded(response, 'x-start-button')).toBeNull()
       expect(forwarded(response, 'x-try-first-exercise')).toBeNull()
+      expect(forwarded(response, 'x-pdf-preview')).toBeNull()
       expect(response.cookies.get('start_button')).toBeUndefined()
+      expect(response.cookies.get('pdf_preview')).toBeUndefined()
     })
 
     it('keeps the group cookie on the sign-in redirect of a first hit', () => {
@@ -213,6 +263,7 @@ describe('middleware guest tracking', () => {
       const response = middleware(request('/study', { 'user-agent': CHROME }))
       expect(response.status).toBe(307)
       expect(response.cookies.get('start_button')?.value).toBe('signin')
+      expect(response.cookies.get('pdf_preview')?.value).toBe('page1')
     })
   })
 

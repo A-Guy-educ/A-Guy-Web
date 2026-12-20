@@ -39,7 +39,10 @@ vi.mock('@/ui/web/shared/MathInput/MixedMathInput', async () => {
 import { ChatFreeResponseBubble } from '@/app/(frontend)/courses/[courseSlug]/chapters/[chapterSlug]/lessons/[lessonSlug]/_components/ChatLessonView/bubbles/ChatFreeResponseBubble'
 import { I18nProvider } from '@/ui/web/providers/I18n'
 import type { QuestionFreeResponseBlock } from '@/ui/web/exerciserenderer/types'
-import { readExerciseState } from '@/ui/web/exerciserenderer/utils/exerciseStateStorage'
+import {
+  patchExerciseStateBlock,
+  readExerciseState,
+} from '@/ui/web/exerciserenderer/utils/exerciseStateStorage'
 import { setGuestTrialMode } from '@/client/state/learningState/guestTrialMode'
 import { GuestTrialProvider } from '@/ui/web/guest-trial/GuestTrialContext'
 
@@ -253,6 +256,59 @@ describe('ChatFreeResponseBubble — Task 4 open-answer check', () => {
     const saved = readExerciseState(exerciseId)
     expect(saved?.blockMeta?.['q-free']?.notChecked).toBe(true)
     expect(saved?.blockMeta?.['q-free']?.submissions?.[0]?.notChecked).toBe(true)
+  })
+
+  describe('the answer box colour', () => {
+    const renderBubble = (exerciseId?: string) =>
+      render(
+        wrap(
+          <ChatFreeResponseBubble
+            block={makeBlock()}
+            exerciseId={exerciseId}
+            placeholder="Type here"
+            sendLabel="Send"
+            onSubmit={vi.fn()}
+            validationErrorMessages={validationErrorMessages}
+          />,
+        ),
+      )
+    const answerBox = () => screen.getByPlaceholderText('Type here').parentElement!
+    const submit = (text: string) => {
+      const input = screen.getByPlaceholderText('Type here') as HTMLInputElement
+      fireEvent.change(input, { target: { value: text } })
+      fireEvent.submit(input.closest('form')!)
+    }
+
+    it('turns green on a correct answer', async () => {
+      renderBubble()
+      expect(answerBox().className).not.toContain('border-success')
+      submit('4')
+      await waitFor(() => expect(answerBox().className).toContain('border-success'))
+    })
+
+    it('stays plain on a wrong answer', async () => {
+      vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+        new Response(JSON.stringify({ success: true, data: { isCorrect: false } }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      )
+      renderBubble()
+      submit('5')
+      await waitFor(() =>
+        expect(screen.getByPlaceholderText('Type here')).toHaveProperty('disabled', true),
+      )
+      expect(answerBox().className).not.toContain('border-success')
+    })
+
+    it('is still green after a reload', () => {
+      patchExerciseStateBlock('ex-green', 'q-free', {
+        answer: { type: 'free_response', value: '4' },
+        checkResult: { isCorrect: true },
+      })
+      renderBubble('ex-green')
+      expect(answerBox().className).toContain('border-success')
+    })
   })
 
   describe('in a guest trial (try-first-exercise test)', () => {

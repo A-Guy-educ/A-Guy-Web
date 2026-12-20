@@ -61,6 +61,13 @@ export interface AliasFunction {
 }
 
 /**
+ * Register (super properties) function signature
+ */
+export interface RegisterFunction {
+  (properties: Record<string, unknown>): void
+}
+
+/**
  * Reset function signature
  */
 export interface ResetFunction {
@@ -74,6 +81,7 @@ export interface Analytics {
   track: TrackFunction
   identify: IdentifyFunction
   alias: AliasFunction
+  register: RegisterFunction
   reset: ResetFunction
 }
 
