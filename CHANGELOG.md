@@ -5391,6 +5391,8 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+## [v0.76.0] - 2026-12-20
+
 - promote: dev -> main (v0.76.0) ([#1756](https://github.com/A-Guy-educ/A-Guy-Web/pull/1756)) — @aguyshayb
 - chore: Release v0.76.0 ([#1755](https://github.com/A-Guy-educ/A-Guy-Web/pull/1755)) — @aguyshayb
 - feat: Track card views and taps on the PDF preview ([#1754](https://github.com/A-Guy-educ/A-Guy-Web/pull/1754)) — @aguyshayb
