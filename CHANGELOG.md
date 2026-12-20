@@ -5391,6 +5391,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- fix: Let the course composer's mic button reach the microphone ([#1757](https://github.com/A-Guy-educ/A-Guy-Web/pull/1757)) — @aguyshayb
 ## [v0.76.0] - 2026-12-20
 
 - promote: dev -> main (v0.76.0) ([#1756](https://github.com/A-Guy-educ/A-Guy-Web/pull/1756)) — @aguyshayb
