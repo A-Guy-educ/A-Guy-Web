@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.76.0 — 2026-12-20
+
+### Features
+- Track card views and taps on the PDF preview (#1754)
+- Cut the page1 intro down to the title and Start (#1753)
+- Split-test page 1 of the lesson PDF for guests (#1750)
+- Let the AI tutor see a geometry proof in progress (#1749)
+- Let students prove geometry goals step by step (#1748)
+
+### Bug Fixes
+- Show a scroll cue on the course picker and fix open-answer feedback (#1746)
+
+### Maintenance
+- Raise the vite override to 7.3.8 (#1751)
+- Drop the local key-file entries from .vercelignore (#1747)
+
 ## v0.75.0 — 2026-12-13
 
 ### Features
