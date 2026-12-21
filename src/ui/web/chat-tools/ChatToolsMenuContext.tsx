@@ -8,20 +8,31 @@ import { CHAT_TOOL_ICONS } from './ChatToolRail'
 import type { ChatToolId } from './types'
 
 interface ChatToolsMenu {
+  /** The study tools, without the chat itself (see `getChatToolShortcuts`). */
   tools: ChatToolId[]
   onSelect: (tool: ChatToolId) => void
+  /** Also list them in the chat's "+" menu — on mobile, which has no tool rail. */
+  inPlusMenu: boolean
 }
 
 const ChatToolsMenuContext = createContext<ChatToolsMenu | null>(null)
 
-/** Mobile has no tool rail, so the workspace hands its tools to the chat's "+" menu. */
+/**
+ * The workspace hands its tools to the chat: for the opening message's
+ * shortcuts, and on mobile for the "+" menu.
+ */
 export const ChatToolsMenuProvider = ChatToolsMenuContext.Provider
 
-/** The "+" menu entries for the surrounding workspace's tools; empty outside one. */
+/** The tools the chat links to; null outside a workspace. */
+export function useChatToolShortcuts(): ChatToolsMenu | null {
+  return useContext(ChatToolsMenuContext)
+}
+
+/** The "+" menu entries for the surrounding workspace's tools; empty outside one or beside a rail. */
 export function useChatToolsMenuEntries(): MathPickerEntry[] {
   const menu = useContext(ChatToolsMenuContext)
   const t = useTranslations('courses.chatTools')
-  if (!menu) return []
+  if (!menu?.inPlusMenu) return []
   return menu.tools.map((tool) => {
     const Icon = CHAT_TOOL_ICONS[tool]
     return {

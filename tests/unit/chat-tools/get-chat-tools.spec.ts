@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { FormulaSheet } from '@/infra/types/content'
-import { getChatTools } from '@/ui/web/chat-tools/getChatTools'
+import { getChatToolShortcuts, getChatTools } from '@/ui/web/chat-tools/getChatTools'
 
 const sheet = { id: 'sheet-1', title: 'Formula sheet' } as FormulaSheet
 
@@ -18,8 +18,8 @@ describe('getChatTools', () => {
     expect(getChatTools({ formulaSheet: null, formulas: '$a^2+b^2=c^2$' })).toEqual([
       'chat',
       'answers',
-      'formulas',
       'calculator',
+      'formulas',
     ])
   })
 
@@ -30,5 +30,15 @@ describe('getChatTools', () => {
   it('offers the sheet only with a preview', () => {
     expect(getChatTools({ sheetPreview: 'page' })).toContain('sheet')
     expect(getChatTools({ sheetPreview: undefined })).not.toContain('sheet')
+  })
+})
+
+describe('getChatToolShortcuts', () => {
+  it('offers the study tools without the chat or the miniature sheet', () => {
+    expect(getChatToolShortcuts({ formulaSheet: sheet, sheetPreview: 'page' })).toEqual([
+      'answers',
+      'calculator',
+      'formulas',
+    ])
   })
 })
