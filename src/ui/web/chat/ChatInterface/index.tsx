@@ -601,7 +601,7 @@ export function ChatInterface({
           </div>
         )}
         {!isLoadingHistory &&
-          messages.map((msg, index) => {
+          messages.map((msg) => {
             const isAssistant = msg.role !== ChatMessageRole.User
             const messageId = msg.id
             const isCurrentlyPlaying = playingMessageId === messageId
@@ -668,7 +668,7 @@ export function ChatInterface({
                         disabled={isLoading}
                       />
                       {/* The opening message links to the lesson's study tools. */}
-                      {index === 0 && <ChatWelcomeTools />}
+                      {msg.id === messages[0].id && <ChatWelcomeTools />}
                     </div>
                     <TTSButton
                       isPlaying={isCurrentlyPlaying}
