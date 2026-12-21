@@ -5391,6 +5391,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- feat: Group the chat tools and link them from the chat's opening message ([#1761](https://github.com/A-Guy-educ/A-Guy-Web/pull/1761)) — @aguyshayb
 - feat: Make copy-to-notebook a round copy-icon button with a hover label ([#1760](https://github.com/A-Guy-educ/A-Guy-Web/pull/1760)) — @aguyshayb
 - fix: Let the course composer's mic button reach the microphone ([#1757](https://github.com/A-Guy-educ/A-Guy-Web/pull/1757)) — @aguyshayb
 ## [v0.76.0] - 2026-12-20
