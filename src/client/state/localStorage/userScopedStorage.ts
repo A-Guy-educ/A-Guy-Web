@@ -79,6 +79,7 @@ export const USER_SCOPED_KEY_PREFIXES = [
   'mixpanel_aliased',
   'a-guy:learning-state-pending',
   'a-guy:notebook-draft:',
+  'a-guy:notebook-cut-demo-off:',
   'a-guy:pending-email-code',
 ] as const
 

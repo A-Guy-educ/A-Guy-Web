@@ -11,7 +11,8 @@
  * a finger or the wheel still scrolls. The Scroll worksheet instead gives each
  * exercise a "copy to notebook" button (`CopyBlockButton`) — one tap, and no
  * cloning of the whole worksheet. The material stays mounted while the
- * notebook is open so it keeps its scroll position.
+ * notebook is open so it keeps its scroll position. The first time, a short
+ * demo (`NotebookCutDemo`) shows how either works.
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -20,6 +21,7 @@ import { toast } from 'sonner'
 import { useMediaQuery } from '@/client/hooks/useMediaQuery'
 import type { NotebookPage, NotebookScope } from '@/infra/types/notebook'
 import { cn } from '@/infra/utils/ui'
+import { NotebookCutDemo } from '@/ui/web/notebook/CutDemo/NotebookCutDemo'
 import { LessonNotebook, useNotebookPages } from '@/ui/web/notebook/LessonNotebook'
 import { BlockCopyContext } from '@/ui/web/notebook/RegionCut/CopyBlockButton'
 import { CutSelection, type ViewportBox } from '@/ui/web/notebook/RegionCut/CutSelection'
@@ -180,6 +182,9 @@ export function LessonNotebookPane({
       </div>
 
       <NotebookQuotaPopup />
+      {view === 'material' && (dragCut || kind === 'scroll') && (
+        <NotebookCutDemo kind={dragCut ? 'media' : 'scroll'} touchDevice={touchDevice} />
+      )}
 
       {view === 'notebook' && (
         <div className="min-h-0 flex-1 overflow-y-auto">
