@@ -306,9 +306,11 @@
     "collapseChat": "Collapse chat",
     "expandChat": "Open chat",
     "chatTools": {
+      "assistantName": "A-Guy",
+      "assistantRole": "Your digital teacher",
       "railLabel": "Chat tools",
       "chat": "Chat",
-      "answers": "Final answers",
+      "answers": "Solutions",
       "formulas": "Formula sheet",
       "calculator": "Scientific calculator",
       "sheet": "Exercise sheet",

@@ -306,9 +306,11 @@
     "collapseChat": "סגור צ'אט",
     "expandChat": "פתח צ'אט",
     "chatTools": {
+      "assistantName": "A-Guy",
+      "assistantRole": "המורה הדיגיטלי שלך",
       "railLabel": "כלי עזר באזור הצ׳אט",
       "chat": "צ׳אט",
-      "answers": "תשובות סופיות",
+      "answers": "פתרונות",
       "formulas": "דף נוסחאות",
       "calculator": "מחשבון מדעי",
       "sheet": "דף תרגילים מוקטן",

@@ -38,6 +38,7 @@ import { formatMessageTime } from '../utils/formatMessageTime'
 import { formatAuthoredChatContent } from '@/infra/utils/formatAuthoredChatContent'
 import { MathPicker } from '@/ui/web/shared/MathInput/MathPicker'
 import { useChatToolsMenuEntries } from '@/ui/web/chat-tools/ChatToolsMenuContext'
+import { ChatWelcomeTools } from '@/ui/web/chat-tools/ChatWelcomeTools'
 import { MixedMathInput, type MixedMathInputRef } from '@/ui/web/shared/MathInput/MixedMathInput'
 import { FormulaSheetButton } from '@/ui/web/shared/FormulaSheetViewer/FormulaSheetButton'
 import { FormulaSheetContent } from '@/ui/web/shared/FormulaSheetViewer/FormulaSheetContent'
@@ -666,6 +667,8 @@ export function ChatInterface({
                         onChoice={handleViewChoice}
                         disabled={isLoading}
                       />
+                      {/* The opening message links to the lesson's study tools. */}
+                      {msg.id === messages[0].id && <ChatWelcomeTools />}
                     </div>
                     <TTSButton
                       isPlaying={isCurrentlyPlaying}
