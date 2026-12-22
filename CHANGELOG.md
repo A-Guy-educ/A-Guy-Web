@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.77.1 — 2026-12-22
+
+### Bug Fixes
+- Redirect lesson links whose slug no longer matches a live lesson (#1768)
+
 ## v0.77.0 — 2026-12-22
 
 ### Features
@@ -5407,6 +5412,11 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- chore: Release v0.77.1 ([#1769](https://github.com/A-Guy-educ/A-Guy-Web/pull/1769)) — @aguyshayb
+- fix: Redirect lesson links whose slug no longer matches a live lesson ([#1768](https://github.com/A-Guy-educ/A-Guy-Web/pull/1768)) — @aguyshayb
+## [v0.77.0] - 2026-12-22
+
+- promote: dev -> main (v0.77.0) ([#1767](https://github.com/A-Guy-educ/A-Guy-Web/pull/1767)) — @aguyshayb
 - chore: Release v0.77.0 ([#1766](https://github.com/A-Guy-educ/A-Guy-Web/pull/1766)) — @aguyshayb
 - fix: Show the notebook copy demo again in each new lesson ([#1763](https://github.com/A-Guy-educ/A-Guy-Web/pull/1763)) — @aguyshayb
 - fix: Pin parse5 to 8.1.1 to clear a high-severity audit advisory ([#1764](https://github.com/A-Guy-educ/A-Guy-Web/pull/1764)) — @aguyshayb
