@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.77.0 — 2026-12-22
+
+### Features
+- Show students how to copy an exercise into the notebook (#1762)
+- Group the chat tools and link them from the chat's opening message (#1761)
+- Make copy-to-notebook a round copy-icon button with a hover label (#1760)
+
+### Bug Fixes
+- Redirect old lesson URLs after a lesson moves chapter or course (#1765)
+- Show the notebook copy demo again in each new lesson (#1763)
+- Find the chat's opening message by id, not map index (#1761)
+- Let the course composer's mic button reach the microphone (#1757)
+
+### Maintenance
+- Pin parse5 to 8.1.1 to clear a high-severity audit advisory (#1764)
+
 ## v0.76.0 — 2026-12-20
 
 ### Features
