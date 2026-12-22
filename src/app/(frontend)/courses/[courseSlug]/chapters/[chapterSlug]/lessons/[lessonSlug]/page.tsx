@@ -1,7 +1,7 @@
 import '@/infra/config/server-init'
 
 import { headers } from 'next/headers'
-import { notFound, redirect } from 'next/navigation'
+import { notFound, permanentRedirect, redirect } from 'next/navigation'
 
 import { getSystemLocale } from '@/i18n/server-locale'
 import { PDF_PREVIEW_HEADER, resolvePdfPreviewGroup } from '@/infra/analytics/pdf-preview-split'
@@ -30,6 +30,7 @@ import { resolveLessonClientFiles } from '@/server/services/lesson-client-files'
 import { recordFunnelEvent } from '@/server/services/funnel-events'
 import { getHiddenLessonIdsForStudent } from '@/server/services/classroom/class-lesson-visibility'
 import { buildLessonLanding } from '@/lib/lessons/buildLessonLanding'
+import { movedLessonRedirectPath, type PageSearchParams } from '@/lib/lessons/canonicalLessonPath'
 import { orderExercisesByPlaylist } from '@/lib/lessons/orderExercisesByPlaylist'
 import { subscriptionsHref } from '@/lib/tiers/subscribe-return'
 import { GUEST_FREE_EXERCISE_COUNT } from '@/lib/tiers'
@@ -70,6 +71,7 @@ interface LessonPageProps {
     chapterSlug: string
     lessonSlug: string
   }>
+  searchParams: Promise<PageSearchParams>
 }
 
 function getContentPageBodyBlocks(body: unknown): unknown[] | null {
@@ -196,10 +198,12 @@ async function getLessonData({
   courseSlug,
   chapterSlug,
   lessonSlug,
+  searchParams,
 }: {
   courseSlug: string
   chapterSlug: string
   lessonSlug: string
+  searchParams: PageSearchParams
 }) {
   const locale = await getSystemLocale()
   const contentLocale = isValidContentLocale(locale) ? locale : undefined
@@ -207,6 +211,11 @@ async function getLessonData({
     queryCourseBySlugWithFallback({ slug: courseSlug, locale: contentLocale }),
     queryLessonBySlug({ slug: lessonSlug }),
   ])
+
+  // Old links to a lesson that moved to another chapter or course in Admin.
+  // Runs before the hidden-lesson and paywall checks, which then see the canonical URL.
+  const movedTo = movedLessonRedirectPath({ lesson, courseSlug, chapterSlug, searchParams })
+  if (movedTo) permanentRedirect(movedTo)
 
   const chapter = getLessonChapter(lesson)
   const chapterCourse = getChapterCourse(chapter)
@@ -227,9 +236,14 @@ async function getLessonData({
   return { contentLocale, course, chapter, lesson, blocks, isLocaleFallback }
 }
 
-export default async function LessonPage({ params }: LessonPageProps) {
+export default async function LessonPage({ params, searchParams }: LessonPageProps) {
   const { courseSlug, chapterSlug, lessonSlug } = await params
-  const lessonData = await getLessonData({ courseSlug, chapterSlug, lessonSlug })
+  const lessonData = await getLessonData({
+    courseSlug,
+    chapterSlug,
+    lessonSlug,
+    searchParams: await searchParams,
+  })
 
   if (!lessonData) {
     notFound()
@@ -468,9 +482,14 @@ export default async function LessonPage({ params }: LessonPageProps) {
   )
 }
 
-export async function generateMetadata({ params }: LessonPageProps) {
+export async function generateMetadata({ params, searchParams }: LessonPageProps) {
   const { courseSlug, chapterSlug, lessonSlug } = await params
-  const lessonData = await getLessonData({ courseSlug, chapterSlug, lessonSlug })
+  const lessonData = await getLessonData({
+    courseSlug,
+    chapterSlug,
+    lessonSlug,
+    searchParams: await searchParams,
+  })
 
   if (!lessonData) {
     return {
