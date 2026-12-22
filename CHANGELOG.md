@@ -5407,6 +5407,8 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+## [v0.77.0] - 2026-12-22
+
 - promote: dev -> main (v0.77.0) ([#1767](https://github.com/A-Guy-educ/A-Guy-Web/pull/1767)) — @aguyshayb
 - chore: Release v0.77.0 ([#1766](https://github.com/A-Guy-educ/A-Guy-Web/pull/1766)) — @aguyshayb
 - fix: Show the notebook copy demo again in each new lesson ([#1763](https://github.com/A-Guy-educ/A-Guy-Web/pull/1763)) — @aguyshayb
