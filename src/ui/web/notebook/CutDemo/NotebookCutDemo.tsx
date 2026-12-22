@@ -3,11 +3,12 @@
 /**
  * NotebookCutDemo
  *
- * Shows a student, the first time they open lesson material, how to copy an
- * exercise into their notebook: dragging over a PDF or image (`media`), or the
- * round copy buttons of the Scroll worksheet (`scroll`). An animation acts it
- * out above three short steps. "Got it" closes it for this visit; "Don't show
- * again" turns that demo off for this student (see `notebookCutDemo`).
+ * Shows a student, when they open lesson material, how to copy an exercise
+ * into their notebook: dragging over a PDF or image (`media`), or the round
+ * copy buttons of the Scroll worksheet (`scroll`). An animation acts it out
+ * above three short steps. "Got it" closes it for this lesson, and the next
+ * lesson shows it again; "Don't show again" turns that demo off for this
+ * student (see `notebookCutDemo`).
  */
 
 import { useEffect, useId, useState } from 'react'
@@ -26,41 +27,48 @@ import { ScrollCopyAnimation } from './ScrollCopyAnimation'
 /** Lets the material paint first, so the demo reads as being about it. */
 const OPEN_DELAY_MS = 900
 
-/** Demos closed with "got it" since the page loaded; they stay away until a reload. */
-const closedThisVisit = new Set<NotebookCutDemoKind>()
+/**
+ * Demo + notebook pairs closed with "got it" since the page loaded. Moving
+ * between lessons doesn't reload the page, so this is kept per lesson: going
+ * back to the same lesson keeps it closed, a new lesson shows it again.
+ */
+const closedThisVisit = new Set<string>()
 
 interface NotebookCutDemoProps {
   kind: NotebookCutDemoKind
+  /** The notebook the material belongs to (`useNotebookPages`); "got it" lasts for that one. */
+  scopeKey: string
   /** A finger has to switch cut mode on first, so the media steps say so. */
   touchDevice: boolean
 }
 
-export function NotebookCutDemo({ kind, touchDevice }: NotebookCutDemoProps) {
+export function NotebookCutDemo({ kind, scopeKey, touchDevice }: NotebookCutDemoProps) {
   const t = useTranslations('courses.lessonNotebook.cutDemo')
   const titleId = useId()
   const [open, setOpen] = useState(false)
+  const closedKey = `${kind}:${scopeKey}`
 
   useEffect(() => {
-    if (closedThisVisit.has(kind) || isNotebookCutDemoOff(kind)) return
+    if (closedThisVisit.has(closedKey) || isNotebookCutDemoOff(kind)) return
     const id = setTimeout(() => setOpen(true), OPEN_DELAY_MS)
     return () => clearTimeout(id)
-  }, [kind])
+  }, [kind, closedKey])
 
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
-      closedThisVisit.add(kind)
+      closedThisVisit.add(closedKey)
       setOpen(false)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open, kind])
+  }, [open, closedKey])
 
   if (!open) return null
 
   const close = (forGood: boolean) => {
-    closedThisVisit.add(kind)
+    closedThisVisit.add(closedKey)
     if (forGood) turnOffNotebookCutDemo(kind)
     setOpen(false)
   }

@@ -11,8 +11,9 @@
  * a finger or the wheel still scrolls. The Scroll worksheet instead gives each
  * exercise a "copy to notebook" button (`CopyBlockButton`) — one tap, and no
  * cloning of the whole worksheet. The material stays mounted while the
- * notebook is open so it keeps its scroll position. The first time, a short
- * demo (`NotebookCutDemo`) shows how either works.
+ * notebook is open so it keeps its scroll position. Each lesson opens with a
+ * short demo (`NotebookCutDemo`) of how either works, until the student turns
+ * it off.
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -183,7 +184,11 @@ export function LessonNotebookPane({
 
       <NotebookQuotaPopup />
       {view === 'material' && (dragCut || kind === 'scroll') && (
-        <NotebookCutDemo kind={dragCut ? 'media' : 'scroll'} touchDevice={touchDevice} />
+        <NotebookCutDemo
+          kind={dragCut ? 'media' : 'scroll'}
+          scopeKey={notebook.scopeKey}
+          touchDevice={touchDevice}
+        />
       )}
 
       {view === 'notebook' && (
