@@ -5391,6 +5391,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- fix: Show the notebook copy demo again in each new lesson ([#1763](https://github.com/A-Guy-educ/A-Guy-Web/pull/1763)) — @aguyshayb
 - fix: Pin parse5 to 8.1.1 to clear a high-severity audit advisory ([#1764](https://github.com/A-Guy-educ/A-Guy-Web/pull/1764)) — @aguyshayb
 - feat: Show students how to copy an exercise into the notebook ([#1762](https://github.com/A-Guy-educ/A-Guy-Web/pull/1762)) — @aguyshayb
 - feat: Group the chat tools and link them from the chat's opening message ([#1761](https://github.com/A-Guy-educ/A-Guy-Web/pull/1761)) — @aguyshayb
