@@ -35,6 +35,14 @@ vi.mock('@/server/repos/queries/lesson-blocks', () => ({
   queryLessonBlocks: (args: unknown) => queryLessonBlocksMock(args),
 }))
 
+const lessonSlugFallbackMock = vi.fn()
+
+vi.mock('@/server/services/lesson-slug-fallback', () => ({
+  lessonSlugFallback: (args: unknown) => lessonSlugFallbackMock(args),
+}))
+
+vi.mock('@/i18n/server-locale', () => ({ getSystemLocale: async () => 'he' }))
+
 vi.mock('@/infra/config/server-init', () => ({}))
 
 describe('exercise route stub redirects (Issue #757)', () => {
@@ -43,6 +51,7 @@ describe('exercise route stub redirects (Issue #757)', () => {
     notFoundMock.mockImplementation(() => {
       throw new Error('NEXT_NOT_FOUND')
     })
+    lessonSlugFallbackMock.mockResolvedValue(null)
   })
 
   it('redirects to parent lesson URL with ?block=N when exercise slug matches', async () => {
@@ -191,6 +200,7 @@ describe('content route stub redirects (Issue #757)', () => {
     notFoundMock.mockImplementation(() => {
       throw new Error('NEXT_NOT_FOUND')
     })
+    lessonSlugFallbackMock.mockResolvedValue(null)
   })
 
   it('redirects to parent lesson URL with ?block=N when content page slug matches', async () => {
@@ -324,5 +334,85 @@ describe('content route stub redirects (Issue #757)', () => {
       '/courses/math-201/chapters/chapter-2/lessons/intro-lesson/content/intro-page',
     )
     expect(notFoundMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('route stubs: slug with no visible lesson (old or archived lesson)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    queryLessonBySlugMock.mockResolvedValue(null)
+  })
+
+  const routes = [
+    {
+      name: 'exercise',
+      load: async () =>
+        (
+          await import('@/app/(frontend)/courses/[courseSlug]/chapters/[chapterSlug]/lessons/[lessonSlug]/exercises/[exerciseSlug]/page')
+        ).default,
+      params: { exerciseSlug: 'old-exercise' },
+    },
+    {
+      name: 'content',
+      load: async () =>
+        (
+          await import('@/app/(frontend)/courses/[courseSlug]/chapters/[chapterSlug]/lessons/[lessonSlug]/content/[pageSlug]/page')
+        ).default,
+      params: { pageSlug: 'old-page' },
+    },
+  ] as const
+
+  const visit = async (route: (typeof routes)[number]) => {
+    const page = (await route.load()) as (props: unknown) => Promise<unknown>
+    return page({
+      params: Promise.resolve({
+        courseSlug: 'parbula',
+        chapterSlug: 'geometry',
+        lessonSlug: 'trapezoid-1',
+        ...route.params,
+      }),
+      searchParams: Promise.resolve({ from: 'teacher' }),
+    })
+  }
+
+  it.each(routes)(
+    '$name route permanently redirects to the replacement lesson root',
+    async (route) => {
+      lessonSlugFallbackMock.mockResolvedValue({
+        path: '/courses/parbula/chapters/geometry/lessons/trapezoid-definition-properties?from=teacher',
+        permanent: true,
+      })
+
+      await expect(visit(route)).rejects.toThrow('NEXT_REDIRECT')
+      expect(lessonSlugFallbackMock).toHaveBeenCalledWith({
+        courseSlug: 'parbula',
+        lessonSlug: 'trapezoid-1',
+        locale: 'he',
+        searchParams: { from: 'teacher' },
+      })
+      expect(permanentRedirectMock).toHaveBeenCalledWith(
+        '/courses/parbula/chapters/geometry/lessons/trapezoid-definition-properties?from=teacher',
+      )
+      expect(redirectMock).not.toHaveBeenCalled()
+    },
+  )
+
+  it.each(routes)('$name route temporarily redirects to the course page', async (route) => {
+    lessonSlugFallbackMock.mockResolvedValue({ path: '/courses/parbula', permanent: false })
+    redirectMock.mockImplementationOnce(() => {
+      throw new Error('NEXT_REDIRECT')
+    })
+
+    await expect(visit(route)).rejects.toThrow('NEXT_REDIRECT')
+    expect(redirectMock).toHaveBeenCalledWith('/courses/parbula')
+    expect(permanentRedirectMock).not.toHaveBeenCalled()
+  })
+
+  it.each(routes)('$name route 404s when there is nowhere to send it', async (route) => {
+    lessonSlugFallbackMock.mockResolvedValue(null)
+
+    await expect(visit(route)).rejects.toThrow('NEXT_NOT_FOUND')
+    expect(redirectMock).not.toHaveBeenCalled()
+    expect(permanentRedirectMock).not.toHaveBeenCalled()
   })
 })

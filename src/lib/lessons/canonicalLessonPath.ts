@@ -40,7 +40,8 @@ function slugMatches(urlSlug: string, slug: string): boolean {
   }
 }
 
-function toQueryString(searchParams: PageSearchParams): string {
+/** `?a=1&b=2` from a page's `searchParams`; empty when there are none. */
+export function toQueryString(searchParams: PageSearchParams): string {
   const pairs = Object.entries(searchParams).flatMap(([key, value]) =>
     (Array.isArray(value) ? value : value === undefined ? [] : [value]).map((item) => [key, item]),
   )

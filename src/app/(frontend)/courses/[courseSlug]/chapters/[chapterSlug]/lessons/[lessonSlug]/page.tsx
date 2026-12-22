@@ -27,6 +27,7 @@ import { getAuthenticatedUserServer } from '@/server/utils/access-gate-server'
 import { checkPaidAccess } from '@/server/utils/check-paid-access'
 import { resolveLessonTierAccess } from '@/server/services/tier-lesson-access'
 import { resolveLessonClientFiles } from '@/server/services/lesson-client-files'
+import { lessonSlugFallback } from '@/server/services/lesson-slug-fallback'
 import { recordFunnelEvent } from '@/server/services/funnel-events'
 import { getHiddenLessonIdsForStudent } from '@/server/services/classroom/class-lesson-visibility'
 import { buildLessonLanding } from '@/lib/lessons/buildLessonLanding'
@@ -216,6 +217,19 @@ async function getLessonData({
   // Runs before the hidden-lesson and paywall checks, which then see the canonical URL.
   const movedTo = movedLessonRedirectPath({ lesson, courseSlug, chapterSlug, searchParams })
   if (movedTo) permanentRedirect(movedTo)
+
+  if (!lesson) {
+    // No visible lesson has this slug: send it to its replacement, else the course page, else 404.
+    const fallback = await lessonSlugFallback({
+      courseSlug,
+      lessonSlug,
+      locale: contentLocale,
+      searchParams,
+    })
+    if (fallback?.permanent) permanentRedirect(fallback.path)
+    if (fallback) redirect(fallback.path)
+    return null
+  }
 
   const chapter = getLessonChapter(lesson)
   const chapterCourse = getChapterCourse(chapter)

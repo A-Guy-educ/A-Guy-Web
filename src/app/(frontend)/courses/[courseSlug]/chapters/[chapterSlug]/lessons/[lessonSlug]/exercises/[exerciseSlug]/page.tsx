@@ -2,9 +2,12 @@ import '@/infra/config/server-init'
 
 import { notFound, permanentRedirect, redirect } from 'next/navigation'
 
+import { getSystemLocale } from '@/i18n/server-locale'
+import { isValidContentLocale } from '@/infra/types/content'
 import { movedLessonRedirectPath, type PageSearchParams } from '@/lib/lessons/canonicalLessonPath'
 import { queryLessonBySlug } from '@/server/repos/queries/lessons'
 import { queryLessonBlocks } from '@/server/repos/queries/lesson-blocks'
+import { lessonSlugFallback } from '@/server/services/lesson-slug-fallback'
 
 interface ExercisePageProps {
   params: Promise<{
@@ -22,6 +25,16 @@ export default async function ExercisePage({ params, searchParams }: ExercisePag
   const lesson = await queryLessonBySlug({ slug: lessonSlug })
 
   if (!lesson) {
+    // The exercise belonged to the old lesson, so go to the replacement lesson's root (or the course page).
+    const locale = await getSystemLocale()
+    const fallback = await lessonSlugFallback({
+      courseSlug,
+      lessonSlug,
+      locale: isValidContentLocale(locale) ? locale : undefined,
+      searchParams: await searchParams,
+    })
+    if (fallback?.permanent) permanentRedirect(fallback.path)
+    if (fallback) redirect(fallback.path)
     notFound()
   }
 
