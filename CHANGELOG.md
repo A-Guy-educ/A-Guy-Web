@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.77.1 — 2026-12-22
+
+### Bug Fixes
+- Redirect lesson links whose slug no longer matches a live lesson (#1768)
+
 ## v0.77.0 — 2026-12-22
 
 ### Features
