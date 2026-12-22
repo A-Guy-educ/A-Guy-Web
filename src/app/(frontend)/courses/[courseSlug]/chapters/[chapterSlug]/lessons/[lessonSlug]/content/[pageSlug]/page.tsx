@@ -1,7 +1,8 @@
 import '@/infra/config/server-init'
 
-import { notFound, redirect } from 'next/navigation'
+import { notFound, permanentRedirect, redirect } from 'next/navigation'
 
+import { movedLessonRedirectPath, type PageSearchParams } from '@/lib/lessons/canonicalLessonPath'
 import { queryLessonBySlug } from '@/server/repos/queries/lessons'
 import { queryLessonBlocks } from '@/server/repos/queries/lesson-blocks'
 
@@ -12,9 +13,10 @@ interface ContentPageRouteProps {
     lessonSlug: string
     pageSlug: string
   }>
+  searchParams: Promise<PageSearchParams>
 }
 
-export default async function ContentPageRoute({ params }: ContentPageRouteProps) {
+export default async function ContentPageRoute({ params, searchParams }: ContentPageRouteProps) {
   const { courseSlug, chapterSlug, lessonSlug, pageSlug } = await params
 
   const lesson = await queryLessonBySlug({ slug: lessonSlug })
@@ -22,6 +24,15 @@ export default async function ContentPageRoute({ params }: ContentPageRouteProps
   if (!lesson) {
     notFound()
   }
+
+  const movedTo = movedLessonRedirectPath({
+    lesson,
+    courseSlug,
+    chapterSlug,
+    tail: `/content/${pageSlug}`,
+    searchParams: await searchParams,
+  })
+  if (movedTo) permanentRedirect(movedTo)
 
   const chapter = typeof lesson.chapter === 'object' ? lesson.chapter : null
   const course = chapter && typeof chapter.course === 'object' ? chapter.course : null
