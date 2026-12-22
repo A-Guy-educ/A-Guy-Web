@@ -306,9 +306,11 @@
     "collapseChat": "Collapse chat",
     "expandChat": "Open chat",
     "chatTools": {
+      "assistantName": "A-Guy",
+      "assistantRole": "Your digital teacher",
       "railLabel": "Chat tools",
       "chat": "Chat",
-      "answers": "Final answers",
+      "answers": "Solutions",
       "formulas": "Formula sheet",
       "calculator": "Scientific calculator",
       "sheet": "Exercise sheet",
@@ -339,6 +341,19 @@
       "sheetEmpty": "There's no page to preview here."
     },
     "lessonNotebook": {
+      "cutDemo": {
+        "title": "How do you copy an exercise to your notebook?",
+        "mediaStep1": "Drag over the exercise on the page with your mouse.",
+        "mediaStep1Touch": "Tap \"Cut\" at the top, then drag over the exercise with your finger.",
+        "mediaStep2": "Click \"Copy to notebook\" under your selection (or \"Send to chat\" to ask about it).",
+        "scrollStep1": "Every exercise and every part has a round copy button.",
+        "scrollStep2": "Click it to copy the exercise, or just that part.",
+        "step3": "It lands on a new page in your notebook, ready to solve.",
+        "dontShowAgain": "Don't show again",
+        "gotIt": "Got it",
+        "firstSection": "a",
+        "secondSection": "b"
+      },
       "materialTab": "Material",
       "notebookTab": "Notebook",
       "cutHint": "Drag over an exercise to cut it",
@@ -1090,6 +1105,7 @@
       "placeholder": "Type or attach a photo…",
       "mic": "Answer by voice",
       "micUnavailable": "Voice dictation isn't available in this browser. You can use your phone keyboard's microphone.",
+      "micBlocked": "The microphone is blocked. Allow it from the icon in the address bar, or type your answer.",
       "micFailed": "I couldn't catch that recording. You can type your answer instead."
     },
     "moreCourses": "More courses",

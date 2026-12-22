@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.77.0 — 2026-12-22
+
+### Features
+- Show students how to copy an exercise into the notebook (#1762)
+- Group the chat tools and link them from the chat's opening message (#1761)
+- Make copy-to-notebook a round copy-icon button with a hover label (#1760)
+
+### Bug Fixes
+- Redirect old lesson URLs after a lesson moves chapter or course (#1765)
+- Show the notebook copy demo again in each new lesson (#1763)
+- Find the chat's opening message by id, not map index (#1761)
+- Let the course composer's mic button reach the microphone (#1757)
+
+### Maintenance
+- Pin parse5 to 8.1.1 to clear a high-severity audit advisory (#1764)
+
 ## v0.76.0 — 2026-12-20
 
 ### Features
@@ -5391,6 +5407,16 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- chore: Release v0.77.0 ([#1766](https://github.com/A-Guy-educ/A-Guy-Web/pull/1766)) — @aguyshayb
+- fix: Show the notebook copy demo again in each new lesson ([#1763](https://github.com/A-Guy-educ/A-Guy-Web/pull/1763)) — @aguyshayb
+- fix: Pin parse5 to 8.1.1 to clear a high-severity audit advisory ([#1764](https://github.com/A-Guy-educ/A-Guy-Web/pull/1764)) — @aguyshayb
+- feat: Show students how to copy an exercise into the notebook ([#1762](https://github.com/A-Guy-educ/A-Guy-Web/pull/1762)) — @aguyshayb
+- feat: Group the chat tools and link them from the chat's opening message ([#1761](https://github.com/A-Guy-educ/A-Guy-Web/pull/1761)) — @aguyshayb
+- feat: Make copy-to-notebook a round copy-icon button with a hover label ([#1760](https://github.com/A-Guy-educ/A-Guy-Web/pull/1760)) — @aguyshayb
+- fix: Let the course composer's mic button reach the microphone ([#1757](https://github.com/A-Guy-educ/A-Guy-Web/pull/1757)) — @aguyshayb
+## [v0.76.0] - 2026-12-20
+
+- promote: dev -> main (v0.76.0) ([#1756](https://github.com/A-Guy-educ/A-Guy-Web/pull/1756)) — @aguyshayb
 - chore: Release v0.76.0 ([#1755](https://github.com/A-Guy-educ/A-Guy-Web/pull/1755)) — @aguyshayb
 - feat: Track card views and taps on the PDF preview ([#1754](https://github.com/A-Guy-educ/A-Guy-Web/pull/1754)) — @aguyshayb
 - feat: Cut the page1 intro down to the title and Start ([#1753](https://github.com/A-Guy-educ/A-Guy-Web/pull/1753)) — @aguyshayb

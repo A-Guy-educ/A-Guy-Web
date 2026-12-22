@@ -175,5 +175,5 @@ export function useNotebookPages(scope: NotebookScope, enabled: boolean) {
     [commit],
   )
 
-  return { pages, status, addPage, setStrokes, extendPage, removePage }
+  return { scopeKey, pages, status, addPage, setStrokes, extendPage, removePage }
 }

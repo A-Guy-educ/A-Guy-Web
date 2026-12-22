@@ -5,7 +5,7 @@ import { cn } from '@/infra/utils/ui'
 import {
   ChatToolPanel,
   ChatToolsMenuProvider,
-  getChatTools,
+  getChatToolShortcuts,
   type ChatToolId,
   type ChatToolsOptions,
   type ChatToolsState,
@@ -50,16 +50,15 @@ export function MobileChatPanel({
   const locale = useLocale()
   const rtl = isRTL(locale as 'en' | 'he')
 
-  // The miniature sheet is left out: on mobile the material itself is one tap away.
-  const menuTools: ChatToolId[] = chatTools
-    ? getChatTools(chatTools).filter((tool) => tool !== 'chat' && tool !== 'sheet')
-    : []
+  const menuTools: ChatToolId[] = chatTools ? getChatToolShortcuts(chatTools) : []
   const { activeTool, selectTool } = chatToolsState
   const openTool = chatTools && menuTools.includes(activeTool) ? activeTool : null
   const backToChat = () => selectTool('chat')
 
   return (
-    <ChatToolsMenuProvider value={chatTools ? { tools: menuTools, onSelect: selectTool } : null}>
+    <ChatToolsMenuProvider
+      value={chatTools ? { tools: menuTools, onSelect: selectTool, inPlusMenu: true } : null}
+    >
       <div className="relative h-full flex flex-col">
         {/* Centered: the lesson menu's pills float over the top start corner. */}
         {openTool && (
