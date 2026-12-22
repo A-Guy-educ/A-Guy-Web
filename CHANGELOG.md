@@ -5412,6 +5412,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- promote: dev -> main (v0.77.1) ([#1770](https://github.com/A-Guy-educ/A-Guy-Web/pull/1770)) — @aguyshayb
 - chore: Release v0.77.1 ([#1769](https://github.com/A-Guy-educ/A-Guy-Web/pull/1769)) — @aguyshayb
 - fix: Redirect lesson links whose slug no longer matches a live lesson ([#1768](https://github.com/A-Guy-educ/A-Guy-Web/pull/1768)) — @aguyshayb
 ## [v0.77.0] - 2026-12-22
