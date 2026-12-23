@@ -5424,6 +5424,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- promote: dev -> main (v0.78.0) ([#1776](https://github.com/A-Guy-educ/A-Guy-Web/pull/1776)) — @aguyshayb
 - chore: Release v0.78.0 ([#1775](https://github.com/A-Guy-educ/A-Guy-Web/pull/1775)) — @aguyshayb
 - fix(join): Keep the school sign-in a card and offer email when signed in ([#1774](https://github.com/A-Guy-educ/A-Guy-Web/pull/1774)) — @aguyshayb
 - feat(join): Add /join/login, a sign-in page for school students ([#1773](https://github.com/A-Guy-educ/A-Guy-Web/pull/1773)) — @aguyshayb
