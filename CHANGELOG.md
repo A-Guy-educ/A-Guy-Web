@@ -5412,6 +5412,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- feat(join): Redesign /join as the school's New Classroom entry ([#1771](https://github.com/A-Guy-educ/A-Guy-Web/pull/1771)) — @aguyshayb
 ## [v0.77.1] - 2026-12-22
 
 - promote: dev -> main (v0.77.1) ([#1770](https://github.com/A-Guy-educ/A-Guy-Web/pull/1770)) — @aguyshayb
