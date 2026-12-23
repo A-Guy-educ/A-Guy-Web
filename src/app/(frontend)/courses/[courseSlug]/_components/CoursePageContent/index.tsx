@@ -14,12 +14,14 @@ import { useExamCountdown } from '@/client/hooks/useExamCountdown'
 import { SystemLink } from '@/infra/loading/components/SystemLink'
 import type { Chapter, Course, Lesson } from '@/infra/types/content'
 import type { LessonType } from '@/server/constants/lesson-types'
+import type { UserClassPlacement } from '@/server/services/classroom/user-class-placement'
 import type { LessonProgress } from '../types'
 import { useLocale, useTranslations } from '@/ui/web/providers/I18n'
 import { BarChart3, GraduationCap } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { CourseAnalytics } from '../CourseAnalytics'
 import { CourseComposer } from '../CourseComposer'
+import { ClassPlacementBadge } from '../CourseHub/ClassPlacementBadge'
 import { CourseActionGrid } from '../CourseHub/CourseActionGrid'
 import { CourseExamPrep } from '../CourseHub/CourseExamPrep'
 import { CourseExamRow } from '../CourseHub/CourseExamRow'
@@ -66,6 +68,8 @@ interface CoursePageContentProps {
    * so the per-card CTA routes to the right product instead of /products.
    */
   purchaseHref?: string
+  /** The viewer's school and class; null for a guest or a student on no class. */
+  classPlacement?: UserClassPlacement | null
 }
 
 const LESSON_TYPE_BY_TAB = { learn: 'learning', practice: 'practice', exams: 'exam' } as const
@@ -81,6 +85,7 @@ export function CoursePageContent({
   lessonProgressMap = {},
   isLocaleFallback = false,
   purchaseHref,
+  classPlacement,
 }: CoursePageContentProps) {
   const t = useTranslations('coursePage')
   const tCourses = useTranslations('courses')
@@ -199,6 +204,7 @@ export function CoursePageContent({
         </div>
       )}
 
+      {classPlacement && <ClassPlacementBadge placement={classPlacement} />}
       <h1 className="hub-course">
         {course.title}
         <ShareButton title={course.title} ariaLabel={tCourses('shareCourse')} />

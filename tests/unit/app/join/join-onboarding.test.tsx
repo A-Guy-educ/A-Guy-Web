@@ -28,7 +28,9 @@ import { I18nProvider } from '@/ui/web/providers/I18n'
 import heMessages from '../../../../src/i18n/he.json'
 
 const CLASS_ID = '64b7f0c2a1b2c3d4e5f60718'
-const SCHOOLS = [{ id: 'school-1', name: 'הדר', classes: [{ id: CLASS_ID, name: 'ז׳1' }] }]
+const SCHOOLS = [
+  { id: 'school-1', name: 'הדר', classes: [{ id: CLASS_ID, name: 'ז׳1', teacherName: null }] },
+]
 const PROFILE = { firstName: 'נועה', lastName: 'כהן', phone: '0501234567' }
 const COURSE_HREF = '/courses/class-7'
 

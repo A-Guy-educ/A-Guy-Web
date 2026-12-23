@@ -1010,6 +1010,11 @@
     "close": "סגור מחברת"
   },
   "coursePage": {
+    "classPlacement": {
+      "label": "הכיתה שלך",
+      "schoolAndClass": "{school} · כיתה {className}",
+      "classOnly": "כיתה {className}"
+    },
     "tabs": {
       "learn": "למידה",
       "practice": "תרגול",
@@ -1554,8 +1559,10 @@
     }
   },
   "studentJoin": {
-    "title": "נעים להכיר!",
-    "subtitle": "בוחרים כיתה, מתחברים ומתחילים ללמוד",
+    "partner": "בשיתוף",
+    "title": "פעם ראשונה שלי",
+    "subtitle": "ממלאים פעם אחת, ומעכשיו נכנסים בלחיצה.",
+    "classOption": "{className} · המורה {teacher}",
     "fields": {
       "school": "בית ספר",
       "class": "כיתה",
@@ -1573,9 +1580,32 @@
       "class": "צריך לבחור כיתה",
       "firstName": "צריך לכתוב שם פרטי",
       "lastName": "צריך לכתוב שם משפחה",
-      "phone": "צריך מספר נייד של 10 ספרות שמתחיל ב-05"
+      "phone": "צריך מספר נייד של 10 ספרות שמתחיל ב-05",
+      "summary": "יש שדות חסרים, הם מסומנים באדום."
     },
     "submit": "קדימה",
+    "submitGoogle": "כניסה עם Google",
+    "submitSignedIn": "הצטרפות לכיתה",
+    "alreadyRegistered": "כבר רשום?",
+    "alreadyRegisteredLink": "כניסה בלי למלא שוב",
+    "returning": {
+      "title": "כבר הייתי כאן",
+      "body": "נרשמת כבר? לא צריך למלא שוב.",
+      "otherAccountTitle": "נרשמת עם חשבון אחר?",
+      "otherAccountBody": "נכנסים שוב ובוחרים את החשבון שאיתו נרשמת.",
+      "signIn": "כניסה עם Google"
+    },
+    "login": {
+      "title": "כניסה לכיתה",
+      "body": "נכנסים עם החשבון שאיתו נרשמת, וממשיכים מאיפה שעצרת.",
+      "signIn": "כניסה עם Google",
+      "firstTime": "פעם ראשונה כאן?",
+      "firstTimeLink": "להרשמה"
+    },
+    "notFound": {
+      "title": "לא מצאנו אותך באף כיתה",
+      "body": "החשבון שבחרת עוד לא רשום לכיתה. ממלאים את הפרטים פעם אחת, ומעכשיו נכנסים בלחיצה."
+    },
     "submitting": "רגע...",
     "signInToFinish": "כדי לסיים את ההצטרפות לכיתה, נכנסים לחשבון",
     "resuming": "מצרפים אותך לכיתה…",

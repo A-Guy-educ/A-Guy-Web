@@ -1,7 +1,8 @@
 /**
  * Client side of /join: enroll in the picked class, or, when signed out,
  * remember the class and the student's details and go through sign-in first
- * (Google, or an email code when that's on).
+ * (Google, or an email code when that's on). A returning student ("כבר הייתי
+ * כאן") signs in to `JOIN_RETURNING_PATH` instead, which the page resolves.
  *
  * The pending join survives the sign-in round-trip in sessionStorage (same
  * tab, same origin) rather than in the returnTo URL, so a shared link can't
@@ -21,6 +22,15 @@ export const RESUME_PARAM = 'resume'
 
 /** Where sign-in (Google or email code) returns to finish the pending join. */
 export const JOIN_RESUME_PATH = `/join?${RESUME_PARAM}=1`
+
+/**
+ * Query flag for "כבר הייתי כאן": back from sign-in, the page sends a student
+ * on a class roster to the class's course and keeps anyone else at the form.
+ */
+export const RETURNING_PARAM = 'returning'
+
+/** Where the returning student's sign-in lands. */
+export const JOIN_RETURNING_PATH = `/join?${RETURNING_PARAM}=1`
 
 export const GOOGLE_SIGN_IN_HREF = `/api/oauth/google?returnTo=${encodeURIComponent(
   JOIN_RESUME_PATH,

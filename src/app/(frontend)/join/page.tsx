@@ -1,35 +1,56 @@
 /**
  * Student Registration Page — /join
  *
- * Students arriving through their school pick school and class (from the
- * Admin-owned `schools` / `classes` collections), sign in (Google or an email code), get
- * added to the class roster and land on the class's course. Not linked from
- * anywhere yet.
+ * The school's way into A-Guy, branded "The New Classroom 3D" (layout.tsx).
+ * A first-time student picks school and class (from the Admin-owned
+ * `schools` / `classes` collections), types their name and mobile, signs in
+ * (Google or an email code), gets added to the class roster and lands on the
+ * class's course.
+ *
+ * "כבר הייתי כאן" signs in and comes back with `?returning=1`: a student on a
+ * class roster goes straight to the class's course, and any other account (a
+ * new one, or an email that never joined) stays here to register first.
  *
  * @fileType page
  * @domain classroom
  */
 
-import { getDirection } from '@/i18n/config'
+import { redirect } from 'next/navigation'
+
 import { getSystemLocale } from '@/i18n/server-locale'
+import { getMeUser } from '@/infra/utils/getMeUser'
 import { pageMetadata } from '@/infra/seo/pageMetadata'
-import { listJoinableSchools } from '@/server/services/classroom/class-enrollment'
+import {
+  findStudentClassCourseSlug,
+  listJoinableSchools,
+} from '@/server/services/classroom/class-enrollment'
+
+import { RETURNING_PARAM } from './_lib/join-enrollment'
 import { StudentJoinForm } from './_components/StudentJoinForm'
-import { StudentJoinFootnote, StudentJoinHeader } from './_components/StudentJoinHeader'
 
 export const dynamic = 'force-dynamic'
 
-export default async function JoinPage() {
-  const [locale, schools] = await Promise.all([getSystemLocale(), listJoinableSchools()])
+interface JoinPageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}
+
+export default async function JoinPage({ searchParams }: JoinPageProps) {
+  const [params, schools, { user }] = await Promise.all([
+    searchParams,
+    listJoinableSchools(),
+    getMeUser(),
+  ])
+
+  const returning = Boolean(user) && params[RETURNING_PARAM] !== undefined
+  if (user && returning) {
+    const courseSlug = await findStudentClassCourseSlug(user.id)
+    if (courseSlug) redirect(`/courses/${encodeURIComponent(courseSlug)}`)
+  }
 
   return (
-    <div className="flex min-h-screen justify-center bg-background" dir={getDirection(locale)}>
-      <main className="flex w-full max-w-[420px] flex-col gap-content-gap px-5 pb-6 pt-7">
-        <StudentJoinHeader />
-        <StudentJoinForm schools={schools} />
-        <StudentJoinFootnote />
-      </main>
-    </div>
+    <main className="flex w-full flex-1 items-start justify-center px-4 pb-8 pt-7 md:px-10">
+      <StudentJoinForm schools={schools} signedIn={Boolean(user)} notFound={returning} />
+    </main>
   )
 }
 

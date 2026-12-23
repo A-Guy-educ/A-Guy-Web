@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.78.0 — 2026-12-23
+
+### Features
+- Redesign /join as the school's New Classroom entry (#1771)
+- Add /join/login, a sign-in page for school students (#1773)
+
+### Bug Fixes
+- Keep the school sign-in a card and offer email when signed in (#1774)
+
+### Maintenance
+- Pin es-toolkit to 1.53.1+ to clear a high-severity audit advisory (#1772)
+
 ## v0.77.1 — 2026-12-22
 
 ### Bug Fixes
@@ -5412,6 +5424,14 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- chore: Release v0.78.0 ([#1775](https://github.com/A-Guy-educ/A-Guy-Web/pull/1775)) — @aguyshayb
+- fix(join): Keep the school sign-in a card and offer email when signed in ([#1774](https://github.com/A-Guy-educ/A-Guy-Web/pull/1774)) — @aguyshayb
+- feat(join): Add /join/login, a sign-in page for school students ([#1773](https://github.com/A-Guy-educ/A-Guy-Web/pull/1773)) — @aguyshayb
+- fix: Pin es-toolkit to 1.53.1+ to clear a high-severity audit advisory ([#1772](https://github.com/A-Guy-educ/A-Guy-Web/pull/1772)) — @aguyshayb
+- feat(join): Redesign /join as the school's New Classroom entry ([#1771](https://github.com/A-Guy-educ/A-Guy-Web/pull/1771)) — @aguyshayb
+## [v0.77.1] - 2026-12-22
+
+- promote: dev -> main (v0.77.1) ([#1770](https://github.com/A-Guy-educ/A-Guy-Web/pull/1770)) — @aguyshayb
 - chore: Release v0.77.1 ([#1769](https://github.com/A-Guy-educ/A-Guy-Web/pull/1769)) — @aguyshayb
 - fix: Redirect lesson links whose slug no longer matches a live lesson ([#1768](https://github.com/A-Guy-educ/A-Guy-Web/pull/1768)) — @aguyshayb
 ## [v0.77.0] - 2026-12-22
