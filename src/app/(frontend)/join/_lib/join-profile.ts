@@ -23,9 +23,9 @@ const isValidMobile = (raw: string) => /^05\d{8}$/.test(raw.replace(/\D/g, ''))
 const isFieldValid = (field: ProfileField, value: string) =>
   field === 'phone' ? isValidMobile(value) : value.trim().length > 0
 
-/** First field that still needs fixing, in form order. */
-export function firstInvalidProfileField(profile: JoinProfile): ProfileField | null {
-  return PROFILE_FIELDS.find((field) => !isFieldValid(field, profile[field])) ?? null
+/** The fields that still need fixing, in form order. */
+export function invalidProfileFields(profile: JoinProfile): ProfileField[] {
+  return PROFILE_FIELDS.filter((field) => !isFieldValid(field, profile[field]))
 }
 
 export function isJoinProfile(value: unknown): value is JoinProfile {

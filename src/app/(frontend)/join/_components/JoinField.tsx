@@ -16,7 +16,10 @@ export const fieldId = (key: FieldKey) => `join-${key}`
 
 // 16px text keeps iOS Safari from zooming into the field on focus.
 export function fieldClass(invalid: boolean) {
-  return cn('h-12 rounded-xl text-body-md', invalid && 'border-destructive')
+  return cn(
+    'h-12 rounded-xl border-nc-ghost-line bg-nc-paper text-body-md focus-visible:ring-nc-brand',
+    invalid && 'border-destructive',
+  )
 }
 
 export function JoinField({

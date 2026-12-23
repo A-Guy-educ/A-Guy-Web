@@ -34,6 +34,7 @@ export function SignInOptions({
   onboardingTrigger,
   onChoose,
   googleLabel,
+  allowEmail = true,
   className,
 }: {
   returnTo: string
@@ -43,11 +44,13 @@ export function SignInOptions({
   onChoose?: () => void
   /** Replaces "המשך עם Google"; the Google button always records `googleClicked`. */
   googleLabel?: React.ReactNode
+  /** False leaves out the email button, for a page that already shows another email form. */
+  allowEmail?: boolean
   className?: string
 }) {
   const emailLoginEnabled = useEmailLoginEnabled()
   const { user } = useCurrentUser()
-  const showEmail = showsEmailSignIn({ emailLoginEnabled, signedIn: Boolean(user) })
+  const showEmail = allowEmail && showsEmailSignIn({ emailLoginEnabled, signedIn: Boolean(user) })
 
   const chooseEmail = () => {
     onChoose?.()
