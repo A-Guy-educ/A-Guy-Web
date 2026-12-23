@@ -1,29 +1,26 @@
 'use client'
 
 /**
- * Student join form: school → class → name and mobile, then "קדימה".
- * Signed-out students sign in (Google, or an email code) and come back here to finish;
- * the class and details are then added to their account and they land on the
- * class's course. A brand-new account goes through the `/start` card first,
- * minus the course question (the class set it).
+ * The /join page body: the first-time form ("פעם ראשונה שלי") beside the
+ * returning student's sign-in ("כבר הייתי כאן").
+ *
+ * First time: school → class → name and mobile, then sign in (Google, or an
+ * email code) and come back here to finish; the class and details are then
+ * added to their account and they land on the class's course. A brand-new
+ * account goes through the `/start` card first, minus the course question
+ * (the class set it).
+ *
+ * Returning: the page sends a student on a class roster straight to the
+ * course; anyone else comes back here signed in (`notFound`) to register.
  *
  * @fileType component
  * @domain classroom
  */
 
-import { ArrowRight, Loader2 } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 
 import { readPendingEmailCode } from '@/client/state/localStorage/pendingEmailCode'
 import { SignInOptions } from '@/ui/web/auth/SignInOptions'
-import { Button } from '@/ui/web/components/button'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/ui/web/components/select'
 import { useEmailLoginEnabled } from '@/ui/web/providers/EmailLoginProvider'
 import { useTranslations } from '@/ui/web/providers/I18n'
 import type { JoinableSchool } from '@/server/services/classroom/class-enrollment'
@@ -42,22 +39,52 @@ import {
 } from '../_lib/join-enrollment'
 import {
   EMPTY_PROFILE,
-  firstInvalidProfileField,
+  invalidProfileFields,
   type JoinProfile,
   type ProfileField,
 } from '../_lib/join-profile'
-import { JoinField, fieldClass, fieldId, type FieldKey } from './JoinField'
+import { JoinClassFields } from './JoinClassFields'
+import { fieldId, type FieldKey } from './JoinField'
+import {
+  AlreadyRegisteredLine,
+  JoinNotFoundNotice,
+  JoinResumingStatus,
+  JoinSubmitButton,
+} from './JoinFormParts'
 import { JoinProfileFields } from './JoinProfileFields'
+import { ReturningStudentBox } from './ReturningStudentBox'
 
 type Problem = 'classNotFound' | 'failed'
 
-export function StudentJoinForm({ schools }: { schools: JoinableSchool[] }) {
+/** Every field that still needs fixing, in form order. */
+function invalidJoinFields(schoolId: string, classId: string, profile: JoinProfile): FieldKey[] {
+  return [
+    ...(schoolId ? [] : (['school'] as const)),
+    ...(classId ? [] : (['class'] as const)),
+    ...invalidProfileFields(profile),
+  ]
+}
+
+/** Sign-up marks a brand-new account, which onboards once enrolled. */
+const isNewAccount = () => new URLSearchParams(window.location.search).has(JOIN_ONBOARD_PARAM)
+
+export function StudentJoinForm({
+  schools,
+  signedIn = false,
+  notFound = false,
+}: {
+  schools: JoinableSchool[]
+  signedIn?: boolean
+  /** Back from "כבר הייתי כאן" signed in to an account on no class. */
+  notFound?: boolean
+}) {
   const t = useTranslations('studentJoin')
 
-  const [schoolId, setSchoolId] = useState('')
+  // A lone school is picked already.
+  const [schoolId, setSchoolId] = useState(schools.length === 1 ? schools[0].id : '')
   const [classId, setClassId] = useState('')
   const [profile, setProfile] = useState<JoinProfile>(EMPTY_PROFILE)
-  const [missing, setMissing] = useState<FieldKey | null>(null)
+  const [invalid, setInvalid] = useState<FieldKey[]>([])
   const [isBusy, setIsBusy] = useState(false)
   const [problem, setProblem] = useState<Problem | null>(null)
   const emailLoginEnabled = useEmailLoginEnabled()
@@ -65,9 +92,9 @@ export function StudentJoinForm({ schools }: { schools: JoinableSchool[] }) {
   // Back from sign-in and finishing the join: the form gives way to a status,
   // since the enrollment and the next page can take a few seconds.
   const [resuming, setResuming] = useState(false)
+  const [menuContainer, setMenuContainer] = useState<HTMLDivElement | null>(null)
   const signInRef = useRef<HTMLElement>(null)
-
-  const school = schools.find((s) => s.id === schoolId)
+  const returningRef = useRef<HTMLElement>(null)
 
   // A resumed join that failed is dropped, flags and all, so it isn't retried.
   const settleResumedJoin = () => {
@@ -121,8 +148,6 @@ export function StudentJoinForm({ schools }: { schools: JoinableSchool[] }) {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     if (!params.has(RESUME_PARAM)) return
-    // Sign-up marks a brand-new account, which onboards once enrolled.
-    const onboard = params.has(JOIN_ONBOARD_PARAM)
     const pending = readPendingJoin()
     const owner = pending && schools.find((s) => s.classes.some((c) => c.id === pending.classId))
     if (!pending || !owner) {
@@ -133,156 +158,125 @@ export function StudentJoinForm({ schools }: { schools: JoinableSchool[] }) {
     setClassId(pending.classId)
     setProfile(pending.profile)
     setResuming(true)
-    void join(pending, true, onboard)
+    void join(pending, true, isNewAccount())
     // Runs once on mount; `join` and `schools` are stable for this purpose.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Back from the mail app to a reloaded tab mid email sign-in: show the
-  // sign-in again (its form resumes on the code step); the join is still saved.
+  // Back from the mail app to a reloaded tab mid email sign-in for a join:
+  // show that sign-in again (its form resumes on the code step); the join is
+  // still saved. A code with no join behind it is the returning box's.
   useEffect(() => {
-    if (emailLoginEnabled && readPendingEmailCode()) setSignInNeeded(true)
+    if (emailLoginEnabled && readPendingEmailCode() && readPendingJoin()) setSignInNeeded(true)
   }, [emailLoginEnabled])
 
   useEffect(() => {
     if (signInNeeded) signInRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }, [signInNeeded])
 
+  const fixed = (field: FieldKey) => setInvalid((current) => current.filter((f) => f !== field))
+
+  const handleSchoolChange = (value: string) => {
+    setSchoolId(value)
+    setClassId('')
+    fixed('school')
+  }
+
+  const handleClassChange = (value: string) => {
+    setClassId(value)
+    fixed('class')
+  }
+
   const handleProfileChange = (field: ProfileField, value: string) => {
     setProfile((current) => ({ ...current, [field]: value }))
-    setMissing(null)
+    fixed(field)
   }
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
-    const firstMissing: FieldKey | null = !schoolId
-      ? 'school'
-      : !classId
-        ? 'class'
-        : firstInvalidProfileField(profile)
-    setMissing(firstMissing)
-    if (firstMissing) {
-      document.getElementById(fieldId(firstMissing))?.focus()
+    const stillInvalid = invalidJoinFields(schoolId, classId, profile)
+    setInvalid(stillInvalid)
+    if (stillInvalid.length > 0) {
+      document.getElementById(fieldId(stillInvalid[0]))?.focus()
       return
     }
-    void join({ classId, profile }, false)
+    void join({ classId, profile }, false, isNewAccount())
   }
 
-  const invalidProfileField = missing === 'school' || missing === 'class' ? null : missing
-
-  if (resuming) {
-    return (
-      <section
-        role="status"
-        className="flex flex-col items-center gap-content-gap rounded-2xl bg-card p-card-padding text-center shadow-elevation-1"
-      >
-        <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden />
-        <p className="text-body-md font-semibold text-foreground">{t('resuming')}</p>
-      </section>
-    )
+  const showReturningSignIn = () => {
+    const box = returningRef.current
+    box?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    box?.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true })
   }
 
+  if (resuming) return <JoinResumingStatus />
+
+  const submitLabel = signedIn
+    ? t('submitSignedIn')
+    : emailLoginEnabled
+      ? t('submit')
+      : t('submitGoogle')
+
+  // Phones stack the returning box above the form, as in the design.
   return (
-    <>
-      <form
-        noValidate
-        onSubmit={handleSubmit}
-        className="flex flex-col gap-content-gap rounded-2xl bg-card p-card-padding shadow-elevation-1"
-      >
-        <JoinField
-          fieldKey="school"
-          label={t('fields.school')}
-          error={missing === 'school' && t('errors.school')}
+    <div
+      ref={setMenuContainer}
+      className="flex w-full max-w-[780px] flex-col-reverse gap-7 md:flex-row md:items-start md:justify-center"
+    >
+      <div className="flex w-full flex-col gap-content-gap md:max-w-[480px]">
+        <form
+          noValidate
+          onSubmit={handleSubmit}
+          aria-labelledby="join-title"
+          className="flex flex-col gap-content-gap rounded-[20px] border border-nc-divider bg-nc-paper p-card-padding"
         >
-          <Select
-            value={schoolId}
-            onValueChange={(v) => {
-              setSchoolId(v)
-              setClassId('')
-              setMissing(null)
-            }}
+          {notFound ? <JoinNotFoundNotice /> : null}
+          <div className="flex flex-col gap-1">
+            <h1 id="join-title" className="font-nc-display text-display-sm font-extrabold">
+              {t('title')}
+            </h1>
+            <p className="text-body-md text-nc-ink-2">{t('subtitle')}</p>
+          </div>
+
+          <JoinClassFields
+            schools={schools}
+            schoolId={schoolId}
+            classId={classId}
+            invalid={invalid}
+            onSchoolChange={handleSchoolChange}
+            onClassChange={handleClassChange}
+            menuContainer={menuContainer}
+          />
+          <JoinProfileFields profile={profile} invalid={invalid} onChange={handleProfileChange} />
+
+          {invalid.length > 0 ? (
+            <p role="alert" className="text-body-sm text-destructive">
+              {t('errors.summary')}
+            </p>
+          ) : null}
+          <JoinSubmitButton label={submitLabel} isBusy={isBusy} />
+          {problem ? (
+            <p role="status" className="text-center text-body-sm text-destructive">
+              {t(`result.${problem}`)}
+            </p>
+          ) : null}
+          {notFound ? null : <AlreadyRegisteredLine onShowSignIn={showReturningSignIn} />}
+        </form>
+
+        {/* Outside the join form: the email sign-in is a form of its own. */}
+        {signInNeeded ? (
+          <section
+            ref={signInRef}
+            className="flex flex-col gap-content-gap rounded-[20px] border border-nc-divider bg-nc-paper p-card-padding text-center"
           >
-            <SelectTrigger id={fieldId('school')} className={fieldClass(missing === 'school')}>
-              <SelectValue placeholder={t('placeholders.school')} />
-            </SelectTrigger>
-            <SelectContent>
-              {schools.map((s) => (
-                <SelectItem key={s.id} value={s.id}>
-                  {s.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </JoinField>
-
-        <JoinField
-          fieldKey="class"
-          label={t('fields.class')}
-          error={missing === 'class' && t('errors.class')}
-        >
-          <Select
-            value={classId}
-            disabled={!school}
-            onValueChange={(v) => {
-              setClassId(v)
-              setMissing(null)
-            }}
-          >
-            <SelectTrigger id={fieldId('class')} className={fieldClass(missing === 'class')}>
-              <SelectValue
-                placeholder={school ? t('placeholders.class') : t('placeholders.classNeedsSchool')}
-              />
-            </SelectTrigger>
-            <SelectContent>
-              {school?.classes.map((c) => (
-                <SelectItem key={c.id} value={c.id}>
-                  {c.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </JoinField>
-
-        <JoinProfileFields
-          profile={profile}
-          invalid={invalidProfileField}
-          onChange={handleProfileChange}
-        />
-
-        <Button
-          type="submit"
-          disabled={isBusy}
-          className="mt-1 h-14 w-full gap-content-gap-xs rounded-xl text-heading-md font-bold"
-        >
-          {isBusy ? (
-            <>
-              <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
-              {t('submitting')}
-            </>
-          ) : (
-            <>
-              {t('submit')}
-              <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden />
-            </>
-          )}
-        </Button>
-
-        {problem ? (
-          <p role="status" className="text-center text-body-sm text-destructive">
-            {t(`result.${problem}`)}
-          </p>
+            <p className="text-body-md font-semibold">{t('signInToFinish')}</p>
+            <SignInOptions returnTo={JOIN_RESUME_PATH} />
+          </section>
         ) : null}
-      </form>
-      {/* Outside the join form: the email sign-in is a form of its own. */}
-      {signInNeeded ? (
-        <section
-          ref={signInRef}
-          className="flex flex-col gap-content-gap rounded-2xl bg-card p-card-padding text-center shadow-elevation-1"
-        >
-          <p className="text-body-md font-semibold text-foreground">{t('signInToFinish')}</p>
-          <SignInOptions returnTo={JOIN_RESUME_PATH} />
-        </section>
-      ) : null}
-    </>
+        <p className="text-center text-body-xs text-nc-ink-soft">{t('footnote')}</p>
+      </div>
+
+      <ReturningStudentBox ref={returningRef} otherAccount={notFound} allowEmail={!signInNeeded} />
+    </div>
   )
 }

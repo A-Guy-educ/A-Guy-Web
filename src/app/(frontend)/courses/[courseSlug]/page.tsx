@@ -18,6 +18,7 @@ import {
   getHiddenLessonIdsForStudent,
   withoutHiddenLessons,
 } from '@/server/services/classroom/class-lesson-visibility'
+import { getUserClassPlacement } from '@/server/services/classroom/user-class-placement'
 import { CoursePageContent } from './_components/CoursePageContent'
 import type { LessonProgress } from './_components/types'
 import { mergeOpenGraph } from '@/infra/utils/mergeOpenGraph'
@@ -53,10 +54,13 @@ export default async function CoursePage({ params }: CoursePageProps) {
     SystemParams.getGatedWarningMs(),
   ])
 
-  const [chapters, courseLessons, hiddenLessonIds] = await Promise.all([
+  const viewer = getAuthenticatedUserServer().then(({ user }) => user)
+  const [chapters, courseLessons, hiddenLessonIds, classPlacement] = await Promise.all([
     queryChaptersByCourse({ courseId: course.id }),
     queryLessonsByCourse({ courseId: course.id }),
-    getAuthenticatedUserServer().then(({ user }) => getHiddenLessonIdsForStudent(user, course.id)),
+    viewer.then((user) => getHiddenLessonIdsForStudent(user, course.id)),
+    // A school student sees their school and class at the top.
+    viewer.then((user) => (user?.id ? getUserClassPlacement(String(user.id)) : null)),
   ])
   const lessons = withoutHiddenLessons(courseLessons, hiddenLessonIds)
 
@@ -91,6 +95,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
         lessonProgressMap={lessonProgressMap}
         isLocaleFallback={isLocaleFallback}
         purchaseHref={purchaseHref}
+        classPlacement={classPlacement}
       />
     </AccessGateProvider>
   )

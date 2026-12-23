@@ -1010,6 +1010,11 @@
     "close": "Close notebook"
   },
   "coursePage": {
+    "classPlacement": {
+      "label": "Your class",
+      "schoolAndClass": "{school} · Class {className}",
+      "classOnly": "Class {className}"
+    },
     "tabs": {
       "learn": "Study",
       "practice": "Practice",
@@ -1554,8 +1559,10 @@
     }
   },
   "studentJoin": {
-    "title": "Nice to meet you!",
-    "subtitle": "Pick your class, sign in and start learning",
+    "partner": "in partnership with",
+    "title": "My first time here",
+    "subtitle": "Fill this in once, and from then on it's one click to get in.",
+    "classOption": "{className} · Teacher {teacher}",
     "fields": {
       "school": "School",
       "class": "Class",
@@ -1573,9 +1580,25 @@
       "class": "Please choose a class",
       "firstName": "Please enter your first name",
       "lastName": "Please enter your last name",
-      "phone": "Please enter a 10-digit mobile number starting with 05"
+      "phone": "Please enter a 10-digit mobile number starting with 05",
+      "summary": "Some fields are missing. They're marked in red."
     },
     "submit": "Let's go",
+    "submitGoogle": "Sign in with Google",
+    "submitSignedIn": "Join the class",
+    "alreadyRegistered": "Already signed up?",
+    "alreadyRegisteredLink": "Sign in without filling this in",
+    "returning": {
+      "title": "I've been here before",
+      "body": "Already signed up? No need to fill it in again.",
+      "otherAccountTitle": "Signed up with another account?",
+      "otherAccountBody": "Sign in again and pick the account you signed up with.",
+      "signIn": "Sign in with Google"
+    },
+    "notFound": {
+      "title": "We couldn't find you in a class",
+      "body": "The account you picked isn't in a class yet. Fill in your details once, and from then on it's one click to get in."
+    },
     "submitting": "One moment...",
     "signInToFinish": "Sign in to finish joining your class",
     "resuming": "Adding you to your class…",

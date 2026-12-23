@@ -12,7 +12,7 @@ import { Input } from '@/ui/web/components/input'
 import { useTranslations } from '@/ui/web/providers/I18n'
 
 import type { JoinProfile, ProfileField } from '../_lib/join-profile'
-import { JoinField, fieldClass, fieldId } from './JoinField'
+import { JoinField, fieldClass, fieldId, type FieldKey } from './JoinField'
 
 const NAME_AUTOCOMPLETE = { firstName: 'given-name', lastName: 'family-name' } as const
 
@@ -22,10 +22,11 @@ export function JoinProfileFields({
   onChange,
 }: {
   profile: JoinProfile
-  invalid: ProfileField | null
+  invalid: readonly FieldKey[]
   onChange: (field: ProfileField, value: string) => void
 }) {
   const t = useTranslations('studentJoin')
+  const isInvalid = (field: ProfileField) => invalid.includes(field)
 
   return (
     <>
@@ -35,7 +36,7 @@ export function JoinProfileFields({
             key={field}
             fieldKey={field}
             label={t(`fields.${field}`)}
-            error={invalid === field && t(`errors.${field}`)}
+            error={isInvalid(field) && t(`errors.${field}`)}
           >
             <Input
               id={fieldId(field)}
@@ -43,8 +44,8 @@ export function JoinProfileFields({
               onChange={(e) => onChange(field, e.target.value)}
               autoComplete={NAME_AUTOCOMPLETE[field]}
               maxLength={50}
-              aria-invalid={invalid === field || undefined}
-              className={fieldClass(invalid === field)}
+              aria-invalid={isInvalid(field) || undefined}
+              className={fieldClass(isInvalid(field))}
             />
           </JoinField>
         ))}
@@ -53,7 +54,7 @@ export function JoinProfileFields({
       <JoinField
         fieldKey="phone"
         label={t('fields.phone')}
-        error={invalid === 'phone' && t('errors.phone')}
+        error={isInvalid('phone') && t('errors.phone')}
       >
         <Input
           id={fieldId('phone')}
@@ -64,8 +65,8 @@ export function JoinProfileFields({
           onChange={(e) => onChange('phone', e.target.value)}
           placeholder="050-0000000"
           autoComplete="tel"
-          aria-invalid={invalid === 'phone' || undefined}
-          className={cn(fieldClass(invalid === 'phone'), 'text-end')}
+          aria-invalid={isInvalid('phone') || undefined}
+          className={cn(fieldClass(isInvalid('phone')), 'text-end')}
         />
       </JoinField>
     </>
