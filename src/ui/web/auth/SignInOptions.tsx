@@ -35,6 +35,7 @@ export function SignInOptions({
   onChoose,
   googleLabel,
   allowEmail = true,
+  emailWhenSignedIn = false,
   className,
 }: {
   returnTo: string
@@ -46,11 +47,18 @@ export function SignInOptions({
   googleLabel?: React.ReactNode
   /** False leaves out the email button, for a page that already shows another email form. */
   allowEmail?: boolean
+  /**
+   * Offer email to a signed-in visitor too, where the account in the browser
+   * may not be theirs (the school pages: school computers are shared).
+   */
+  emailWhenSignedIn?: boolean
   className?: string
 }) {
   const emailLoginEnabled = useEmailLoginEnabled()
   const { user } = useCurrentUser()
-  const showEmail = allowEmail && showsEmailSignIn({ emailLoginEnabled, signedIn: Boolean(user) })
+  const showEmail =
+    allowEmail &&
+    showsEmailSignIn({ emailLoginEnabled, signedIn: Boolean(user) && !emailWhenSignedIn })
 
   const chooseEmail = () => {
     onChoose?.()

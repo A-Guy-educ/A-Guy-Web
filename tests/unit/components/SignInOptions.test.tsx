@@ -68,6 +68,21 @@ describe('showsEmailSignIn', () => {
 })
 
 describe('SignInOptions', () => {
+  it('offers email to a signed-in visitor only where asked to (shared school computers)', () => {
+    mocks.user = { id: 'u1' }
+    const { rerender } = renderBlock(true)
+    expect(emailButton()).toBeNull()
+
+    rerender(
+      <I18nProvider locale="he" messages={heMessages}>
+        <EmailLoginProvider enabled>
+          <SignInOptions returnTo="/courses/c" emailWhenSignedIn />
+        </EmailLoginProvider>
+      </I18nProvider>,
+    )
+    expect(emailButton()).toBeTruthy()
+  })
+
   it('offers Google and a same-size email button to a guest while email login is on', () => {
     renderBlock(true)
     const google = screen.getByRole('link')

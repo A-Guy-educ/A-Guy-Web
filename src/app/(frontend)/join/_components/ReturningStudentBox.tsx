@@ -49,6 +49,7 @@ export function ReturningStudentBox({
         returnTo={JOIN_RETURNING_PATH}
         googleLabel={t('signIn')}
         allowEmail={allowEmail}
+        emailWhenSignedIn
       />
     </section>
   )

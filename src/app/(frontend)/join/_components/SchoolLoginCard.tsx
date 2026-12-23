@@ -30,7 +30,7 @@ export function SchoolLoginCard() {
         </h1>
         <p className="text-body-md text-nc-ink-2">{t('body')}</p>
       </div>
-      <SignInOptions returnTo={JOIN_RETURNING_PATH} googleLabel={t('signIn')} />
+      <SignInOptions returnTo={JOIN_RETURNING_PATH} googleLabel={t('signIn')} emailWhenSignedIn />
       <p className="text-body-sm text-nc-ink-2">
         {t('firstTime')}{' '}
         <SystemLink

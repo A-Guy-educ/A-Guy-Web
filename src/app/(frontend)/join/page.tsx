@@ -48,7 +48,7 @@ export default async function JoinPage({ searchParams }: JoinPageProps) {
   }
 
   return (
-    <main className="flex w-full flex-1 justify-center px-4 pb-8 pt-7 md:px-10">
+    <main className="flex w-full flex-1 items-start justify-center px-4 pb-8 pt-7 md:px-10">
       <StudentJoinForm schools={schools} signedIn={Boolean(user)} notFound={returning} />
     </main>
   )
