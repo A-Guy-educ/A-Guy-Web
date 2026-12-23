@@ -5412,6 +5412,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- fix(join): Keep the school sign-in a card and offer email when signed in ([#1774](https://github.com/A-Guy-educ/A-Guy-Web/pull/1774)) — @aguyshayb
 - feat(join): Add /join/login, a sign-in page for school students ([#1773](https://github.com/A-Guy-educ/A-Guy-Web/pull/1773)) — @aguyshayb
 - fix: Pin es-toolkit to 1.53.1+ to clear a high-severity audit advisory ([#1772](https://github.com/A-Guy-educ/A-Guy-Web/pull/1772)) — @aguyshayb
 - feat(join): Redesign /join as the school's New Classroom entry ([#1771](https://github.com/A-Guy-educ/A-Guy-Web/pull/1771)) — @aguyshayb
