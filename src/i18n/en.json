@@ -1595,6 +1595,13 @@
       "otherAccountBody": "Sign in again and pick the account you signed up with.",
       "signIn": "Sign in with Google"
     },
+    "login": {
+      "title": "Sign in to your class",
+      "body": "Sign in with the account you signed up with, and pick up where you left off.",
+      "signIn": "Sign in with Google",
+      "firstTime": "First time here?",
+      "firstTimeLink": "Sign up"
+    },
     "notFound": {
       "title": "We couldn't find you in a class",
       "body": "The account you picked isn't in a class yet. Fill in your details once, and from then on it's one click to get in."
