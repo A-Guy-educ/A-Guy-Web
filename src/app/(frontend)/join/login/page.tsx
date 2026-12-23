@@ -20,7 +20,7 @@ import { SchoolLoginCard } from '../_components/SchoolLoginCard'
 
 export default function SchoolLoginPage() {
   return (
-    <main className="flex w-full flex-1 justify-center px-4 pb-8 pt-10 md:px-10">
+    <main className="flex w-full flex-1 items-start justify-center px-4 pb-8 pt-10 md:px-10">
       <SchoolLoginCard />
     </main>
   )
