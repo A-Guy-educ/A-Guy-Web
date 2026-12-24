@@ -277,4 +277,21 @@ describe('orderLessonsByCourse', () => {
       { id: 'C-none', title: 'Appendix', number: 4 },
     ])
   })
+
+  it('keeps lessons whose chapter is not listed, last and ungrouped', () => {
+    const { chapters, lessons } = orderLessonsByCourse(
+      [{ id: 'C1', title: 'First', order: 1 }],
+      [
+        { id: 'gone', chapterId: 'C-deleted', order: 1 },
+        { id: 'loose', chapterId: null, order: 2 },
+        { id: 'a', chapterId: 'C1', order: 1 },
+      ],
+    )
+    expect(lessons).toEqual([
+      { id: 'a', chapterId: 'C1', order: 1 },
+      { id: 'gone', chapterId: null, order: 1 },
+      { id: 'loose', chapterId: null, order: 2 },
+    ])
+    expect(chapters).toEqual([{ id: 'C1', title: 'First', number: 1 }])
+  })
 })
