@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.79.0 — 2026-12-24
+
+### Features
+- Report exercise completion and chapters to the teacher dashboard (#1777)
+
+### Bug Fixes
+- Keep teacher lessons whose chapter is not listed (#1777)
+
 ## v0.78.0 — 2026-12-23
 
 ### Features
