@@ -2,10 +2,11 @@ import { NextRequest } from 'next/server'
 import { ObjectId } from 'mongodb'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { getWebUser, collections, lessons, exercises } = vi.hoisted(() => ({
+const { getWebUser, collections, chapters, lessons, exercises } = vi.hoisted(() => ({
   getWebUser: vi.fn(),
   collections: {} as Record<string, unknown[]>,
-  lessons: [] as Array<{ id: string; title: string }>,
+  chapters: [] as Array<{ id: string; title: string; order: number }>,
+  lessons: [] as Array<{ id: string; title: string; chapter: string }>,
   exercises: [] as unknown[],
 }))
 
@@ -19,6 +20,9 @@ vi.mock('@/infra/db/content-db', async (importOriginal) => {
   }
   return { ...actual, getContentDb: async () => ({ collection }) }
 })
+vi.mock('@/server/repos/queries/chapters', () => ({
+  queryChaptersByCourse: async () => chapters,
+}))
 vi.mock('@/server/repos/queries/lessons', () => ({
   queryLessonsByCourse: async () => lessons,
 }))
@@ -33,6 +37,7 @@ const CLASS_ID = '64d000000000000000000001'
 const TEACHER = '64d0000000000000000000aa'
 const TENANT = '64d0000000000000000000ff'
 const COURSE = '64d000000000000000000c01'
+const CHAPTER = '64d000000000000000000c11'
 const LESSON = '64d000000000000000000101'
 const STUDENT = '64d000000000000000000501'
 const EX1 = '64d000000000000000000e01'
@@ -58,7 +63,8 @@ function attempt(exercise: string, block: string, fields: Record<string, unknown
 describe('GET /api/teacher/classes/:id/progress sections', () => {
   beforeEach(() => {
     getWebUser.mockResolvedValue({ id: TEACHER, role: 'teacher', tenant: TENANT })
-    lessons.splice(0, lessons.length, { id: LESSON, title: 'Lesson 1' })
+    chapters.splice(0, chapters.length, { id: CHAPTER, title: 'Chapter 1', order: 1 })
+    lessons.splice(0, lessons.length, { id: LESSON, title: 'Lesson 1', chapter: CHAPTER })
     // Returned out of order: the endpoint must sort by exercise `order`.
     exercises.splice(
       0,

@@ -21,6 +21,7 @@ import { isDrawingQuestion } from '@/infra/types/exercise'
 import { getExerciseBlocks } from '@/lib/exercises/getExerciseBlocks'
 import { getCountedSections, sectionKey } from '@/lib/exercises/sectionOutcome'
 import { aggregateManySerialized } from '@/server/repos/mongo'
+import { queryChaptersByCourse } from '@/server/repos/queries/chapters'
 import { sectionsLookupStage } from '@/server/repos/queries/exercises-with-sections'
 import { queryLessonsByCourse } from '@/server/repos/queries/lessons'
 import { QUESTION_ATTEMPTS_COLLECTION } from '@/server/services/question-attempts/question-attempt-recorder'
@@ -33,6 +34,7 @@ import {
   type LessonQuestions,
   type ProgressDocInput,
 } from './class-progress-shape'
+import { orderLessonsByCourse, type CourseChapter } from './course-lesson-order'
 import { canViewClass, relationIds, type TeacherViewer } from './teacher-class-access'
 
 const CLASSES_COLLECTION = 'classes'
@@ -87,9 +89,18 @@ export async function listTeacherClasses(
   }))
 }
 
-async function loadLessonQuestions(courseId: string): Promise<LessonQuestions[]> {
-  const lessons = await queryLessonsByCourse({ courseId })
-  if (lessons.length === 0) return []
+async function loadLessonQuestions(
+  courseId: string,
+): Promise<{ chapters: CourseChapter[]; lessons: LessonQuestions[] }> {
+  const [courseChapters, courseLessons] = await Promise.all([
+    queryChaptersByCourse({ courseId }),
+    queryLessonsByCourse({ courseId }),
+  ])
+  const { chapters, lessons } = orderLessonsByCourse(
+    courseChapters,
+    courseLessons.map((lesson) => ({ ...lesson, chapterId: relationId(lesson.chapter) })),
+  )
+  if (lessons.length === 0) return { chapters, lessons: [] }
 
   const exercises = await aggregateManySerialized<Exercise>('exercises', [
     { $match: { lesson: idsFilter(lessons.map((l) => l.id)) } },
@@ -99,13 +110,14 @@ async function loadLessonQuestions(courseId: string): Promise<LessonQuestions[]>
     (typeof a.order === 'number' ? a.order : Infinity) -
     (typeof b.order === 'number' ? b.order : Infinity)
 
-  return lessons.map((lesson) => {
+  const lessonQuestions = lessons.map((lesson) => {
     const lessonExercises = exercises
       .filter((exercise) => relationId(exercise.lesson) === lesson.id)
       .sort(byOrder)
     return {
       id: lesson.id,
       title: lesson.title ?? '',
+      chapterId: lesson.chapterId,
       questions: lessonExercises.flatMap((exercise) =>
         getExerciseBlocks(exercise)
           .filter((block) => isGradedQuestionBlock(block) && Boolean(block.id))
@@ -121,6 +133,7 @@ async function loadLessonQuestions(courseId: string): Promise<LessonQuestions[]>
       ),
     }
   })
+  return { chapters, lessons: lessonQuestions }
 }
 
 async function loadStudents(studentIds: string[]): Promise<Array<{ id: string; name: string }>> {
@@ -205,7 +218,9 @@ export async function getClassProgressForViewer(
 
   const courseId = relationId(classDoc.course)
   const studentIds = relationIds(classDoc.students)
-  const lessons = courseId ? await loadLessonQuestions(courseId) : []
+  const { chapters, lessons } = courseId
+    ? await loadLessonQuestions(courseId)
+    : { chapters: [], lessons: [] }
 
   const [students, progressDocs, attempts] = await Promise.all([
     loadStudents(studentIds),
@@ -220,6 +235,7 @@ export async function getClassProgressForViewer(
     classId,
     className: typeof classDoc.name === 'string' ? classDoc.name : '',
     lessons,
+    chapters,
     students,
     progressDocs,
     attempts,

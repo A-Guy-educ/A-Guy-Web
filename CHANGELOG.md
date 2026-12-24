@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.79.0 — 2026-12-24
+
+### Features
+- Report exercise completion and chapters to the teacher dashboard (#1777)
+
+### Bug Fixes
+- Keep teacher lessons whose chapter is not listed (#1777)
+
 ## v0.78.0 — 2026-12-23
 
 ### Features
@@ -5424,6 +5432,9 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- chore: Release v0.79.0 ([#1778](https://github.com/A-Guy-educ/A-Guy-Web/pull/1778)) — @aguyshayb
+- feat: Report exercise completion and chapters to the teacher dashboard ([#1777](https://github.com/A-Guy-educ/A-Guy-Web/pull/1777)) — @aguyshayb
+- promote: dev -> main (v0.78.0) ([#1776](https://github.com/A-Guy-educ/A-Guy-Web/pull/1776)) — @aguyshayb
 - chore: Release v0.78.0 ([#1775](https://github.com/A-Guy-educ/A-Guy-Web/pull/1775)) — @aguyshayb
 - fix(join): Keep the school sign-in a card and offer email when signed in ([#1774](https://github.com/A-Guy-educ/A-Guy-Web/pull/1774)) — @aguyshayb
 - feat(join): Add /join/login, a sign-in page for school students ([#1773](https://github.com/A-Guy-educ/A-Guy-Web/pull/1773)) — @aguyshayb
