@@ -5432,6 +5432,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- promote: dev -> main (v0.79.0) ([#1779](https://github.com/A-Guy-educ/A-Guy-Web/pull/1779)) — @aguyshayb
 - chore: Release v0.79.0 ([#1778](https://github.com/A-Guy-educ/A-Guy-Web/pull/1778)) — @aguyshayb
 - feat: Report exercise completion and chapters to the teacher dashboard ([#1777](https://github.com/A-Guy-educ/A-Guy-Web/pull/1777)) — @aguyshayb
 - promote: dev -> main (v0.78.0) ([#1776](https://github.com/A-Guy-educ/A-Guy-Web/pull/1776)) — @aguyshayb
