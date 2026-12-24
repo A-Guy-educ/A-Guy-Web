@@ -15,6 +15,8 @@ import {
 } from '@/lib/exercises/sectionOutcome'
 import type { ProgressRecord } from '@/server/web-api/progress'
 
+import type { CourseChapter } from './course-lesson-order'
+
 /** Heartbeat writes per-lesson time into this gradeLevel bucket only. */
 export const TIME_BUCKET_GRADE_LEVEL = 'default'
 
@@ -24,6 +26,7 @@ export type QuestionStatus = 'unseen' | 'solved' | 'unsolved'
 export interface LessonQuestions {
   id: string
   title: string
+  chapterId?: string | null
   /** Question blocks in render order. */
   questions: Array<{ exerciseId: string; blockId: string }>
   /** Sections the student summary counts, in lesson order. */
@@ -66,13 +69,26 @@ export interface QuestionProgress {
 export interface StudentLessonProgress {
   status: LessonStatus
   minutes: number
+  /** Exercises of the lesson's `exerciseCount` with no answer section left skipped. */
+  exercisesDone: number
   questions: QuestionProgress[]
   sections: Array<{ id: string; outcome: SectionOutcome }>
 }
 
 export interface ClassProgressResponse {
   class: { id: string; name: string }
-  lessons: Array<{ id: string; title: string; questionCount: number }>
+  /** In course-page order. */
+  lessons: Array<{
+    id: string
+    title: string
+    questionCount: number
+    /** Exercises with at least one section the student has to answer. */
+    exerciseCount: number
+    /** Id in `chapters`; null when the lesson's chapter isn't known. */
+    chapterId: string | null
+  }>
+  /** Chapters holding `lessons`, in course order. */
+  chapters: CourseChapter[]
   students: Array<{ id: string; name: string; lessons: Record<string, StudentLessonProgress> }>
   /** Lessons of `lessons` the class's teachers hid from its students. */
   hiddenLessonIds: string[]
@@ -146,10 +162,31 @@ function summarizeRecords(docs: ProgressDocInput[]): Map<string, LessonRecordSum
   return byLesson
 }
 
+/** Exercises with a section the student has to answer; display-only ones can't be done. */
+function countExercises(sections: LessonSectionInput[]): number {
+  return new Set(sections.filter((s) => s.blockIds.length > 0).map((s) => s.exerciseId)).size
+}
+
+/**
+ * Exercises the student got through: each section they have to answer holds an
+ * answer, right or wrong. One section left skipped keeps its exercise open.
+ */
+function countDoneExercises(sections: LessonSectionInput[], outcomes: SectionOutcome[]): number {
+  const answerable = new Set<string>()
+  const open = new Set<string>()
+  sections.forEach((section, i) => {
+    if (section.blockIds.length === 0) return
+    answerable.add(section.exerciseId)
+    if (outcomes[i] === 'skipped') open.add(section.exerciseId)
+  })
+  return answerable.size - open.size
+}
+
 export function buildClassProgress(input: {
   classId: string
   className: string
   lessons: LessonQuestions[]
+  chapters?: CourseChapter[]
   students: Array<{ id: string; name: string }>
   progressDocs: ProgressDocInput[]
   attempts: AttemptInput[]
@@ -159,6 +196,7 @@ export function buildClassProgress(input: {
     input.attempts.map((a) => [`${a.user}|${questionKey(a.exercise, a.block)}`, a]),
   )
   const lessonsWithAttempts = new Set(input.attempts.map((a) => `${a.user}|${a.lesson}`))
+  const exerciseCounts = new Map(input.lessons.map((l) => [l.id, countExercises(l.sections ?? [])]))
 
   const students = input.students.map((student) => {
     const records = summarizeRecords(input.progressDocs.filter((d) => d.user === student.id))
@@ -169,24 +207,34 @@ export function buildClassProgress(input: {
       const attempted = lessonsWithAttempts.has(`${student.id}|${lesson.id}`)
       if (!record && !attempted) continue // never started → omitted
 
-      const status = maxStatus(record?.status ?? null, attempted ? 'in_progress' : null)
+      const sectionInputs = lesson.sections ?? []
+      const outcomes = sectionInputs.map((section) =>
+        classifySectionOutcome(
+          section.blockIds.map((blockId) =>
+            attemptFacts(
+              attemptsByKey.get(`${student.id}|${questionKey(section.exerciseId, blockId)}`),
+            ),
+          ),
+        ),
+      )
+      const exercisesDone = countDoneExercises(sectionInputs, outcomes)
+      const exerciseCount = exerciseCounts.get(lesson.id) ?? 0
+      // The chat view never writes a completed lesson record, so a lesson whose
+      // every exercise is answered counts as completed on its own.
+      const allDone = exerciseCount > 0 && exercisesDone === exerciseCount
+      const status = maxStatus(
+        maxStatus(record?.status ?? null, attempted ? 'in_progress' : null),
+        allDone ? 'completed' : null,
+      )
       lessons[lesson.id] = {
         status: status ?? 'in_progress',
         minutes: Math.round((record?.seconds ?? 0) / 6) / 10,
+        exercisesDone,
         questions: lesson.questions.map(({ exerciseId, blockId }) => {
           const key = questionKey(exerciseId, blockId)
           return questionProgress(key, attemptsByKey.get(`${student.id}|${key}`))
         }),
-        sections: (lesson.sections ?? []).map((section) => ({
-          id: section.id,
-          outcome: classifySectionOutcome(
-            section.blockIds.map((blockId) =>
-              attemptFacts(
-                attemptsByKey.get(`${student.id}|${questionKey(section.exerciseId, blockId)}`),
-              ),
-            ),
-          ),
-        })),
+        sections: sectionInputs.map((section, i) => ({ id: section.id, outcome: outcomes[i] })),
       }
     }
     return { id: student.id, name: student.name, lessons }
@@ -198,7 +246,10 @@ export function buildClassProgress(input: {
       id: l.id,
       title: l.title,
       questionCount: l.questions.length,
+      exerciseCount: exerciseCounts.get(l.id) ?? 0,
+      chapterId: l.chapterId ?? null,
     })),
+    chapters: input.chapters ?? [],
     students,
     // Ids of lessons since removed from the course would only confuse the counter.
     hiddenLessonIds: (input.hiddenLessonIds ?? []).filter((id) =>
