@@ -5441,6 +5441,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- feat: Send each lesson's type to the teacher dashboard ([#1785](https://github.com/A-Guy-educ/A-Guy-Web/pull/1785)) — @aguyshayb
 ## [v0.80.0] - 2026-12-27
 
 - promote: dev -> main (v0.80.0) ([#1784](https://github.com/A-Guy-educ/A-Guy-Web/pull/1784)) — @aguyshayb
