@@ -5441,6 +5441,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- promote: dev -> main (v0.80.0) ([#1784](https://github.com/A-Guy-educ/A-Guy-Web/pull/1784)) — @aguyshayb
 - chore: Release v0.80.0 ([#1783](https://github.com/A-Guy-educ/A-Guy-Web/pull/1783)) — @aguyshayb
 - feat: Match class mode to the school demo ([#1782](https://github.com/A-Guy-educ/A-Guy-Web/pull/1782)) — @aguyshayb
 - chore: Add Meta domain verification tag to the root head ([#1781](https://github.com/A-Guy-educ/A-Guy-Web/pull/1781)) — @aguyshayb
