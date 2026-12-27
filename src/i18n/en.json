@@ -96,13 +96,7 @@
       "systemColor": "System color",
       "language": "Language",
       "logout": "Logout",
-      "loggingOut": "Logging out...",
-      "learningMode": {
-        "label": "Learning mode",
-        "class": "School",
-        "solo": "Solo",
-        "saveFailed": "Couldn't switch the mode. Try again."
-      }
+      "loggingOut": "Logging out..."
     }
   },
   "auth": {
@@ -1216,9 +1210,24 @@
         "newExam": "Set a new exam"
       },
       "class": {
-        "heading": "Class lessons",
-        "count": "{count} lessons",
+        "heading": "My lessons",
+        "progress": "{done} of {total} lessons done",
+        "left": "{count} left",
+        "progressLabel": "Progress through the class lessons",
+        "listLabel": "Lesson list",
+        "current": "Your current lesson",
+        "done": "Done",
+        "start": "Start",
+        "startLesson": "Start the lesson:",
+        "finishLesson": "Finish the lesson:",
+        "placeholder": "Ask a question or search for a lesson…",
         "empty": "Your teacher hasn't opened any lessons yet."
+      },
+      "learningMode": {
+        "label": "Learning space",
+        "class": "My class",
+        "solo": "Private tutor",
+        "saveFailed": "Couldn't switch. Try again."
       }
     }
   },

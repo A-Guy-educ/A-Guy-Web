@@ -11,6 +11,7 @@
  */
 import { useCurrentUser } from '@/client/hooks/useCurrentUser'
 import { useExamCountdown } from '@/client/hooks/useExamCountdown'
+import type { LearningMode } from '@/infra/learning-state/learning-mode'
 import { SystemLink } from '@/infra/loading/components/SystemLink'
 import type { Chapter, Course, Lesson } from '@/infra/types/content'
 import type { LessonType } from '@/server/constants/lesson-types'
@@ -51,6 +52,7 @@ import '@/ui/web/privateLesson/private-lesson.css'
 import '@/ui/web/privateLesson/private-lesson-hub.css'
 import '@/ui/web/privateLesson/private-lesson-finder.css'
 import '@/ui/web/privateLesson/private-lesson-today.css'
+import '@/ui/web/privateLesson/private-lesson-class.css'
 
 interface CoursePageContentProps {
   course: Course
@@ -67,6 +69,8 @@ interface CoursePageContentProps {
   purchaseHref?: string
   /** The viewer's school and class; null for a guest or a student on no class. */
   classPlacement?: UserClassPlacement | null
+  /** 'solo' for a school student who switched here; null for anyone on no class roster. */
+  learningMode?: LearningMode | null
 }
 
 const LESSON_TYPE_BY_TAB = { learn: 'learning', practice: 'practice', exams: 'exam' } as const
@@ -83,6 +87,7 @@ export function CoursePageContent({
   isLocaleFallback = false,
   purchaseHref,
   classPlacement,
+  learningMode,
 }: CoursePageContentProps) {
   const t = useTranslations('coursePage')
   const locale = useLocale()
@@ -196,6 +201,7 @@ export function CoursePageContent({
         course={course}
         isLocaleFallback={isLocaleFallback}
         classPlacement={classPlacement}
+        learningMode={learningMode}
       />
 
       {searchNodes.length > 0 && (

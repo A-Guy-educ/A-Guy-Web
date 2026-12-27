@@ -89,13 +89,7 @@
       "personalDetails": "פרטים אישיים",
       "settings": "הגדרות",
       "systemColor": "צבע מערכת",
-      "language": "שפה",
-      "learningMode": {
-        "label": "מצב למידה",
-        "class": "בית ספר",
-        "solo": "פרטי",
-        "saveFailed": "לא הצלחנו להחליף מצב. נסו שוב."
-      }
+      "language": "שפה"
     },
     "mobileMenu": {
       "title": "תפריט",
@@ -1216,9 +1210,24 @@
         "newExam": "הגדרת בחינה חדשה"
       },
       "class": {
-        "heading": "שיעורי הכיתה",
-        "count": "{count} שיעורים",
+        "heading": "השיעורים שלי",
+        "progress": "{done} מתוך {total} שיעורים הושלמו",
+        "left": "{count} נותרו",
+        "progressLabel": "ההתקדמות בשיעורי הכיתה",
+        "listLabel": "רשימת שיעורים",
+        "current": "השיעור הנוכחי שלך",
+        "done": "הושלם",
+        "start": "התחלה",
+        "startLesson": "התחל את השיעור:",
+        "finishLesson": "השלם את השיעור:",
+        "placeholder": "אפשר לכתוב שאלה או לחפש שיעור…",
         "empty": "המורה עוד לא פתח/ה שיעורים."
+      },
+      "learningMode": {
+        "label": "סביבת הלמידה",
+        "class": "הכיתה החדשה",
+        "solo": "מורה פרטי",
+        "saveFailed": "לא הצלחנו להחליף. נסו שוב."
       }
     }
   },
