@@ -22,6 +22,10 @@ const mockExamDates = vi.hoisted(() => vi.fn())
 vi.mock('@/server/services/learning-state', () => ({
   findLearningStatesByKind: mockExamDates,
 }))
+const mockLearningMode = vi.hoisted(() => vi.fn())
+vi.mock('@/server/services/classroom/learning-mode', () => ({
+  getLearningMode: mockLearningMode,
+}))
 
 const createRequest = (cookieHeader?: string) => {
   const headers = new Headers()
@@ -38,6 +42,20 @@ describe('GET /api/users/me', () => {
   beforeEach(() => {
     mockGetSession.mockReset()
     mockExamDates.mockReset().mockResolvedValue({})
+    mockLearningMode.mockReset().mockResolvedValue(null)
+  })
+
+  it("attaches a class student's learning mode, and leaves it out when it fails to load", async () => {
+    const user = { id: 'user-1', role: 'student', collection: 'users' }
+    mockGetSession.mockResolvedValue({ token: 't', user })
+    mockLearningMode.mockResolvedValueOnce('solo').mockRejectedValueOnce(new Error('mongo down'))
+
+    const first = await (await GET(createRequest('payload-token=t'))).json()
+    const second = await (await GET(createRequest('payload-token=t'))).json()
+
+    expect(mockLearningMode).toHaveBeenCalledWith('user-1')
+    expect(first.user.learningMode).toBe('solo')
+    expect(second.user.learningMode).toBeNull()
   })
 
   it("attaches the student's exam dates, and still answers when they fail to load", async () => {
@@ -76,6 +94,7 @@ describe('GET /api/users/me', () => {
         courseSelection: null,
         isClassMember: false,
         examDates: {},
+        learningMode: null,
       },
     })
     expect(setCookieHeaders(res)).toHaveLength(0)
@@ -139,6 +158,7 @@ describe('GET /api/users/me', () => {
         courseSelection: null,
         isClassMember: false,
         examDates: {},
+        learningMode: null,
       },
     })
     expect(setCookieHeaders(res)).toHaveLength(0)

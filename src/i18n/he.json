@@ -89,7 +89,13 @@
       "personalDetails": "פרטים אישיים",
       "settings": "הגדרות",
       "systemColor": "צבע מערכת",
-      "language": "שפה"
+      "language": "שפה",
+      "learningMode": {
+        "label": "מצב למידה",
+        "class": "בית ספר",
+        "solo": "פרטי",
+        "saveFailed": "לא הצלחנו להחליף מצב. נסו שוב."
+      }
     },
     "mobileMenu": {
       "title": "תפריט",
@@ -1208,6 +1214,11 @@
         "backToRecommended": "חזרה להמלצות",
         "noResults": "לא מצאת את מה שחיפשת? שלח לי הודעה ואעזור לך למצוא את השיעור המתאים.",
         "newExam": "הגדרת בחינה חדשה"
+      },
+      "class": {
+        "heading": "שיעורי הכיתה",
+        "count": "{count} שיעורים",
+        "empty": "המורה עוד לא פתח/ה שיעורים."
       }
     }
   },
