@@ -6,7 +6,7 @@ const { getWebUser, collections, chapters, lessons, exercises } = vi.hoisted(() 
   getWebUser: vi.fn(),
   collections: {} as Record<string, unknown[]>,
   chapters: [] as Array<{ id: string; title: string; order: number }>,
-  lessons: [] as Array<{ id: string; title: string; chapter: string }>,
+  lessons: [] as Array<{ id: string; title: string; chapter: string; type?: string }>,
   exercises: [] as unknown[],
 }))
 
@@ -39,6 +39,8 @@ const TENANT = '64d0000000000000000000ff'
 const COURSE = '64d000000000000000000c01'
 const CHAPTER = '64d000000000000000000c11'
 const LESSON = '64d000000000000000000101'
+const LESSON2 = '64d000000000000000000102'
+const LESSON3 = '64d000000000000000000103'
 const STUDENT = '64d000000000000000000501'
 const EX1 = '64d000000000000000000e01'
 const EX2 = '64d000000000000000000e02'
@@ -116,11 +118,15 @@ describe('GET /api/teacher/classes/:id/progress sections', () => {
     ]
   })
 
-  it('returns one outcome per counted section, in lesson order', async () => {
-    const res = await classProgress(
+  function getProgress() {
+    return classProgress(
       new NextRequest(`https://api.aguy.co.il/api/teacher/classes/${CLASS_ID}/progress`),
       { params: Promise.resolve({ id: CLASS_ID }) },
     )
+  }
+
+  it('returns one outcome per counted section, in lesson order', async () => {
+    const res = await getProgress()
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.students[0].lessons[LESSON].sections).toEqual([
@@ -131,6 +137,19 @@ describe('GET /api/teacher/classes/:id/progress sections', () => {
       { id: `${EX2}:0`, outcome: 'skipped' },
       { id: `${EX2}:1`, outcome: 'alone' },
       { id: `${EX2}:2`, outcome: 'skipped' },
+    ])
+  })
+
+  it("sends each lesson's course page type, learning when it has none or an unknown one", async () => {
+    lessons.push(
+      { id: LESSON2, title: 'Lesson 2', chapter: CHAPTER, type: 'exam' },
+      { id: LESSON3, title: 'Lesson 3', chapter: CHAPTER, type: 'quiz' },
+    )
+    const body = await (await getProgress()).json()
+    expect(body.lessons.map((l: { id: string; type: string }) => [l.id, l.type])).toEqual([
+      [LESSON, 'learning'],
+      [LESSON2, 'exam'],
+      [LESSON3, 'learning'],
     ])
   })
 })
