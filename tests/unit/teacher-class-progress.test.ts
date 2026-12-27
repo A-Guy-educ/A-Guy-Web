@@ -116,7 +116,7 @@ describe('buildClassProgress', () => {
         { exerciseId: 'E2', blockId: 'q1' },
       ],
     },
-    { id: 'L2', title: 'Decimals', questions: [] },
+    { id: 'L2', title: 'Decimals', type: 'exam' as const, questions: [] },
   ]
 
   const result = buildClassProgress({
@@ -156,10 +156,24 @@ describe('buildClassProgress', () => {
     ],
   })
 
-  it('lists every lesson with its question count', () => {
+  it('lists every lesson with its question count and type, learning when untyped', () => {
     expect(result.lessons).toEqual([
-      { id: 'L1', title: 'Fractions', questionCount: 3, exerciseCount: 0, chapterId: null },
-      { id: 'L2', title: 'Decimals', questionCount: 0, exerciseCount: 0, chapterId: null },
+      {
+        id: 'L1',
+        title: 'Fractions',
+        questionCount: 3,
+        exerciseCount: 0,
+        chapterId: null,
+        type: 'learning',
+      },
+      {
+        id: 'L2',
+        title: 'Decimals',
+        questionCount: 0,
+        exerciseCount: 0,
+        chapterId: null,
+        type: 'exam',
+      },
     ])
     expect(result.chapters).toEqual([])
   })
