@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.80.0 — 2026-12-27
+
+### Features
+- Add a class / solo mode switch for school students (#1780)
+- Match class mode to the school demo (#1782)
+
+### Maintenance
+- Add Meta domain verification tag to the root head (#1781)
+
 ## v0.79.0 — 2026-12-24
 
 ### Features
