@@ -15,8 +15,8 @@ import { ObjectId, type AnyBulkWriteOperation, type Document } from 'mongodb'
 import { getContentDb } from '@/infra/db/content-db'
 import {
   learningStateId,
-  type LearningStateKind,
-  type LearningStateRef,
+  type StoredLearningStateKind,
+  type StoredLearningStateRef,
   type LearningStateValue,
 } from '@/infra/learning-state/refs'
 import { defaultTenantId, idCandidates } from '@/server/web-api/progress'
@@ -24,14 +24,14 @@ import { defaultTenantId, idCandidates } from '@/server/web-api/progress'
 export const LEARNING_STATE_COLLECTION = 'user-learning-states'
 
 /** `state: null` deletes the stored copy (lesson Reset). */
-export type LearningStateWrite = LearningStateRef & { state: LearningStateValue | null }
+export type LearningStateWrite = StoredLearningStateRef & { state: LearningStateValue | null }
 
 const toUserRef = (userId: string) => (ObjectId.isValid(userId) ? new ObjectId(userId) : userId)
 
 /** Stored states for `refs`, keyed by `learningStateId`. Missing refs are absent. */
 export async function findLearningStates(
   userId: string,
-  refs: LearningStateRef[],
+  refs: StoredLearningStateRef[],
 ): Promise<Record<string, LearningStateValue>> {
   if (refs.length === 0) return {}
   const wanted = new Set(refs.map(learningStateId))
@@ -54,7 +54,7 @@ export async function findLearningStates(
 /** Every stored state of one kind, keyed by its `key` (e.g. exam dates per course). */
 export async function findLearningStatesByKind(
   userId: string,
-  kind: LearningStateKind,
+  kind: StoredLearningStateKind,
 ): Promise<Record<string, LearningStateValue>> {
   const db = await getContentDb()
   const docs = await db

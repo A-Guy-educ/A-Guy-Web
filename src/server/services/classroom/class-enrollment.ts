@@ -136,6 +136,13 @@ export async function enrollStudentInClass(
  * the form — an account that never joined a class doesn't get in unregistered.
  */
 export async function findStudentClassCourseSlug(userId: string): Promise<string | null> {
+  return (await findStudentClassCourse(userId))?.slug ?? null
+}
+
+/** Same lookup as `findStudentClassCourseSlug`, with the course id too. */
+export async function findStudentClassCourse(
+  userId: string,
+): Promise<{ id: string; slug: string } | null> {
   const db = await getContentDb()
   const classes = await db
     .collection(CLASSES_COLLECTION)
@@ -148,7 +155,7 @@ export async function findStudentClassCourseSlug(userId: string): Promise<string
   for (const classDoc of classes) {
     const courseId = relationId(classDoc.course)
     const slug = courseId ? await queryCourseSlugById(courseId) : null
-    if (slug) return slug
+    if (courseId && slug) return { id: courseId, slug }
   }
   return null
 }

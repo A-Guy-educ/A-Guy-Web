@@ -15,11 +15,15 @@ import type { LessonSearchNode } from '../LessonListTab/lessonRoadmapTypes'
 
 const TRAILING_KIND = /\s*[-–—:]\s*(לימוד|למידה|תרגול|בחינה|learning|practice|exam)\s*$/iu
 
+/** A lesson's title without a kind it already ends in, for rows that show the kind apart. */
+export function bareLessonTitle(node: LessonSearchNode): string {
+  return node.lesson.title.replace(TRAILING_KIND, '')
+}
+
 export function useLessonLabel(): (node: LessonSearchNode) => string {
   const t = useTranslations('coursePage.hub.kindSuffix')
   return useCallback(
-    (node: LessonSearchNode) =>
-      `${node.lesson.title.replace(TRAILING_KIND, '')} - ${t(node.lessonType)}`,
+    (node: LessonSearchNode) => `${bareLessonTitle(node)} - ${t(node.lessonType)}`,
     [t],
   )
 }

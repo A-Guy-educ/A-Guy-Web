@@ -1,0 +1,330 @@
+/*
+ * The school demo (AGUY-school-demo) on the course page: a school student's
+ * "הכיתה החדשה" / "מורה פרטי" switch in both modes, and class mode's greeting
+ * link and numbered lesson list. Scoped under .pl-hub, next to
+ * private-lesson-today.css. Colors are the `--pl-*` tokens
+ * (src/app/(frontend)/privatelesson-tokens.css), `--success`, and the
+ * `--activity-*` tokens behind each row's `kind-<activity>`.
+ */
+
+/* The class / solo switch, above the course title */
+.pl-hub .mode-switch {
+  display: flex;
+  justify-content: center;
+  padding: 15px 20px 0;
+}
+.pl-hub .mode-switch-group {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid hsl(var(--pl-line));
+  border-radius: 10px;
+  background: hsl(var(--pl-btn-hover));
+}
+.pl-hub .mode-switch-group button {
+  min-width: 112px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: hsl(var(--pl-muted));
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 150ms,
+    color 150ms;
+}
+.pl-hub .mode-switch-group button:hover {
+  color: hsl(var(--pl-action));
+}
+.pl-hub .mode-switch-group button[aria-pressed='true'] {
+  background: hsl(var(--pl-paper));
+  color: hsl(var(--pl-action));
+  box-shadow: 0 1px 4px hsl(var(--pl-shadow) / 0.08);
+}
+.pl-hub .mode-switch-group button:disabled {
+  cursor: wait;
+}
+
+/* Class mode keeps the demo's tighter column */
+.pl-hub .hub-today.class-today {
+  padding-top: 17px;
+}
+.pl-hub .class-today .teacher-row {
+  margin-bottom: 18px;
+}
+.pl-hub .class-today .composer-wrap {
+  margin-bottom: 20px;
+}
+
+/* "השלם את השיעור: …" under the greeting */
+.pl-hub .next-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  color: hsl(var(--pl-action));
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.pl-hub .next-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pl-hub .next-link strong {
+  font-weight: 600;
+}
+
+/* "השיעורים שלי" */
+.pl-hub .class-lessons {
+  padding-top: 18px;
+}
+.pl-hub .class-lessons .section-head {
+  margin-bottom: 9px;
+}
+.pl-hub .class-lessons .section-head h2 {
+  font-size: 19px;
+}
+.pl-hub .class-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 7px;
+  font-size: 12px;
+  color: hsl(var(--pl-muted));
+}
+.pl-hub .class-progress b {
+  font-weight: 600;
+  color: hsl(var(--pl-ink));
+}
+.pl-hub .class-progress-percent {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.pl-hub .class-progress-track {
+  height: 3px;
+  margin-bottom: 10px;
+  border-radius: 5px;
+  background: hsl(var(--pl-line));
+  overflow: hidden;
+}
+.pl-hub .class-progress-track i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: hsl(var(--success));
+}
+
+/* The list scrolls on its own, opened at the current lesson */
+.pl-hub .class-rows {
+  position: relative;
+  max-height: 490px;
+  margin: 0;
+  padding: 0 3px;
+  list-style: none;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--pl-btn-line)) transparent;
+}
+.pl-hub .class-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 49px;
+  padding: 9px 5px;
+  border-bottom: 1px solid hsl(var(--pl-line));
+  color: inherit;
+  text-decoration: none;
+}
+.pl-hub .class-row:hover {
+  background: hsl(var(--kind) / 0.06);
+}
+.pl-hub .class-row-seq {
+  flex: 0 0 24px;
+  width: 24px;
+  direction: ltr;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: hsl(var(--pl-muted) / 0.75);
+}
+.pl-hub .class-row.done .class-row-seq {
+  color: hsl(var(--pl-muted));
+}
+.pl-hub .class-row .kind-icon {
+  flex-basis: 23px;
+  width: 23px;
+  height: 23px;
+  border-radius: 5px;
+}
+.pl-hub .class-row .kind-icon svg.pl-icon {
+  width: 15px;
+  height: 15px;
+}
+.pl-hub .class-row-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: hsl(var(--pl-ink));
+  overflow-wrap: anywhere;
+}
+.pl-hub .class-row-kind {
+  margin-inline-start: 8px;
+  font-size: 11px;
+  font-weight: 400;
+  white-space: nowrap;
+  color: hsl(var(--kind));
+}
+.pl-hub .class-row-stage {
+  display: flex;
+  flex: 0 0 76px;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  font-size: 11px;
+  color: hsl(var(--pl-muted));
+  white-space: nowrap;
+}
+.pl-hub .class-row.done .class-row-stage {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  font-weight: 500;
+  color: hsl(var(--success));
+}
+.pl-hub .class-row-percent {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.pl-hub .class-row-stage small {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+}
+.pl-hub .class-row .row-chevron {
+  color: hsl(var(--pl-muted) / 0.8);
+}
+
+/* The current lesson */
+.pl-hub .class-rows li:has(> .class-row.current) {
+  margin: 4px 0;
+}
+.pl-hub .class-row.current {
+  min-height: 65px;
+  padding: 9px 6px;
+  border: 1px solid hsl(var(--pl-action) / 0.2);
+  border-radius: 8px;
+  background: hsl(var(--pl-action-wash));
+}
+.pl-hub .class-row.current .class-row-seq {
+  font-weight: 700;
+  color: hsl(var(--pl-action));
+}
+.pl-hub .class-row.current .class-row-title {
+  font-size: 15.5px;
+}
+.pl-hub .class-row.current .class-row-stage {
+  flex-basis: 94px;
+}
+.pl-hub .class-row-current {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  color: hsl(var(--pl-action));
+}
+.pl-hub .class-row-continue {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: hsl(var(--pl-action));
+  color: hsl(var(--pl-on-accent));
+  font-size: 11px;
+  font-weight: 600;
+}
+.pl-hub .class-row-continue svg.pl-icon.row-chevron {
+  width: 12px;
+  height: 12px;
+  color: inherit;
+}
+
+@media (max-width: 600px) {
+  .pl-hub .mode-switch {
+    padding-top: 12px;
+  }
+  .pl-hub .mode-switch-group button {
+    min-width: 105px;
+    padding: 7px 13px;
+    font-size: 12px;
+  }
+  .pl-hub .next-link {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .pl-hub .class-lessons {
+    padding-top: 13px;
+  }
+  .pl-hub .class-lessons .section-head h2 {
+    font-size: 18px;
+  }
+  .pl-hub .class-rows {
+    max-height: max(255px, calc(100dvh - 285px));
+    padding: 0 1px;
+  }
+  .pl-hub .class-row {
+    gap: 6px;
+    min-height: 53px;
+    padding: 8px 3px;
+  }
+  .pl-hub .class-row-seq {
+    flex-basis: 18px;
+    width: 18px;
+    font-size: 11px;
+  }
+  .pl-hub .class-row .kind-icon {
+    flex-basis: 21px;
+    width: 21px;
+    height: 21px;
+  }
+  .pl-hub .class-row-title {
+    font-size: 13.5px;
+  }
+  .pl-hub .class-row-kind {
+    margin-inline-start: 5px;
+    font-size: 10px;
+  }
+  .pl-hub .class-row-stage {
+    flex-basis: 56px;
+    font-size: 10px;
+  }
+  .pl-hub .class-row.current {
+    min-height: 64px;
+    padding: 8px 5px;
+  }
+  .pl-hub .class-row.current .class-row-title {
+    font-size: 14px;
+  }
+  .pl-hub .class-row.current .class-row-stage {
+    flex-basis: 78px;
+  }
+  .pl-hub .class-row-continue {
+    padding: 5px 7px;
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-hub .mode-switch-group button {
+    transition: none;
+  }
+}

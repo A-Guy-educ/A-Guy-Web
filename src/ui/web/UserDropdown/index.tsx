@@ -96,8 +96,9 @@ export function UserDropdown({ user }: { user: User }) {
         <DropdownMenuLabel className={SECTION_LABEL}>{t('myLearning')}</DropdownMenuLabel>
         <AccountMenuLink href="/stats" icon={BarChart3} label={t('myProgress')} />
         <AccountMenuLink href="/study-plan" icon={CalendarDays} label={t('nextExam')} />
-        {/* A school student sees only their class's course: no shop to pick another. */}
-        {user.isClassMember ? null : (
+        {/* A school student sees only their class's course: no shop to pick
+            another, unless they switched to solo (the regular B2C site). */}
+        {user.isClassMember && user.learningMode !== 'solo' ? null : (
           <AccountMenuLink href="/courses" icon={Store} label={t('courseShop')} />
         )}
 

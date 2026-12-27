@@ -11,6 +11,7 @@
  */
 import { useCurrentUser } from '@/client/hooks/useCurrentUser'
 import { useExamCountdown } from '@/client/hooks/useExamCountdown'
+import type { LearningMode } from '@/infra/learning-state/learning-mode'
 import { SystemLink } from '@/infra/loading/components/SystemLink'
 import type { Chapter, Course, Lesson } from '@/infra/types/content'
 import type { LessonType } from '@/server/constants/lesson-types'
@@ -19,12 +20,11 @@ import type { LessonProgress } from '../types'
 import { useLocale, useTranslations } from '@/ui/web/providers/I18n'
 import { BarChart3, GraduationCap } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { CourseAnalytics } from '../CourseAnalytics'
 import { CourseComposer } from '../CourseComposer'
-import { ClassPlacementBadge } from '../CourseHub/ClassPlacementBadge'
 import { CourseActionGrid } from '../CourseHub/CourseActionGrid'
 import { CourseExamPrep } from '../CourseHub/CourseExamPrep'
 import { CourseExamRow } from '../CourseHub/CourseExamRow'
+import { CourseHubHeading } from '../CourseHub/CourseHubHeading'
 import {
   type CourseHubAction,
   LESSON_TYPE_BY_ACTION,
@@ -45,8 +45,6 @@ import { CONTENT_TABS, CourseTabs, type ContentTab } from '../CourseTabs'
 import { LessonListTab } from '../LessonListTab'
 import { buildLessonSearchNodes } from '../LessonListTab/buildLessonSearchNodes'
 import type { LessonSearchNode } from '../LessonListTab/lessonRoadmapTypes'
-import { LocaleFallbackBanner } from '../../../_components/LocaleFallbackBanner'
-import { ShareButton } from '@/ui/web/shared/ShareButton'
 import { useTeacherProfileLabel } from '@/ui/web/chat/hooks/useTeacherProfileLabel'
 import { personaForSlug } from '@/ui/web/privateLesson/teacherPersonas'
 
@@ -54,6 +52,7 @@ import '@/ui/web/privateLesson/private-lesson.css'
 import '@/ui/web/privateLesson/private-lesson-hub.css'
 import '@/ui/web/privateLesson/private-lesson-finder.css'
 import '@/ui/web/privateLesson/private-lesson-today.css'
+import '@/ui/web/privateLesson/private-lesson-class.css'
 
 interface CoursePageContentProps {
   course: Course
@@ -70,6 +69,8 @@ interface CoursePageContentProps {
   purchaseHref?: string
   /** The viewer's school and class; null for a guest or a student on no class. */
   classPlacement?: UserClassPlacement | null
+  /** 'solo' for a school student who switched here; null for anyone on no class roster. */
+  learningMode?: LearningMode | null
 }
 
 const LESSON_TYPE_BY_TAB = { learn: 'learning', practice: 'practice', exams: 'exam' } as const
@@ -86,9 +87,9 @@ export function CoursePageContent({
   isLocaleFallback = false,
   purchaseHref,
   classPlacement,
+  learningMode,
 }: CoursePageContentProps) {
   const t = useTranslations('coursePage')
-  const tCourses = useTranslations('courses')
   const locale = useLocale()
   // Persist the full course's tab per-course so returning from a lesson via
   // "back to home page" lands on the originating tab. SSR starts on 'learn'
@@ -196,19 +197,12 @@ export function CoursePageContent({
 
   return (
     <div className="pl-hub" dir={locale === 'he' ? 'rtl' : 'ltr'}>
-      <CourseAnalytics courseId={course.id} courseTitle={course.title} />
-
-      {isLocaleFallback && (
-        <div className="container mx-auto px-3 sm:px-6 pt-section-sm max-w-5xl">
-          <LocaleFallbackBanner isLocaleFallback={isLocaleFallback} />
-        </div>
-      )}
-
-      {classPlacement && <ClassPlacementBadge placement={classPlacement} />}
-      <h1 className="hub-course">
-        {course.title}
-        <ShareButton title={course.title} ariaLabel={tCourses('shareCourse')} />
-      </h1>
+      <CourseHubHeading
+        course={course}
+        isLocaleFallback={isLocaleFallback}
+        classPlacement={classPlacement}
+        learningMode={learningMode}
+      />
 
       {searchNodes.length > 0 && (
         <div className="hub-today">

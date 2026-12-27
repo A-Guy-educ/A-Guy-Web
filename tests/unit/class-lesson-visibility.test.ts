@@ -1,13 +1,18 @@
 import { ObjectId } from 'mongodb'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { find, getMeUser } = vi.hoisted(() => ({ find: vi.fn(), getMeUser: vi.fn() }))
+const { find, getMeUser, findStoredLearningMode } = vi.hoisted(() => ({
+  find: vi.fn(),
+  getMeUser: vi.fn(),
+  findStoredLearningMode: vi.fn(),
+}))
 
 vi.mock('@/infra/db/content-db', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/infra/db/content-db')>()),
   getContentDb: async () => ({ collection: () => ({ find }) }),
 }))
 vi.mock('@/infra/utils/getMeUser', () => ({ getMeUser }))
+vi.mock('@/server/services/classroom/learning-mode', () => ({ findStoredLearningMode }))
 
 import { withoutTeacherHiddenLessons } from '@/app/(frontend)/study/withoutTeacherHiddenLessons'
 import type { PrefetchedStudyData } from '@/server/repos/queries/study-page'
@@ -47,7 +52,10 @@ describe('hiddenInEveryClass', () => {
 })
 
 describe('getHiddenLessonIdsForStudent', () => {
-  beforeEach(() => find.mockReset())
+  beforeEach(() => {
+    find.mockReset()
+    findStoredLearningMode.mockReset().mockResolvedValue('class')
+  })
 
   it('skips the lookup for signed-out users and missing courses', async () => {
     expect((await getHiddenLessonIdsForStudent(null, COURSE)).size).toBe(0)
@@ -73,6 +81,24 @@ describe('getHiddenLessonIdsForStudent', () => {
       course: { $in: [COURSE, new ObjectId(COURSE)] },
     })
   })
+
+  it('shows every lesson to a student who switched to solo', async () => {
+    classesReturning([{ hiddenLessons: [L1] }])
+    findStoredLearningMode.mockResolvedValue('solo')
+
+    const hidden = await getHiddenLessonIdsForStudent({ id: STUDENT, role: 'student' }, COURSE)
+
+    expect(hidden.size).toBe(0)
+    expect(findStoredLearningMode).toHaveBeenCalledWith(STUDENT)
+  })
+
+  it('skips the mode lookup when the teachers hide nothing', async () => {
+    classesReturning([{ hiddenLessons: [] }])
+
+    await getHiddenLessonIdsForStudent({ id: STUDENT, role: 'student' }, COURSE)
+
+    expect(findStoredLearningMode).not.toHaveBeenCalled()
+  })
 })
 
 describe('withoutTeacherHiddenLessons', () => {
@@ -87,6 +113,7 @@ describe('withoutTeacherHiddenLessons', () => {
 
   beforeEach(() => {
     find.mockReset()
+    findStoredLearningMode.mockReset().mockResolvedValue('class')
     getMeUser.mockResolvedValue({ user: { id: STUDENT, role: 'student' } })
   })
 

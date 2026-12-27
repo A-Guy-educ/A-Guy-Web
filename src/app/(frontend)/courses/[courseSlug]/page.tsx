@@ -19,6 +19,8 @@ import {
   withoutHiddenLessons,
 } from '@/server/services/classroom/class-lesson-visibility'
 import { getUserClassPlacement } from '@/server/services/classroom/user-class-placement'
+import { getLearningMode } from '@/server/services/classroom/learning-mode'
+import { CourseClassContent } from './_components/CourseClassContent'
 import { CoursePageContent } from './_components/CoursePageContent'
 import type { LessonProgress } from './_components/types'
 import { mergeOpenGraph } from '@/infra/utils/mergeOpenGraph'
@@ -55,13 +57,15 @@ export default async function CoursePage({ params }: CoursePageProps) {
   ])
 
   const viewer = getAuthenticatedUserServer().then(({ user }) => user)
-  const [chapters, courseLessons, hiddenLessonIds, classPlacement] = await Promise.all([
-    queryChaptersByCourse({ courseId: course.id }),
-    queryLessonsByCourse({ courseId: course.id }),
-    viewer.then((user) => getHiddenLessonIdsForStudent(user, course.id)),
-    // A school student sees their school and class at the top.
-    viewer.then((user) => (user?.id ? getUserClassPlacement(String(user.id)) : null)),
-  ])
+  const [chapters, courseLessons, hiddenLessonIds, classPlacement, learningMode] =
+    await Promise.all([
+      queryChaptersByCourse({ courseId: course.id }),
+      queryLessonsByCourse({ courseId: course.id }),
+      viewer.then((user) => getHiddenLessonIdsForStudent(user, course.id)),
+      // A school student sees their school and class at the top.
+      viewer.then((user) => (user?.id ? getUserClassPlacement(String(user.id)) : null)),
+      viewer.then((user) => (user?.id ? getLearningMode(String(user.id)) : null)),
+    ])
   const lessons = withoutHiddenLessons(courseLessons, hiddenLessonIds)
 
   // Fetch lesson progress: exercises completed / total exercises per lesson.
@@ -87,16 +91,29 @@ export default async function CoursePage({ params }: CoursePageProps) {
       gatedWarningMs={gatedWarningMs}
       onboardingTrigger={{ type: 'course', id: course.id }}
     >
-      <CoursePageContent
-        course={course}
-        chapters={chapters}
-        lessons={lessons}
-        courseSlug={courseSlug}
-        lessonProgressMap={lessonProgressMap}
-        isLocaleFallback={isLocaleFallback}
-        purchaseHref={purchaseHref}
-        classPlacement={classPlacement}
-      />
+      {/* A school student in class mode sees only the chat box and the class's lessons. */}
+      {learningMode === 'class' ? (
+        <CourseClassContent
+          course={course}
+          chapters={chapters}
+          lessons={lessons}
+          courseSlug={courseSlug}
+          lessonProgressMap={lessonProgressMap}
+          isLocaleFallback={isLocaleFallback}
+        />
+      ) : (
+        <CoursePageContent
+          course={course}
+          chapters={chapters}
+          lessons={lessons}
+          courseSlug={courseSlug}
+          lessonProgressMap={lessonProgressMap}
+          isLocaleFallback={isLocaleFallback}
+          purchaseHref={purchaseHref}
+          classPlacement={classPlacement}
+          learningMode={learningMode}
+        />
+      )}
     </AccessGateProvider>
   )
 }

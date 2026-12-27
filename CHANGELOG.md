@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.80.0 — 2026-12-27
+
+### Features
+- Add a class / solo mode switch for school students (#1780)
+- Match class mode to the school demo (#1782)
+
+### Maintenance
+- Add Meta domain verification tag to the root head (#1781)
+
 ## v0.79.0 — 2026-12-24
 
 ### Features
@@ -5432,6 +5441,13 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- chore: Release v0.80.0 ([#1783](https://github.com/A-Guy-educ/A-Guy-Web/pull/1783)) — @aguyshayb
+- feat: Match class mode to the school demo ([#1782](https://github.com/A-Guy-educ/A-Guy-Web/pull/1782)) — @aguyshayb
+- chore: Add Meta domain verification tag to the root head ([#1781](https://github.com/A-Guy-educ/A-Guy-Web/pull/1781)) — @aguyshayb
+- feat: Add a class / solo mode switch for school students ([#1780](https://github.com/A-Guy-educ/A-Guy-Web/pull/1780)) — @aguyshayb
+## [v0.79.0] - 2026-12-24
+
+- promote: dev -> main (v0.79.0) ([#1779](https://github.com/A-Guy-educ/A-Guy-Web/pull/1779)) — @aguyshayb
 - chore: Release v0.79.0 ([#1778](https://github.com/A-Guy-educ/A-Guy-Web/pull/1778)) — @aguyshayb
 - feat: Report exercise completion and chapters to the teacher dashboard ([#1777](https://github.com/A-Guy-educ/A-Guy-Web/pull/1777)) — @aguyshayb
 - promote: dev -> main (v0.78.0) ([#1776](https://github.com/A-Guy-educ/A-Guy-Web/pull/1776)) — @aguyshayb

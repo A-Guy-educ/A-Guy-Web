@@ -1208,6 +1208,26 @@
         "backToRecommended": "Back to recommendations",
         "noResults": "Can't find it? Send me a message and I'll help you find the right lesson.",
         "newExam": "Set a new exam"
+      },
+      "class": {
+        "heading": "My lessons",
+        "progress": "{done} of {total} lessons done",
+        "left": "{count} left",
+        "progressLabel": "Progress through the class lessons",
+        "listLabel": "Lesson list",
+        "current": "Your current lesson",
+        "done": "Done",
+        "start": "Start",
+        "startLesson": "Start the lesson:",
+        "finishLesson": "Finish the lesson:",
+        "placeholder": "Ask a question or search for a lesson…",
+        "empty": "Your teacher hasn't opened any lessons yet."
+      },
+      "learningMode": {
+        "label": "Learning space",
+        "class": "My class",
+        "solo": "Private tutor",
+        "saveFailed": "Couldn't switch. Try again."
       }
     }
   },
