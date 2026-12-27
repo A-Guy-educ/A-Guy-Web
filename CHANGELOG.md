@@ -5432,6 +5432,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- feat: Add a class / solo mode switch for school students ([#1780](https://github.com/A-Guy-educ/A-Guy-Web/pull/1780)) — @aguyshayb
 ## [v0.79.0] - 2026-12-24
 
 - promote: dev -> main (v0.79.0) ([#1779](https://github.com/A-Guy-educ/A-Guy-Web/pull/1779)) — @aguyshayb
