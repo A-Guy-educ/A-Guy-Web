@@ -1,22 +1,27 @@
 'use client'
 
 /**
- * The course page in class mode (a school student's "בית ספר"): the chat box
- * and the lessons the class's teacher left open — the server already dropped
- * the hidden ones — and nothing else. The actions, main lesson and exam prep
- * belong to solo mode, the regular course page (CoursePageContent).
+ * The course page in class mode ("הכיתה החדשה"), per the school demo: the
+ * class / solo switch, a greeting with a link into the current lesson, the
+ * chat box, and the lessons the class's teacher left open — the server
+ * already dropped the hidden ones — and nothing else. The actions, main
+ * lesson and exam prep belong to solo mode, the regular course page
+ * (CoursePageContent).
  */
 import { useMemo, useRef } from 'react'
 
 import { useCurrentUser } from '@/client/hooks/useCurrentUser'
 import type { Chapter, Course, Lesson } from '@/infra/types/content'
-import type { UserClassPlacement } from '@/server/services/classroom/user-class-placement'
-import { useLocale } from '@/ui/web/providers/I18n'
+import { useTeacherProfileLabel } from '@/ui/web/chat/hooks/useTeacherProfileLabel'
+import { personaForSlug } from '@/ui/web/privateLesson/teacherPersonas'
+import { useLocale, useTranslations } from '@/ui/web/providers/I18n'
 
 import { CourseComposer } from '../CourseComposer'
 import { CourseClassLessons } from '../CourseHub/CourseClassLessons'
+import { CourseClassWelcome } from '../CourseHub/CourseClassWelcome'
 import { CourseHubHeading } from '../CourseHub/CourseHubHeading'
-import { groupClassLessons } from '../CourseHub/groupClassLessons'
+import { percentOf } from '../CourseHub/courseHubTypes'
+import { orderClassLessons, pickClassLesson } from '../CourseHub/orderClassLessons'
 import { useContinueProgress } from '../CourseHub/useContinueProgress'
 import { buildLessonSearchNodes } from '../LessonListTab/buildLessonSearchNodes'
 import type { LessonProgress } from '../types'
@@ -25,6 +30,7 @@ import '@/ui/web/privateLesson/private-lesson.css'
 import '@/ui/web/privateLesson/private-lesson-hub.css'
 import '@/ui/web/privateLesson/private-lesson-finder.css'
 import '@/ui/web/privateLesson/private-lesson-today.css'
+import '@/ui/web/privateLesson/private-lesson-class.css'
 
 interface CourseClassContentProps {
   course: Course
@@ -33,7 +39,6 @@ interface CourseClassContentProps {
   courseSlug: string
   lessonProgressMap?: Record<string, LessonProgress>
   isLocaleFallback?: boolean
-  classPlacement?: UserClassPlacement | null
 }
 
 export function CourseClassContent({
@@ -43,28 +48,42 @@ export function CourseClassContent({
   courseSlug,
   lessonProgressMap = {},
   isLocaleFallback = false,
-  classPlacement,
 }: CourseClassContentProps) {
   const locale = useLocale()
-  const { user } = useCurrentUser()
+  const t = useTranslations('coursePage.hub.class')
+  const { user, isLoading: isAuthLoading } = useCurrentUser()
+  const { slug: teacherSlug, resolved: teacherResolved } = useTeacherProfileLabel(
+    Boolean(user),
+    isAuthLoading,
+  )
   const listRef = useRef<HTMLElement>(null)
 
   const searchNodes = useMemo(
     () => buildLessonSearchNodes({ chapters, lessons }),
     [chapters, lessons],
   )
-  const groups = useMemo(() => groupClassLessons(chapters, searchNodes), [chapters, searchNodes])
+  const classLessons = useMemo(
+    () => orderClassLessons(chapters, searchNodes),
+    [chapters, searchNodes],
+  )
   const progress = useContinueProgress(lessons, course.courseLabel || '', lessonProgressMap)
+  const current = useMemo(() => pickClassLesson(classLessons, progress), [classLessons, progress])
+  const returning = Object.values(progress).some((p) => p.percent > 0 || Boolean(p.lastOpenedAt))
 
   return (
     <div className="pl-hub" dir={locale === 'he' ? 'rtl' : 'ltr'}>
-      <CourseHubHeading
-        course={course}
-        isLocaleFallback={isLocaleFallback}
-        classPlacement={classPlacement}
-      />
+      <CourseHubHeading course={course} isLocaleFallback={isLocaleFallback} learningMode="class" />
 
-      <div className="hub-today">
+      <div className="hub-today class-today">
+        <CourseClassWelcome
+          persona={personaForSlug(teacherSlug)}
+          teacherPending={!teacherResolved}
+          studentName={user?.name?.trim().split(/\s+/)[0] || null}
+          returning={returning}
+          current={current}
+          currentStarted={current ? percentOf(progress, current) > 0 : false}
+          courseSlug={courseSlug}
+        />
         <CourseComposer
           nodes={searchNodes}
           courseId={course.id}
@@ -73,10 +92,12 @@ export function CourseClassContent({
           // The exams are in the class's list; there is no exam prep view here.
           onOpenExams={() => listRef.current?.scrollIntoView({ behavior: 'smooth' })}
           isSignedIn={Boolean(user)}
+          placeholder={t('placeholder')}
         />
         <CourseClassLessons
           ref={listRef}
-          groups={groups}
+          lessons={classLessons}
+          current={current}
           progress={progress}
           courseSlug={courseSlug}
         />

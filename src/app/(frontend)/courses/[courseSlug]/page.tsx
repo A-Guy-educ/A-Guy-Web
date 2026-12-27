@@ -100,7 +100,6 @@ export default async function CoursePage({ params }: CoursePageProps) {
           courseSlug={courseSlug}
           lessonProgressMap={lessonProgressMap}
           isLocaleFallback={isLocaleFallback}
-          classPlacement={classPlacement}
         />
       ) : (
         <CoursePageContent
@@ -112,6 +111,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
           isLocaleFallback={isLocaleFallback}
           purchaseHref={purchaseHref}
           classPlacement={classPlacement}
+          learningMode={learningMode}
         />
       )}
     </AccessGateProvider>
