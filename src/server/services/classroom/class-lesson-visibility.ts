@@ -2,7 +2,8 @@
  * Lessons a student's teachers have hidden. Teachers toggle them in A-Guy-Teacher;
  * the ids live on `classes.hiddenLessons` (Admin-owned collection, written only by
  * Web — see setClassLessonHidden). An empty or missing list hides nothing, so
- * students outside a class never pay more than one indexed lookup.
+ * students outside a class never pay more than one indexed lookup. Hiding only
+ * applies in class mode; a student who switched to solo sees the whole course.
  *
  * @fileType service
  * @domain classroom
@@ -18,6 +19,8 @@ import {
   relationIds,
 } from '@/server/services/teacher-dashboard/teacher-class-access'
 import { idCandidates } from '@/server/web-api/progress'
+
+import { findStoredLearningMode } from './learning-mode'
 
 const CLASSES_COLLECTION = 'classes'
 
@@ -55,7 +58,10 @@ export async function getHiddenLessonIdsForStudent(
       { projection: { hiddenLessons: 1 } },
     )
     .toArray()
-  return hiddenInEveryClass(classes)
+  const hidden = hiddenInEveryClass(classes)
+  if (hidden.size === 0) return NONE
+  // Solo mode is the regular B2C course: the teacher's hiding is for class mode.
+  return (await findStoredLearningMode(String(user.id))) === 'solo' ? NONE : hidden
 }
 
 export function withoutHiddenLessons<T extends { id: string }>(

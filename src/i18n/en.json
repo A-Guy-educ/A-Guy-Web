@@ -96,7 +96,13 @@
       "systemColor": "System color",
       "language": "Language",
       "logout": "Logout",
-      "loggingOut": "Logging out..."
+      "loggingOut": "Logging out...",
+      "learningMode": {
+        "label": "Learning mode",
+        "class": "School",
+        "solo": "Solo",
+        "saveFailed": "Couldn't switch the mode. Try again."
+      }
     }
   },
   "auth": {
@@ -1208,6 +1214,11 @@
         "backToRecommended": "Back to recommendations",
         "noResults": "Can't find it? Send me a message and I'll help you find the right lesson.",
         "newExam": "Set a new exam"
+      },
+      "class": {
+        "heading": "Class lessons",
+        "count": "{count} lessons",
+        "empty": "Your teacher hasn't opened any lessons yet."
       }
     }
   },

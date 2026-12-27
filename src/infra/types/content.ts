@@ -5,6 +5,8 @@
  * @ai-summary Core content-domain types mirroring Payload collections (Course, Lesson, Exercise, etc.). These are hand-written shapes used throughout the app — they drift from the generated Payload types over time. Keep them minimal; prefer importing generated types where Payload owns the schema.
  */
 
+import type { LearningMode } from '@/infra/learning-state/learning-mode'
+
 import type { ContentBlock } from './exercise'
 
 export type ContentLocale = 'en' | 'he'
@@ -384,6 +386,8 @@ export interface User {
   isClassMember?: boolean
   /** Server copy of exam dates per course id (`{ exams }` bundles), seeded into localStorage. */
   examDates?: Record<string, Record<string, unknown>>
+  /** A class student's class / solo switch; null for anyone on no roster. Set by `/api/users/me`. */
+  learningMode?: LearningMode | null
 }
 
 export interface Header {

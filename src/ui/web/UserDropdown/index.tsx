@@ -27,6 +27,7 @@ import { useTranslations } from '@/ui/web/providers/I18n'
 import { logoutUser } from '@/client/auth/logout'
 import { releaseUserStorage } from '@/client/state/localStorage/userScopedStorage'
 import { analytics } from '@/infra/analytics'
+import type { LearningMode } from '@/infra/learning-state/learning-mode'
 import type { User } from '@/infra/types/content'
 import { getUserTierSlug } from '@/lib/tiers'
 import { AccountPlanCard } from './AccountPlanCard'
@@ -52,7 +53,13 @@ function AccountMenuLink({ href, icon: Icon, label }: AccountMenuLinkProps) {
   )
 }
 
-export function UserDropdown({ user }: { user: User }) {
+interface UserDropdownProps {
+  user: User
+  /** The header switch's current pick, ahead of the user's stored one. */
+  learningMode?: LearningMode | null
+}
+
+export function UserDropdown({ user, learningMode = user.learningMode }: UserDropdownProps) {
   const router = useRouter()
   const [isOpen, setIsOpen] = useState(false)
   const [isLoggingOut, setIsLoggingOut] = useState(false)
@@ -96,8 +103,9 @@ export function UserDropdown({ user }: { user: User }) {
         <DropdownMenuLabel className={SECTION_LABEL}>{t('myLearning')}</DropdownMenuLabel>
         <AccountMenuLink href="/stats" icon={BarChart3} label={t('myProgress')} />
         <AccountMenuLink href="/study-plan" icon={CalendarDays} label={t('nextExam')} />
-        {/* A school student sees only their class's course: no shop to pick another. */}
-        {user.isClassMember ? null : (
+        {/* A school student sees only their class's course: no shop to pick
+            another, unless they switched to solo (the regular B2C site). */}
+        {user.isClassMember && learningMode !== 'solo' ? null : (
           <AccountMenuLink href="/courses" icon={Store} label={t('courseShop')} />
         )}
 
