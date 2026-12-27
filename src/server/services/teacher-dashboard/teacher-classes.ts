@@ -20,6 +20,7 @@ import type { Exercise } from '@/infra/types/content'
 import { isDrawingQuestion } from '@/infra/types/exercise'
 import { getExerciseBlocks } from '@/lib/exercises/getExerciseBlocks'
 import { getCountedSections, sectionKey } from '@/lib/exercises/sectionOutcome'
+import { getEffectiveLessonType } from '@/server/constants/lesson-types'
 import { aggregateManySerialized } from '@/server/repos/mongo'
 import { queryChaptersByCourse } from '@/server/repos/queries/chapters'
 import { sectionsLookupStage } from '@/server/repos/queries/exercises-with-sections'
@@ -118,6 +119,7 @@ async function loadLessonQuestions(
       id: lesson.id,
       title: lesson.title ?? '',
       chapterId: lesson.chapterId,
+      type: getEffectiveLessonType(lesson.type),
       questions: lessonExercises.flatMap((exercise) =>
         getExerciseBlocks(exercise)
           .filter((block) => isGradedQuestionBlock(block) && Boolean(block.id))

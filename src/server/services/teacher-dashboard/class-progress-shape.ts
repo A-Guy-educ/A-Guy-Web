@@ -13,6 +13,7 @@ import {
   type AnswerBlockFacts,
   type SectionOutcome,
 } from '@/lib/exercises/sectionOutcome'
+import { DEFAULT_LESSON_TYPE, type LessonType } from '@/server/constants/lesson-types'
 import type { ProgressRecord } from '@/server/web-api/progress'
 
 import type { CourseChapter } from './course-lesson-order'
@@ -27,6 +28,8 @@ export interface LessonQuestions {
   id: string
   title: string
   chapterId?: string | null
+  /** Effective type (see getEffectiveLessonType); learning when omitted. */
+  type?: LessonType
   /** Question blocks in render order. */
   questions: Array<{ exerciseId: string; blockId: string }>
   /** Sections the student summary counts, in lesson order. */
@@ -86,6 +89,8 @@ export interface ClassProgressResponse {
     exerciseCount: number
     /** Id in `chapters`; null when the lesson's chapter isn't known. */
     chapterId: string | null
+    /** The course page tab the lesson sits under; each tab numbers its lessons from 1. */
+    type: LessonType
   }>
   /** Chapters holding `lessons`, in course order. */
   chapters: CourseChapter[]
@@ -248,6 +253,7 @@ export function buildClassProgress(input: {
       questionCount: l.questions.length,
       exerciseCount: exerciseCounts.get(l.id) ?? 0,
       chapterId: l.chapterId ?? null,
+      type: l.type ?? DEFAULT_LESSON_TYPE,
     })),
     chapters: input.chapters ?? [],
     students,
