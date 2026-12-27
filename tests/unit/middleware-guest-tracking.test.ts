@@ -28,7 +28,9 @@ function request(path: string, headers: Record<string, string>) {
 }
 
 async function flushLoopbacks(fetchMock: ReturnType<typeof vi.fn>) {
-  await Promise.all(afterCallbacks.map((cb) => cb()))
+  // One at a time: each callback awaits an async HMAC before fetching, so running them
+  // concurrently lets fetch calls land out of request order.
+  for (const cb of afterCallbacks) await cb()
   return fetchMock.mock.calls.map(([url, init]) => ({
     path: new URL(String(url)).pathname,
     body: String((init as RequestInit).body),

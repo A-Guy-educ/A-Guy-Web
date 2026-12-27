@@ -72,6 +72,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       suppressHydrationWarning
     >
       <head>
+        {/* Meta Business Suite domain verification for aguy.co.il. A literal tag rather than
+            `metadata.verification`: Next streams generateMetadata output for regular browsers,
+            and Meta needs it in the static <head>. */}
+        <meta name="facebook-domain-verification" content="7civ1imcsmtq84jjo8rriykjf59s3a" />
         <InitTheme />
         {/* The system color, before the first paint (the picker only applies it while open). */}
         <script dangerouslySetInnerHTML={{ __html: accentInitScript() }} />
