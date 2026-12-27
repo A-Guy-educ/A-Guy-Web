@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.81.0 — 2026-12-27
+
+### Features
+- Send each lesson's type to the teacher dashboard (#1785)
+
 ## v0.80.0 — 2026-12-27
 
 ### Features
