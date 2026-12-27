@@ -5432,6 +5432,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- chore: Add Meta domain verification tag to the root head ([#1781](https://github.com/A-Guy-educ/A-Guy-Web/pull/1781)) — @aguyshayb
 - feat: Add a class / solo mode switch for school students ([#1780](https://github.com/A-Guy-educ/A-Guy-Web/pull/1780)) — @aguyshayb
 ## [v0.79.0] - 2026-12-24
 
