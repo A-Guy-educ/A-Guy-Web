@@ -5446,6 +5446,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- feat(courses): Show and filter lessons by the yearly plan ([#1789](https://github.com/A-Guy-educ/A-Guy-Web/pull/1789)) — @aguyshayb
 - promote: dev -> main (v0.81.0) ([#1787](https://github.com/A-Guy-educ/A-Guy-Web/pull/1787)) — @aguyshayb
 - feat: Send each lesson's type to the teacher dashboard ([#1785](https://github.com/A-Guy-educ/A-Guy-Web/pull/1785)) — @aguyshayb
 ## [v0.80.0] - 2026-12-27
