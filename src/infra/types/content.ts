@@ -131,6 +131,14 @@ export interface Lesson {
   examples?: string | null
   commonMistakes?: string | null
   estimatedMinutes?: number | null
+  /** When in the school year the lesson is usually taught (Admin's yearly plan).
+   *  Read it through pickRecommendedTiming, which checks the stored values. */
+  recommendedTiming?: {
+    month?: string | null
+    week?: string | null
+    /** 1 (September, week 1) to 40 (June, week 4); computed by Admin on save. */
+    weekIndex?: number | null
+  } | null
   type?: 'learning' | 'practice' | 'exam' | string | null
   lessonType?: string | null
   lessonContentType?: string | null

@@ -2,7 +2,7 @@
  * @fileType component
  * @domain frontend
  * @pattern lesson-roadmap-card
- * @ai-summary Compact lesson card for the 3-per-row chapter grid. Renders a numbered badge, title with status/percent meta, and a right-aligned action chip (Continue / Start / Learn now / Locked / Coming soon). Replaces the earlier full-width row layout to match the home-page demo. Still wrapped in a SystemLink so route-loading state registers on navigation; paywall-locked variants route to the resolved purchase URL instead.
+ * @ai-summary Compact lesson card for the 3-per-row chapter grid. Renders a numbered badge, title with status/percent meta (plus the yearly plan's month + week when set), and a right-aligned action chip (Continue / Start / Learn now / Locked / Coming soon). Replaces the earlier full-width row layout to match the home-page demo. Still wrapped in a SystemLink so route-loading state registers on navigation; paywall-locked variants route to the resolved purchase URL instead.
  */
 
 'use client'
@@ -12,9 +12,11 @@ import { toast } from 'sonner'
 import { cn } from '@/infra/utils/ui'
 import { SystemLink } from '@/infra/loading/components/SystemLink'
 import { subscriptionsHref } from '@/lib/tiers/subscribe-return'
+import { pickRecommendedTiming } from '@/server/constants/recommended-timing'
 import { useTranslations } from '@/ui/web/providers/I18n'
 import type { LessonRoadmapNode } from './lessonRoadmapTypes'
 import { trackLessonOpen } from './trackLessonOpen'
+import { useLessonTimingLabel, useTimingNow } from './useLessonTimingLabel'
 
 interface LessonRowProps {
   node: LessonRoadmapNode
@@ -126,30 +128,61 @@ function LessonMeta({
   t: ReturnType<typeof useTranslations>
 }) {
   const { status, progressPercent } = node
+  const timing = <LessonTiming node={node} separated={status !== 'locked' && status !== 'soon'} />
   if (status === 'active') {
     return (
-      <div className="flex items-center gap-1 text-body-2xs text-primary mt-1">
+      <div className="flex flex-wrap items-center gap-1 text-body-2xs text-primary mt-1">
         <span className="font-semibold">{t('roadmapStatusInProgress')}</span>
         <span className="text-muted-foreground">·</span>
         <span className="tabular-nums text-muted-foreground">{progressPercent}%</span>
+        {timing}
       </div>
     )
   }
   if (status === 'completed') {
     return (
-      <div className="flex items-center gap-1 text-body-2xs text-success mt-1">
+      <div className="flex flex-wrap items-center gap-1 text-body-2xs text-success mt-1">
         <span className="font-semibold">{t('roadmapLessonCompleted')}</span>
         <span className="text-muted-foreground">·</span>
         <span className="tabular-nums text-muted-foreground">100%</span>
+        {timing}
       </div>
     )
   }
   if (status === 'available') {
     return (
-      <div className="text-body-2xs text-muted-foreground mt-1">{t('roadmapStatusNotStarted')}</div>
+      <div className="flex flex-wrap items-center gap-1 text-body-2xs text-muted-foreground mt-1">
+        <span>{t('roadmapStatusNotStarted')}</span>
+        {timing}
+      </div>
     )
   }
-  return null
+  return pickRecommendedTiming(node.lesson) ? (
+    <div className="flex items-center text-body-2xs mt-1">{timing}</div>
+  ) : null
+}
+
+/**
+ * The lesson's slot in the yearly plan ("דצמבר, שבוע 4"), in the primary
+ * color during that week; nothing for a lesson the plan doesn't place.
+ */
+function LessonTiming({ node, separated }: { node: LessonRoadmapNode; separated: boolean }) {
+  const label = useLessonTimingLabel()
+  const now = useTimingNow()
+  const timing = pickRecommendedTiming(node.lesson)
+  if (!timing) return null
+  const thisWeek = now?.month === timing.month && now.week === timing.week
+  return (
+    <>
+      {separated && <span className="text-muted-foreground">·</span>}
+      <span
+        data-testid="lesson-row-timing"
+        className={thisWeek ? 'font-semibold text-primary' : 'text-muted-foreground'}
+      >
+        {label(timing)}
+      </span>
+    </>
+  )
 }
 
 function renderStatusControl({

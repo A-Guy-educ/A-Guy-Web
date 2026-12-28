@@ -2,7 +2,7 @@
  * @fileType component
  * @domain frontend
  * @pattern lesson-roadmap-tab
- * @ai-summary Container for the course-lessons view. Filters lessons by lessonType (learning/practice/exam), resolves progress + entitlement, groups by chapter, then renders the demo's lesson filters and a controlled Radix accordion of ChapterAccordion items. Auto-expands the chapter containing the featured next-up lesson.
+ * @ai-summary Container for the course-lessons view. Filters lessons by lessonType (learning/practice/exam), resolves progress + entitlement, groups by chapter, then renders the demo's lesson filters (all / this month's per the yearly plan / started) and a controlled Radix accordion of ChapterAccordion items. Auto-expands the chapter containing the featured next-up lesson.
  */
 
 'use client'
@@ -20,6 +20,8 @@ import { getUserTierSlug } from '@/lib/tiers'
 import { ChapterAccordion } from './ChapterAccordion'
 import { CourseLessonsFilterBar } from './CourseLessonsFilterBar'
 import { findFeaturedNode, useLessonGrouping } from './useLessonGrouping'
+import { useTimingNow } from './useLessonTimingLabel'
+import { matchesLessonFilter } from './matchesLessonFilter'
 import type { FilterMode, LessonRoadmapNode } from './lessonRoadmapTypes'
 import type { LessonProgress } from '../types'
 
@@ -146,27 +148,40 @@ export function LessonListTab({
     setAutoExpandedFor(featuredChapterId)
   }, [autoExpandedFor, featured, groups])
 
-  // "Started" chip in the demo = lessons the student has touched (active or
-  // completed). Not-yet-opened `available` rows are filtered out so the chip
-  // actually shrinks the list to the student's in-flight work.
-  const visibleLessonsFor = (lessons: LessonRoadmapNode[]) => {
-    if (filterMode === 'started')
-      return lessons.filter((n) => n.status === 'active' || n.status === 'completed')
-    return lessons
+  // The "this month" chip only shows once the yearly plan puts a lesson of
+  // this list in the current month, so it can never filter down to nothing.
+  const month = useTimingNow()?.month ?? null
+  const hasThisMonth = useMemo(
+    () => groups.some((g) => g.lessons.some((n) => matchesLessonFilter(n, 'thisMonth', month))),
+    [groups, month],
+  )
+  const mode: FilterMode = filterMode === 'thisMonth' && !hasThisMonth ? 'all' : filterMode
+  const selectFilter = (next: FilterMode) => {
+    setFilterMode(next)
+    if (next !== 'thisMonth') return
+    // This month's few lessons can sit in several chapters: open each of them.
+    const ids = groups
+      .filter((g) => g.lessons.some((n) => matchesLessonFilter(n, 'thisMonth', month)))
+      .map((g) => g.chapter.id)
+    setOpenChapters((prev) => [...new Set([...prev, ...ids])])
   }
 
+  // Each chip keeps what matchesLessonFilter lets through. "Started" = lessons
+  // the student has touched (active or completed); not-yet-opened `available`
+  // rows are filtered out so the chip shrinks the list to in-flight work.
+  const visibleLessonsFor = (lessons: LessonRoadmapNode[]) =>
+    lessons.filter((n) => matchesLessonFilter(n, mode, month))
+
   const visibleGroups = useMemo(() => {
-    if (filterMode !== 'started') return groups
-    return groups.filter((g) =>
-      g.lessons.some((n) => n.status === 'active' || n.status === 'completed'),
-    )
-  }, [filterMode, groups])
+    if (mode === 'all') return groups
+    return groups.filter((g) => g.lessons.some((n) => matchesLessonFilter(n, mode, month)))
+  }, [mode, month, groups])
 
   if (filteredLessons.length === 0) return null
 
   return (
     <>
-      <CourseLessonsFilterBar mode={filterMode} onChange={setFilterMode} />
+      <CourseLessonsFilterBar mode={mode} onChange={selectFilter} showThisMonth={hasThisMonth} />
 
       {visibleGroups.length === 0 ? (
         <p className="notice">{t('hub.noStarted')}</p>

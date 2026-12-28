@@ -46,4 +46,5 @@ export interface ChapterRoadmapGroup {
   hasFeatured: boolean
 }
 
-export type FilterMode = 'all' | 'started'
+/** 'thisMonth': lessons Admin's yearly plan places in the current month. */
+export type FilterMode = 'all' | 'started' | 'thisMonth'
