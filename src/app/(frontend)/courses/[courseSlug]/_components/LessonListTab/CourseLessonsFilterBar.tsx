@@ -2,7 +2,7 @@
  * @fileType component
  * @domain frontend
  * @pattern lesson-roadmap-filter
- * @ai-summary The demo's two filter pills above the chapters: all lessons, or only the ones the student started. Purely presentational — parent owns the state.
+ * @ai-summary The demo's filter pills above the chapters: all lessons, only the ones the student started, and — when the yearly plan has lessons this month — this month's. Purely presentational — parent owns the state.
  */
 
 'use client'
@@ -13,6 +13,8 @@ import type { FilterMode } from './lessonRoadmapTypes'
 interface CourseLessonsFilterBarProps {
   mode: FilterMode
   onChange: (mode: FilterMode) => void
+  /** Adds the "this month's lessons" pill; only when some lesson is planned for this month. */
+  showThisMonth?: boolean
 }
 
 interface Chip {
@@ -20,10 +22,15 @@ interface Chip {
   label: string
 }
 
-export function CourseLessonsFilterBar({ mode, onChange }: CourseLessonsFilterBarProps) {
+export function CourseLessonsFilterBar({
+  mode,
+  onChange,
+  showThisMonth = false,
+}: CourseLessonsFilterBarProps) {
   const t = useTranslations('coursePage')
   const chips: Chip[] = [
     { key: 'all', label: t('roadmapFilterAll') },
+    ...(showThisMonth ? [{ key: 'thisMonth' as const, label: t('roadmapFilterThisMonth') }] : []),
     { key: 'started', label: t('roadmapFilterStarted') },
   ]
 
