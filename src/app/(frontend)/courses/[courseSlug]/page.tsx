@@ -62,7 +62,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
       queryChaptersByCourse({ courseId: course.id }),
       queryLessonsByCourse({ courseId: course.id }),
       viewer.then((user) => getHiddenLessonIdsForStudent(user, course.id)),
-      // A school student sees their school and class at the top.
+      // A class's students (in class mode) and teachers see their school and class at the top.
       viewer.then((user) => (user?.id ? getUserClassPlacement(String(user.id)) : null)),
       viewer.then((user) => (user?.id ? getLearningMode(String(user.id)) : null)),
     ])
@@ -100,6 +100,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
           courseSlug={courseSlug}
           lessonProgressMap={lessonProgressMap}
           isLocaleFallback={isLocaleFallback}
+          classPlacement={classPlacement}
         />
       ) : (
         <CoursePageContent
@@ -110,7 +111,8 @@ export default async function CoursePage({ params }: CoursePageProps) {
           lessonProgressMap={lessonProgressMap}
           isLocaleFallback={isLocaleFallback}
           purchaseHref={purchaseHref}
-          classPlacement={classPlacement}
+          // Solo mode is the private-tutor site: no class badge.
+          classPlacement={learningMode === 'solo' ? null : classPlacement}
           learningMode={learningMode}
         />
       )}
