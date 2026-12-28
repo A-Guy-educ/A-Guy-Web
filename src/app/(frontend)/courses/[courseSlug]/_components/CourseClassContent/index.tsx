@@ -12,6 +12,7 @@ import { useMemo, useRef } from 'react'
 
 import { useCurrentUser } from '@/client/hooks/useCurrentUser'
 import type { Chapter, Course, Lesson } from '@/infra/types/content'
+import type { UserClassPlacement } from '@/server/services/classroom/user-class-placement'
 import { useTeacherProfileLabel } from '@/ui/web/chat/hooks/useTeacherProfileLabel'
 import { personaForSlug } from '@/ui/web/privateLesson/teacherPersonas'
 import { useLocale, useTranslations } from '@/ui/web/providers/I18n'
@@ -39,6 +40,8 @@ interface CourseClassContentProps {
   courseSlug: string
   lessonProgressMap?: Record<string, LessonProgress>
   isLocaleFallback?: boolean
+  /** The student's school and class, shown at the top. */
+  classPlacement?: UserClassPlacement | null
 }
 
 export function CourseClassContent({
@@ -48,6 +51,7 @@ export function CourseClassContent({
   courseSlug,
   lessonProgressMap = {},
   isLocaleFallback = false,
+  classPlacement,
 }: CourseClassContentProps) {
   const locale = useLocale()
   const t = useTranslations('coursePage.hub.class')
@@ -72,7 +76,12 @@ export function CourseClassContent({
 
   return (
     <div className="pl-hub" dir={locale === 'he' ? 'rtl' : 'ltr'}>
-      <CourseHubHeading course={course} isLocaleFallback={isLocaleFallback} learningMode="class" />
+      <CourseHubHeading
+        course={course}
+        isLocaleFallback={isLocaleFallback}
+        classPlacement={classPlacement}
+        learningMode="class"
+      />
 
       <div className="hub-today class-today">
         <CourseClassWelcome
