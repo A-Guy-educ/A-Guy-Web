@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** The course page's top badge: a school student's school and class. */
+/** The course page's top badge: a school student's school, without the class. */
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -18,14 +18,12 @@ const renderBadge = (className: string | null, schoolName: string | null) =>
 afterEach(cleanup)
 
 describe('ClassPlacementBadge', () => {
-  it('names the school and the class', () => {
-    expect(renderBadge('ט׳ 1/2', 'תיכון אלון').textContent).toBe(
-      'הכיתה שלך: תיכון אלון · כיתה ט׳ 1/2',
-    )
+  it('names the school only, not the class', () => {
+    expect(renderBadge('ט׳ 1/2', 'תיכון אלון').textContent).toBe('בית הספר שלך: תיכון אלון')
   })
 
-  it('names the class alone when its school is unknown', () => {
-    expect(renderBadge('ט׳ 1/2', null).textContent).toBe('הכיתה שלך: כיתה ט׳ 1/2')
+  it('shows nothing when the class has no school', () => {
+    expect(renderBadge('ט׳ 1/2', null).textContent).toBe('')
   })
 
   it('shows nothing for a student on no class', () => {

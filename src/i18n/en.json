@@ -1011,9 +1011,7 @@
   },
   "coursePage": {
     "classPlacement": {
-      "label": "Your class",
-      "schoolAndClass": "{school} · Class {className}",
-      "classOnly": "Class {className}"
+      "label": "Your school"
     },
     "tabs": {
       "learn": "Study",
