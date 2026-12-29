@@ -1011,9 +1011,7 @@
   },
   "coursePage": {
     "classPlacement": {
-      "label": "הכיתה שלך",
-      "schoolAndClass": "{school} · כיתה {className}",
-      "classOnly": "כיתה {className}"
+      "label": "בית הספר שלך"
     },
     "tabs": {
       "learn": "למידה",
