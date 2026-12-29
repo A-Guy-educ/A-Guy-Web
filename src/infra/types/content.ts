@@ -380,6 +380,9 @@ export interface User {
   firstName?: string | null
   lastName?: string | null
   phone?: string | null
+  /** Set on /me, where the user can also change the name and phone above. */
+  city?: string | null
+  studyGroup?: string | null
   /** Digits-only E.164 number a WhatsApp login code was delivered to. */
   verifiedPhone?: string | null
   email?: string | null
