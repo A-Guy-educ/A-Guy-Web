@@ -203,7 +203,18 @@
         "city": "City",
         "studyGroup": "Study group",
         "phone": "Mobile",
-        "email": "Email"
+        "email": "Email",
+        "edit": "Edit details",
+        "save": "Save",
+        "cancel": "Cancel",
+        "saving": "Saving…",
+        "saved": "Your details were saved",
+        "saveFailed": "Couldn't save your details. Please try again.",
+        "lockedHint": "Class, school, study group and email can't be changed here.",
+        "errors": {
+          "firstName": "Please enter your first name",
+          "phone": "Please enter a 10-digit mobile number starting with 05, or leave it blank"
+        }
       },
       "selectedCourse": "Selected Course",
       "noCourseSelected": "No course selected",
