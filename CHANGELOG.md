@@ -5446,6 +5446,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- chore(deps): Pin node-forge to 1.5.0 to clear new high audit advisories ([#1793](https://github.com/A-Guy-educ/A-Guy-Web/pull/1793)) — @aguyshayb
 - fix: Show the class badge in class mode, not solo ([#1790](https://github.com/A-Guy-educ/A-Guy-Web/pull/1790)) — @aguyshayb
 - feat(courses): Show and filter lessons by the yearly plan ([#1789](https://github.com/A-Guy-educ/A-Guy-Web/pull/1789)) — @aguyshayb
 - promote: dev -> main (v0.81.0) ([#1787](https://github.com/A-Guy-educ/A-Guy-Web/pull/1787)) — @aguyshayb
