@@ -1,6 +1,6 @@
 /**
- * The details a user changes on /me: first and last name, city, study group
- * and mobile. Class and school come from the class roster and the email is the
+ * The details a user changes on /me: first and last name, city and mobile.
+ * Class, school and study group come from the class and the email is the
  * login, so none of those are editable here.
  *
  * Like the /join profile (classroom/student-join-profile.ts), the fields are
@@ -35,7 +35,6 @@ export const personalDetailsSchema = z.object({
   firstName: z.string().trim().min(1).max(MAX_LENGTH),
   lastName: optionalText,
   city: optionalText,
-  studyGroup: optionalText,
   phone: z
     .string()
     .transform((raw) => raw.replace(/\D/g, ''))

@@ -20,7 +20,6 @@ const INPUT_PROPS: Record<EditableField, InputHTMLAttributes<HTMLInputElement>> 
   firstName: { autoComplete: 'given-name' },
   lastName: { autoComplete: 'family-name' },
   city: { autoComplete: 'address-level2' },
-  studyGroup: { autoComplete: 'off' },
   // Numbers read left to right even on the Hebrew page, aligned with its labels.
   phone: {
     type: 'tel',

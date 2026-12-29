@@ -10,7 +10,6 @@ const DRAFT = {
   firstName: 'נועה',
   lastName: 'כהן',
   city: 'חיפה',
-  studyGroup: 'א',
   phone: '050-123-4567',
 }
 
@@ -25,16 +24,16 @@ describe('draftFrom', () => {
         phone: '0501234567',
         email: 'noa@example.com',
       }),
-    ).toEqual({ firstName: 'נועה', lastName: '', city: '', studyGroup: '', phone: '0501234567' })
+    ).toEqual({ firstName: 'נועה', lastName: '', city: '', phone: '0501234567' })
   })
 })
 
 describe('invalidDetailFields', () => {
   it('accepts a full draft and one with only a first name', () => {
     expect(invalidDetailFields(DRAFT)).toEqual([])
-    expect(
-      invalidDetailFields({ firstName: 'נועה', lastName: '', city: '', studyGroup: '', phone: '' }),
-    ).toEqual([])
+    expect(invalidDetailFields({ firstName: 'נועה', lastName: '', city: '', phone: '' })).toEqual(
+      [],
+    )
   })
 
   it.each([
@@ -47,8 +46,10 @@ describe('invalidDetailFields', () => {
 })
 
 describe('isEditableField', () => {
-  it('locks the class, school and email', () => {
-    expect((['className', 'school', 'email'] as const).filter(isEditableField)).toEqual([])
-    expect(isEditableField('studyGroup')).toBe(true)
+  it('locks the class, school, study group and email', () => {
+    expect(
+      (['className', 'school', 'studyGroup', 'email'] as const).filter(isEditableField),
+    ).toEqual([])
+    expect(isEditableField('city')).toBe(true)
   })
 })

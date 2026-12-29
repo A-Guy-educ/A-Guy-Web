@@ -24,7 +24,6 @@ export default async function MePage() {
         className,
         school: schoolName,
         city: user.city,
-        studyGroup: user.studyGroup,
         phone: user.phone ?? (user.verifiedPhone ? formatIsraeliPhone(user.verifiedPhone) : null),
         email: isWhatsAppPlaceholderEmail(user.email) ? null : user.email,
       }}

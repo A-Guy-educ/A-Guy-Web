@@ -210,7 +210,7 @@
         "saving": "Saving…",
         "saved": "Your details were saved",
         "saveFailed": "Couldn't save your details. Please try again.",
-        "lockedHint": "Class, school and email can't be changed here.",
+        "lockedHint": "Class, school, study group and email can't be changed here.",
         "errors": {
           "firstName": "Please enter your first name",
           "phone": "Please enter a 10-digit mobile number starting with 05, or leave it blank"

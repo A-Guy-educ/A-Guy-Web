@@ -1,6 +1,6 @@
 /**
  * PATCH /api/users/me/details — saves the personal details the signed-in user
- * edits on /me (name, city, study group, mobile). Class, school and email are
+ * edits on /me (name, city, mobile). Class, school, study group and email are
  * not accepted: they aren't the user's to change here.
  *
  * @fileType api-route

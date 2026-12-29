@@ -7,7 +7,10 @@
  * @domain account
  */
 
-/** `studyGroup` is the הקבצה. */
+/**
+ * `studyGroup` is the הקבצה. The class will set it; nothing stores it yet, so it
+ * always shows as missing.
+ */
 export interface PersonalDetails {
   firstName?: string | null
   lastName?: string | null
@@ -33,8 +36,8 @@ export const DETAIL_FIELDS: readonly DetailField[] = [
   'email',
 ]
 
-/** Class and school come from the class roster; the email is the login. */
-export const EDITABLE_FIELDS = ['firstName', 'lastName', 'city', 'studyGroup', 'phone'] as const
+/** Class, school and study group come from the class; the email is the login. */
+export const EDITABLE_FIELDS = ['firstName', 'lastName', 'city', 'phone'] as const
 
 export type EditableField = (typeof EDITABLE_FIELDS)[number]
 

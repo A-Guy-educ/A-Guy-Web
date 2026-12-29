@@ -18,7 +18,6 @@ const DETAILS = {
   firstName: 'נועה',
   lastName: 'כהן',
   city: 'חיפה',
-  studyGroup: 'א',
   phone: '0501234567',
 }
 

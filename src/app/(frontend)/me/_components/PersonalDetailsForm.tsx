@@ -2,7 +2,7 @@
 
 /**
  * Edit mode of /me: inputs for the details the student may change, the rest
- * (class, school, email) shown as they are. A save re-renders the page from
+ * (class, school, study group, email) shown as they are. A save re-renders the page from
  * the server and only then returns to view mode, so the new details never
  * flash back to the old ones.
  *

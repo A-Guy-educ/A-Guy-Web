@@ -14,7 +14,6 @@ const DETAILS = {
   firstName: 'נועה',
   lastName: 'כהן',
   city: 'חיפה',
-  studyGroup: 'א',
   phone: '0501234567',
 }
 
@@ -24,7 +23,6 @@ describe('personalDetailsSchema', () => {
       firstName: ' נועה ',
       lastName: 'כהן ',
       city: ' חיפה',
-      studyGroup: 'א ',
       phone: '050-123 4567',
     })
 
@@ -36,7 +34,6 @@ describe('personalDetailsSchema', () => {
       firstName: 'נועה',
       lastName: ' ',
       city: '',
-      studyGroup: '',
       phone: '',
     })
 
@@ -44,16 +41,16 @@ describe('personalDetailsSchema', () => {
       firstName: 'נועה',
       lastName: null,
       city: null,
-      studyGroup: null,
       phone: null,
     })
   })
 
-  it('drops the class, school and email instead of saving them', () => {
+  it('drops the class, school, study group and email instead of saving them', () => {
     const parsed = personalDetailsSchema.parse({
       ...DETAILS,
       className: 'ט׳2',
       school: 'תיכון אלון',
+      studyGroup: 'א',
       email: 'someone@else.com',
     })
 
