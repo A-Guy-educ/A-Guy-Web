@@ -5446,6 +5446,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- feat: Recommend class lessons by rules, by date and by topic ([#1796](https://github.com/A-Guy-educ/A-Guy-Web/pull/1796)) — @aguyshayb
 - feat: Let students edit their personal details on /me ([#1792](https://github.com/A-Guy-educ/A-Guy-Web/pull/1792)) — @aguyshayb
 - feat: Name only the school on the course page badge ([#1791](https://github.com/A-Guy-educ/A-Guy-Web/pull/1791)) — @aguyshayb
 - chore(deps): Pin node-forge to 1.5.0 to clear new high audit advisories ([#1793](https://github.com/A-Guy-educ/A-Guy-Web/pull/1793)) — @aguyshayb
