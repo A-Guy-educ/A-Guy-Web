@@ -1,10 +1,12 @@
 /**
- * Class mode's lesson views, per the course-date demo and the recommendation
- * spec: "המלצות המורה" (four leading picks and four more), "לפי תאריך" (the
- * lessons planned closest to today) and "לפי נושא" (one parent topic along the
- * year), eight more on each "הצג שיעורים נוספים". Typing in the chat box above
- * turns the list into the lessons asked for, filled with the date suggestions.
- * All rule-based (`@/lib/lesson-recommendations`), no AI.
+ * The course page's lesson views (solo / B2C), per the course-date demo and
+ * the recommendation spec: "המלצות המורה" (four leading picks and four more),
+ * "לפי תאריך" (the lessons planned closest to today) and "לפי נושא" (one
+ * parent topic along the year), eight more on each "הצג שיעורים נוספים".
+ * Typing in the chat box above turns the list into the lessons asked for,
+ * filled with the date suggestions. All rule-based
+ * (`@/lib/lesson-recommendations`), no AI. The main lesson card above already
+ * stands for the lesson the student is on, so no row here is singled out.
  *
  * @fileType component
  * @domain frontend
@@ -42,7 +44,7 @@ const VIEWS: ReadonlyArray<{ view: View; Icon: typeof Star }> = [
   { view: 'topic', Icon: Folder },
 ]
 
-/** Parent topic keys with a name in `coursePage.hub.class.views.topics`. */
+/** Parent topic keys with a name in `coursePage.hub.views.topics`. */
 const NAMED_TOPICS = new Set([
   'algebra',
   'geometry',
@@ -55,10 +57,9 @@ const NAMED_TOPICS = new Set([
   'calculus',
 ])
 
-interface ClassLessonViewsProps {
-  /** The class's lessons in course order; a lesson's number is its place here. */
+interface CourseLessonViewsProps {
+  /** The lessons the student can open, in course order; a lesson's number is its place here. */
   lessons: LessonSearchNode[]
-  current: LessonSearchNode | null
   progress: ProgressMap
   courseSlug: string
   /** Today's school week (see schoolWeekInIsrael). */
@@ -70,9 +71,8 @@ interface ClassLessonViewsProps {
   onClearSearch: () => void
 }
 
-export function ClassLessonViews({
+export function CourseLessonViews({
   lessons,
-  current,
   progress,
   courseSlug,
   week,
@@ -80,8 +80,8 @@ export function ClassLessonViews({
   exam,
   query,
   onClearSearch,
-}: ClassLessonViewsProps) {
-  const t = useTranslations('coursePage.hub.class.views')
+}: CourseLessonViewsProps) {
+  const t = useTranslations('coursePage.hub.views')
   const timingLabel = useLessonTimingLabel()
   const [view, setView] = useState<View>('recommended')
   const [pickedTopic, setPickedTopic] = useState<string | null>(null)
@@ -135,7 +135,7 @@ export function ClassLessonViews({
             node={entry.node}
             seq={entry.seq}
             percent={percentOf(progress, entry.node)}
-            isCurrent={entry.node === current}
+            isCurrent={false}
             courseSlug={courseSlug}
             dateLabel={withDate ? (timing ? timingLabel(timing) : t('noDate')) : undefined}
           />

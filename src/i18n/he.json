@@ -1222,6 +1222,37 @@
         "learnedOf": "{done} מתוך {total} שיעורי למידה",
         "empty": "אין כרגע שיעורים נוספים ברצף המומלץ."
       },
+      "views": {
+        "placeholder": "מה לומדים עכשיו בכיתה? או חפשו שיעור…",
+        "label": "תצוגת השיעורים",
+        "tabs": {
+          "recommended": "המלצות המורה",
+          "date": "לפי תאריך",
+          "topic": "לפי נושא"
+        },
+        "recommendedNow": "מומלץ עכשיו",
+        "moreOptions": "אפשרויות נוספות",
+        "showMore": "הצג שיעורים נוספים",
+        "byDateHeading": "השיעורים הקרובים למועד הנוכחי",
+        "noDate": "ללא מועד משויך",
+        "topicsLabel": "נושאים",
+        "searchHeading": "בהתאם לבקשה שלך",
+        "searchEmpty": "לא נמצאו שיעורים בנושא המבוקש",
+        "searchEmptyHint": "אפשר לנסות שם נושא אחר, או לבחור מההמלצות.",
+        "searchMore": "עוד הצעות לפי התאריך",
+        "clearSearch": "נקה חיפוש",
+        "topics": {
+          "algebra": "אלגברה",
+          "geometry": "גיאומטריה",
+          "functions": "פונקציות ומערכת צירים",
+          "analytic-geometry": "גיאומטריה אנליטית",
+          "trigonometry": "טריגונומטריה",
+          "statistics": "סטטיסטיקה",
+          "probability": "הסתברות",
+          "sequences": "סדרות",
+          "calculus": "חשבון דיפרנציאלי ואינטגרלי"
+        }
+      },
       "mode": {
         "caption": {
           "learn": "איזה נושא נלמד היום?",
@@ -1257,38 +1288,8 @@
         "start": "התחלה",
         "startLesson": "התחל את השיעור:",
         "finishLesson": "השלם את השיעור:",
-        "placeholder": "מה לומדים עכשיו בכיתה? או חפשו שיעור…",
-        "empty": "המורה עוד לא פתח/ה שיעורים.",
-        "views": {
-          "label": "תצוגת השיעורים",
-          "tabs": {
-            "recommended": "המלצות המורה",
-            "date": "לפי תאריך",
-            "topic": "לפי נושא"
-          },
-          "recommendedNow": "מומלץ עכשיו",
-          "moreOptions": "אפשרויות נוספות",
-          "showMore": "הצג שיעורים נוספים",
-          "byDateHeading": "השיעורים הקרובים למועד הנוכחי",
-          "noDate": "ללא מועד משויך",
-          "topicsLabel": "נושאים",
-          "searchHeading": "בהתאם לבקשה שלך",
-          "searchEmpty": "לא נמצאו שיעורים בנושא המבוקש",
-          "searchEmptyHint": "אפשר לנסות שם נושא אחר, או לבחור מההמלצות.",
-          "searchMore": "עוד הצעות לפי התאריך",
-          "clearSearch": "נקה חיפוש",
-          "topics": {
-            "algebra": "אלגברה",
-            "geometry": "גיאומטריה",
-            "functions": "פונקציות ומערכת צירים",
-            "analytic-geometry": "גיאומטריה אנליטית",
-            "trigonometry": "טריגונומטריה",
-            "statistics": "סטטיסטיקה",
-            "probability": "הסתברות",
-            "sequences": "סדרות",
-            "calculus": "חשבון דיפרנציאלי ואינטגרלי"
-          }
-        }
+        "placeholder": "אפשר לכתוב שאלה או לחפש שיעור…",
+        "empty": "המורה עוד לא פתח/ה שיעורים."
       },
       "learningMode": {
         "label": "סביבת הלמידה",

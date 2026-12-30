@@ -120,7 +120,6 @@ export default async function CoursePage({ params }: CoursePageProps) {
           isLocaleFallback={isLocaleFallback}
           classPlacement={classPlacement}
           teacherFeedback={teacherFeedback}
-          schoolWeek={schoolWeekInIsrael()}
         />
       ) : (
         <CoursePageContent
@@ -135,6 +134,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
           classPlacement={learningMode === 'solo' ? null : classPlacement}
           learningMode={learningMode}
           teacherFeedback={teacherFeedback}
+          schoolWeek={schoolWeekInIsrael()}
         />
       )}
     </AccessGateProvider>

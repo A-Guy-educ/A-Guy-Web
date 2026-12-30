@@ -4,10 +4,11 @@
  * The course page, per the home-screen spec and its demo (styles under
  * `.pl-hub`, see `@/ui/web/privateLesson/private-lesson-today.css`): the
  * teacher's greeting, the four actions, the composer, then the student's own
- * lessons — the main one, the upcoming exam and what comes next, or the whole
- * course. An action swaps the lessons for its own view (that kind's lessons,
- * or the homework upload); the teacher's photo or line, or the same action
- * again, comes back home.
+ * lessons — the main one, the upcoming exam and the lesson views (the
+ * teacher's picks, by date or by topic, per the recommendation spec; the
+ * composer searches them), or the whole course. An action swaps the lessons
+ * for its own view (that kind's lessons, or the homework upload); the
+ * teacher's photo or line, or the same action again, comes back home.
  */
 import { useCurrentUser } from '@/client/hooks/useCurrentUser'
 import { useExamCountdown } from '@/client/hooks/useExamCountdown'
@@ -26,6 +27,7 @@ import { CourseActionGrid } from '../CourseHub/CourseActionGrid'
 import { CourseExamPrep } from '../CourseHub/CourseExamPrep'
 import { CourseExamRow } from '../CourseHub/CourseExamRow'
 import { CourseHubHeading } from '../CourseHub/CourseHubHeading'
+import { CourseLessonViews } from '../CourseHub/CourseLessonViews'
 import {
   type CourseHubAction,
   LESSON_TYPE_BY_ACTION,
@@ -38,8 +40,8 @@ import { CourseNextUp } from '../CourseHub/CourseNextUp'
 import { CourseTeacherRow } from '../CourseHub/CourseTeacherRow'
 import { TeacherFeedbackLine } from '../CourseHub/TeacherFeedbackLine'
 import { HomeworkPicker } from '../CourseHub/HomeworkPicker'
+import { orderClassLessons } from '../CourseHub/orderClassLessons'
 import { pickMainLesson } from '../CourseHub/pickMainLesson'
-import { pickUpcomingLessons } from '../CourseHub/pickUpcomingLessons'
 import { toPlanCourse } from '../CourseHub/planCourse'
 import { useClassChapter } from '../CourseHub/useClassChapter'
 import { useContinueProgress } from '../CourseHub/useContinueProgress'
@@ -75,12 +77,11 @@ interface CoursePageContentProps {
   learningMode?: LearningMode | null
   /** The teacher's line about the student's last lesson; null for none. */
   teacherFeedback?: TeacherFeedback | null
+  /** Today's school week, worked out on the server (see schoolWeekInIsrael). */
+  schoolWeek: number
 }
 
 const LESSON_TYPE_BY_TAB = { learn: 'learning', practice: 'practice', exams: 'exam' } as const
-
-/** Exam lessons move up the upcoming list this close to an exam. */
-const EXAM_SOON_DAYS = 14
 
 export function CoursePageContent({
   course,
@@ -93,6 +94,7 @@ export function CoursePageContent({
   classPlacement,
   learningMode,
   teacherFeedback = null,
+  schoolWeek,
 }: CoursePageContentProps) {
   const t = useTranslations('coursePage')
   const locale = useLocale()
@@ -120,6 +122,11 @@ export function CoursePageContent({
     [course, courseSlug, searchNodes],
   )
   const classChapters = useMemo(() => learningChapters(searchNodes), [searchNodes])
+  // The views list every lesson the student can open, chapter by chapter in course order.
+  const viewLessons = useMemo(
+    () => orderClassLessons(chapters, searchNodes),
+    [chapters, searchNodes],
+  )
 
   const { user, isLoading: isAuthLoading } = useCurrentUser()
   const { slug: teacherSlug, resolved: teacherResolved } = useTeacherProfileLabel(
@@ -133,20 +140,26 @@ export function CoursePageContent({
     () => pickMainLesson(searchNodes, progress, classChapter),
     [searchNodes, progress, classChapter],
   )
-  const examSoon = exams.daysUntil !== null && exams.daysUntil <= EXAM_SOON_DAYS
-  const upcoming = useMemo(
-    () => pickUpcomingLessons({ nodes: searchNodes, progress, anchor: main.node, examSoon }),
-    [searchNodes, progress, main.node, examSoon],
+  // Exams hold a date and a free label only, so the recommender uses the course's exam lessons.
+  const exam = useMemo(
+    () => (exams.daysUntil !== null ? { daysUntil: exams.daysUntil, topics: [] } : null),
+    [exams.daysUntil],
   )
 
   const [mode, setMode] = useState<CourseHubAction | null>(null)
   const [fullCourse, setFullCourse] = useState(false)
   const [query, setQuery] = useState('')
+  // Bumped to empty the composer along with the query (it keeps its own text).
+  const [composerReset, setComposerReset] = useState(0)
   const lessonMode: LessonAction | null = mode && mode !== 'homework' ? mode : null
+  const clearSearch = () => {
+    setQuery('')
+    setComposerReset((count) => count + 1)
+  }
   const goHome = () => {
     setMode(null)
     setFullCourse(false)
-    setQuery('')
+    clearSearch()
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
   const selectAction = (action: CourseHubAction) => {
@@ -238,15 +251,18 @@ export function CoursePageContent({
           {/* Homework is photo / file only: its screen uploads on its own. */}
           {mode !== 'homework' && (
             <CourseComposer
-              key={`composer-${mode ?? 'home'}`}
+              key={`composer-${mode ?? 'home'}-${composerReset}`}
               nodes={composerNodes}
               courseId={course.id}
               courseSlug={courseSlug}
               courseTitle={course.title}
               onOpenExams={() => setMode('exams')}
               isSignedIn={Boolean(user)}
-              placeholder={lessonMode ? t(`hub.mode.placeholder.${lessonMode}`) : undefined}
-              hideResults={Boolean(lessonMode)}
+              placeholder={
+                lessonMode ? t(`hub.mode.placeholder.${lessonMode}`) : t('hub.views.placeholder')
+              }
+              // At home the lesson views show what was asked for; the whole course keeps the list.
+              hideResults={Boolean(lessonMode) || !fullCourse}
               onQueryChange={setQuery}
             />
           )}
@@ -280,9 +296,20 @@ export function CoursePageContent({
             <>
               <CourseNextUp
                 lead={homeLead}
-                upcoming={upcoming}
-                progress={progress}
-                courseSlug={courseSlug}
+                views={
+                  viewLessons.length > 0 ? (
+                    <CourseLessonViews
+                      lessons={viewLessons}
+                      progress={progress}
+                      courseSlug={courseSlug}
+                      week={schoolWeek}
+                      parallelTopics={course.parallelTopics}
+                      exam={exam}
+                      query={query}
+                      onClearSearch={clearSearch}
+                    />
+                  ) : null
+                }
                 fullCourse={fullCourse}
                 onToggleFullCourse={() => setFullCourse((open) => !open)}
                 fullCourseContent={

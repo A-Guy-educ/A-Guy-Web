@@ -1,7 +1,9 @@
 /*
  * The school demo (AGUY-school-demo) on the course page: a school student's
  * "הכיתה החדשה" / "מורה פרטי" switch in both modes, and class mode's greeting
- * link and numbered lesson list. Scoped under .pl-hub, next to
+ * link and numbered lesson list; plus the course-date demo's lesson views
+ * (recommended / by date / by topic) on the solo course page, which reuse the
+ * numbered rows. Scoped under .pl-hub, next to
  * private-lesson-today.css. Colors are the `--pl-*` tokens
  * (src/app/(frontend)/privatelesson-tokens.css), `--success`, and the
  * `--activity-*` tokens behind each row's `kind-<activity>`.
@@ -243,12 +245,19 @@
   text-underline-offset: 3px;
 }
 
-/* Each view shows eight lessons at a time, so the list doesn't scroll on its own */
+/* The lesson views show eight lessons at a time; class mode's full list scrolls
+   on its own, opened at the current lesson */
 .pl-hub .class-rows {
   position: relative;
   margin: 0;
   padding: 0 3px;
   list-style: none;
+}
+.pl-hub .class-rows.scroll {
+  max-height: 490px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--pl-btn-line)) transparent;
 }
 .pl-hub .class-row {
   display: flex;
@@ -407,6 +416,9 @@
   }
   .pl-hub .class-rows {
     padding: 0 1px;
+  }
+  .pl-hub .class-rows.scroll {
+    max-height: max(255px, calc(100dvh - 285px));
   }
   .pl-hub .class-view-tab {
     gap: 4px;
