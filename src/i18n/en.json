@@ -1167,6 +1167,30 @@
         "recommendations": "I've picked a few things for you today",
         "backToRecommendations": "Back to my picks for today"
       },
+      "feedback": {
+        "sentences": {
+          "high1": "Absolute ace!",
+          "high2": "What a champion!",
+          "high3": "Math is starting to be scared of you!",
+          "high4": "Wow, what a lesson!",
+          "high5": "I think the numbers need a break…",
+          "mid1": "Great work!",
+          "mid2": "Step by step — that's how we move forward.",
+          "mid3": "A little more practice and we're there.",
+          "low1": "Every lesson teaches something — let's try again!",
+          "low2": "Didn't work out this time? That doesn't mean it won't next time.",
+          "low3": "Even math needs a warm-up — one more try!",
+          "low4": "Mistakes are part of the way. Shall we try again?",
+          "continue1": "We left some work unfinished. Shall we finish it?",
+          "continue2": "Pick up where we stopped?",
+          "neutral1": "Another lesson behind us. Keep learning?",
+          "neutral2": "Come on, let's pick up where we left off."
+        },
+        "link": {
+          "continue": "Continue the lesson:",
+          "retry": "Try again:"
+        }
+      },
       "actionsLabel": "What to do today",
       "kindSuffix": {
         "learning": "Learning",

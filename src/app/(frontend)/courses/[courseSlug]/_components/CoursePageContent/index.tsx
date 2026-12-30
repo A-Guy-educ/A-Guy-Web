@@ -12,6 +12,7 @@
 import { useCurrentUser } from '@/client/hooks/useCurrentUser'
 import { useExamCountdown } from '@/client/hooks/useExamCountdown'
 import type { LearningMode } from '@/infra/learning-state/learning-mode'
+import type { TeacherFeedback } from '@/lib/teacher-feedback/feedbackSentences'
 import { SystemLink } from '@/infra/loading/components/SystemLink'
 import type { Chapter, Course, Lesson } from '@/infra/types/content'
 import type { LessonType } from '@/server/constants/lesson-types'
@@ -35,6 +36,7 @@ import { CourseMainLesson } from '../CourseHub/CourseMainLesson'
 import { CourseModePanel } from '../CourseHub/CourseModePanel'
 import { CourseNextUp } from '../CourseHub/CourseNextUp'
 import { CourseTeacherRow } from '../CourseHub/CourseTeacherRow'
+import { TeacherFeedbackLine } from '../CourseHub/TeacherFeedbackLine'
 import { HomeworkPicker } from '../CourseHub/HomeworkPicker'
 import { pickMainLesson } from '../CourseHub/pickMainLesson'
 import { pickUpcomingLessons } from '../CourseHub/pickUpcomingLessons'
@@ -71,6 +73,8 @@ interface CoursePageContentProps {
   classPlacement?: UserClassPlacement | null
   /** 'solo' for a school student who switched here; null for anyone on no class roster. */
   learningMode?: LearningMode | null
+  /** The teacher's line about the student's last lesson; null for none. */
+  teacherFeedback?: TeacherFeedback | null
 }
 
 const LESSON_TYPE_BY_TAB = { learn: 'learning', practice: 'practice', exams: 'exam' } as const
@@ -88,6 +92,7 @@ export function CoursePageContent({
   purchaseHref,
   classPlacement,
   learningMode,
+  teacherFeedback = null,
 }: CoursePageContentProps) {
   const t = useTranslations('coursePage')
   const locale = useLocale()
@@ -213,6 +218,19 @@ export function CoursePageContent({
             returning={returning}
             atHome={!mode && !fullCourse}
             onHome={goHome}
+            feedback={
+              teacherFeedback &&
+              !mode &&
+              !fullCourse && (
+                <TeacherFeedbackLine
+                  feedback={teacherFeedback}
+                  node={searchNodes.find((n) => n.lesson.id === teacherFeedback.lessonId) ?? null}
+                  courseSlug={courseSlug}
+                  // The main lesson card below already links to its lesson.
+                  linkedLessonId={main.node?.lesson.id}
+                />
+              )
+            }
           />
           <CourseActionGrid active={mode} onSelect={selectAction} />
 

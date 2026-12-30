@@ -20,6 +20,8 @@ import {
 } from '@/server/services/classroom/class-lesson-visibility'
 import { getUserClassPlacement } from '@/server/services/classroom/user-class-placement'
 import { getLearningMode } from '@/server/services/classroom/learning-mode'
+import { getTeacherFeedback } from '@/server/services/teacher-feedback'
+import { logger } from '@/infra/utils/logger'
 import { schoolWeekInIsrael } from '@/lib/lesson-recommendations/schoolWeek'
 import { CourseClassContent } from './_components/CourseClassContent'
 import { CoursePageContent } from './_components/CoursePageContent'
@@ -72,10 +74,25 @@ export default async function CoursePage({ params }: CoursePageProps) {
   // Fetch lesson progress: exercises completed / total exercises per lesson.
   // Scoped to the course's grade label so users with progress under multiple
   // grade buckets (one user-progress doc per grade) read the right one.
-  const lessonProgressMap = await buildLessonProgressMap(
-    lessons.map((l) => l.id),
-    course.courseLabel || '',
-  )
+  const [lessonProgressMap, teacherFeedback] = await Promise.all([
+    buildLessonProgressMap(
+      lessons.map((l) => l.id),
+      course.courseLabel || '',
+    ),
+    // The teacher's word on the last lesson; failing it only drops the line.
+    viewer.then((user) =>
+      user?.id
+        ? getTeacherFeedback(
+            String(user.id),
+            course.id,
+            lessons.map((l) => l.id),
+          ).catch((err) => {
+            logger.error({ err }, 'Failed to pick the course page teacher feedback')
+            return null
+          })
+        : null,
+    ),
+  ])
 
   // Resolve the cheapest active product that unlocks this course — drives the
   // locked-lesson paywall CTA. Reverse-lookup because the course has no
@@ -102,6 +119,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
           lessonProgressMap={lessonProgressMap}
           isLocaleFallback={isLocaleFallback}
           classPlacement={classPlacement}
+          teacherFeedback={teacherFeedback}
           schoolWeek={schoolWeekInIsrael()}
         />
       ) : (
@@ -116,6 +134,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
           // Solo mode is the private-tutor site: no class badge.
           classPlacement={learningMode === 'solo' ? null : classPlacement}
           learningMode={learningMode}
+          teacherFeedback={teacherFeedback}
         />
       )}
     </AccessGateProvider>

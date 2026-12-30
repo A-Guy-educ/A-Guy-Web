@@ -14,6 +14,7 @@ import { useMemo, useRef, useState } from 'react'
 import { useCurrentUser } from '@/client/hooks/useCurrentUser'
 import { useExamCountdown } from '@/client/hooks/useExamCountdown'
 import type { Chapter, Course, Lesson } from '@/infra/types/content'
+import type { TeacherFeedback } from '@/lib/teacher-feedback/feedbackSentences'
 import type { UserClassPlacement } from '@/server/services/classroom/user-class-placement'
 import { useTeacherProfileLabel } from '@/ui/web/chat/hooks/useTeacherProfileLabel'
 import { personaForSlug } from '@/ui/web/privateLesson/teacherPersonas'
@@ -22,6 +23,7 @@ import { useLocale, useTranslations } from '@/ui/web/providers/I18n'
 import { CourseComposer } from '../CourseComposer'
 import { CourseClassLessons } from '../CourseHub/CourseClassLessons'
 import { CourseClassWelcome } from '../CourseHub/CourseClassWelcome'
+import { TeacherFeedbackLine } from '../CourseHub/TeacherFeedbackLine'
 import { CourseHubHeading } from '../CourseHub/CourseHubHeading'
 import { percentOf } from '../CourseHub/courseHubTypes'
 import { orderClassLessons, pickClassLesson } from '../CourseHub/orderClassLessons'
@@ -44,6 +46,8 @@ interface CourseClassContentProps {
   isLocaleFallback?: boolean
   /** The student's school and class, shown at the top. */
   classPlacement?: UserClassPlacement | null
+  /** The teacher's line about the student's last lesson; null for none. */
+  teacherFeedback?: TeacherFeedback | null
   /** Today's school week, worked out on the server (see schoolWeekInIsrael). */
   schoolWeek: number
 }
@@ -56,6 +60,7 @@ export function CourseClassContent({
   lessonProgressMap = {},
   isLocaleFallback = false,
   classPlacement,
+  teacherFeedback = null,
   schoolWeek,
 }: CourseClassContentProps) {
   const locale = useLocale()
@@ -110,6 +115,17 @@ export function CourseClassContent({
           current={current}
           currentStarted={current ? percentOf(progress, current) > 0 : false}
           courseSlug={courseSlug}
+          feedback={
+            teacherFeedback && (
+              <TeacherFeedbackLine
+                feedback={teacherFeedback}
+                node={searchNodes.find((n) => n.lesson.id === teacherFeedback.lessonId) ?? null}
+                courseSlug={courseSlug}
+                // The greeting's own link already leads into the current lesson.
+                linkedLessonId={current?.lesson.id}
+              />
+            )
+          }
         />
         <CourseComposer
           key={composerKey}

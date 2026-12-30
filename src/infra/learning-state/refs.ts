@@ -9,7 +9,7 @@ export const LEARNING_STATE_KINDS = ['exercise', 'lesson-chat', 'exam-dates'] as
 export type LearningStateKind = (typeof LEARNING_STATE_KINDS)[number]
 
 /** Kinds only the server writes, behind an endpoint that checks who may set them. */
-export const SERVER_LEARNING_STATE_KINDS = ['learning-mode'] as const
+export const SERVER_LEARNING_STATE_KINDS = ['learning-mode', 'teacher-feedback'] as const
 /** Every kind in the store: the browser cache's and the server-only ones. */
 export type StoredLearningStateKind =
   LearningStateKind | (typeof SERVER_LEARNING_STATE_KINDS)[number]
@@ -19,7 +19,10 @@ export type StoredLearningStateKind =
  * `lesson-chat` → lesson id; `exam-dates` → course id.
  */
 export type LearningStateRef = { kind: LearningStateKind; key: string }
-/** A ref the server reads or writes; `learning-mode` has one key per student. */
+/**
+ * A ref the server reads or writes; `learning-mode` has one key per student,
+ * `teacher-feedback` one per course (course id).
+ */
 export type StoredLearningStateRef = { kind: StoredLearningStateKind; key: string }
 export type LearningStateValue = Record<string, unknown>
 

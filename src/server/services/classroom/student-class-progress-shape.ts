@@ -51,8 +51,12 @@ export interface StudentClassLessonsInput {
   lastOpenedAt: ReadonlyMap<string, string>
 }
 
-function completionOf(
-  lesson: CourseLesson,
+/**
+ * 0–100: the further of exercises answered and the chat view's own percent,
+ * as the course page shows it; 100 once the lesson is completed.
+ */
+export function lessonCompletion(
+  lesson: Pick<CourseLesson, 'exerciseCount'>,
   progress: StudentLessonProgress,
   chatPercent: number,
 ): number {
@@ -73,7 +77,7 @@ export function toStudentClassLessons(input: StudentClassLessonsInput): StudentC
       title: lesson.title,
       type: lesson.type,
       href: input.hrefs.get(lesson.id) ?? null,
-      completion: completionOf(lesson, progress, input.chatPercents[lesson.id] ?? 0),
+      completion: lessonCompletion(lesson, progress, input.chatPercents[lesson.id] ?? 0),
       independence: lessonIndependence(progress),
       score: lessonScore(progress),
     }
