@@ -22,6 +22,7 @@ import { getUserClassPlacement } from '@/server/services/classroom/user-class-pl
 import { getLearningMode } from '@/server/services/classroom/learning-mode'
 import { getTeacherFeedback } from '@/server/services/teacher-feedback'
 import { logger } from '@/infra/utils/logger'
+import { schoolWeekInIsrael } from '@/lib/lesson-recommendations/schoolWeek'
 import { CourseClassContent } from './_components/CourseClassContent'
 import { CoursePageContent } from './_components/CoursePageContent'
 import type { LessonProgress } from './_components/types'
@@ -119,6 +120,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
           isLocaleFallback={isLocaleFallback}
           classPlacement={classPlacement}
           teacherFeedback={teacherFeedback}
+          schoolWeek={schoolWeekInIsrael()}
         />
       ) : (
         <CoursePageContent

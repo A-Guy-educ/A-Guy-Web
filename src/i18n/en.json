@@ -1255,8 +1255,38 @@
         "start": "Start",
         "startLesson": "Start the lesson:",
         "finishLesson": "Finish the lesson:",
-        "placeholder": "Ask a question or search for a lesson…",
-        "empty": "Your teacher hasn't opened any lessons yet."
+        "placeholder": "What's the class learning now? Or search for a lesson…",
+        "empty": "Your teacher hasn't opened any lessons yet.",
+        "views": {
+          "label": "Lesson view",
+          "tabs": {
+            "recommended": "Teacher's picks",
+            "date": "By date",
+            "topic": "By topic"
+          },
+          "recommendedNow": "Recommended now",
+          "moreOptions": "More options",
+          "showMore": "Show more lessons",
+          "byDateHeading": "Lessons closest to today",
+          "noDate": "No date set",
+          "topicsLabel": "Topics",
+          "searchHeading": "For your request",
+          "searchEmpty": "No lessons found on that topic",
+          "searchEmptyHint": "Try another topic name, or pick from the recommendations.",
+          "searchMore": "More suggestions by date",
+          "clearSearch": "Clear search",
+          "topics": {
+            "algebra": "Algebra",
+            "geometry": "Geometry",
+            "functions": "Functions and coordinates",
+            "analytic-geometry": "Analytic geometry",
+            "trigonometry": "Trigonometry",
+            "statistics": "Statistics",
+            "probability": "Probability",
+            "sequences": "Sequences",
+            "calculus": "Calculus"
+          }
+        }
       },
       "learningMode": {
         "label": "Learning space",
