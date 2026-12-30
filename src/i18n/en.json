@@ -1243,7 +1243,15 @@
     }
   },
   "stats": {
-    "title": "My Statistics",
+    "title": "My Progress",
+    "classProgress": {
+      "title": "My class",
+      "completion": "Done",
+      "independence": "Independence",
+      "score": "Score",
+      "empty": "You haven't started any class lessons yet",
+      "toClass": "Go to the class lessons"
+    },
     "timeSpent": "Time Spent",
     "dailyStreak": "Daily Streak",
     "allCourses": "All Courses",

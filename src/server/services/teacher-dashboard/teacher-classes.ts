@@ -90,7 +90,7 @@ export async function listTeacherClasses(
   }))
 }
 
-async function loadLessonQuestions(
+export async function loadLessonQuestions(
   courseId: string,
 ): Promise<{ chapters: CourseChapter[]; lessons: LessonQuestions[] }> {
   const [courseChapters, courseLessons] = await Promise.all([
@@ -151,7 +151,7 @@ async function loadStudents(studentIds: string[]): Promise<Array<{ id: string; n
   return studentIds.filter((id) => names.has(id)).map((id) => ({ id, name: names.get(id) ?? '' }))
 }
 
-async function loadProgressDocs(studentIds: string[]): Promise<ProgressDocInput[]> {
+export async function loadProgressDocs(studentIds: string[]): Promise<ProgressDocInput[]> {
   if (studentIds.length === 0) return []
   const db = await getContentDb()
   const docs = await db
@@ -168,7 +168,10 @@ async function loadProgressDocs(studentIds: string[]): Promise<ProgressDocInput[
   }))
 }
 
-async function loadAttempts(studentIds: string[], lessonIds: string[]): Promise<AttemptInput[]> {
+export async function loadAttempts(
+  studentIds: string[],
+  lessonIds: string[],
+): Promise<AttemptInput[]> {
   if (studentIds.length === 0 || lessonIds.length === 0) return []
   const db = await getContentDb()
   const docs = await db
