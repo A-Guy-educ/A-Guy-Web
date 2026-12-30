@@ -1,7 +1,8 @@
 /**
  * The home view's "השיעורים הבאים" (with the current month): the main lesson,
- * the exam reminder when there is one, the mixed list of what comes next, and
- * "כל השיעורים בקורס", which swaps the list for the whole course in place.
+ * the exam reminder when there is one, the lesson views (recommended / by date
+ * / by topic, see CourseLessonViews), and "כל השיעורים בקורס", which swaps
+ * the views for the whole course in place.
  *
  * @fileType component
  * @domain frontend
@@ -12,18 +13,14 @@ import type { ReactNode } from 'react'
 
 import { useTranslations } from '@/ui/web/providers/I18n'
 
-import type { LessonSearchNode } from '../LessonListTab/lessonRoadmapTypes'
 import { RowChevron } from './ActivityIcon'
-import { CourseLessonRows } from './CourseLessonRows'
-import type { ProgressMap } from './courseHubTypes'
 import { useMonthName } from './useMonthName'
 
 interface CourseNextUpProps {
   /** The main lesson card and the exam row. */
   lead: ReactNode
-  upcoming: LessonSearchNode[]
-  progress: ProgressMap
-  courseSlug: string
+  /** The lesson views; null when there is no lesson to open yet. */
+  views: ReactNode
   fullCourse: boolean
   onToggleFullCourse: () => void
   /** What "כל השיעורים בקורס" shows: the course's chapters. */
@@ -34,9 +31,7 @@ interface CourseNextUpProps {
 
 export function CourseNextUp({
   lead,
-  upcoming,
-  progress,
-  courseSlug,
+  views,
   fullCourse,
   onToggleFullCourse,
   fullCourseContent,
@@ -59,13 +54,7 @@ export function CourseNextUp({
         </span>
       </div>
       {lead}
-      {fullCourse ? (
-        fullCourseContent
-      ) : upcoming.length > 0 ? (
-        <CourseLessonRows nodes={upcoming} progress={progress} courseSlug={courseSlug} />
-      ) : (
-        <p className="hub-empty">{t('empty')}</p>
-      )}
+      {fullCourse ? fullCourseContent : (views ?? <p className="hub-empty">{t('empty')}</p>)}
       <button type="button" className="all-course" onClick={onToggleFullCourse}>
         {fullCourse ? t('backToNext') : t('allLessons')}
         <RowChevron />

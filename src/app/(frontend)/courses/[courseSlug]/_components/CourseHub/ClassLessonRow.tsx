@@ -1,7 +1,8 @@
 /**
- * One lesson of class mode's "השיעורים שלי": its number in the class list, its
- * kind, how far the student got, and — in the by-date view — its plan slot.
- * The student's current lesson stands out with its own continue button.
+ * One numbered lesson row: class mode's "השיעורים שלי" and the course page's
+ * lesson views (CourseLessonViews). Its number in the list, its kind, how far
+ * the student got, and — in the by-date view — its plan slot. The student's
+ * current lesson stands out with its own continue button.
  *
  * @fileType component
  * @domain frontend
@@ -9,6 +10,7 @@
 'use client'
 
 import { Check } from 'lucide-react'
+import type { Ref } from 'react'
 
 import { SystemLink } from '@/infra/loading/components/SystemLink'
 import { cn } from '@/infra/utils/ui'
@@ -23,13 +25,14 @@ import { bareLessonTitle } from './useLessonLabel'
 
 interface ClassLessonRowProps {
   node: LessonSearchNode
-  /** 1-based place in the class's full list, the same in every view. */
+  /** 1-based place in the full list, the same in every view. */
   seq: number
   percent: number
   isCurrent: boolean
   courseSlug: string
   /** The plan slot ("דצמבר, שבוע 4"), shown in the by-date view. */
   dateLabel?: string
+  ref?: Ref<HTMLLIElement>
 }
 
 export function ClassLessonRow({
@@ -39,6 +42,7 @@ export function ClassLessonRow({
   isCurrent,
   courseSlug,
   dateLabel,
+  ref,
 }: ClassLessonRowProps) {
   const t = useTranslations('coursePage.hub.class')
   const tHub = useTranslations('coursePage.hub')
@@ -48,7 +52,7 @@ export function ClassLessonRow({
   const activity = ACTIVITY_BY_LESSON_TYPE[node.lessonType]
 
   return (
-    <li>
+    <li ref={ref}>
       <SystemLink
         href={href}
         className={cn('class-row', `kind-${activity}`, isDone && 'done', isCurrent && 'current')}
