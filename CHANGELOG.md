@@ -5446,6 +5446,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- feat: Let the teacher react to the student's last lesson on the course page ([#1795](https://github.com/A-Guy-educ/A-Guy-Web/pull/1795)) — @aguyshayb
 - feat: Show a school student's class lessons on their progress page ([#1794](https://github.com/A-Guy-educ/A-Guy-Web/pull/1794)) — @aguyshayb
 - feat: Recommend class lessons by rules, by date and by topic ([#1796](https://github.com/A-Guy-educ/A-Guy-Web/pull/1796)) — @aguyshayb
 - feat: Let students edit their personal details on /me ([#1792](https://github.com/A-Guy-educ/A-Guy-Web/pull/1792)) — @aguyshayb
