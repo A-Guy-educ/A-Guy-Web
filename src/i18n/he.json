@@ -1273,7 +1273,15 @@
     }
   },
   "stats": {
-    "title": "הסטטיסטיקה שלי",
+    "title": "ההתקדמות שלי",
+    "classProgress": {
+      "title": "הכיתה החדשה",
+      "completion": "הושלם",
+      "independence": "עצמאות",
+      "score": "ציון",
+      "empty": "עוד לא התחלת שיעורים בכיתה",
+      "toClass": "לשיעורי הכיתה"
+    },
     "timeSpent": "זמן למידה",
     "dailyStreak": "רצף יומי",
     "allCourses": "כל הקורסים",
