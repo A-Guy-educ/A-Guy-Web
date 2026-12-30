@@ -6,7 +6,7 @@ import { getMeUser } from '@/infra/utils/getMeUser'
 
 import { PersonaSelectionStep } from './PersonaSelectionStep'
 
-export const metadata = { title: 'Choose Your Teacher' }
+export const metadata = { title: 'Choose Your Teacher', robots: { index: false, follow: false } }
 
 export default async function PersonaSelectionPage({
   searchParams,

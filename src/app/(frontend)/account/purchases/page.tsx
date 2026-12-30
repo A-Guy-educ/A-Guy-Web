@@ -30,6 +30,7 @@ export async function generateMetadata(_props: Props): Promise<Metadata> {
   return pageMetadata({
     title: isHebrew ? 'הרכישות שלי' : 'My Purchases',
     description: isHebrew ? 'צפה בהיסטוריית הרכישות שלך' : 'View your purchase history',
+    noIndex: true,
   })
 }
 

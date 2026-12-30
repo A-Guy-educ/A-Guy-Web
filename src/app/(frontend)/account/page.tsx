@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { getMeUser } from '@/infra/utils/getMeUser'
 import { AccountPageContent } from './AccountPageContent'
 
-export const metadata = { title: 'Account' }
+export const metadata = { title: 'Account', robots: { index: false, follow: false } }
 
 export default async function AccountPage({
   searchParams,
