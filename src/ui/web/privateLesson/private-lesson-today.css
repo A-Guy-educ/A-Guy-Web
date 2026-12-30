@@ -94,6 +94,19 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* The teacher's word on the last lesson, between the greeting and the line */
+.pl-hub .teacher-feedback {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 2px;
+}
+.pl-hub .teacher-feedback p {
+  color: hsl(var(--pl-ink));
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+}
 
 /* The four actions */
 .pl-hub .hub-actions {
@@ -439,6 +452,9 @@
   }
   .pl-hub .teacher-line {
     font-size: 13px;
+  }
+  .pl-hub .teacher-feedback p {
+    font-size: 15px;
   }
   .pl-hub .hub-actions {
     margin-bottom: 17px;
