@@ -5446,6 +5446,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- feat: Show the lesson recommendations on the solo course page, not in class mode ([#1798](https://github.com/A-Guy-educ/A-Guy-Web/pull/1798)) — @aguyshayb
 - feat: Hide non-production sites from search and give lesson pages real SEO ([#1797](https://github.com/A-Guy-educ/A-Guy-Web/pull/1797)) — @aguyshayb
 - feat: Let the teacher react to the student's last lesson on the course page ([#1795](https://github.com/A-Guy-educ/A-Guy-Web/pull/1795)) — @aguyshayb
 - feat: Show a school student's class lessons on their progress page ([#1794](https://github.com/A-Guy-educ/A-Guy-Web/pull/1794)) — @aguyshayb
