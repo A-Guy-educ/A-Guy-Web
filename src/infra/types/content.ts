@@ -98,6 +98,9 @@ export interface Course {
   accessType?: string | null
   formulaSheet?: string | FormulaSheet | null
   categories?: Category[] | null
+  /** Parent topics (lesson `parentTopic` keys) that move forward side by side, e.g.
+   *  algebra and geometry; the lesson recommender's tracks. */
+  parallelTopics?: string[] | null
   meta?: Meta | null
 }
 
@@ -140,6 +143,15 @@ export interface Lesson {
     weekIndex?: number | null
   } | null
   type?: 'learning' | 'practice' | 'exam' | string | null
+  /** Lesson recommendation metadata (see `@/lib/lesson-recommendations`). The parent
+   *  topic key, e.g. `algebra` / `geometry`. */
+  parentTopic?: string | null
+  /** Stable key shared by a learning lesson and its practice, e.g. `PARALLELOGRAM`. */
+  subtopic?: string | null
+  /** More subtopic keys the lesson also covers, for combined practice. */
+  relatedSubtopics?: string[] | null
+  /** Other names students search the lesson's topic by. */
+  searchAliases?: string[] | null
   lessonType?: string | null
   lessonContentType?: string | null
   accessType?: string | null

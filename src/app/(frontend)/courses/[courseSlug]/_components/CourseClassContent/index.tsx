@@ -1,16 +1,18 @@
 'use client'
 
 /**
- * The course page in class mode ("הכיתה החדשה"), per the school demo: the
- * class / solo switch, a greeting with a link into the current lesson, the
- * chat box, and the lessons the class's teacher left open — the server
- * already dropped the hidden ones — and nothing else. The actions, main
- * lesson and exam prep belong to solo mode, the regular course page
- * (CoursePageContent).
+ * The course page in class mode ("הכיתה החדשה"), per the school and
+ * course-date demos: the class / solo switch, a greeting with a link into the
+ * current lesson, the chat box — which also searches the lessons — and the
+ * lessons the class's teacher left open (the server already dropped the
+ * hidden ones) as recommendations, by date or by topic — and nothing else.
+ * The actions, main lesson and exam prep belong to solo mode, the regular
+ * course page (CoursePageContent).
  */
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, useState } from 'react'
 
 import { useCurrentUser } from '@/client/hooks/useCurrentUser'
+import { useExamCountdown } from '@/client/hooks/useExamCountdown'
 import type { Chapter, Course, Lesson } from '@/infra/types/content'
 import type { UserClassPlacement } from '@/server/services/classroom/user-class-placement'
 import { useTeacherProfileLabel } from '@/ui/web/chat/hooks/useTeacherProfileLabel'
@@ -42,6 +44,8 @@ interface CourseClassContentProps {
   isLocaleFallback?: boolean
   /** The student's school and class, shown at the top. */
   classPlacement?: UserClassPlacement | null
+  /** Today's school week, worked out on the server (see schoolWeekInIsrael). */
+  schoolWeek: number
 }
 
 export function CourseClassContent({
@@ -52,6 +56,7 @@ export function CourseClassContent({
   lessonProgressMap = {},
   isLocaleFallback = false,
   classPlacement,
+  schoolWeek,
 }: CourseClassContentProps) {
   const locale = useLocale()
   const t = useTranslations('coursePage.hub.class')
@@ -73,6 +78,19 @@ export function CourseClassContent({
   const progress = useContinueProgress(lessons, course.courseLabel || '', lessonProgressMap)
   const current = useMemo(() => pickClassLesson(classLessons, progress), [classLessons, progress])
   const returning = Object.values(progress).some((p) => p.percent > 0 || Boolean(p.lastOpenedAt))
+  const exams = useExamCountdown(course.id)
+  // Exams hold a date and a free label only, so the recommender uses the course's exam lessons.
+  const exam = useMemo(
+    () => (exams.daysUntil !== null ? { daysUntil: exams.daysUntil, topics: [] } : null),
+    [exams.daysUntil],
+  )
+  // What the student types in the chat box searches the lessons below.
+  const [query, setQuery] = useState('')
+  const [composerKey, setComposerKey] = useState(0)
+  const clearSearch = () => {
+    setQuery('')
+    setComposerKey((key) => key + 1)
+  }
 
   return (
     <div className="pl-hub" dir={locale === 'he' ? 'rtl' : 'ltr'}>
@@ -94,6 +112,7 @@ export function CourseClassContent({
           courseSlug={courseSlug}
         />
         <CourseComposer
+          key={composerKey}
           nodes={searchNodes}
           courseId={course.id}
           courseSlug={courseSlug}
@@ -102,6 +121,8 @@ export function CourseClassContent({
           onOpenExams={() => listRef.current?.scrollIntoView({ behavior: 'smooth' })}
           isSignedIn={Boolean(user)}
           placeholder={t('placeholder')}
+          hideResults
+          onQueryChange={setQuery}
         />
         <CourseClassLessons
           ref={listRef}
@@ -109,6 +130,11 @@ export function CourseClassContent({
           current={current}
           progress={progress}
           courseSlug={courseSlug}
+          week={schoolWeek}
+          parallelTopics={course.parallelTopics}
+          exam={exam}
+          query={query}
+          onClearSearch={clearSearch}
         />
       </div>
     </div>
