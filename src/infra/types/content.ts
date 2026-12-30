@@ -96,6 +96,7 @@ export interface Course {
   contentStatusExpiresAt?: string | null
   contentStatusLabel?: string | null
   accessType?: string | null
+  locale?: ContentLocale | null
   formulaSheet?: string | FormulaSheet | null
   categories?: Category[] | null
   /** Parent topics (lesson `parentTopic` keys) that move forward side by side, e.g.

@@ -31,6 +31,7 @@ import { type GuestTrial, GuestTrialProvider } from '@/ui/web/guest-trial/GuestT
 import { useEmailLoginEnabled } from '@/ui/web/providers/EmailLoginProvider'
 import { useTranslations } from '@/ui/web/providers/I18n'
 import type { LessonLandingContent } from '@/lib/lessons/buildLessonLanding'
+import type { ChapterLessonLink } from '@/lib/lessons/chapterLessonLinks'
 import { GUEST_FREE_EXERCISE_COUNT } from '@/lib/tiers'
 
 import { ContentPagesPreamble } from '../ContentPagesPreamble'
@@ -39,6 +40,7 @@ import type { LessonMode } from '../DualModeLessonView/useLessonViewMode'
 import { EmptyLessonPlaceholder } from '../EmptyLessonPlaceholder'
 import { LessonPdfPreview } from '../LessonPdfPreview'
 import {
+  LessonLandingChapterLessons,
   LessonLandingExplanation,
   LessonLandingFormulas,
   LessonLandingHero,
@@ -124,6 +126,8 @@ interface LessonIntroPageProps {
   lessonLearningIndex?: number | null
   /** Worked example, practice questions and hero sketch pulled from the exercises. */
   landing?: LessonLandingContent
+  /** Other lessons of the chapter, linked at the end of the landing. Same in every split-test group. */
+  chapterLessons?: ChapterLessonLink[]
   /**
    * Guest in the try-first-exercise test's `try` group on an eligible lesson
    * (decided server-side): Start opens exercise 1 instead of the sign-in popup.
@@ -196,6 +200,7 @@ export function LessonIntroPage({
   isLocaleFallback = false,
   lessonLearningIndex = null,
   landing = EMPTY_LANDING,
+  chapterLessons = [],
   guestTrial = false,
   startWithGoogle = false,
 }: LessonIntroPageProps) {
@@ -556,6 +561,7 @@ export function LessonIntroPage({
             prerequisites={prerequisites}
             nextLessonTitle={nextLesson?.title}
           />
+          <LessonLandingChapterLessons lessons={chapterLessons} />
         </div>
       </main>
 

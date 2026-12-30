@@ -11,6 +11,8 @@ import { logger } from '@/infra/utils/logger'
 import { getStudentClassProgress } from '@/server/services/classroom/student-class-progress'
 import { StatsDashboard } from './_components/StatsDashboard'
 
+export const metadata = { robots: { index: false, follow: false } }
+
 interface StatsPageProps {
   searchParams: Promise<{
     courseId?: string

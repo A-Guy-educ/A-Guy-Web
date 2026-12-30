@@ -10,7 +10,7 @@ import { queryPurchaseHrefForCourse } from '@/server/repos/queries/products'
 import { SystemParams } from '@/infra/config/system-params'
 import { getAuthenticatedUserServer } from '@/server/utils/access-gate-server'
 import { AccessGateProvider } from '@/ui/web/auth/AccessGateProvider'
-import { stripHtml } from '@/utils/strip-html'
+import { courseMetaDescription } from '@/infra/seo/contentDescriptions'
 import { getContentDb, objectIdFromString, relationId } from '@/infra/db/content-db'
 import { findUserProgress } from '@/server/web-api/progress'
 import { findLessonChatPercents } from '@/server/services/learning-state'
@@ -219,8 +219,7 @@ export async function generateMetadata({ params }: CoursePageProps) {
   }
 
   const pageTitle = course.meta?.title || course.title
-  const pageDescription =
-    course.meta?.description || (course.description ? stripHtml(course.description) : undefined)
+  const pageDescription = courseMetaDescription(course)
   const canonicalPath = `/courses/${courseSlug}`
 
   return {

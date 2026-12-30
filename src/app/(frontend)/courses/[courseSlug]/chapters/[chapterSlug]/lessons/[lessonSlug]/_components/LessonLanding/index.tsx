@@ -1,3 +1,4 @@
+export { LessonLandingChapterLessons } from './LessonLandingChapterLessons'
 export { LessonLandingExplanation } from './LessonLandingExplanation'
 export { LessonLandingFormulas } from './LessonLandingFormulas'
 export { LessonLandingHero } from './LessonLandingHero'
