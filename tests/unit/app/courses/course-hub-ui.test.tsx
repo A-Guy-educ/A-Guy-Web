@@ -11,7 +11,6 @@ import { CourseModePanel } from '@/app/(frontend)/courses/[courseSlug]/_componen
 import { CourseTeacherRow } from '@/app/(frontend)/courses/[courseSlug]/_components/CourseHub/CourseTeacherRow'
 import { ExamPrepPlan } from '@/app/(frontend)/courses/[courseSlug]/_components/CourseHub/ExamPrepPlan'
 import { HomeworkPicker } from '@/app/(frontend)/courses/[courseSlug]/_components/CourseHub/HomeworkPicker'
-import { CourseTabs } from '@/app/(frontend)/courses/[courseSlug]/_components/CourseTabs'
 import { ChapterAccordion } from '@/app/(frontend)/courses/[courseSlug]/_components/LessonListTab/ChapterAccordion'
 import type {
   ChapterRoadmapGroup,
@@ -353,18 +352,6 @@ describe('HomeworkPicker', () => {
     fireEvent.click(screen.getByRole('button', { name: 'צילום במצלמה' }))
     expect(push).toHaveBeenCalledWith('/login?returnTo=%2Fcourses%2Fc')
     expect(fetchMock).not.toHaveBeenCalled()
-  })
-})
-
-describe('CourseTabs', () => {
-  it('offers learning, practice and exams only', () => {
-    const onTabChange = vi.fn()
-    he(<CourseTabs activeTab="practice" onTabChange={onTabChange} />)
-    const tabs = screen.getAllByRole('button')
-    expect(tabs.map((b) => b.textContent)).toEqual(['למידה', 'תרגול', 'בחינות'])
-    expect(tabs[1].getAttribute('aria-pressed')).toBe('true')
-    fireEvent.click(tabs[2])
-    expect(onTabChange).toHaveBeenCalledWith('exams')
   })
 })
 

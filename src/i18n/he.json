@@ -1142,7 +1142,6 @@
         "learn": "ללמוד מאפס",
         "practice": "לתרגל נושא"
       },
-      "contentTabsLabel": "סוג התוכן ברשימה",
       "chapterMeta": "פרק {num} · {count} שיעורים",
       "chapterMetaOne": "פרק {num} · שיעור אחד",
       "chapterDone": "{done}/{total} הושלמו",
@@ -1217,9 +1216,6 @@
       "examOn": "בחינה ב־{date}",
       "next": {
         "heading": "השיעורים הבאים",
-        "allLessons": "כל השיעורים בקורס",
-        "backToNext": "חזרה לשיעורים הבאים",
-        "learnedOf": "{done} מתוך {total} שיעורי למידה",
         "empty": "אין כרגע שיעורים נוספים ברצף המומלץ."
       },
       "views": {

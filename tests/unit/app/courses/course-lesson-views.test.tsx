@@ -190,34 +190,19 @@ describe('CourseLessonViews', () => {
 })
 
 describe('where the views live', () => {
-  it('the solo course page shows them under the main lesson, or the whole course', () => {
-    const onToggle = vi.fn()
-    const nextUp = (fullCourse: boolean, views: React.ReactNode) => (
+  it('the solo course page shows them under the main lesson, with no whole-course toggle', () => {
+    const nextUp = (views: React.ReactNode) => (
       <I18nProvider locale="he" messages={heMessages}>
-        <CourseNextUp
-          lead={<p>main lesson</p>}
-          views={views}
-          fullCourse={fullCourse}
-          onToggleFullCourse={onToggle}
-          fullCourseContent={<p>whole course</p>}
-          learnedCount={2}
-          learningTotal={9}
-        />
+        <CourseNextUp lead={<p>main lesson</p>} views={views} />
       </I18nProvider>
     )
-    const { rerender } = render(nextUp(false, <p>lesson views</p>))
+    const { rerender } = render(nextUp(<p>lesson views</p>))
     expect(screen.getByText('main lesson')).toBeTruthy()
     expect(screen.getByText('lesson views')).toBeTruthy()
-    expect(screen.queryByText('whole course')).toBeNull()
+    expect(screen.queryByRole('button')).toBeNull()
 
-    rerender(nextUp(false, null))
+    rerender(nextUp(null))
     expect(screen.getByText('אין כרגע שיעורים נוספים ברצף המומלץ.')).toBeTruthy()
-
-    rerender(nextUp(true, <p>lesson views</p>))
-    expect(screen.getByText('whole course')).toBeTruthy()
-    expect(screen.queryByText('lesson views')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'חזרה לשיעורים הבאים' }))
-    expect(onToggle).toHaveBeenCalled()
   })
 
   it("class mode keeps the class's whole list, scrolling, with no views", () => {

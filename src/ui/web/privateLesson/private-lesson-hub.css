@@ -209,17 +209,7 @@
   margin: 8px auto 0;
 }
 
-/* The full course: content tabs and lesson filters */
-.pl-hub .content-tabs {
-  display: flex;
-  gap: 8px;
-  margin: 0 0 16px;
-}
-.pl-hub .content-tabs .selected {
-  color: hsl(var(--pl-action));
-  border-color: hsl(var(--pl-hub-tab-line));
-  background: hsl(var(--pl-hub-tab));
-}
+/* Lesson filters */
 .pl-hub .lesson-filters {
   display: flex;
   gap: 10px;
