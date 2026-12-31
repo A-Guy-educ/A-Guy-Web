@@ -98,6 +98,7 @@ overrides:
   hono@<4.12.14: '>=4.12.14'
   js-yaml@>=4.0.0 <=4.1.1: '>=4.2.0'
   ws@>=8.0.0 <8.23.0: '>=8.23.0'
+  ws@>=8.0.0 <8.23.4: '>=8.23.4'
   websocket-driver@<0.8.1: '>=0.8.1'
   protobufjs@<=7.6.0: '>=7.6.1'
   protobufjs@<=7.6.2: '>=7.6.3'
@@ -267,7 +268,7 @@ importers:
         version: 1.43.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.6.1)
       genkitx-openai:
         specifier: ^0.30.0
-        version: 0.30.0(genkit@1.43.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.6.1))(ws@8.23.1)(zod@4.6.7)
+        version: 0.30.0(genkit@1.43.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.6.1))(ws@8.23.4)(zod@4.6.7)
       html-to-image:
         specifier: ^1.11.13
         version: 1.11.13
@@ -303,7 +304,7 @@ importers:
         version: 4.2.3(next@15.5.28(patch_hash=31eefbfa591d2218dee84550553f0fd9adf5de6f7ee3f16c134bc3ed29e7b16b)(@babel/core@8.0.1)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@22.19.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))
       openai:
         specifier: ^7.43.0
-        version: 7.43.0(google-auth-library@10.9.1)(undici@6.29.1)(ws@8.23.1)(zod@4.6.7)
+        version: 7.43.0(google-auth-library@10.9.1)(undici@6.29.1)(ws@8.23.4)(zod@4.6.7)
       pdf-lib:
         specifier: ^1.17.1
         version: 1.17.1
@@ -6634,7 +6635,7 @@ packages:
     resolution: {integrity: sha512-p99EFNsA/yX6UhVO93f5kJsDRLAg+CTA2RBqdHK4RtK8u5IJw32Hyb2dTGKbnnFmnuoBv5r7Z2CURI9sGZpSuA==}
     hasBin: true
     peerDependencies:
-      ws: '>=8.23.0'
+      ws: '>=8.23.4'
       zod: ^3.23.8
     peerDependenciesMeta:
       ws:
@@ -6651,7 +6652,7 @@ packages:
       '@smithy/signature-v4': '>=5.4.0 <6'
       google-auth-library: '>=9.15.1 <11'
       undici: 6.29.1
-      ws: '>=8.23.0'
+      ws: '>=8.23.4'
       zod: '>=4.6.6'
     peerDependenciesMeta:
       '@aws-sdk/credential-provider-node':
@@ -8225,8 +8226,8 @@ packages:
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
-  ws@8.23.1:
-    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -9004,7 +9005,7 @@ snapshots:
       express: 4.22.3
       get-port: 5.1.1
       json-schema: 0.4.0
-      ws: 8.23.1
+      ws: 8.23.4
       zod: 3.25.76
       zod-to-json-schema: 3.25.2(zod@3.25.76)
     optionalDependencies:
@@ -13750,10 +13751,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  genkitx-openai@0.30.0(genkit@1.43.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.6.1))(ws@8.23.1)(zod@4.6.7):
+  genkitx-openai@0.30.0(genkit@1.43.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.6.1))(ws@8.23.4)(zod@4.6.7):
     dependencies:
       genkit: 1.43.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.6.1)
-      openai: 4.104.0(ws@8.23.1)(zod@4.6.7)
+      openai: 4.104.0(ws@8.23.4)(zod@4.6.7)
     transitivePeerDependencies:
       - encoding
       - ws
@@ -15396,7 +15397,7 @@ snapshots:
     dependencies:
       mimic-function: 5.0.1
 
-  openai@4.104.0(ws@8.23.1)(zod@4.6.7):
+  openai@4.104.0(ws@8.23.4)(zod@4.6.7):
     dependencies:
       '@types/node': 18.19.130
       '@types/node-fetch': 2.6.13
@@ -15406,16 +15407,16 @@ snapshots:
       formdata-node: 4.4.1
       node-fetch: 2.7.0
     optionalDependencies:
-      ws: 8.23.1
+      ws: 8.23.4
       zod: 4.6.7
     transitivePeerDependencies:
       - encoding
 
-  openai@7.43.0(google-auth-library@10.9.1)(undici@6.29.1)(ws@8.23.1)(zod@4.6.7):
+  openai@7.43.0(google-auth-library@10.9.1)(undici@6.29.1)(ws@8.23.4)(zod@4.6.7):
     optionalDependencies:
       google-auth-library: 10.9.1
       undici: 6.29.1
-      ws: 8.23.1
+      ws: 8.23.4
       zod: 4.6.7
 
   opencollective-postinstall@2.0.3: {}
@@ -17333,7 +17334,7 @@ snapshots:
 
   wrappy@1.0.2: {}
 
-  ws@8.23.1: {}
+  ws@8.23.4: {}
 
   xdg-app-paths@5.5.1:
     dependencies:
