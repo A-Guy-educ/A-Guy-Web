@@ -5465,6 +5465,7 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- promote: dev -> main (v0.82.0) ([#1802](https://github.com/A-Guy-educ/A-Guy-Web/pull/1802)) — @aguyshayb
 - chore: Release v0.82.0 ([#1801](https://github.com/A-Guy-educ/A-Guy-Web/pull/1801)) — @aguyshayb
 - chore(deps): Pin ws to 8.23.4 to clear new high audit advisories ([#1800](https://github.com/A-Guy-educ/A-Guy-Web/pull/1800)) — @aguyshayb
 - feat: Remove the all-lessons toggle from the course page ([#1799](https://github.com/A-Guy-educ/A-Guy-Web/pull/1799)) — @aguyshayb
