@@ -137,7 +137,7 @@
     "cross-env": "^7.0.3",
     "dompurify": "3.5.1",
     "dotenv": "18.0.9",
-    "framer-motion": "^14.6.0",
+    "framer-motion": "^15.0.3",
     "geist": "^1.8.2",
     "genkit": "^1.43.0",
     "genkitx-openai": "^0.30.0",
