@@ -378,19 +378,6 @@
   color: hsl(var(--pl-muted));
   padding: 12px 0;
 }
-.pl-hub .all-course {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 19px 4px;
-  border: 0;
-  background: none;
-  color: hsl(var(--pl-action));
-  font-size: 13px;
-  font-weight: 700;
-  text-align: start;
-}
 .pl-hub .browse-toggle {
   display: block;
   margin: 14px auto 0;
@@ -399,9 +386,6 @@
   background: none;
   color: hsl(var(--pl-action));
   font-size: 13px;
-}
-.pl-hub .next-up .content-tabs {
-  margin-top: 8px;
 }
 
 /* Homework opens below the actions, not on a screen of its own */

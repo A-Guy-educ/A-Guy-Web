@@ -1142,7 +1142,6 @@
         "learn": "Learn from scratch",
         "practice": "Practice a topic"
       },
-      "contentTabsLabel": "Content type",
       "chapterMeta": "Chapter {num} · {count} lessons",
       "chapterMetaOne": "Chapter {num} · one lesson",
       "chapterDone": "{done}/{total} done",
@@ -1217,9 +1216,6 @@
       "examOn": "Exam on {date}",
       "next": {
         "heading": "Coming up next",
-        "allLessons": "All lessons in the course",
-        "backToNext": "Back to coming up next",
-        "learnedOf": "{done} of {total} learning lessons",
         "empty": "Nothing more is lined up right now."
       },
       "views": {
