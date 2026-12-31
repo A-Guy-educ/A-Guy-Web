@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.82.0 — 2026-12-31
+
+### Features
+- Show and filter lessons by the yearly plan (#1789)
+- Name only the school on the course page badge (#1791)
+- Let students edit their personal details on /me (#1792)
+- Show a school student's class lessons on their progress page (#1794)
+- Let the teacher react to the student's last lesson on the course page (#1795)
+- Recommend lessons by rules, by date and by topic on the solo course page (#1796, #1798)
+- Hide non-production sites from search and give lesson pages real SEO (#1797)
+- Remove the all-lessons toggle from the course page (#1799)
+
+### Bug Fixes
+- Show the class badge in class mode, not solo (#1790)
+
+### Maintenance
+- Pin node-forge to 1.5.0 to clear high-severity audit advisories (#1793)
+- Pin ws to 8.23.4 to clear high-severity audit advisories (#1800)
+
 ## v0.81.0 — 2026-12-27
 
 ### Features
