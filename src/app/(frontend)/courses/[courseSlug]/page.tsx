@@ -10,7 +10,7 @@ import { queryPurchaseHrefForCourse } from '@/server/repos/queries/products'
 import { SystemParams } from '@/infra/config/system-params'
 import { getAuthenticatedUserServer } from '@/server/utils/access-gate-server'
 import { AccessGateProvider } from '@/ui/web/auth/AccessGateProvider'
-import { stripHtml } from '@/utils/strip-html'
+import { courseMetaDescription } from '@/infra/seo/contentDescriptions'
 import { getContentDb, objectIdFromString, relationId } from '@/infra/db/content-db'
 import { findUserProgress } from '@/server/web-api/progress'
 import { findLessonChatPercents } from '@/server/services/learning-state'
@@ -20,6 +20,9 @@ import {
 } from '@/server/services/classroom/class-lesson-visibility'
 import { getUserClassPlacement } from '@/server/services/classroom/user-class-placement'
 import { getLearningMode } from '@/server/services/classroom/learning-mode'
+import { getTeacherFeedback } from '@/server/services/teacher-feedback'
+import { logger } from '@/infra/utils/logger'
+import { schoolWeekInIsrael } from '@/lib/lesson-recommendations/schoolWeek'
 import { CourseClassContent } from './_components/CourseClassContent'
 import { CoursePageContent } from './_components/CoursePageContent'
 import type { LessonProgress } from './_components/types'
@@ -62,7 +65,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
       queryChaptersByCourse({ courseId: course.id }),
       queryLessonsByCourse({ courseId: course.id }),
       viewer.then((user) => getHiddenLessonIdsForStudent(user, course.id)),
-      // A school student sees their school and class at the top.
+      // A class's students (in class mode) and teachers see their school and class at the top.
       viewer.then((user) => (user?.id ? getUserClassPlacement(String(user.id)) : null)),
       viewer.then((user) => (user?.id ? getLearningMode(String(user.id)) : null)),
     ])
@@ -71,10 +74,25 @@ export default async function CoursePage({ params }: CoursePageProps) {
   // Fetch lesson progress: exercises completed / total exercises per lesson.
   // Scoped to the course's grade label so users with progress under multiple
   // grade buckets (one user-progress doc per grade) read the right one.
-  const lessonProgressMap = await buildLessonProgressMap(
-    lessons.map((l) => l.id),
-    course.courseLabel || '',
-  )
+  const [lessonProgressMap, teacherFeedback] = await Promise.all([
+    buildLessonProgressMap(
+      lessons.map((l) => l.id),
+      course.courseLabel || '',
+    ),
+    // The teacher's word on the last lesson; failing it only drops the line.
+    viewer.then((user) =>
+      user?.id
+        ? getTeacherFeedback(
+            String(user.id),
+            course.id,
+            lessons.map((l) => l.id),
+          ).catch((err) => {
+            logger.error({ err }, 'Failed to pick the course page teacher feedback')
+            return null
+          })
+        : null,
+    ),
+  ])
 
   // Resolve the cheapest active product that unlocks this course — drives the
   // locked-lesson paywall CTA. Reverse-lookup because the course has no
@@ -100,6 +118,8 @@ export default async function CoursePage({ params }: CoursePageProps) {
           courseSlug={courseSlug}
           lessonProgressMap={lessonProgressMap}
           isLocaleFallback={isLocaleFallback}
+          classPlacement={classPlacement}
+          teacherFeedback={teacherFeedback}
         />
       ) : (
         <CoursePageContent
@@ -110,8 +130,11 @@ export default async function CoursePage({ params }: CoursePageProps) {
           lessonProgressMap={lessonProgressMap}
           isLocaleFallback={isLocaleFallback}
           purchaseHref={purchaseHref}
-          classPlacement={classPlacement}
+          // Solo mode is the private-tutor site: no class badge.
+          classPlacement={learningMode === 'solo' ? null : classPlacement}
           learningMode={learningMode}
+          teacherFeedback={teacherFeedback}
+          schoolWeek={schoolWeekInIsrael()}
         />
       )}
     </AccessGateProvider>
@@ -196,8 +219,7 @@ export async function generateMetadata({ params }: CoursePageProps) {
   }
 
   const pageTitle = course.meta?.title || course.title
-  const pageDescription =
-    course.meta?.description || (course.description ? stripHtml(course.description) : undefined)
+  const pageDescription = courseMetaDescription(course)
   const canonicalPath = `/courses/${courseSlug}`
 
   return {

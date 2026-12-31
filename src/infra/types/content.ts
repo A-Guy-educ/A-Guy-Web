@@ -96,8 +96,12 @@ export interface Course {
   contentStatusExpiresAt?: string | null
   contentStatusLabel?: string | null
   accessType?: string | null
+  locale?: ContentLocale | null
   formulaSheet?: string | FormulaSheet | null
   categories?: Category[] | null
+  /** Parent topics (lesson `parentTopic` keys) that move forward side by side, e.g.
+   *  algebra and geometry; the lesson recommender's tracks. */
+  parallelTopics?: string[] | null
   meta?: Meta | null
 }
 
@@ -131,7 +135,24 @@ export interface Lesson {
   examples?: string | null
   commonMistakes?: string | null
   estimatedMinutes?: number | null
+  /** When in the school year the lesson is usually taught (Admin's yearly plan).
+   *  Read it through pickRecommendedTiming, which checks the stored values. */
+  recommendedTiming?: {
+    month?: string | null
+    week?: string | null
+    /** 1 (September, week 1) to 40 (June, week 4); computed by Admin on save. */
+    weekIndex?: number | null
+  } | null
   type?: 'learning' | 'practice' | 'exam' | string | null
+  /** Lesson recommendation metadata (see `@/lib/lesson-recommendations`). The parent
+   *  topic key, e.g. `algebra` / `geometry`. */
+  parentTopic?: string | null
+  /** Stable key shared by a learning lesson and its practice, e.g. `PARALLELOGRAM`. */
+  subtopic?: string | null
+  /** More subtopic keys the lesson also covers, for combined practice. */
+  relatedSubtopics?: string[] | null
+  /** Other names students search the lesson's topic by. */
+  searchAliases?: string[] | null
   lessonType?: string | null
   lessonContentType?: string | null
   accessType?: string | null
@@ -372,6 +393,8 @@ export interface User {
   firstName?: string | null
   lastName?: string | null
   phone?: string | null
+  /** Set on /me, where the user can also change the name and phone above. */
+  city?: string | null
   /** Digits-only E.164 number a WhatsApp login code was delivered to. */
   verifiedPhone?: string | null
   email?: string | null

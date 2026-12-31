@@ -4,14 +4,15 @@
  * The course page, per the home-screen spec and its demo (styles under
  * `.pl-hub`, see `@/ui/web/privateLesson/private-lesson-today.css`): the
  * teacher's greeting, the four actions, the composer, then the student's own
- * lessons — the main one, the upcoming exam and what comes next, or the whole
- * course. An action swaps the lessons for its own view (that kind's lessons,
- * or the homework upload); the teacher's photo or line, or the same action
- * again, comes back home.
+ * lessons — the main one, the upcoming exam and the lesson views (the
+ * teacher's picks, by date or by topic, per the recommendation spec; the
+ * composer searches them). An action swaps the lessons for its own view (that kind's lessons, or the homework upload); the
+ * teacher's photo or line, or the same action again, comes back home.
  */
 import { useCurrentUser } from '@/client/hooks/useCurrentUser'
 import { useExamCountdown } from '@/client/hooks/useExamCountdown'
 import type { LearningMode } from '@/infra/learning-state/learning-mode'
+import type { TeacherFeedback } from '@/lib/teacher-feedback/feedbackSentences'
 import { SystemLink } from '@/infra/loading/components/SystemLink'
 import type { Chapter, Course, Lesson } from '@/infra/types/content'
 import type { LessonType } from '@/server/constants/lesson-types'
@@ -19,29 +20,29 @@ import type { UserClassPlacement } from '@/server/services/classroom/user-class-
 import type { LessonProgress } from '../types'
 import { useLocale, useTranslations } from '@/ui/web/providers/I18n'
 import { BarChart3, GraduationCap } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { CourseComposer } from '../CourseComposer'
 import { CourseActionGrid } from '../CourseHub/CourseActionGrid'
 import { CourseExamPrep } from '../CourseHub/CourseExamPrep'
 import { CourseExamRow } from '../CourseHub/CourseExamRow'
 import { CourseHubHeading } from '../CourseHub/CourseHubHeading'
+import { CourseLessonViews } from '../CourseHub/CourseLessonViews'
 import {
   type CourseHubAction,
   LESSON_TYPE_BY_ACTION,
   type LessonAction,
-  percentOf,
 } from '../CourseHub/courseHubTypes'
 import { CourseMainLesson } from '../CourseHub/CourseMainLesson'
 import { CourseModePanel } from '../CourseHub/CourseModePanel'
 import { CourseNextUp } from '../CourseHub/CourseNextUp'
 import { CourseTeacherRow } from '../CourseHub/CourseTeacherRow'
+import { TeacherFeedbackLine } from '../CourseHub/TeacherFeedbackLine'
 import { HomeworkPicker } from '../CourseHub/HomeworkPicker'
+import { orderClassLessons } from '../CourseHub/orderClassLessons'
 import { pickMainLesson } from '../CourseHub/pickMainLesson'
-import { pickUpcomingLessons } from '../CourseHub/pickUpcomingLessons'
 import { toPlanCourse } from '../CourseHub/planCourse'
 import { useClassChapter } from '../CourseHub/useClassChapter'
 import { useContinueProgress } from '../CourseHub/useContinueProgress'
-import { CONTENT_TABS, CourseTabs, type ContentTab } from '../CourseTabs'
 import { LessonListTab } from '../LessonListTab'
 import { buildLessonSearchNodes } from '../LessonListTab/buildLessonSearchNodes'
 import type { LessonSearchNode } from '../LessonListTab/lessonRoadmapTypes'
@@ -71,12 +72,11 @@ interface CoursePageContentProps {
   classPlacement?: UserClassPlacement | null
   /** 'solo' for a school student who switched here; null for anyone on no class roster. */
   learningMode?: LearningMode | null
+  /** The teacher's line about the student's last lesson; null for none. */
+  teacherFeedback?: TeacherFeedback | null
+  /** Today's school week, worked out on the server (see schoolWeekInIsrael). */
+  schoolWeek: number
 }
-
-const LESSON_TYPE_BY_TAB = { learn: 'learning', practice: 'practice', exams: 'exam' } as const
-
-/** Exam lessons move up the upcoming list this close to an exam. */
-const EXAM_SOON_DAYS = 14
 
 export function CoursePageContent({
   course,
@@ -88,24 +88,11 @@ export function CoursePageContent({
   purchaseHref,
   classPlacement,
   learningMode,
+  teacherFeedback = null,
+  schoolWeek,
 }: CoursePageContentProps) {
   const t = useTranslations('coursePage')
   const locale = useLocale()
-  // Persist the full course's tab per-course so returning from a lesson via
-  // "back to home page" lands on the originating tab. SSR starts on 'learn'
-  // (default), then a mount-time effect swaps to the stored value — avoids a
-  // hydration mismatch vs. reading localStorage during render.
-  const [activeTab, setActiveTab] = useState<ContentTab>('learn')
-  useEffect(() => {
-    const raw = readStoredCourseTab(courseSlug)
-    if (raw && raw !== activeTab) setActiveTab(raw)
-    // Only on mount: later tab changes are written below, not re-read.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [courseSlug])
-  useEffect(() => {
-    writeStoredCourseTab(courseSlug, activeTab)
-  }, [courseSlug, activeTab])
-
   const searchNodes = useMemo(
     () => buildLessonSearchNodes({ chapters, lessons }),
     [chapters, lessons],
@@ -115,6 +102,11 @@ export function CoursePageContent({
     [course, courseSlug, searchNodes],
   )
   const classChapters = useMemo(() => learningChapters(searchNodes), [searchNodes])
+  // The views list every lesson the student can open, chapter by chapter in course order.
+  const viewLessons = useMemo(
+    () => orderClassLessons(chapters, searchNodes),
+    [chapters, searchNodes],
+  )
 
   const { user, isLoading: isAuthLoading } = useCurrentUser()
   const { slug: teacherSlug, resolved: teacherResolved } = useTeacherProfileLabel(
@@ -128,20 +120,24 @@ export function CoursePageContent({
     () => pickMainLesson(searchNodes, progress, classChapter),
     [searchNodes, progress, classChapter],
   )
-  const examSoon = exams.daysUntil !== null && exams.daysUntil <= EXAM_SOON_DAYS
-  const upcoming = useMemo(
-    () => pickUpcomingLessons({ nodes: searchNodes, progress, anchor: main.node, examSoon }),
-    [searchNodes, progress, main.node, examSoon],
+  // Exams hold a date and a free label only, so the recommender uses the course's exam lessons.
+  const exam = useMemo(
+    () => (exams.daysUntil !== null ? { daysUntil: exams.daysUntil, topics: [] } : null),
+    [exams.daysUntil],
   )
 
   const [mode, setMode] = useState<CourseHubAction | null>(null)
-  const [fullCourse, setFullCourse] = useState(false)
   const [query, setQuery] = useState('')
+  // Bumped to empty the composer along with the query (it keeps its own text).
+  const [composerReset, setComposerReset] = useState(0)
   const lessonMode: LessonAction | null = mode && mode !== 'homework' ? mode : null
+  const clearSearch = () => {
+    setQuery('')
+    setComposerReset((count) => count + 1)
+  }
   const goHome = () => {
     setMode(null)
-    setFullCourse(false)
-    setQuery('')
+    clearSearch()
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
   const selectAction = (action: CourseHubAction) => {
@@ -158,7 +154,6 @@ export function CoursePageContent({
         : searchNodes,
     [lessonMode, searchNodes],
   )
-  const learning = searchNodes.filter((n) => n.lessonType === 'learning')
   const returning = Object.values(progress).some((p) => p.percent > 0 || Boolean(p.lastOpenedAt))
 
   const lessonListFor = (lessonType: LessonType) => (
@@ -211,8 +206,20 @@ export function CoursePageContent({
             teacherPending={!teacherResolved}
             studentName={user?.name?.trim().split(/\s+/)[0] || null}
             returning={returning}
-            atHome={!mode && !fullCourse}
+            atHome={!mode}
             onHome={goHome}
+            feedback={
+              teacherFeedback &&
+              !mode && (
+                <TeacherFeedbackLine
+                  feedback={teacherFeedback}
+                  node={searchNodes.find((n) => n.lesson.id === teacherFeedback.lessonId) ?? null}
+                  courseSlug={courseSlug}
+                  // The main lesson card below already links to its lesson.
+                  linkedLessonId={main.node?.lesson.id}
+                />
+              )
+            }
           />
           <CourseActionGrid active={mode} onSelect={selectAction} />
 
@@ -220,15 +227,18 @@ export function CoursePageContent({
           {/* Homework is photo / file only: its screen uploads on its own. */}
           {mode !== 'homework' && (
             <CourseComposer
-              key={`composer-${mode ?? 'home'}`}
+              key={`composer-${mode ?? 'home'}-${composerReset}`}
               nodes={composerNodes}
               courseId={course.id}
               courseSlug={courseSlug}
               courseTitle={course.title}
               onOpenExams={() => setMode('exams')}
               isSignedIn={Boolean(user)}
-              placeholder={lessonMode ? t(`hub.mode.placeholder.${lessonMode}`) : undefined}
-              hideResults={Boolean(lessonMode)}
+              placeholder={
+                lessonMode ? t(`hub.mode.placeholder.${lessonMode}`) : t('hub.views.placeholder')
+              }
+              // The lesson views (or the action's own list) show what was asked for.
+              hideResults
               onQueryChange={setQuery}
             />
           )}
@@ -262,19 +272,20 @@ export function CoursePageContent({
             <>
               <CourseNextUp
                 lead={homeLead}
-                upcoming={upcoming}
-                progress={progress}
-                courseSlug={courseSlug}
-                fullCourse={fullCourse}
-                onToggleFullCourse={() => setFullCourse((open) => !open)}
-                fullCourseContent={
-                  <>
-                    <CourseTabs activeTab={activeTab} onTabChange={setActiveTab} />
-                    {lessonListFor(LESSON_TYPE_BY_TAB[activeTab])}
-                  </>
+                views={
+                  viewLessons.length > 0 ? (
+                    <CourseLessonViews
+                      lessons={viewLessons}
+                      progress={progress}
+                      courseSlug={courseSlug}
+                      week={schoolWeek}
+                      parallelTopics={course.parallelTopics}
+                      exam={exam}
+                      query={query}
+                      onClearSearch={clearSearch}
+                    />
+                  ) : null
                 }
-                learnedCount={learning.filter((n) => percentOf(progress, n) >= 100).length}
-                learningTotal={learning.length}
               />
               <div className="hub-links">
                 <SystemLink href={`/stats?courseId=${course.id}`} className="demo-view">
@@ -302,26 +313,4 @@ function learningChapters(nodes: LessonSearchNode[]): Array<{ slug: string; titl
     seen.set(node.chapterSlug, node.chapterTitle ?? node.chapterSlug)
   }
   return [...seen].map(([slug, title]) => ({ slug, title }))
-}
-
-const TAB_STORAGE_PREFIX = 'aguy:courseTab:'
-
-function readStoredCourseTab(courseSlug: string): ContentTab | null {
-  if (typeof window === 'undefined') return null
-  try {
-    const raw = window.localStorage.getItem(`${TAB_STORAGE_PREFIX}${courseSlug}`)
-    // A stored 'ask' (the old fourth tab) falls back to the default.
-    return (CONTENT_TABS as readonly string[]).includes(raw ?? '') ? (raw as ContentTab) : null
-  } catch {
-    return null
-  }
-}
-
-function writeStoredCourseTab(courseSlug: string, tab: ContentTab): void {
-  if (typeof window === 'undefined') return
-  try {
-    window.localStorage.setItem(`${TAB_STORAGE_PREFIX}${courseSlug}`, tab)
-  } catch {
-    // Private-mode / quota exceeded: silently drop; non-essential UX.
-  }
 }

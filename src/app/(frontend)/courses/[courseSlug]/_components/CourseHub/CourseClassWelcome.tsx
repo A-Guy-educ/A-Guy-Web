@@ -1,12 +1,14 @@
 /**
- * Class mode's greeting: the teacher's photo, "היי Guy, טוב שחזרת!", and a
- * link straight into the student's current lesson — "השלם את השיעור:" once
- * started, "התחל את השיעור:" before.
+ * Class mode's greeting: the teacher's photo, "היי Guy, טוב שחזרת!", a word on
+ * the last lesson when there is one, and a link straight into the student's
+ * current lesson — "השלם את השיעור:" once started, "התחל את השיעור:" before.
  *
  * @fileType component
  * @domain frontend
  */
 'use client'
+
+import type { ReactNode } from 'react'
 
 import { SystemLink } from '@/infra/loading/components/SystemLink'
 import { cn } from '@/infra/utils/ui'
@@ -28,6 +30,8 @@ interface CourseClassWelcomeProps {
   current: LessonSearchNode | null
   currentStarted: boolean
   courseSlug: string
+  /** The teacher's line about the last lesson (TeacherFeedbackLine), under the greeting. */
+  feedback?: ReactNode
 }
 
 export function CourseClassWelcome({
@@ -38,6 +42,7 @@ export function CourseClassWelcome({
   current,
   currentStarted,
   courseSlug,
+  feedback,
 }: CourseClassWelcomeProps) {
   const tTeacher = useTranslations('coursePage.hub.teacher')
   const t = useTranslations('coursePage.hub.class')
@@ -49,6 +54,7 @@ export function CourseClassWelcome({
       <span className="pl-avatar" data-teacher={persona} aria-hidden="true" />
       <div className="teacher-copy">
         <h2 className="teacher-hello">{tTeacher(helloKey).replace('{name}', studentName ?? '')}</h2>
+        {feedback}
         {current && href && (
           <SystemLink
             href={href}

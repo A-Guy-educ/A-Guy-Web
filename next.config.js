@@ -1,6 +1,7 @@
 import { withSentryConfig } from '@sentry/nextjs'
 
 import redirects from './redirects.js'
+import { noindexHostsHeaderRule } from './src/infra/seo/noindex-hosts.js'
 
 const NEXT_PUBLIC_SERVER_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
@@ -143,6 +144,7 @@ const nextConfig = {
           { key: 'X-DNS-Prefetch-Control', value: 'on' },
         ],
       },
+      noindexHostsHeaderRule,
     ]
   },
 }

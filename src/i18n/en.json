@@ -203,7 +203,18 @@
         "city": "City",
         "studyGroup": "Study group",
         "phone": "Mobile",
-        "email": "Email"
+        "email": "Email",
+        "edit": "Edit details",
+        "save": "Save",
+        "cancel": "Cancel",
+        "saving": "Saving…",
+        "saved": "Your details were saved",
+        "saveFailed": "Couldn't save your details. Please try again.",
+        "lockedHint": "Class, school, study group and email can't be changed here.",
+        "errors": {
+          "firstName": "Please enter your first name",
+          "phone": "Please enter a 10-digit mobile number starting with 05, or leave it blank"
+        }
       },
       "selectedCourse": "Selected Course",
       "noCourseSelected": "No course selected",
@@ -896,6 +907,8 @@
     "lessonLandingHint": "Hint:",
     "lessonLandingRelatedTitle": "Related concepts",
     "lessonLandingRelatedSubtitle": "For going deeper or reviewing the basics.",
+    "lessonLandingChapterTitle": "More lessons in this chapter",
+    "lessonLandingChapterSubtitle": "Pick any of them to keep going.",
     "soonBadge": "Soon",
     "justAddedBadge": "New",
     "contentLocked": "This content is being prepared and will be available soon.",
@@ -1011,9 +1024,7 @@
   },
   "coursePage": {
     "classPlacement": {
-      "label": "Your class",
-      "schoolAndClass": "{school} · Class {className}",
-      "classOnly": "Class {className}"
+      "label": "Your school"
     },
     "tabs": {
       "learn": "Study",
@@ -1066,6 +1077,7 @@
     "roadmapFilterShowCompleted": "Show completed",
     "roadmapFilterAll": "All lessons",
     "roadmapFilterStarted": "Started lessons",
+    "roadmapFilterThisMonth": "This month's lessons",
     "roadmapFilterGroupLabel": "Lesson filter",
     "roadmapNextLessonLabel": "Next lesson",
     "roadmapChapterLabel": "Chapter {num}",
@@ -1082,6 +1094,7 @@
     "roadmapLessonOpen": "Open",
     "roadmapStatusInProgress": "In progress",
     "roadmapStatusNotStarted": "Not started",
+    "roadmapLessonTiming": "{month}, week {week}",
     "roadmapResume": "Continue where you left off",
     "roadmapEmptyChapter": "No lessons match the selected filter in this chapter.",
     "roadmapFocused": "Focused on: {chapter}",
@@ -1129,7 +1142,6 @@
         "learn": "Learn from scratch",
         "practice": "Practice a topic"
       },
-      "contentTabsLabel": "Content type",
       "chapterMeta": "Chapter {num} · {count} lessons",
       "chapterMetaOne": "Chapter {num} · one lesson",
       "chapterDone": "{done}/{total} done",
@@ -1156,6 +1168,30 @@
         "recommendations": "I've picked a few things for you today",
         "backToRecommendations": "Back to my picks for today"
       },
+      "feedback": {
+        "sentences": {
+          "high1": "Absolute ace!",
+          "high2": "What a champion!",
+          "high3": "Math is starting to be scared of you!",
+          "high4": "Wow, what a lesson!",
+          "high5": "I think the numbers need a break…",
+          "mid1": "Great work!",
+          "mid2": "Step by step — that's how we move forward.",
+          "mid3": "A little more practice and we're there.",
+          "low1": "Every lesson teaches something — let's try again!",
+          "low2": "Didn't work out this time? That doesn't mean it won't next time.",
+          "low3": "Even math needs a warm-up — one more try!",
+          "low4": "Mistakes are part of the way. Shall we try again?",
+          "continue1": "We left some work unfinished. Shall we finish it?",
+          "continue2": "Pick up where we stopped?",
+          "neutral1": "Another lesson behind us. Keep learning?",
+          "neutral2": "Come on, let's pick up where we left off."
+        },
+        "link": {
+          "continue": "Continue the lesson:",
+          "retry": "Try again:"
+        }
+      },
       "actionsLabel": "What to do today",
       "kindSuffix": {
         "learning": "Learning",
@@ -1180,10 +1216,38 @@
       "examOn": "Exam on {date}",
       "next": {
         "heading": "Coming up next",
-        "allLessons": "All lessons in the course",
-        "backToNext": "Back to coming up next",
-        "learnedOf": "{done} of {total} learning lessons",
         "empty": "Nothing more is lined up right now."
+      },
+      "views": {
+        "placeholder": "What's the class learning now? Or search for a lesson…",
+        "label": "Lesson view",
+        "tabs": {
+          "recommended": "Teacher's picks",
+          "date": "By date",
+          "topic": "By topic"
+        },
+        "recommendedNow": "Recommended now",
+        "moreOptions": "More options",
+        "showMore": "Show more lessons",
+        "byDateHeading": "Lessons closest to today",
+        "noDate": "No date set",
+        "topicsLabel": "Topics",
+        "searchHeading": "For your request",
+        "searchEmpty": "No lessons found on that topic",
+        "searchEmptyHint": "Try another topic name, or pick from the recommendations.",
+        "searchMore": "More suggestions by date",
+        "clearSearch": "Clear search",
+        "topics": {
+          "algebra": "Algebra",
+          "geometry": "Geometry",
+          "functions": "Functions and coordinates",
+          "analytic-geometry": "Analytic geometry",
+          "trigonometry": "Trigonometry",
+          "statistics": "Statistics",
+          "probability": "Probability",
+          "sequences": "Sequences",
+          "calculus": "Calculus"
+        }
       },
       "mode": {
         "caption": {
@@ -1232,7 +1296,15 @@
     }
   },
   "stats": {
-    "title": "My Statistics",
+    "title": "My Progress",
+    "classProgress": {
+      "title": "My class",
+      "completion": "Done",
+      "independence": "Independence",
+      "score": "Score",
+      "empty": "You haven't started any class lessons yet",
+      "toClass": "Go to the class lessons"
+    },
     "timeSpent": "Time Spent",
     "dailyStreak": "Daily Streak",
     "allCourses": "All Courses",

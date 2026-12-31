@@ -31,6 +31,7 @@ import { lessonSlugFallback } from '@/server/services/lesson-slug-fallback'
 import { recordFunnelEvent } from '@/server/services/funnel-events'
 import { getHiddenLessonIdsForStudent } from '@/server/services/classroom/class-lesson-visibility'
 import { buildLessonLanding } from '@/lib/lessons/buildLessonLanding'
+import { chapterLessonLinks } from '@/lib/lessons/chapterLessonLinks'
 import { movedLessonRedirectPath, type PageSearchParams } from '@/lib/lessons/canonicalLessonPath'
 import { orderExercisesByPlaylist } from '@/lib/lessons/orderExercisesByPlaylist'
 import { subscriptionsHref } from '@/lib/tiers/subscribe-return'
@@ -49,7 +50,10 @@ import { AccessGateProvider } from '@/ui/web/auth/AccessGateProvider'
 import { extractAllMediaIds } from '@/ui/web/exerciserenderer/utils/extractMediaIds'
 
 import { ContentPageBodyRenderer } from './_components/ContentPageBodyRenderer'
-import { stripHtml } from '@/utils/strip-html'
+import { lessonMetaDescription } from '@/infra/seo/contentDescriptions'
+import { lessonPageTitle } from '@/infra/seo/lessonPageTitle'
+import { lessonStructuredData } from '@/infra/seo/lessonStructuredData'
+import { JsonLd } from '@/ui/web/seo/JsonLd'
 import { findUserProgress } from '@/server/web-api/progress'
 import { LearningStateSeeder } from '@/client/state/learningState/LearningStateSeeder'
 import { lessonLearningStateRefs } from '@/infra/learning-state/refs'
@@ -400,6 +404,7 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
   // 3). null for practice/exam, which are gated above.
   const lessonLearningIndex = tierAccess.learningOpenOrdinal
   const backUrl = `/courses/${courseSlug}`
+  const chapterPath = `${backUrl}/chapters/${chapterSlug}`
   const formulaSheet = formulaSheetResult?.sheet ?? null
   const showChat = exercises.length > 0 || Boolean(lesson.lessonContextText?.trim())
   const hasExerciseBlocks = exercises.some(hasBlocks)
@@ -442,6 +447,24 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
         pdfPreview: resolvePdfPreviewGroup(requestHeaders.get(PDF_PREVIEW_HEADER)),
       }
 
+  const structuredData = lessonStructuredData({
+    lesson,
+    chapter,
+    course,
+    accessType,
+    description: lessonMetaDescription({ lesson, course, accessType }),
+    coursePath: backUrl,
+    chapterPath,
+    lessonPath: `${chapterPath}/lessons/${lessonSlug}`,
+  })
+  const chapterLessons = chapterLessonLinks({
+    courseLessons,
+    current: lesson,
+    course,
+    chapterPath,
+    hiddenLessonIds,
+  })
+
   return (
     <AccessGateProvider
       accessType={accessType}
@@ -453,6 +476,7 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
     >
       {/* Must stay first: seeds localStorage before the lesson reads it. */}
       <LearningStateSeeder key={lesson.id} refs={learningStateRefs} states={learningStates} />
+      <JsonLd data={structuredData} />
       <LessonAnalytics
         lessonId={lesson.id}
         courseId={course.id}
@@ -489,6 +513,7 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
         isLocaleFallback={isLocaleFallback}
         lessonLearningIndex={lessonLearningIndex}
         landing={buildLessonLanding(exercises)}
+        chapterLessons={chapterLessons}
         guestTrial={guestTrial}
         startWithGoogle={startWithGoogle}
       />
@@ -513,10 +538,12 @@ export async function generateMetadata({ params, searchParams }: LessonPageProps
 
   const { course, lesson } = lessonData
 
-  const pageTitle = `${lesson.meta?.title || lesson.title} - ${course.title}`
-  const pageDescription =
-    lesson.meta?.description ||
-    (lesson.description ? stripHtml(lesson.description) : `Lesson: ${lesson.title}`)
+  const pageTitle = lessonPageTitle(lesson, course)
+  const pageDescription = lessonMetaDescription({
+    lesson,
+    course,
+    accessType: resolveAccessType(lesson.accessType, course.accessType),
+  })
   const canonicalPath = `/courses/${courseSlug}/chapters/${chapterSlug}/lessons/${lessonSlug}`
 
   return {

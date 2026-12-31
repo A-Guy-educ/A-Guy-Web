@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.82.0 — 2026-12-31
+
+### Features
+- Show and filter lessons by the yearly plan (#1789)
+- Name only the school on the course page badge (#1791)
+- Let students edit their personal details on /me (#1792)
+- Show a school student's class lessons on their progress page (#1794)
+- Let the teacher react to the student's last lesson on the course page (#1795)
+- Recommend lessons by rules, by date and by topic on the solo course page (#1796, #1798)
+- Hide non-production sites from search and give lesson pages real SEO (#1797)
+- Remove the all-lessons toggle from the course page (#1799)
+
+### Bug Fixes
+- Show the class badge in class mode, not solo (#1790)
+
+### Maintenance
+- Pin node-forge to 1.5.0 to clear high-severity audit advisories (#1793)
+- Pin ws to 8.23.4 to clear high-severity audit advisories (#1800)
+
 ## v0.81.0 — 2026-12-27
 
 ### Features
@@ -5446,6 +5465,20 @@
 - start interactive session interactive-1778075175838-vd0im6 (1b6229b27)
 ## [Unreleased]
 
+- chore: Release v0.82.0 ([#1801](https://github.com/A-Guy-educ/A-Guy-Web/pull/1801)) — @aguyshayb
+- chore(deps): Pin ws to 8.23.4 to clear new high audit advisories ([#1800](https://github.com/A-Guy-educ/A-Guy-Web/pull/1800)) — @aguyshayb
+- feat: Remove the all-lessons toggle from the course page ([#1799](https://github.com/A-Guy-educ/A-Guy-Web/pull/1799)) — @aguyshayb
+- feat: Show the lesson recommendations on the solo course page, not in class mode ([#1798](https://github.com/A-Guy-educ/A-Guy-Web/pull/1798)) — @aguyshayb
+- feat: Hide non-production sites from search and give lesson pages real SEO ([#1797](https://github.com/A-Guy-educ/A-Guy-Web/pull/1797)) — @aguyshayb
+- feat: Let the teacher react to the student's last lesson on the course page ([#1795](https://github.com/A-Guy-educ/A-Guy-Web/pull/1795)) — @aguyshayb
+- feat: Show a school student's class lessons on their progress page ([#1794](https://github.com/A-Guy-educ/A-Guy-Web/pull/1794)) — @aguyshayb
+- feat: Recommend class lessons by rules, by date and by topic ([#1796](https://github.com/A-Guy-educ/A-Guy-Web/pull/1796)) — @aguyshayb
+- feat: Let students edit their personal details on /me ([#1792](https://github.com/A-Guy-educ/A-Guy-Web/pull/1792)) — @aguyshayb
+- feat: Name only the school on the course page badge ([#1791](https://github.com/A-Guy-educ/A-Guy-Web/pull/1791)) — @aguyshayb
+- chore(deps): Pin node-forge to 1.5.0 to clear new high audit advisories ([#1793](https://github.com/A-Guy-educ/A-Guy-Web/pull/1793)) — @aguyshayb
+- fix: Show the class badge in class mode, not solo ([#1790](https://github.com/A-Guy-educ/A-Guy-Web/pull/1790)) — @aguyshayb
+- feat(courses): Show and filter lessons by the yearly plan ([#1789](https://github.com/A-Guy-educ/A-Guy-Web/pull/1789)) — @aguyshayb
+- promote: dev -> main (v0.81.0) ([#1787](https://github.com/A-Guy-educ/A-Guy-Web/pull/1787)) — @aguyshayb
 - feat: Send each lesson's type to the teacher dashboard ([#1785](https://github.com/A-Guy-educ/A-Guy-Web/pull/1785)) — @aguyshayb
 ## [v0.80.0] - 2026-12-27
 

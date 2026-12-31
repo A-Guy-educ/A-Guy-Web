@@ -18,6 +18,8 @@ import { CategoryProgress } from './CategoryProgress'
 import { PracticedItems } from './PracticedItems'
 import { ActivityTimeline } from './ActivityTimeline'
 import { DashboardFilters } from './DashboardFilters'
+import { ClassProgress } from './ClassProgress'
+import type { StudentClassProgress } from '@/server/services/classroom/student-class-progress-shape'
 
 interface Course {
   id: string
@@ -51,6 +53,8 @@ interface StatsDashboardProps {
   initialCourseId: string
   initialTimeframe: 'week' | 'month' | 'overall'
   courses: Course[]
+  /** A school student's class lessons; null for anyone on no class. */
+  classProgress?: StudentClassProgress | null
 }
 
 const staggerContainer = {
@@ -77,6 +81,7 @@ export function StatsDashboard({
   initialCourseId,
   initialTimeframe,
   courses,
+  classProgress,
 }: StatsDashboardProps) {
   const t = useTranslations('stats')
   const [courseId, setCourseId] = useState(initialCourseId)
@@ -135,6 +140,9 @@ export function StatsDashboard({
     <PageTransition>
       <div className="space-y-content-gap">
         <h1 className="text-display-sm font-bold">{t('title')}</h1>
+
+        {/* The class is one course: the course / time filters below don't apply to it. */}
+        {classProgress && <ClassProgress data={classProgress} />}
 
         <DashboardFilters
           courses={courses}

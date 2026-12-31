@@ -1,7 +1,9 @@
 /*
  * The school demo (AGUY-school-demo) on the course page: a school student's
  * "הכיתה החדשה" / "מורה פרטי" switch in both modes, and class mode's greeting
- * link and numbered lesson list. Scoped under .pl-hub, next to
+ * link and numbered lesson list; plus the course-date demo's lesson views
+ * (recommended / by date / by topic) on the solo course page, which reuse the
+ * numbered rows. Scoped under .pl-hub, next to
  * private-lesson-today.css. Colors are the `--pl-*` tokens
  * (src/app/(frontend)/privatelesson-tokens.css), `--success`, and the
  * `--activity-*` tokens behind each row's `kind-<activity>`.
@@ -119,13 +121,140 @@
   background: hsl(var(--success));
 }
 
-/* The list scrolls on its own, opened at the current lesson */
+/* The three views: המלצות המורה / לפי תאריך / לפי נושא */
+.pl-hub .class-views {
+  display: flex;
+  align-items: stretch;
+  margin: 14px 0 10px;
+  border-bottom: 1px solid hsl(var(--pl-line));
+}
+.pl-hub .class-view-tab {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-bottom: -1px;
+  padding: 8px 6px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: hsl(var(--pl-muted));
+  font-size: 14px;
+  font-weight: 500;
+}
+.pl-hub .class-view-tab svg {
+  width: 15px;
+  height: 15px;
+}
+.pl-hub .class-view-tab:hover {
+  color: hsl(var(--pl-ink));
+}
+.pl-hub .class-view-tab.active {
+  border-bottom-color: hsl(var(--pl-action));
+  color: hsl(var(--pl-action));
+  font-weight: 600;
+}
+.pl-hub .class-clear-search {
+  flex: 0 0 auto;
+  padding: 8px 6px;
+  border: 0;
+  background: none;
+  color: hsl(var(--pl-action));
+  font-size: 13px;
+  font-weight: 500;
+}
+.pl-hub .class-clear-search:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pl-hub .class-view-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px 5px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: hsl(var(--pl-muted));
+}
+.pl-hub .class-view-head.lead {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: hsl(var(--pl-ink));
+}
+.pl-hub .class-view-head.lead > span::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-end: 7px;
+  border-radius: 50%;
+  background: hsl(var(--pl-action));
+  vertical-align: middle;
+}
+.pl-hub .class-view-head small {
+  font-size: 12px;
+  font-weight: 400;
+  color: hsl(var(--pl-muted));
+}
+.pl-hub .class-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 8px;
+}
+.pl-hub .class-topic {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid hsl(var(--pl-btn-line));
+  border-radius: 8px;
+  background: none;
+  color: hsl(var(--pl-ink));
+  font-size: 13px;
+  font-weight: 500;
+}
+.pl-hub .class-topic.active {
+  border-color: hsl(var(--pl-action) / 0.35);
+  background: hsl(var(--pl-action-wash));
+  color: hsl(var(--pl-action));
+  font-weight: 600;
+}
+.pl-hub .class-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  border: 0;
+  background: none;
+  color: hsl(var(--pl-action));
+  font-size: 14px;
+  font-weight: 600;
+}
+.pl-hub .class-more svg {
+  width: 16px;
+  height: 16px;
+}
+.pl-hub .class-more:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The lesson views show eight lessons at a time; class mode's full list scrolls
+   on its own, opened at the current lesson */
 .pl-hub .class-rows {
   position: relative;
-  max-height: 490px;
   margin: 0;
   padding: 0 3px;
   list-style: none;
+}
+.pl-hub .class-rows.scroll {
+  max-height: 490px;
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: hsl(var(--pl-btn-line)) transparent;
@@ -181,6 +310,14 @@
   font-weight: 400;
   white-space: nowrap;
   color: hsl(var(--kind));
+}
+/* The plan slot, in the by-date view */
+.pl-hub .class-row-date {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 400;
+  color: hsl(var(--pl-muted));
 }
 .pl-hub .class-row-stage {
   display: flex;
@@ -278,8 +415,19 @@
     font-size: 18px;
   }
   .pl-hub .class-rows {
-    max-height: max(255px, calc(100dvh - 285px));
     padding: 0 1px;
+  }
+  .pl-hub .class-rows.scroll {
+    max-height: max(255px, calc(100dvh - 285px));
+  }
+  .pl-hub .class-view-tab {
+    gap: 4px;
+    padding: 8px 2px;
+    font-size: 13px;
+  }
+  .pl-hub .class-view-tab svg {
+    width: 14px;
+    height: 14px;
   }
   .pl-hub .class-row {
     gap: 6px;

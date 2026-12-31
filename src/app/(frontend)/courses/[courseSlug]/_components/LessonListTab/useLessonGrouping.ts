@@ -14,6 +14,7 @@ import {
   type OpenedLessonIds,
   type TierSlug,
 } from '@/lib/tiers'
+import { isSoonActive } from '@/lib/lessons/isSoonActive'
 import { getEffectiveLessonType } from '@/server/constants/lesson-types'
 import type {
   ChapterRoadmapGroup,
@@ -52,18 +53,6 @@ function chapterIdOf(lesson: Lesson): string | null {
   const c = lesson.chapter
   if (!c) return null
   return typeof c === 'string' ? c : (c.id ?? null)
-}
-
-function isSoonActive(lesson: Lesson): boolean {
-  if (lesson.contentStatus !== 'soon') return false
-  // Mirror ContentStatusBadge semantics: an expired 'soon' window falls back
-  // to normal availability, otherwise students would be blocked forever from
-  // content that admin flagged pre-launch.
-  if (lesson.contentStatusExpiresAt) {
-    const expiry = new Date(lesson.contentStatusExpiresAt)
-    if (!Number.isNaN(expiry.getTime()) && expiry < new Date()) return false
-  }
-  return true
 }
 
 function resolveLessonLock(

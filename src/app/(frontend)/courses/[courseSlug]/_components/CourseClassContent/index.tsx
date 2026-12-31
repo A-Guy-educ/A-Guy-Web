@@ -12,6 +12,8 @@ import { useMemo, useRef } from 'react'
 
 import { useCurrentUser } from '@/client/hooks/useCurrentUser'
 import type { Chapter, Course, Lesson } from '@/infra/types/content'
+import type { TeacherFeedback } from '@/lib/teacher-feedback/feedbackSentences'
+import type { UserClassPlacement } from '@/server/services/classroom/user-class-placement'
 import { useTeacherProfileLabel } from '@/ui/web/chat/hooks/useTeacherProfileLabel'
 import { personaForSlug } from '@/ui/web/privateLesson/teacherPersonas'
 import { useLocale, useTranslations } from '@/ui/web/providers/I18n'
@@ -19,6 +21,7 @@ import { useLocale, useTranslations } from '@/ui/web/providers/I18n'
 import { CourseComposer } from '../CourseComposer'
 import { CourseClassLessons } from '../CourseHub/CourseClassLessons'
 import { CourseClassWelcome } from '../CourseHub/CourseClassWelcome'
+import { TeacherFeedbackLine } from '../CourseHub/TeacherFeedbackLine'
 import { CourseHubHeading } from '../CourseHub/CourseHubHeading'
 import { percentOf } from '../CourseHub/courseHubTypes'
 import { orderClassLessons, pickClassLesson } from '../CourseHub/orderClassLessons'
@@ -39,6 +42,10 @@ interface CourseClassContentProps {
   courseSlug: string
   lessonProgressMap?: Record<string, LessonProgress>
   isLocaleFallback?: boolean
+  /** The student's school and class, shown at the top. */
+  classPlacement?: UserClassPlacement | null
+  /** The teacher's line about the student's last lesson; null for none. */
+  teacherFeedback?: TeacherFeedback | null
 }
 
 export function CourseClassContent({
@@ -48,6 +55,8 @@ export function CourseClassContent({
   courseSlug,
   lessonProgressMap = {},
   isLocaleFallback = false,
+  classPlacement,
+  teacherFeedback = null,
 }: CourseClassContentProps) {
   const locale = useLocale()
   const t = useTranslations('coursePage.hub.class')
@@ -72,7 +81,12 @@ export function CourseClassContent({
 
   return (
     <div className="pl-hub" dir={locale === 'he' ? 'rtl' : 'ltr'}>
-      <CourseHubHeading course={course} isLocaleFallback={isLocaleFallback} learningMode="class" />
+      <CourseHubHeading
+        course={course}
+        isLocaleFallback={isLocaleFallback}
+        classPlacement={classPlacement}
+        learningMode="class"
+      />
 
       <div className="hub-today class-today">
         <CourseClassWelcome
@@ -83,6 +97,17 @@ export function CourseClassContent({
           current={current}
           currentStarted={current ? percentOf(progress, current) > 0 : false}
           courseSlug={courseSlug}
+          feedback={
+            teacherFeedback && (
+              <TeacherFeedbackLine
+                feedback={teacherFeedback}
+                node={searchNodes.find((n) => n.lesson.id === teacherFeedback.lessonId) ?? null}
+                courseSlug={courseSlug}
+                // The greeting's own link already leads into the current lesson.
+                linkedLessonId={current?.lesson.id}
+              />
+            )
+          }
         />
         <CourseComposer
           nodes={searchNodes}

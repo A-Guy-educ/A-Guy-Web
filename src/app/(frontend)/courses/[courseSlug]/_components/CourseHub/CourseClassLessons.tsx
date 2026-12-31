@@ -9,19 +9,13 @@
  */
 'use client'
 
-import { Check } from 'lucide-react'
 import { type Ref, useEffect, useRef } from 'react'
 
-import { SystemLink } from '@/infra/loading/components/SystemLink'
-import { cn } from '@/infra/utils/ui'
 import { useTranslations } from '@/ui/web/providers/I18n'
 
-import { buildLessonHref } from '../CourseComposer/courseComposerLinks'
 import type { LessonSearchNode } from '../LessonListTab/lessonRoadmapTypes'
-import { trackLessonOpen } from '../LessonListTab/trackLessonOpen'
-import { ActivityIcon, RowChevron } from './ActivityIcon'
-import { ACTIVITY_BY_LESSON_TYPE, type ProgressMap, percentOf } from './courseHubTypes'
-import { bareLessonTitle } from './useLessonLabel'
+import { ClassLessonRow } from './ClassLessonRow'
+import { type ProgressMap, percentOf } from './courseHubTypes'
 import { useMonthName } from './useMonthName'
 
 interface CourseClassLessonsProps {
@@ -43,7 +37,6 @@ export function CourseClassLessons({
   ref,
 }: CourseClassLessonsProps) {
   const t = useTranslations('coursePage.hub.class')
-  const tHub = useTranslations('coursePage.hub')
   const month = useMonthName()
   const listRef = useRef<HTMLOListElement>(null)
   const currentRef = useRef<HTMLLIElement>(null)
@@ -90,59 +83,19 @@ export function CourseClassLessons({
           >
             <i style={{ width: `${percent}%` }} />
           </div>
-          <ol ref={listRef} className="class-rows" aria-label={t('listLabel')}>
+          <ol ref={listRef} className="class-rows scroll" aria-label={t('listLabel')}>
             {lessons.map((node, index) => {
-              const href = buildLessonHref(node, courseSlug)
-              if (!href) return null
               const isCurrent = node === current
-              const lessonPercent = percentOf(progress, node)
-              const isDone = lessonPercent >= 100
-              const activity = ACTIVITY_BY_LESSON_TYPE[node.lessonType]
               return (
-                <li key={node.lesson.id} ref={isCurrent ? currentRef : undefined}>
-                  <SystemLink
-                    href={href}
-                    className={cn(
-                      'class-row',
-                      `kind-${activity}`,
-                      isDone && 'done',
-                      isCurrent && 'current',
-                    )}
-                    aria-current={isCurrent ? 'step' : undefined}
-                    onClick={() => trackLessonOpen(node.lesson, courseSlug)}
-                  >
-                    <span className="class-row-seq">{String(index + 1).padStart(2, '0')}</span>
-                    <ActivityIcon activity={activity} />
-                    <span className="class-row-title">
-                      {isCurrent && <span className="class-row-current">{t('current')}</span>}
-                      {bareLessonTitle(node)}
-                      <span className="class-row-kind">
-                        {tHub(`kindSuffix.${node.lessonType}`)}
-                      </span>
-                    </span>
-                    <span className="class-row-stage">
-                      {isCurrent ? (
-                        <>
-                          <span className="class-row-continue">
-                            {lessonPercent > 0 ? tHub('main.continueAction') : t('start')}
-                            <RowChevron />
-                          </span>
-                          <small>
-                            {tHub('main.percentDone').replace('{percent}', String(lessonPercent))}
-                          </small>
-                        </>
-                      ) : isDone ? (
-                        <>
-                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                          {t('done')}
-                        </>
-                      ) : (
-                        <span className="class-row-percent">{lessonPercent}%</span>
-                      )}
-                    </span>
-                    {!isCurrent && <RowChevron />}
-                  </SystemLink>
-                </li>
+                <ClassLessonRow
+                  key={node.lesson.id}
+                  ref={isCurrent ? currentRef : undefined}
+                  node={node}
+                  seq={index + 1}
+                  percent={percentOf(progress, node)}
+                  isCurrent={isCurrent}
+                  courseSlug={courseSlug}
+                />
               )
             })}
           </ol>

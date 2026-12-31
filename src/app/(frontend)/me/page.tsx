@@ -4,7 +4,7 @@ import { formatIsraeliPhone, isWhatsAppPlaceholderEmail } from '@/infra/whatsapp
 import { getUserClassPlacement } from '@/server/services/classroom/user-class-placement'
 import { MePageContent } from './MePageContent'
 
-export const metadata = { title: 'Personal details' }
+export const metadata = { title: 'Personal details', robots: { index: false, follow: false } }
 
 export default async function MePage() {
   const { user } = await getMeUser()
@@ -23,6 +23,7 @@ export default async function MePage() {
         lastName: user.lastName,
         className,
         school: schoolName,
+        city: user.city,
         phone: user.phone ?? (user.verifiedPhone ? formatIsraeliPhone(user.verifiedPhone) : null),
         email: isWhatsAppPlaceholderEmail(user.email) ? null : user.email,
       }}

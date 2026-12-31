@@ -24,6 +24,7 @@ vi.mock('@/client/hooks/useProgressMap', () => ({
 
 vi.mock('@/ui/web/providers/I18n', () => ({
   useTranslations: () => (key: string) => key,
+  useLocale: () => 'en',
 }))
 
 import { LessonListTab } from '@/app/(frontend)/courses/[courseSlug]/_components/LessonListTab'

@@ -203,7 +203,18 @@
         "city": "עיר",
         "studyGroup": "הקבצה",
         "phone": "נייד",
-        "email": "מייל"
+        "email": "מייל",
+        "edit": "עריכת פרטים",
+        "save": "שמירה",
+        "cancel": "ביטול",
+        "saving": "שומר…",
+        "saved": "הפרטים נשמרו",
+        "saveFailed": "לא הצלחנו לשמור את הפרטים. נסו שוב.",
+        "lockedHint": "את הכיתה, בית הספר, ההקבצה והמייל אי אפשר לשנות כאן.",
+        "errors": {
+          "firstName": "צריך לכתוב שם פרטי",
+          "phone": "צריך מספר נייד של 10 ספרות שמתחיל ב-05, או להשאיר ריק"
+        }
       },
       "selectedCourse": "קורס נבחר",
       "noCourseSelected": "לא נבחר קורס",
@@ -896,6 +907,8 @@
     "lessonLandingHint": "רמז:",
     "lessonLandingRelatedTitle": "מושגים קשורים",
     "lessonLandingRelatedSubtitle": "למי שרוצה להעמיק או לחזור על הבסיס.",
+    "lessonLandingChapterTitle": "עוד שיעורים בפרק",
+    "lessonLandingChapterSubtitle": "אפשר להמשיך מכאן לכל אחד מהם.",
     "soonBadge": "בקרוב",
     "justAddedBadge": "חדש",
     "contentLocked": "תוכן זה בהכנה ויהיה זמין בקרוב.",
@@ -1011,9 +1024,7 @@
   },
   "coursePage": {
     "classPlacement": {
-      "label": "הכיתה שלך",
-      "schoolAndClass": "{school} · כיתה {className}",
-      "classOnly": "כיתה {className}"
+      "label": "בית הספר שלך"
     },
     "tabs": {
       "learn": "למידה",
@@ -1066,6 +1077,7 @@
     "roadmapFilterShowCompleted": "הצג שיעורים שהושלמו",
     "roadmapFilterAll": "כל השיעורים",
     "roadmapFilterStarted": "שיעורים שהתחלתי",
+    "roadmapFilterThisMonth": "שיעורי החודש",
     "roadmapFilterGroupLabel": "סינון שיעורים",
     "roadmapNextLessonLabel": "השיעור הבא",
     "roadmapChapterLabel": "נושא מורחב {num}",
@@ -1082,6 +1094,7 @@
     "roadmapLessonOpen": "פתח",
     "roadmapStatusInProgress": "בתהליך",
     "roadmapStatusNotStarted": "לא התחיל",
+    "roadmapLessonTiming": "{month}, שבוע {week}",
     "roadmapResume": "להמשיך מאיפה שעצרת",
     "roadmapEmptyChapter": "אין שיעורים להצגה בפרק זה תחת המסנן שנבחר.",
     "roadmapFocused": "מיקוד מהיר הופעל: {chapter}",
@@ -1129,7 +1142,6 @@
         "learn": "ללמוד מאפס",
         "practice": "לתרגל נושא"
       },
-      "contentTabsLabel": "סוג התוכן ברשימה",
       "chapterMeta": "פרק {num} · {count} שיעורים",
       "chapterMetaOne": "פרק {num} · שיעור אחד",
       "chapterDone": "{done}/{total} הושלמו",
@@ -1156,6 +1168,30 @@
         "recommendations": "הכנתי לך כמה המלצות להיום",
         "backToRecommendations": "בוא נחזור להמלצות שלי להיום"
       },
+      "feedback": {
+        "sentences": {
+          "high1": "תותחים על חלל!",
+          "high2": "איזו אליפות!",
+          "high3": "המתמטיקה מתחילה לפחד ממך!",
+          "high4": "וואו, איזה שיעור!",
+          "high5": "נראה לי שהמספרים מבקשים הפסקה…",
+          "mid1": "כל הכבוד על העבודה!",
+          "mid2": "צעד צעד — ככה מתקדמים.",
+          "mid3": "עוד תרגול קטן ואנחנו שם.",
+          "low1": "מכל שיעור לומדים — חובה לנסות שוב!",
+          "low2": "לא הלך הפעם? זה לא אומר שלא ילך בפעם הבאה.",
+          "low3": "גם למתמטיקה צריך חימום — עוד ניסיון!",
+          "low4": "טעויות הן חלק מהדרך. ננסה שוב?",
+          "continue1": "נשארה לנו עבודה לא גמורה. נסיים אותה?",
+          "continue2": "ממשיכים מהמקום שבו עצרנו?",
+          "neutral1": "עוד שיעור מאחורינו. ממשיכים ללמוד?",
+          "neutral2": "קדימה, נמשיך מאיפה שעצרנו."
+        },
+        "link": {
+          "continue": "להמשיך את השיעור:",
+          "retry": "לנסות שוב:"
+        }
+      },
       "actionsLabel": "מה עושים היום",
       "kindSuffix": {
         "learning": "לימוד",
@@ -1180,10 +1216,38 @@
       "examOn": "בחינה ב־{date}",
       "next": {
         "heading": "השיעורים הבאים",
-        "allLessons": "כל השיעורים בקורס",
-        "backToNext": "חזרה לשיעורים הבאים",
-        "learnedOf": "{done} מתוך {total} שיעורי למידה",
         "empty": "אין כרגע שיעורים נוספים ברצף המומלץ."
+      },
+      "views": {
+        "placeholder": "מה לומדים עכשיו בכיתה? או חפשו שיעור…",
+        "label": "תצוגת השיעורים",
+        "tabs": {
+          "recommended": "המלצות המורה",
+          "date": "לפי תאריך",
+          "topic": "לפי נושא"
+        },
+        "recommendedNow": "מומלץ עכשיו",
+        "moreOptions": "אפשרויות נוספות",
+        "showMore": "הצג שיעורים נוספים",
+        "byDateHeading": "השיעורים הקרובים למועד הנוכחי",
+        "noDate": "ללא מועד משויך",
+        "topicsLabel": "נושאים",
+        "searchHeading": "בהתאם לבקשה שלך",
+        "searchEmpty": "לא נמצאו שיעורים בנושא המבוקש",
+        "searchEmptyHint": "אפשר לנסות שם נושא אחר, או לבחור מההמלצות.",
+        "searchMore": "עוד הצעות לפי התאריך",
+        "clearSearch": "נקה חיפוש",
+        "topics": {
+          "algebra": "אלגברה",
+          "geometry": "גיאומטריה",
+          "functions": "פונקציות ומערכת צירים",
+          "analytic-geometry": "גיאומטריה אנליטית",
+          "trigonometry": "טריגונומטריה",
+          "statistics": "סטטיסטיקה",
+          "probability": "הסתברות",
+          "sequences": "סדרות",
+          "calculus": "חשבון דיפרנציאלי ואינטגרלי"
+        }
       },
       "mode": {
         "caption": {
@@ -1232,7 +1296,15 @@
     }
   },
   "stats": {
-    "title": "הסטטיסטיקה שלי",
+    "title": "ההתקדמות שלי",
+    "classProgress": {
+      "title": "הכיתה החדשה",
+      "completion": "הושלם",
+      "independence": "עצמאות",
+      "score": "ציון",
+      "empty": "עוד לא התחלת שיעורים בכיתה",
+      "toClass": "לשיעורי הכיתה"
+    },
     "timeSpent": "זמן למידה",
     "dailyStreak": "רצף יומי",
     "allCourses": "כל הקורסים",

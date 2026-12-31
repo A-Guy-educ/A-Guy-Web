@@ -15,7 +15,7 @@ import {
   getHiddenLessonIdsForStudent,
   withoutHiddenLessons,
 } from '@/server/services/classroom/class-lesson-visibility'
-import { stripHtml } from '@/utils/strip-html'
+import { chapterMetaDescription } from '@/infra/seo/contentDescriptions'
 import { ChapterPageBreadcrumb } from '../../../_components/ChapterPageBreadcrumb'
 import { ChapterHeader } from '../../../_components/ChapterHeader'
 import { LessonsSectionTitle } from '../../../_components/LessonsSectionTitle'
@@ -160,6 +160,6 @@ export async function generateMetadata({ params }: ChapterPageProps) {
 
   return {
     title: `${chapter.title} - ${course.title}`,
-    description: chapter.description ? stripHtml(chapter.description) : `Chapter: ${chapter.title}`,
+    description: chapterMetaDescription(chapter, course),
   }
 }

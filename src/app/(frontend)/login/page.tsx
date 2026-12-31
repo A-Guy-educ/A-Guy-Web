@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { sanitizeReturnTo } from '@/infra/auth/oauth_sanitize'
 import { getSharedLoginPolicy } from '@/infra/auth/shared-login/policy.env'
@@ -5,13 +6,20 @@ import { getMeUser } from '@/infra/utils/getMeUser'
 import { isWhatsAppLoginConfigured } from '@/infra/whatsapp/cloud-api'
 import { LoginPageContent } from './LoginPageContent'
 
-export const metadata = { title: 'Log In' }
-
-export default async function LoginPage({
-  searchParams,
-}: {
+interface LoginPageProps {
   searchParams: Promise<Record<string, string>>
-}) {
+}
+
+/** `/login?returnTo=…` is one page per place a guest was sent from: none belongs in search. */
+export async function generateMetadata({ searchParams }: LoginPageProps): Promise<Metadata> {
+  const hasQuery = Object.keys(await searchParams).length > 0
+  return {
+    title: 'Log In',
+    ...(hasQuery ? { robots: { index: false, follow: false } } : {}),
+  }
+}
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
   const { user } = await getMeUser()
 
   if (user) {

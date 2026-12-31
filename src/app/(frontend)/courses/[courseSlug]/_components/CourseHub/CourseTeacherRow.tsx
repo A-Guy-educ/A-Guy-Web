@@ -1,6 +1,7 @@
 /**
  * The top of the course page: the teacher's photo, a greeting by name, and
- * the teacher's line "הכנתי לך כמה המלצות להיום". The photo and the line are
+ * the teacher's line "הכנתי לך כמה המלצות להיום" (with a word on the last
+ * lesson between them when there is one). The photo and the line are
  * the way back to the personal home view from any button or the full course;
  * there is no separate home button.
  *
@@ -8,6 +9,8 @@
  * @domain frontend
  */
 'use client'
+
+import type { ReactNode } from 'react'
 
 import { cn } from '@/infra/utils/ui'
 import type { TeacherPersona } from '@/ui/web/privateLesson/teacherPersonas'
@@ -25,6 +28,8 @@ interface CourseTeacherRowProps {
   /** On the home view the line offers the recommendations; elsewhere it leads back to them. */
   atHome: boolean
   onHome: () => void
+  /** The teacher's line about the last lesson (TeacherFeedbackLine), under the greeting. */
+  feedback?: ReactNode
 }
 
 export function CourseTeacherRow({
@@ -34,6 +39,7 @@ export function CourseTeacherRow({
   returning,
   atHome,
   onHome,
+  feedback,
 }: CourseTeacherRowProps) {
   const t = useTranslations('coursePage.hub.teacher')
   const helloKey = `${returning ? 'hello' : 'helloNew'}${studentName ? '' : 'Anonymous'}`
@@ -46,6 +52,7 @@ export function CourseTeacherRow({
       </button>
       <div className="teacher-copy">
         <h2 className="teacher-hello">{t(helloKey).replace('{name}', studentName ?? '')}</h2>
+        {feedback}
         <button type="button" className="teacher-line" onClick={onHome}>
           {atHome ? t('recommendations') : backLabel}
           <RowChevron />
