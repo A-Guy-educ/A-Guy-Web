@@ -271,8 +271,20 @@
       "segmentGroup": null
     },
     {
+      "routePath": "/api/learning-mode",
+      "filePath": "src/app/api/learning-mode/route.ts",
+      "kind": "route",
+      "segmentGroup": null
+    },
+    {
       "routePath": "/api/learning-state",
       "filePath": "src/app/api/learning-state/route.ts",
+      "kind": "route",
+      "segmentGroup": null
+    },
+    {
+      "routePath": "/api/lessons/:lessonId/pdf-preview",
+      "filePath": "src/app/api/lessons/[lessonId]/pdf-preview/route.ts",
       "kind": "route",
       "segmentGroup": null
     },
@@ -351,6 +363,12 @@
     {
       "routePath": "/api/stats/heartbeat",
       "filePath": "src/app/api/stats/heartbeat/route.ts",
+      "kind": "route",
+      "segmentGroup": null
+    },
+    {
+      "routePath": "/api/stats/independence-level",
+      "filePath": "src/app/api/stats/independence-level/route.ts",
       "kind": "route",
       "segmentGroup": null
     },
@@ -459,6 +477,12 @@
     {
       "routePath": "/api/users/me/course-state",
       "filePath": "src/app/api/users/me/course-state/route.ts",
+      "kind": "route",
+      "segmentGroup": null
+    },
+    {
+      "routePath": "/api/users/me/details",
+      "filePath": "src/app/api/users/me/details/route.ts",
       "kind": "route",
       "segmentGroup": null
     },
@@ -608,7 +632,19 @@
     },
     {
       "routePath": "/join",
+      "filePath": "src/app/(frontend)/join/layout.tsx",
+      "kind": "layout",
+      "segmentGroup": "(frontend)"
+    },
+    {
+      "routePath": "/join",
       "filePath": "src/app/(frontend)/join/page.tsx",
+      "kind": "page",
+      "segmentGroup": "(frontend)"
+    },
+    {
+      "routePath": "/join/login",
+      "filePath": "src/app/(frontend)/join/login/page.tsx",
       "kind": "page",
       "segmentGroup": "(frontend)"
     },
@@ -860,7 +896,7 @@
     }
   ],
   "metadata": {
-    "generatedAt": "2026-11-26T09:29:17.140Z",
-    "totalRoutes": 143
+    "generatedAt": "2027-01-02T07:42:03.099Z",
+    "totalRoutes": 149
   }
 }
